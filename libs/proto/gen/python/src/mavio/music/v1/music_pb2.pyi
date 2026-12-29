@@ -468,7 +468,7 @@ class GetMusicStatsRequest(_message.Message):
     def __init__(self, days: _Optional[int] = ..., limit: _Optional[int] = ...) -> None: ...
 
 class GetMusicStatsResponse(_message.Message):
-    __slots__ = ("total_plays", "total_listening_time", "top_tracks", "on_repeat", "top_artists", "recent_plays", "recent_unified_plays")
+    __slots__ = ("total_plays", "total_listening_time", "top_tracks", "on_repeat", "top_artists", "recent_plays", "recent_unified_plays", "unified_on_repeat")
     TOTAL_PLAYS_FIELD_NUMBER: _ClassVar[int]
     TOTAL_LISTENING_TIME_FIELD_NUMBER: _ClassVar[int]
     TOP_TRACKS_FIELD_NUMBER: _ClassVar[int]
@@ -476,6 +476,7 @@ class GetMusicStatsResponse(_message.Message):
     TOP_ARTISTS_FIELD_NUMBER: _ClassVar[int]
     RECENT_PLAYS_FIELD_NUMBER: _ClassVar[int]
     RECENT_UNIFIED_PLAYS_FIELD_NUMBER: _ClassVar[int]
+    UNIFIED_ON_REPEAT_FIELD_NUMBER: _ClassVar[int]
     total_plays: int
     total_listening_time: _duration_pb2.Duration
     top_tracks: _containers.RepeatedCompositeFieldContainer[RankedPlayItem]
@@ -483,7 +484,8 @@ class GetMusicStatsResponse(_message.Message):
     top_artists: _containers.RepeatedCompositeFieldContainer[RankedArtistPlay]
     recent_plays: _containers.RepeatedCompositeFieldContainer[RankedPlayItem]
     recent_unified_plays: _containers.RepeatedCompositeFieldContainer[UnifiedPlayRecord]
-    def __init__(self, total_plays: _Optional[int] = ..., total_listening_time: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., top_tracks: _Optional[_Iterable[_Union[RankedPlayItem, _Mapping]]] = ..., on_repeat: _Optional[_Iterable[_Union[RankedPlayItem, _Mapping]]] = ..., top_artists: _Optional[_Iterable[_Union[RankedArtistPlay, _Mapping]]] = ..., recent_plays: _Optional[_Iterable[_Union[RankedPlayItem, _Mapping]]] = ..., recent_unified_plays: _Optional[_Iterable[_Union[UnifiedPlayRecord, _Mapping]]] = ...) -> None: ...
+    unified_on_repeat: _containers.RepeatedCompositeFieldContainer[UnifiedPlayRecord]
+    def __init__(self, total_plays: _Optional[int] = ..., total_listening_time: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., top_tracks: _Optional[_Iterable[_Union[RankedPlayItem, _Mapping]]] = ..., on_repeat: _Optional[_Iterable[_Union[RankedPlayItem, _Mapping]]] = ..., top_artists: _Optional[_Iterable[_Union[RankedArtistPlay, _Mapping]]] = ..., recent_plays: _Optional[_Iterable[_Union[RankedPlayItem, _Mapping]]] = ..., recent_unified_plays: _Optional[_Iterable[_Union[UnifiedPlayRecord, _Mapping]]] = ..., unified_on_repeat: _Optional[_Iterable[_Union[UnifiedPlayRecord, _Mapping]]] = ...) -> None: ...
 
 class TasteGroup(_message.Message):
     __slots__ = ("id", "name", "description", "seed_tags", "tracks", "mean_bpm", "mean_energy", "mean_valence")
@@ -1385,3 +1387,143 @@ class PrefetchLocalTrackResponse(_message.Message):
     WARMED_FIELD_NUMBER: _ClassVar[int]
     warmed: bool
     def __init__(self, warmed: _Optional[bool] = ...) -> None: ...
+
+class MusicPreferences(_message.Message):
+    __slots__ = ("source_priority", "cross_platform_rescue", "auto_archive_liked", "archive_library_id")
+    SOURCE_PRIORITY_FIELD_NUMBER: _ClassVar[int]
+    CROSS_PLATFORM_RESCUE_FIELD_NUMBER: _ClassVar[int]
+    AUTO_ARCHIVE_LIKED_FIELD_NUMBER: _ClassVar[int]
+    ARCHIVE_LIBRARY_ID_FIELD_NUMBER: _ClassVar[int]
+    source_priority: str
+    cross_platform_rescue: bool
+    auto_archive_liked: bool
+    archive_library_id: str
+    def __init__(self, source_priority: _Optional[str] = ..., cross_platform_rescue: _Optional[bool] = ..., auto_archive_liked: _Optional[bool] = ..., archive_library_id: _Optional[str] = ...) -> None: ...
+
+class GetMusicPreferencesRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class GetMusicPreferencesResponse(_message.Message):
+    __slots__ = ("preferences",)
+    PREFERENCES_FIELD_NUMBER: _ClassVar[int]
+    preferences: MusicPreferences
+    def __init__(self, preferences: _Optional[_Union[MusicPreferences, _Mapping]] = ...) -> None: ...
+
+class UpdateMusicPreferencesRequest(_message.Message):
+    __slots__ = ("preferences",)
+    PREFERENCES_FIELD_NUMBER: _ClassVar[int]
+    preferences: MusicPreferences
+    def __init__(self, preferences: _Optional[_Union[MusicPreferences, _Mapping]] = ...) -> None: ...
+
+class UpdateMusicPreferencesResponse(_message.Message):
+    __slots__ = ("preferences",)
+    PREFERENCES_FIELD_NUMBER: _ClassVar[int]
+    preferences: MusicPreferences
+    def __init__(self, preferences: _Optional[_Union[MusicPreferences, _Mapping]] = ...) -> None: ...
+
+class MixedPlayQueue(_message.Message):
+    __slots__ = ("id", "device_id", "entries", "current_index", "position", "shuffle", "repeat_mode", "updated_at")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    DEVICE_ID_FIELD_NUMBER: _ClassVar[int]
+    ENTRIES_FIELD_NUMBER: _ClassVar[int]
+    CURRENT_INDEX_FIELD_NUMBER: _ClassVar[int]
+    POSITION_FIELD_NUMBER: _ClassVar[int]
+    SHUFFLE_FIELD_NUMBER: _ClassVar[int]
+    REPEAT_MODE_FIELD_NUMBER: _ClassVar[int]
+    UPDATED_AT_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    device_id: str
+    entries: _containers.RepeatedCompositeFieldContainer[MixedPlaylistEntry]
+    current_index: int
+    position: _duration_pb2.Duration
+    shuffle: bool
+    repeat_mode: str
+    updated_at: _timestamp_pb2.Timestamp
+    def __init__(self, id: _Optional[str] = ..., device_id: _Optional[str] = ..., entries: _Optional[_Iterable[_Union[MixedPlaylistEntry, _Mapping]]] = ..., current_index: _Optional[int] = ..., position: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., shuffle: _Optional[bool] = ..., repeat_mode: _Optional[str] = ..., updated_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class GetMixedPlayQueueRequest(_message.Message):
+    __slots__ = ("device_id",)
+    DEVICE_ID_FIELD_NUMBER: _ClassVar[int]
+    device_id: str
+    def __init__(self, device_id: _Optional[str] = ...) -> None: ...
+
+class GetMixedPlayQueueResponse(_message.Message):
+    __slots__ = ("queue",)
+    QUEUE_FIELD_NUMBER: _ClassVar[int]
+    queue: MixedPlayQueue
+    def __init__(self, queue: _Optional[_Union[MixedPlayQueue, _Mapping]] = ...) -> None: ...
+
+class SaveMixedPlayQueueRequest(_message.Message):
+    __slots__ = ("device_id", "entries", "current_index", "position", "shuffle", "repeat_mode")
+    DEVICE_ID_FIELD_NUMBER: _ClassVar[int]
+    ENTRIES_FIELD_NUMBER: _ClassVar[int]
+    CURRENT_INDEX_FIELD_NUMBER: _ClassVar[int]
+    POSITION_FIELD_NUMBER: _ClassVar[int]
+    SHUFFLE_FIELD_NUMBER: _ClassVar[int]
+    REPEAT_MODE_FIELD_NUMBER: _ClassVar[int]
+    device_id: str
+    entries: _containers.RepeatedCompositeFieldContainer[MixedPlaylistEntryInput]
+    current_index: int
+    position: _duration_pb2.Duration
+    shuffle: bool
+    repeat_mode: str
+    def __init__(self, device_id: _Optional[str] = ..., entries: _Optional[_Iterable[_Union[MixedPlaylistEntryInput, _Mapping]]] = ..., current_index: _Optional[int] = ..., position: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., shuffle: _Optional[bool] = ..., repeat_mode: _Optional[str] = ...) -> None: ...
+
+class SaveMixedPlayQueueResponse(_message.Message):
+    __slots__ = ("queue",)
+    QUEUE_FIELD_NUMBER: _ClassVar[int]
+    queue: MixedPlayQueue
+    def __init__(self, queue: _Optional[_Union[MixedPlayQueue, _Mapping]] = ...) -> None: ...
+
+class ArchiveJobStatus(_message.Message):
+    __slots__ = ("job_id", "item_id", "title", "artist", "album", "plugin_id", "state", "last_error", "attempts", "max_attempts", "created_at", "finished_at")
+    JOB_ID_FIELD_NUMBER: _ClassVar[int]
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    TITLE_FIELD_NUMBER: _ClassVar[int]
+    ARTIST_FIELD_NUMBER: _ClassVar[int]
+    ALBUM_FIELD_NUMBER: _ClassVar[int]
+    PLUGIN_ID_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    LAST_ERROR_FIELD_NUMBER: _ClassVar[int]
+    ATTEMPTS_FIELD_NUMBER: _ClassVar[int]
+    MAX_ATTEMPTS_FIELD_NUMBER: _ClassVar[int]
+    CREATED_AT_FIELD_NUMBER: _ClassVar[int]
+    FINISHED_AT_FIELD_NUMBER: _ClassVar[int]
+    job_id: str
+    item_id: str
+    title: str
+    artist: str
+    album: str
+    plugin_id: str
+    state: str
+    last_error: str
+    attempts: int
+    max_attempts: int
+    created_at: _timestamp_pb2.Timestamp
+    finished_at: _timestamp_pb2.Timestamp
+    def __init__(self, job_id: _Optional[str] = ..., item_id: _Optional[str] = ..., title: _Optional[str] = ..., artist: _Optional[str] = ..., album: _Optional[str] = ..., plugin_id: _Optional[str] = ..., state: _Optional[str] = ..., last_error: _Optional[str] = ..., attempts: _Optional[int] = ..., max_attempts: _Optional[int] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., finished_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class ListArchiveJobsRequest(_message.Message):
+    __slots__ = ("limit",)
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    limit: int
+    def __init__(self, limit: _Optional[int] = ...) -> None: ...
+
+class ListArchiveJobsResponse(_message.Message):
+    __slots__ = ("jobs",)
+    JOBS_FIELD_NUMBER: _ClassVar[int]
+    jobs: _containers.RepeatedCompositeFieldContainer[ArchiveJobStatus]
+    def __init__(self, jobs: _Optional[_Iterable[_Union[ArchiveJobStatus, _Mapping]]] = ...) -> None: ...
+
+class RetryArchiveJobRequest(_message.Message):
+    __slots__ = ("job_id",)
+    JOB_ID_FIELD_NUMBER: _ClassVar[int]
+    job_id: str
+    def __init__(self, job_id: _Optional[str] = ...) -> None: ...
+
+class RetryArchiveJobResponse(_message.Message):
+    __slots__ = ("job",)
+    JOB_FIELD_NUMBER: _ClassVar[int]
+    job: ArchiveJobStatus
+    def __init__(self, job: _Optional[_Union[ArchiveJobStatus, _Mapping]] = ...) -> None: ...

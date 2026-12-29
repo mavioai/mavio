@@ -51,6 +51,12 @@ func (_c *PlayQueueCreate) SetItemIds(v []core.ID) *PlayQueueCreate {
 	return _c
 }
 
+// SetEntries sets the "entries" field.
+func (_c *PlayQueueCreate) SetEntries(v []core.QueueEntry) *PlayQueueCreate {
+	_c.mutation.SetEntries(v)
+	return _c
+}
+
 // SetCurrentIndex sets the "current_index" field.
 func (_c *PlayQueueCreate) SetCurrentIndex(v int) *PlayQueueCreate {
 	_c.mutation.SetCurrentIndex(v)
@@ -275,6 +281,10 @@ func (_c *PlayQueueCreate) createSpec() (*PlayQueue, *sqlgraph.CreateSpec) {
 		_spec.SetField(playqueue.FieldItemIds, field.TypeJSON, value)
 		_node.ItemIds = value
 	}
+	if value, ok := _c.mutation.Entries(); ok {
+		_spec.SetField(playqueue.FieldEntries, field.TypeJSON, value)
+		_node.Entries = value
+	}
 	if value, ok := _c.mutation.CurrentIndex(); ok {
 		_spec.SetField(playqueue.FieldCurrentIndex, field.TypeInt, value)
 		_node.CurrentIndex = value
@@ -403,6 +413,24 @@ func (u *PlayQueueUpsert) UpdateItemIds() *PlayQueueUpsert {
 // ClearItemIds clears the value of the "item_ids" field.
 func (u *PlayQueueUpsert) ClearItemIds() *PlayQueueUpsert {
 	u.SetNull(playqueue.FieldItemIds)
+	return u
+}
+
+// SetEntries sets the "entries" field.
+func (u *PlayQueueUpsert) SetEntries(v []core.QueueEntry) *PlayQueueUpsert {
+	u.Set(playqueue.FieldEntries, v)
+	return u
+}
+
+// UpdateEntries sets the "entries" field to the value that was provided on create.
+func (u *PlayQueueUpsert) UpdateEntries() *PlayQueueUpsert {
+	u.SetExcluded(playqueue.FieldEntries)
+	return u
+}
+
+// ClearEntries clears the value of the "entries" field.
+func (u *PlayQueueUpsert) ClearEntries() *PlayQueueUpsert {
+	u.SetNull(playqueue.FieldEntries)
 	return u
 }
 
@@ -572,6 +600,27 @@ func (u *PlayQueueUpsertOne) UpdateItemIds() *PlayQueueUpsertOne {
 func (u *PlayQueueUpsertOne) ClearItemIds() *PlayQueueUpsertOne {
 	return u.Update(func(s *PlayQueueUpsert) {
 		s.ClearItemIds()
+	})
+}
+
+// SetEntries sets the "entries" field.
+func (u *PlayQueueUpsertOne) SetEntries(v []core.QueueEntry) *PlayQueueUpsertOne {
+	return u.Update(func(s *PlayQueueUpsert) {
+		s.SetEntries(v)
+	})
+}
+
+// UpdateEntries sets the "entries" field to the value that was provided on create.
+func (u *PlayQueueUpsertOne) UpdateEntries() *PlayQueueUpsertOne {
+	return u.Update(func(s *PlayQueueUpsert) {
+		s.UpdateEntries()
+	})
+}
+
+// ClearEntries clears the value of the "entries" field.
+func (u *PlayQueueUpsertOne) ClearEntries() *PlayQueueUpsertOne {
+	return u.Update(func(s *PlayQueueUpsert) {
+		s.ClearEntries()
 	})
 }
 
@@ -920,6 +969,27 @@ func (u *PlayQueueUpsertBulk) UpdateItemIds() *PlayQueueUpsertBulk {
 func (u *PlayQueueUpsertBulk) ClearItemIds() *PlayQueueUpsertBulk {
 	return u.Update(func(s *PlayQueueUpsert) {
 		s.ClearItemIds()
+	})
+}
+
+// SetEntries sets the "entries" field.
+func (u *PlayQueueUpsertBulk) SetEntries(v []core.QueueEntry) *PlayQueueUpsertBulk {
+	return u.Update(func(s *PlayQueueUpsert) {
+		s.SetEntries(v)
+	})
+}
+
+// UpdateEntries sets the "entries" field to the value that was provided on create.
+func (u *PlayQueueUpsertBulk) UpdateEntries() *PlayQueueUpsertBulk {
+	return u.Update(func(s *PlayQueueUpsert) {
+		s.UpdateEntries()
+	})
+}
+
+// ClearEntries clears the value of the "entries" field.
+func (u *PlayQueueUpsertBulk) ClearEntries() *PlayQueueUpsertBulk {
+	return u.Update(func(s *PlayQueueUpsert) {
+		s.ClearEntries()
 	})
 }
 

@@ -39,6 +39,7 @@ import { discoverLanguage, t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { useMusicPlayer } from "../music/music-context.tsx";
 import { Artwork, Button, Group, ItemCard, Loading, minutesText, Row, StatusView } from "../ui.tsx";
+import { ArchiveQueuePanel } from "./music/archive-queue.tsx";
 import { AlbumCard, LocalMusicTrackList, MusicTrackTable, PlaylistCard } from "./music-pages.tsx";
 
 type MusicTab = "songs" | "albums" | "artists" | "playlists" | "forYou" | "sonic";
@@ -175,6 +176,8 @@ export function MusicScreen() {
           ))}
         </div>
       )}
+
+      {tab === "songs" && <ArchiveQueuePanel server={server} compact />}
 
       {(tab === "songs" || tab === "albums" || tab === "artists") && (
         <UnifiedEntityLibraryTab
@@ -362,41 +365,47 @@ function ForYouTab({ server, hasLocalLibrary }: { server: ServerEntry; hasLocalL
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="flex flex-col gap-2">
           <h2 className="type-title3">{t("music.onRepeat")}</h2>
-          {(stats.data?.onRepeat.length ?? 0) === 0 ? (
-            <p className="type-callout text-text-secondary">{t("state.empty")}</p>
-          ) : (
-            <div className="rounded-xl bg-surface p-2">
-              {stats.data!.onRepeat.map((r, i) => {
-                const tr = r.item;
-                if (!tr) return null;
-                return (
-                  <button
-                    key={`${tr.id}-${i}`}
-                    type="button"
-                    onClick={() =>
-                      player.playTracks(
-                        server,
-                        stats.data!.onRepeat.map((x) => x.item).filter((x): x is Item => !!x),
-                        i,
-                      )
-                    }
-                    className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-fill"
-                  >
-                    <span className="w-5 text-right type-caption text-text-tertiary">{i + 1}</span>
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate type-callout font-medium">{tr.name}</div>
-                      <div className="truncate type-caption text-text-secondary">
-                        {(tr.artists.length ? tr.artists : tr.albumArtists).join(", ")}
+          {(() => {
+            const unifiedRep = (stats.data?.unifiedOnRepeat ?? []).filter((r) => !!r.item || !!r.onlineTrack);
+            if (unifiedRep.length === 0) {
+              return <p className="type-callout text-text-secondary">{t("state.empty")}</p>;
+            }
+            return (
+              <div className="rounded-xl bg-surface p-2">
+                {unifiedRep.map((r, i) => {
+                  const local = r.item;
+                  const online = r.onlineTrack;
+                  const title = local?.name || online?.title || "";
+                  const artist = local
+                    ? (local.artists.length ? local.artists : local.albumArtists).join(", ")
+                    : online?.artist || "";
+                  return (
+                    <button
+                      key={`${local?.id ?? online?.externalId ?? i}-${i}`}
+                      type="button"
+                      onClick={() =>
+                        player.playMixedTracks(
+                          server,
+                          unifiedRep.map((x) => ({ item: x.item, onlineTrack: x.onlineTrack })),
+                          i,
+                        )
+                      }
+                      className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-fill"
+                    >
+                      <span className="w-5 text-right type-caption text-text-tertiary">{i + 1}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate type-callout font-medium">{title}</div>
+                        <div className="truncate type-caption text-text-secondary">{artist}</div>
                       </div>
-                    </div>
-                    <span className="type-caption text-text-secondary tabular-nums">
-                      {t("music.playsCount", { count: r.playCount })}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+                      <span className="type-caption text-text-secondary tabular-nums">
+                        {t("music.playsCount", { count: r.playCount })}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </section>
 
         <section className="flex flex-col gap-2">
@@ -548,29 +557,6 @@ function UnifiedEntityLibraryTab({
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3">
-        {showLocal && hasLocalLibrary && (
-          <div className="flex rounded-[9px] bg-fill p-0.5">
-            <button
-              type="button"
-              onClick={() => libActions.setScope.mutate(MusicLibraryScope.SERVER)}
-              className={`rounded-[7px] px-3 py-1 type-footnote font-semibold ${
-                scope !== MusicLibraryScope.PERSONAL ? "bg-surface-overlay shadow-level1" : "text-text-secondary"
-              }`}
-            >
-              {t("music.scopeServer")}
-            </button>
-            <button
-              type="button"
-              onClick={() => libActions.setScope.mutate(MusicLibraryScope.PERSONAL)}
-              className={`rounded-[7px] px-3 py-1 type-footnote font-semibold ${
-                scope === MusicLibraryScope.PERSONAL ? "bg-surface-overlay shadow-level1" : "text-text-secondary"
-              }`}
-            >
-              {t("music.scopePersonal")}
-            </button>
-          </div>
-        )}
-
         <input
           type="search"
           value={filterText}
@@ -578,6 +564,25 @@ function UnifiedEntityLibraryTab({
           placeholder={t("nav.search")}
           className={`${input} max-w-xs`}
         />
+
+        {showLocal && hasLocalLibrary && (
+          <button
+            type="button"
+            onClick={() =>
+              libActions.setScope.mutate(
+                scope === MusicLibraryScope.PERSONAL ? MusicLibraryScope.SERVER : MusicLibraryScope.PERSONAL,
+              )
+            }
+            className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 type-footnote font-semibold transition-colors ${
+              scope === MusicLibraryScope.PERSONAL
+                ? "bg-fill-selected text-accent-text ring-1 ring-accent/35"
+                : "bg-fill text-text-secondary hover:text-on-background"
+            }`}
+          >
+            <Icon name="favorite" fill={scope === MusicLibraryScope.PERSONAL} size={13} />
+            <span>{t("music.onlyMyShelf")}</span>
+          </button>
+        )}
 
         {entity === "songs" && mixedSongs.length > 0 && (
           <div className="ms-auto flex gap-2">

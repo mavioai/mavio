@@ -3229,7 +3229,18 @@ export type MessageKey =
   | 'musicSettings.crossPlatformRescue'
   | 'musicSettings.crossPlatformRescueDetail'
   | 'musicSettings.autoArchiveLiked'
-  | 'musicSettings.autoArchiveLikedDetail';
+  | 'musicSettings.autoArchiveLikedDetail'
+  | 'musicSettings.archiveLibrary'
+  | 'musicSettings.archiveLibraryDetail'
+  | 'musicSettings.archiveLibraryAuto'
+  | 'music.archiveQueue'
+  | 'music.archiveStatePending'
+  | 'music.archiveStateRunning'
+  | 'music.archiveStateDone'
+  | 'music.archiveStateFailed'
+  | 'music.archiveRetry'
+  | 'music.sourcesBadge'
+  | 'music.onlyMyShelf';
 
 /** The ICU MessageFormat strings of each locale. */
 export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: string } } = {
@@ -6451,7 +6462,18 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "musicSettings.crossPlatformRescue": "Auto-Rescue Unavailable Tracks",
     "musicSettings.crossPlatformRescueDetail": "Automatically play a matching version from local storage or another enabled platform when a track is unavailable.",
     "musicSettings.autoArchiveLiked": "Auto-Archive Liked Songs",
-    "musicSettings.autoArchiveLikedDetail": "Automatically queue newly liked streaming songs for background archival into your local Music library."
+    "musicSettings.autoArchiveLikedDetail": "Automatically queue newly liked streaming songs for background archival into your local Music library.",
+    "musicSettings.archiveLibrary": "Default Archive Library",
+    "musicSettings.archiveLibraryDetail": "Target Music library for archived tracks (supports local folders and rclone remotes).",
+    "musicSettings.archiveLibraryAuto": "First Music library (auto)",
+    "music.archiveQueue": "Archive Queue",
+    "music.archiveStatePending": "Queued",
+    "music.archiveStateRunning": "Archiving",
+    "music.archiveStateDone": "Archived",
+    "music.archiveStateFailed": "Failed",
+    "music.archiveRetry": "Retry",
+    "music.sourcesBadge": "{count} sources",
+    "music.onlyMyShelf": "My shelf only"
   },
   "zh-Hans": {
     "nav.home": "首页",
@@ -9671,6 +9693,17 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "musicSettings.crossPlatformRescue": "灰歌自动跨平台换源",
     "musicSettings.crossPlatformRescueDetail": "原平台曲目置灰或无版权时，自动从本地曲库或其他已启用流媒体平台寻源接续播放。",
     "musicSettings.autoArchiveLiked": "红心歌曲自动无损归档",
-    "musicSettings.autoArchiveLikedDetail": "在流媒体平台点红心时，后台自动将歌曲加入本地音乐库归档队列。"
+    "musicSettings.autoArchiveLikedDetail": "在流媒体平台点红心时，后台自动将歌曲加入本地音乐库归档队列。",
+    "musicSettings.archiveLibrary": "默认归档音乐库",
+    "musicSettings.archiveLibraryDetail": "执行「归档到本地曲库」时写入的目标音乐库（支持本地目录或 rclone 网盘）。",
+    "musicSettings.archiveLibraryAuto": "自动选择首个音乐库",
+    "music.archiveQueue": "归档队列",
+    "music.archiveStatePending": "排队中",
+    "music.archiveStateRunning": "归档中",
+    "music.archiveStateDone": "已完成",
+    "music.archiveStateFailed": "失败",
+    "music.archiveRetry": "重试",
+    "music.sourcesBadge": "{count} 个音源",
+    "music.onlyMyShelf": "仅看个人书架"
   }
 };

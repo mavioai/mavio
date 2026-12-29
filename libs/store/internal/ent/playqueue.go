@@ -26,6 +26,8 @@ type PlayQueue struct {
 	DeviceID string `json:"device_id,omitempty"`
 	// ItemIds holds the value of the "item_ids" field.
 	ItemIds []core.ID `json:"item_ids,omitempty"`
+	// Entries holds the value of the "entries" field.
+	Entries []core.QueueEntry `json:"entries,omitempty"`
 	// CurrentIndex holds the value of the "current_index" field.
 	CurrentIndex int `json:"current_index,omitempty"`
 	// Position holds the value of the "position" field.
@@ -67,7 +69,7 @@ func (*PlayQueue) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case playqueue.FieldItemIds:
+		case playqueue.FieldItemIds, playqueue.FieldEntries:
 			values[i] = new([]byte)
 		case playqueue.FieldID, playqueue.FieldUserID:
 			values[i] = new(core.ID)
@@ -118,6 +120,14 @@ func (_m *PlayQueue) assignValues(columns []string, values []any) error {
 			} else if value != nil && len(*value) > 0 {
 				if err := json.Unmarshal(*value, &_m.ItemIds); err != nil {
 					return fmt.Errorf("unmarshal field item_ids: %w", err)
+				}
+			}
+		case playqueue.FieldEntries:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field entries", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Entries); err != nil {
+					return fmt.Errorf("unmarshal field entries: %w", err)
 				}
 			}
 		case playqueue.FieldCurrentIndex:
@@ -199,6 +209,9 @@ func (_m *PlayQueue) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("item_ids=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ItemIds))
+	builder.WriteString(", ")
+	builder.WriteString("entries=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Entries))
 	builder.WriteString(", ")
 	builder.WriteString("current_index=")
 	builder.WriteString(fmt.Sprintf("%v", _m.CurrentIndex))

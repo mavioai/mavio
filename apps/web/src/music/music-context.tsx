@@ -12,6 +12,7 @@ import {
   sizedMusicCover,
   useLinkedAccounts,
   useOnlineMusicHome,
+  useServers,
   useServersStore,
   useTrackAnalysis,
 } from "@mavio/client-ts";
@@ -231,6 +232,7 @@ export function useMusicBuffering(): boolean {
 
 export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const servers = useServersStore();
+  const connectedServers = useServers();
   const qc = useQueryClient();
   const { pathname } = useLocation();
   const musicPrefs = usePrefs().music;
@@ -451,23 +453,125 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     engine.setLoop(repeat === RepeatMode.ONE);
   }, [engine, repeat]);
 
-  // Persist play queue to server when queue/index/mode changes.
+  // Hydrate server-synced music routing preferences once a server is active.
+  const syncedPrefsServerRef = useRef<string>("");
+  useEffect(() => {
+    const activeSrv = server ?? connectedServers.find((s) => !!s.token);
+    if (!activeSrv?.token || syncedPrefsServerRef.current === activeSrv.id) return;
+    syncedPrefsServerRef.current = activeSrv.id;
+    void servers
+      .client(MusicLibraryService, activeSrv)
+      .getMusicPreferences({})
+      .then((res) => {
+        const sp = res.preferences;
+        if (!sp) return;
+        const nextPriority =
+          sp.sourcePriority === "quality_first" || sp.sourcePriority === "streaming_first" || sp.sourcePriority === "local_first"
+            ? (sp.sourcePriority as MusicSourcePriority)
+            : undefined;
+        setMusicPrefs({
+          ...(nextPriority ? { sourcePriority: nextPriority } : {}),
+          crossPlatformRescue: sp.crossPlatformRescue,
+          autoArchiveLiked: sp.autoArchiveLiked,
+        });
+      })
+      .catch(() => {});
+  }, [connectedServers, server, servers]);
+
+  // Restore last persisted mixed play queue (local + streaming) when booting
+  // with an empty queue so refreshing the browser never loses streaming queues.
+  const restoredQueueRef = useRef(false);
+  useEffect(() => {
+    if (restoredQueueRef.current || queue.length > 0) return;
+    const activeSrv = server ?? connectedServers.find((s) => !!s.token);
+    if (!activeSrv?.token) return;
+    restoredQueueRef.current = true;
+    void servers
+      .client(MusicLibraryService, activeSrv)
+      .getMixedPlayQueue({ deviceId: "web" })
+      .then((res) => {
+        const q = res.queue;
+        if (!q || q.entries.length === 0 || stateRef.current.queue.length > 0) return;
+        const items: Item[] = [];
+        const metaPatch: Record<string, OnlineTrackMeta> = {};
+        for (const e of q.entries) {
+          if (e.item) {
+            items.push(e.item);
+          } else if (e.onlineTrack) {
+            const it = onlineTrackToItem(e.onlineTrack);
+            items.push(it);
+            metaPatch[it.id] = {
+              track: e.onlineTrack,
+              liked: e.onlineTrack.liked,
+              localItemId: e.onlineTrack.localItemId || undefined,
+            };
+          }
+        }
+        if (items.length === 0) return;
+        if (Object.keys(metaPatch).length > 0) {
+          onlineMetaRef.current = { ...onlineMetaRef.current, ...metaPatch };
+          setOnlineMeta((prev) => ({ ...prev, ...metaPatch }));
+        }
+        const safeIdx = Math.max(0, Math.min(q.currentIndex, items.length - 1));
+        setServer(activeSrv);
+        setQueue(items);
+        setIndex(safeIdx);
+        setShuffle(q.shuffle);
+        if (q.repeatMode === "one") setRepeat(RepeatMode.ONE);
+        else if (q.repeatMode === "all") setRepeat(RepeatMode.ALL);
+        else if (q.repeatMode === "") setRepeat(RepeatMode.OFF);
+      })
+      .catch(() => {});
+  }, [connectedServers, queue.length, server, servers]);
+
+  // Persist mixed (local + streaming) play queue to server when queue/index/mode changes.
   const persistQueue = useCallback(
     (srv: ServerEntry | undefined, items: Item[], idx: number, shuf: boolean, rep: RepeatMode, posMs = 0) => {
       if (!srv?.token || items.length === 0) return;
-      const localIds = items.filter((t) => !isOnlineTrackId(t.id)).map((t) => t.id);
-      if (localIds.length === 0) return;
+      const entries = items
+        .slice(0, 200)
+        .map((it) => {
+          if (!isOnlineTrackId(it.id)) {
+            return { itemId: it.id };
+          }
+          const meta = onlineMetaRef.current[it.id];
+          if (!meta?.track) return null;
+          return {
+            itemId: "",
+            onlineTrack: {
+              ...meta.track,
+              localItemId: meta.localItemId || meta.track.localItemId || "",
+            },
+          };
+        })
+        .filter((x): x is NonNullable<typeof x> => x !== null);
+      if (entries.length === 0) return;
+      const repeatMode = rep === RepeatMode.ONE ? "one" : rep === RepeatMode.ALL ? "all" : "";
       void servers
-        .client(PlayQueueService, srv)
-        .savePlayQueue({
+        .client(MusicLibraryService, srv)
+        .saveMixedPlayQueue({
           deviceId: "web",
-          itemIds: localIds,
-          currentIndex: Math.max(0, Math.min(idx, localIds.length - 1)),
+          entries,
+          currentIndex: Math.max(0, Math.min(idx, entries.length - 1)),
           position: { seconds: BigInt(Math.floor(posMs / 1000)), nanos: 0 },
           shuffle: shuf,
-          repeatMode: rep,
+          repeatMode,
         })
         .catch(() => {});
+      const localIds = items.filter((t) => !isOnlineTrackId(t.id)).map((t) => t.id);
+      if (localIds.length > 0) {
+        void servers
+          .client(PlayQueueService, srv)
+          .savePlayQueue({
+            deviceId: "web",
+            itemIds: localIds,
+            currentIndex: Math.max(0, Math.min(idx, localIds.length - 1)),
+            position: { seconds: BigInt(Math.floor(posMs / 1000)), nanos: 0 },
+            shuffle: shuf,
+            repeatMode: rep,
+          })
+          .catch(() => {});
+      }
     },
     [servers],
   );

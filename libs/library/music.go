@@ -30,7 +30,9 @@ func (r *Resolver) resolveMusic(scope Scope, dir string, entries []Entry, l List
 			res.Subfolders = append(res.Subfolders, Subfolder{d.Path, Scope{Kind: scope.Kind, Root: scope.Root, Parent: c, ParentPath: dir}})
 		}
 	}
-	if top {
+	// Library root and dedicated "_Singles" folders hold standalone tracks
+	// without synthesizing a single-track album container.
+	if top || strings.EqualFold(path.Base(dir), "_Singles") {
 		res.Items = tracks
 		descend(InFolder)
 		return res, nil

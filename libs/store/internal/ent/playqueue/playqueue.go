@@ -21,6 +21,8 @@ const (
 	FieldDeviceID = "device_id"
 	// FieldItemIds holds the string denoting the item_ids field in the database.
 	FieldItemIds = "item_ids"
+	// FieldEntries holds the string denoting the entries field in the database.
+	FieldEntries = "entries"
 	// FieldCurrentIndex holds the string denoting the current_index field in the database.
 	FieldCurrentIndex = "current_index"
 	// FieldPosition holds the string denoting the position field in the database.
@@ -50,6 +52,7 @@ var Columns = []string{
 	FieldUserID,
 	FieldDeviceID,
 	FieldItemIds,
+	FieldEntries,
 	FieldCurrentIndex,
 	FieldPosition,
 	FieldShuffle,

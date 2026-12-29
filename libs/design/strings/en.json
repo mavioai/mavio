@@ -3670,5 +3670,16 @@
   "musicSettings.crossPlatformRescue": { "message": "Auto-Rescue Unavailable Tracks", "description": "Toggle for cross-platform fallback when a track is unavailable." },
   "musicSettings.crossPlatformRescueDetail": { "message": "Automatically play a matching version from local storage or another enabled platform when a track is unavailable.", "description": "Helper description for auto-rescue." },
   "musicSettings.autoArchiveLiked": { "message": "Auto-Archive Liked Songs", "description": "Toggle for automatically queueing liked streaming tracks for local archival." },
-  "musicSettings.autoArchiveLikedDetail": { "message": "Automatically queue newly liked streaming songs for background archival into your local Music library.", "description": "Helper description for auto-archive liked songs." }
+  "musicSettings.autoArchiveLikedDetail": { "message": "Automatically queue newly liked streaming songs for background archival into your local Music library.", "description": "Helper description for auto-archive liked songs." },
+  "musicSettings.archiveLibrary": { "message": "Default Archive Library", "description": "Setting to select which Music library receives archived tracks." },
+  "musicSettings.archiveLibraryDetail": { "message": "Target Music library for archived tracks (supports local folders and rclone remotes).", "description": "Helper description for default archive library." },
+  "musicSettings.archiveLibraryAuto": { "message": "First Music library (auto)", "description": "Option that automatically selects the first available Music library." },
+  "music.archiveQueue": { "message": "Archive Queue", "description": "Heading for the background music archival jobs list." },
+  "music.archiveStatePending": { "message": "Queued", "description": "Archive job state badge: waiting to run." },
+  "music.archiveStateRunning": { "message": "Archiving", "description": "Archive job state badge: currently downloading and tagging." },
+  "music.archiveStateDone": { "message": "Archived", "description": "Archive job state badge: finished successfully." },
+  "music.archiveStateFailed": { "message": "Failed", "description": "Archive job state badge: failed with error." },
+  "music.archiveRetry": { "message": "Retry", "description": "Action button to retry a failed archive job." },
+  "music.sourcesBadge": { "message": "{count} sources", "description": "Badge showing how many playable sources were merged into a single search result row." },
+  "music.onlyMyShelf": { "message": "My shelf only", "description": "Compact filter toggle showing only tracks pinned to the user's personal music shelf." }
 }

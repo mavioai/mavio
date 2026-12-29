@@ -618,7 +618,9 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 		return out
 	}
 	musicDiscover := rpc.NewMusicDiscoverService(musicPlugins, db)
+	musicDiscover.SetStorages(storages)
 	musicDiscover.SetJobNotifier(func() { jobNotifier.Wake(rpc.JobMusicArchive) })
+	musicDiscover.SetProbeNotifier(func() { jobNotifier.Wake(library.JobProbe) })
 	musicDiscover.SetProxyTransport(
 		func(ctx context.Context, pluginID string) bool {
 			return !proxyService.Direct(ctx, rpc.PluginProxy(set.Get(), pluginID))

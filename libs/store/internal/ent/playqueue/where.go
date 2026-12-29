@@ -187,6 +187,16 @@ func ItemIdsNotNil() predicate.PlayQueue {
 	return predicate.PlayQueue(sql.FieldNotNull(FieldItemIds))
 }
 
+// EntriesIsNil applies the IsNil predicate on the "entries" field.
+func EntriesIsNil() predicate.PlayQueue {
+	return predicate.PlayQueue(sql.FieldIsNull(FieldEntries))
+}
+
+// EntriesNotNil applies the NotNil predicate on the "entries" field.
+func EntriesNotNil() predicate.PlayQueue {
+	return predicate.PlayQueue(sql.FieldNotNull(FieldEntries))
+}
+
 // CurrentIndexEQ applies the EQ predicate on the "current_index" field.
 func CurrentIndexEQ(v int) predicate.PlayQueue {
 	return predicate.PlayQueue(sql.FieldEQ(FieldCurrentIndex, v))

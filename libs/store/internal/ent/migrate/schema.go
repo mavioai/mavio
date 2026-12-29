@@ -1626,6 +1626,7 @@ var (
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "device_id", Type: field.TypeString, Default: ""},
 		{Name: "item_ids", Type: field.TypeJSON, Nullable: true},
+		{Name: "entries", Type: field.TypeJSON, Nullable: true},
 		{Name: "current_index", Type: field.TypeInt, Default: 0},
 		{Name: "position", Type: field.TypeInt64, Default: 0},
 		{Name: "shuffle", Type: field.TypeBool, Default: false},
@@ -1641,7 +1642,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "play_queues_users_play_queues",
-				Columns:    []*schema.Column{PlayQueuesColumns[8]},
+				Columns:    []*schema.Column{PlayQueuesColumns[9]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -1650,12 +1651,12 @@ var (
 			{
 				Name:    "playqueue_user_id_device_id",
 				Unique:  true,
-				Columns: []*schema.Column{PlayQueuesColumns[8], PlayQueuesColumns[1]},
+				Columns: []*schema.Column{PlayQueuesColumns[9], PlayQueuesColumns[1]},
 			},
 			{
 				Name:    "playqueue_user_id_updated_at",
 				Unique:  false,
-				Columns: []*schema.Column{PlayQueuesColumns[8], PlayQueuesColumns[7]},
+				Columns: []*schema.Column{PlayQueuesColumns[9], PlayQueuesColumns[8]},
 			},
 		},
 	}

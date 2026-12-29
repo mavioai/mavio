@@ -6162,4 +6162,26 @@
     <string name="music_settings_auto_archive_liked">Auto-Archive Liked Songs</string>
     <!-- Helper description for auto-archive liked songs. -->
     <string name="music_settings_auto_archive_liked_detail">Automatically queue newly liked streaming songs for background archival into your local Music library.</string>
+    <!-- Setting to select which Music library receives archived tracks. -->
+    <string name="music_settings_archive_library">Default Archive Library</string>
+    <!-- Helper description for default archive library. -->
+    <string name="music_settings_archive_library_detail">Target Music library for archived tracks (supports local folders and rclone remotes).</string>
+    <!-- Option that automatically selects the first available Music library. -->
+    <string name="music_settings_archive_library_auto">First Music library (auto)</string>
+    <!-- Heading for the background music archival jobs list. -->
+    <string name="music_archive_queue">Archive Queue</string>
+    <!-- Archive job state badge: waiting to run. -->
+    <string name="music_archive_state_pending">Queued</string>
+    <!-- Archive job state badge: currently downloading and tagging. -->
+    <string name="music_archive_state_running">Archiving</string>
+    <!-- Archive job state badge: finished successfully. -->
+    <string name="music_archive_state_done">Archived</string>
+    <!-- Archive job state badge: failed with error. -->
+    <string name="music_archive_state_failed">Failed</string>
+    <!-- Action button to retry a failed archive job. -->
+    <string name="music_archive_retry">Retry</string>
+    <!-- Badge showing how many playable sources were merged into a single search result row. -->
+    <string name="music_sources_badge">%s sources</string>
+    <!-- Compact filter toggle showing only tracks pinned to the user's personal music shelf. -->
+    <string name="music_only_my_shelf">My shelf only</string>
 </resources>

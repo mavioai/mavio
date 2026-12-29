@@ -154,6 +154,7 @@ func (PlayQueue) Fields() []ent.Field {
 		field.UUID("user_id", core.ID{}),
 		field.String("device_id").Default(""),
 		field.JSON("item_ids", []core.ID{}).Optional(),
+		field.JSON("entries", []core.QueueEntry{}).Optional(),
 		field.Int("current_index").Default(0),
 		field.Int64("position").GoType(time.Duration(0)).Default(0),
 		field.Bool("shuffle").Default(false),

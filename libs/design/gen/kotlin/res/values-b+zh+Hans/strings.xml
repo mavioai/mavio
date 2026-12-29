@@ -3096,4 +3096,15 @@
     <string name="music_settings_cross_platform_rescue_detail">原平台曲目置灰或无版权时，自动从本地曲库或其他已启用流媒体平台寻源接续播放。</string>
     <string name="music_settings_auto_archive_liked">红心歌曲自动无损归档</string>
     <string name="music_settings_auto_archive_liked_detail">在流媒体平台点红心时，后台自动将歌曲加入本地音乐库归档队列。</string>
+    <string name="music_settings_archive_library">默认归档音乐库</string>
+    <string name="music_settings_archive_library_detail">执行「归档到本地曲库」时写入的目标音乐库（支持本地目录或 rclone 网盘）。</string>
+    <string name="music_settings_archive_library_auto">自动选择首个音乐库</string>
+    <string name="music_archive_queue">归档队列</string>
+    <string name="music_archive_state_pending">排队中</string>
+    <string name="music_archive_state_running">归档中</string>
+    <string name="music_archive_state_done">已完成</string>
+    <string name="music_archive_state_failed">失败</string>
+    <string name="music_archive_retry">重试</string>
+    <string name="music_sources_badge">%s 个音源</string>
+    <string name="music_only_my_shelf">仅看个人书架</string>
 </resources>

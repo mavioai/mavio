@@ -12,11 +12,13 @@ import {
   useLibraries,
   useLinkedAccounts,
   useMusicLibraryActions,
+  useMusicPreferences,
   useMusicStatsActions,
   useMyMusicLibrary,
   usePlugins,
   useServersStore,
   useTasteProfile,
+  useUpdateMusicPreferences,
 } from "@mavio/client-ts";
 import { ItemKind, ItemService, SortField } from "@mavio/proto/mavio/library/v1/item_pb";
 import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
@@ -39,6 +41,7 @@ import { type AudioQuality, type LyricsSize, type MusicSourcePriority, setMusicP
 import type { SettingsSearch } from "../search-params.ts";
 import { Button, Group, Row } from "../ui.tsx";
 import { BackLink, Page, PageLink } from "./admin/common.tsx";
+import { ArchiveQueuePanel } from "./music/archive-queue.tsx";
 import { MusicAccountsSection } from "./music-accounts.tsx";
 
 /** Music settings section (/settings/music) with layered sub-pages (?music=...). */
@@ -106,6 +109,34 @@ function MusicOverview({ server, admin }: { server: ServerEntry; admin: boolean 
   const libActions = useMusicLibraryActions(server);
   const accounts = useLinkedAccounts(server, "music");
   const taste = useTasteProfile(server);
+  const serverPrefs = useMusicPreferences(server);
+  const updateServerPrefs = useUpdateMusicPreferences(server);
+  const allLibs = useLibraries();
+  const musicLibs = useMemo(
+    () => (allLibs.find((s) => s.server.id === server.id)?.libraries ?? []).filter((l) => l.kind === LibraryKind.MUSIC),
+    [allLibs, server.id],
+  );
+  const archiveLibId = serverPrefs.data?.archiveLibraryId ?? "";
+  const syncMusicPrefs = (patch: {
+    sourcePriority?: MusicSourcePriority;
+    crossPlatformRescue?: boolean;
+    autoArchiveLiked?: boolean;
+    archiveLibraryId?: string;
+  }) => {
+    if (patch.sourcePriority !== undefined || patch.crossPlatformRescue !== undefined || patch.autoArchiveLiked !== undefined) {
+      setMusicPrefs({
+        ...(patch.sourcePriority !== undefined ? { sourcePriority: patch.sourcePriority } : {}),
+        ...(patch.crossPlatformRescue !== undefined ? { crossPlatformRescue: patch.crossPlatformRescue } : {}),
+        ...(patch.autoArchiveLiked !== undefined ? { autoArchiveLiked: patch.autoArchiveLiked } : {}),
+      });
+    }
+    updateServerPrefs.mutate({
+      sourcePriority: patch.sourcePriority ?? mp.sourcePriority,
+      crossPlatformRescue: patch.crossPlatformRescue ?? mp.crossPlatformRescue,
+      autoArchiveLiked: patch.autoArchiveLiked ?? mp.autoArchiveLiked,
+      archiveLibraryId: patch.archiveLibraryId ?? archiveLibId,
+    });
+  };
   const plugins = usePlugins(admin ? server : undefined);
 
   const scope = myLib.data?.scope ?? MusicLibraryScope.SERVER;
@@ -212,24 +243,39 @@ function MusicOverview({ server, admin }: { server: ServerEntry; admin: boolean 
               { value: "quality_first", label: t("musicSettings.priorityQualityFirst") },
               { value: "streaming_first", label: t("musicSettings.priorityStreamingFirst") },
             ]}
-            onChange={(v) => setMusicPrefs({ sourcePriority: v as MusicSourcePriority })}
+            onChange={(v) => syncMusicPrefs({ sourcePriority: v as MusicSourcePriority })}
           />
         </Row>
         <Row label={t("musicSettings.crossPlatformRescue")} detail={t("musicSettings.crossPlatformRescueDetail")}>
           <Switch
             on={mp.crossPlatformRescue}
             label={t("musicSettings.crossPlatformRescue")}
-            onChange={(crossPlatformRescue) => setMusicPrefs({ crossPlatformRescue })}
+            onChange={(crossPlatformRescue) => syncMusicPrefs({ crossPlatformRescue })}
           />
         </Row>
         <Row label={t("musicSettings.autoArchiveLiked")} detail={t("musicSettings.autoArchiveLikedDetail")}>
           <Switch
             on={mp.autoArchiveLiked}
             label={t("musicSettings.autoArchiveLiked")}
-            onChange={(autoArchiveLiked) => setMusicPrefs({ autoArchiveLiked })}
+            onChange={(autoArchiveLiked) => syncMusicPrefs({ autoArchiveLiked })}
           />
         </Row>
+        {musicLibs.length > 0 && (
+          <Row label={t("musicSettings.archiveLibrary")} detail={t("musicSettings.archiveLibraryDetail")}>
+            <Select
+              label={t("musicSettings.archiveLibrary")}
+              value={archiveLibId}
+              options={[
+                { value: "", label: t("musicSettings.archiveLibraryAuto") },
+                ...musicLibs.map((l) => ({ value: l.id, label: l.name })),
+              ]}
+              onChange={(archiveLibraryId) => syncMusicPrefs({ archiveLibraryId })}
+            />
+          </Row>
+        )}
       </Group>
+
+      <ArchiveQueuePanel server={server} />
 
       <Group title={t("musicSettings.personalGroup")}>
         <PageLink

@@ -493,3 +493,63 @@ pub use self::__buffa::view::PrefetchLocalTrackRequestOwnedView;
 pub use self::__buffa::view::PrefetchLocalTrackResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::PrefetchLocalTrackResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicPreferencesView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicPreferencesOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicPreferencesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicPreferencesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicPreferencesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicPreferencesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateMusicPreferencesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateMusicPreferencesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateMusicPreferencesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdateMusicPreferencesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MixedPlayQueueView;
+#[doc(inline)]
+pub use self::__buffa::view::MixedPlayQueueOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMixedPlayQueueRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMixedPlayQueueRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMixedPlayQueueResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMixedPlayQueueResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SaveMixedPlayQueueRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::SaveMixedPlayQueueRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SaveMixedPlayQueueResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::SaveMixedPlayQueueResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ArchiveJobStatusView;
+#[doc(inline)]
+pub use self::__buffa::view::ArchiveJobStatusOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListArchiveJobsRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListArchiveJobsRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListArchiveJobsResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListArchiveJobsResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::RetryArchiveJobRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::RetryArchiveJobRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::RetryArchiveJobResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::RetryArchiveJobResponseOwnedView;

@@ -1179,23 +1179,23 @@ func init() {
 	// playqueue.DefaultDeviceID holds the default value on creation for the device_id field.
 	playqueue.DefaultDeviceID = playqueueDescDeviceID.Default.(string)
 	// playqueueDescCurrentIndex is the schema descriptor for current_index field.
-	playqueueDescCurrentIndex := playqueueFields[4].Descriptor()
+	playqueueDescCurrentIndex := playqueueFields[5].Descriptor()
 	// playqueue.DefaultCurrentIndex holds the default value on creation for the current_index field.
 	playqueue.DefaultCurrentIndex = playqueueDescCurrentIndex.Default.(int)
 	// playqueueDescPosition is the schema descriptor for position field.
-	playqueueDescPosition := playqueueFields[5].Descriptor()
+	playqueueDescPosition := playqueueFields[6].Descriptor()
 	// playqueue.DefaultPosition holds the default value on creation for the position field.
 	playqueue.DefaultPosition = time.Duration(playqueueDescPosition.Default.(int64))
 	// playqueueDescShuffle is the schema descriptor for shuffle field.
-	playqueueDescShuffle := playqueueFields[6].Descriptor()
+	playqueueDescShuffle := playqueueFields[7].Descriptor()
 	// playqueue.DefaultShuffle holds the default value on creation for the shuffle field.
 	playqueue.DefaultShuffle = playqueueDescShuffle.Default.(bool)
 	// playqueueDescRepeatMode is the schema descriptor for repeat_mode field.
-	playqueueDescRepeatMode := playqueueFields[7].Descriptor()
+	playqueueDescRepeatMode := playqueueFields[8].Descriptor()
 	// playqueue.DefaultRepeatMode holds the default value on creation for the repeat_mode field.
 	playqueue.DefaultRepeatMode = playqueueDescRepeatMode.Default.(string)
 	// playqueueDescUpdatedAt is the schema descriptor for updated_at field.
-	playqueueDescUpdatedAt := playqueueFields[8].Descriptor()
+	playqueueDescUpdatedAt := playqueueFields[9].Descriptor()
 	// playqueue.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	playqueue.DefaultUpdatedAt = playqueueDescUpdatedAt.Default.(func() time.Time)
 	// playqueue.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

@@ -380,6 +380,7 @@ func (r playQueuesRepo) Put(ctx context.Context, q *core.PlayQueue) error {
 		SetUserID(q.UserID).
 		SetDeviceID(q.DeviceID).
 		SetItemIds(slices.Clone(q.ItemIDs)).
+		SetEntries(slices.Clone(q.Entries)).
 		SetCurrentIndex(q.CurrentIndex).
 		SetPosition(q.Position).
 		SetShuffle(q.Shuffle).
@@ -388,6 +389,7 @@ func (r playQueuesRepo) Put(ctx context.Context, q *core.PlayQueue) error {
 		OnConflict(sql.ConflictColumns(playqueue.FieldUserID, playqueue.FieldDeviceID)).
 		Update(func(u *ent.PlayQueueUpsert) {
 			u.UpdateItemIds()
+			u.UpdateEntries()
 			u.UpdateCurrentIndex()
 			u.UpdatePosition()
 			u.UpdateShuffle()
@@ -418,6 +420,7 @@ func toPlayQueue(e *ent.PlayQueue) core.PlayQueue {
 		UserID:       e.UserID,
 		DeviceID:     e.DeviceID,
 		ItemIDs:      slices.Clone(e.ItemIds),
+		Entries:      slices.Clone(e.Entries),
 		CurrentIndex: e.CurrentIndex,
 		Position:     e.Position,
 		Shuffle:      e.Shuffle,

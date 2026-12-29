@@ -110,6 +110,16 @@ service MusicDiscoverService {
       body: "*"
     };
   }
+  rpc ListArchiveJobs(ListArchiveJobsRequest) returns (ListArchiveJobsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/discover/archive/jobs"};
+  }
+  rpc RetryArchiveJob(RetryArchiveJobRequest) returns (RetryArchiveJobResponse) {
+    option (google.api.http) = {
+      post: "/v1/music/discover/archive/jobs/{job_id}:retry"
+      body: "*"
+    };
+  }
 }
 
 // MusicLibraryService provides music-specific library features: per-user
@@ -186,6 +196,28 @@ service MusicLibraryService {
   rpc PrefetchLocalTrack(PrefetchLocalTrackRequest) returns (PrefetchLocalTrackResponse) {
     option (google.api.http) = {
       post: "/v1/music/tracks/{item_id}:prefetch"
+      body: "*"
+    };
+  }
+  rpc GetMusicPreferences(GetMusicPreferencesRequest) returns (GetMusicPreferencesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/preferences"};
+  }
+  rpc UpdateMusicPreferences(UpdateMusicPreferencesRequest) returns (UpdateMusicPreferencesResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/music/preferences"
+      body: "*"
+    };
+  }
+  rpc GetMixedPlayQueue(GetMixedPlayQueueRequest) returns (GetMixedPlayQueueResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/music/play-queue"};
+  }
+  rpc SaveMixedPlayQueue(SaveMixedPlayQueueRequest) returns (SaveMixedPlayQueueResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (google.api.http) = {
+      put: "/v1/music/play-queue"
       body: "*"
     };
   }
@@ -627,6 +659,7 @@ message GetMusicStatsResponse {
   repeated RankedArtistPlay top_artists = 5;
   repeated RankedPlayItem recent_plays = 6;
   repeated UnifiedPlayRecord recent_unified_plays = 7;
+  repeated UnifiedPlayRecord unified_on_repeat = 8;
 }
 
 message TasteGroup {
@@ -1189,4 +1222,98 @@ message PrefetchLocalTrackRequest {
 
 message PrefetchLocalTrackResponse {
   bool warmed = 1;
+}
+
+message MusicPreferences {
+  // "local_first", "quality_first", or "streaming_first".
+  string source_priority = 1;
+  bool cross_platform_rescue = 2;
+  bool auto_archive_liked = 3;
+  // Optional target local/cloud Music library ID for archival.
+  string archive_library_id = 4;
+}
+
+message GetMusicPreferencesRequest {}
+
+message GetMusicPreferencesResponse {
+  MusicPreferences preferences = 1;
+}
+
+message UpdateMusicPreferencesRequest {
+  MusicPreferences preferences = 1 [(buf.validate.field).required = true];
+}
+
+message UpdateMusicPreferencesResponse {
+  MusicPreferences preferences = 1;
+}
+
+message MixedPlayQueue {
+  string id = 1;
+  string device_id = 2;
+  repeated MixedPlaylistEntry entries = 3;
+  int32 current_index = 4;
+  google.protobuf.Duration position = 5;
+  bool shuffle = 6;
+  // "", "all", or "one".
+  string repeat_mode = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+message GetMixedPlayQueueRequest {
+  string device_id = 1;
+}
+
+message GetMixedPlayQueueResponse {
+  MixedPlayQueue queue = 1;
+}
+
+message SaveMixedPlayQueueRequest {
+  string device_id = 1;
+  repeated MixedPlaylistEntryInput entries = 2;
+  int32 current_index = 3 [(buf.validate.field).int32.gte = 0];
+  google.protobuf.Duration position = 4 [(buf.validate.field).duration.gte = {}];
+  bool shuffle = 5;
+  string repeat_mode = 6;
+}
+
+message SaveMixedPlayQueueResponse {
+  MixedPlayQueue queue = 1;
+}
+
+message ArchiveJobStatus {
+  string job_id = 1;
+  string item_id = 2;
+  string title = 3;
+  string artist = 4;
+  string album = 5;
+  string plugin_id = 6;
+  // "pending", "running", "done", or "failed".
+  string state = 7;
+  string last_error = 8;
+  int32 attempts = 9;
+  int32 max_attempts = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp finished_at = 12;
+}
+
+message ListArchiveJobsRequest {
+  int32 limit = 1 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+}
+
+message ListArchiveJobsResponse {
+  repeated ArchiveJobStatus jobs = 1;
+}
+
+message RetryArchiveJobRequest {
+  string job_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message RetryArchiveJobResponse {
+  ArchiveJobStatus job = 1;
 }

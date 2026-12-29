@@ -1484,6 +1484,8 @@ func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetM
 	repeatAgg := map[core.ID]*agg{}
 	artistAgg := map[string]*agg{}
 	unifiedCount := map[string]int{}
+	unifiedRepeatCount := map[string]int{}
+	unifiedRepeatSample := map[string]core.PlayEvent{}
 	var totalDur time.Duration
 	repeatCutoff := time.Now().UTC().Add(-14 * 24 * time.Hour)
 	var recentIDs []core.ID
@@ -1522,6 +1524,12 @@ func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetM
 		}
 		if uKey != "" {
 			unifiedCount[uKey]++
+			if ev.PlayedAt.After(repeatCutoff) {
+				unifiedRepeatCount[uKey]++
+				if _, exists := unifiedRepeatSample[uKey]; !exists {
+					unifiedRepeatSample[uKey] = ev
+				}
+			}
 			if !seenUnified[uKey] && len(recentUnifiedEvs) < limit {
 				seenUnified[uKey] = true
 				recentUnifiedEvs = append(recentUnifiedEvs, ev)
@@ -1580,40 +1588,65 @@ func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetM
 		return out
 	}
 
-	recentUnified := make([]*musicv1.UnifiedPlayRecord, 0, len(recentUnifiedEvs))
-	for _, ev := range recentUnifiedEvs {
+	buildUnifiedRecord := func(ev core.PlayEvent, count int) *musicv1.UnifiedPlayRecord {
 		if !ev.ItemID.IsZero() {
 			if pi := pbByID[ev.ItemID.String()]; pi != nil {
-				recentUnified = append(recentUnified, musicv1.UnifiedPlayRecord_builder{
+				return musicv1.UnifiedPlayRecord_builder{
 					IsLocal:   proto.Bool(true),
 					Item:      pi,
 					PlayedAt:  timestamppb.New(ev.PlayedAt),
-					PlayCount: proto.Int32(int32(unifiedCount["item:"+ev.ItemID.String()])),
-				}.Build())
-				continue
+					PlayCount: proto.Int32(int32(count)),
+				}.Build()
 			}
 		}
-		if ev.Title != "" {
-			ot := musicv1.OnlineMusicTrack_builder{
-				PluginId:      proto.String(ev.PluginID),
-				PluginName:    proto.String(ev.PluginName),
-				ExternalIdKey: proto.String(ev.ExternalIDKey),
-				ExternalId:    proto.String(ev.ExternalID),
-				Title:         proto.String(ev.Title),
-				Artist:        proto.String(ev.ArtistName),
-				ArtistId:      proto.String(ev.ArtistID),
-				Album:         proto.String(ev.AlbumName),
-				AlbumId:       proto.String(ev.AlbumExtID),
-				CoverUrl:      proto.String(ev.CoverURL),
-				DurationMs:    proto.Int64(ev.TrackDuration.Milliseconds()),
-				Kind:          proto.String("track"),
-			}.Build()
-			recentUnified = append(recentUnified, musicv1.UnifiedPlayRecord_builder{
-				IsLocal:     proto.Bool(false),
-				OnlineTrack: ot,
-				PlayedAt:    timestamppb.New(ev.PlayedAt),
-				PlayCount:   proto.Int32(int32(unifiedCount[ev.ExternalKey])),
-			}.Build())
+		if ev.Title == "" {
+			return nil
+		}
+		ot := musicv1.OnlineMusicTrack_builder{
+			PluginId:      proto.String(ev.PluginID),
+			PluginName:    proto.String(ev.PluginName),
+			ExternalIdKey: proto.String(ev.ExternalIDKey),
+			ExternalId:    proto.String(ev.ExternalID),
+			Title:         proto.String(ev.Title),
+			Artist:        proto.String(ev.ArtistName),
+			ArtistId:      proto.String(ev.ArtistID),
+			Album:         proto.String(ev.AlbumName),
+			AlbumId:       proto.String(ev.AlbumExtID),
+			CoverUrl:      proto.String(ev.CoverURL),
+			DurationMs:    proto.Int64(ev.TrackDuration.Milliseconds()),
+			Kind:          proto.String("track"),
+		}.Build()
+		return musicv1.UnifiedPlayRecord_builder{
+			IsLocal:     proto.Bool(false),
+			OnlineTrack: ot,
+			PlayedAt:    timestamppb.New(ev.PlayedAt),
+			PlayCount:   proto.Int32(int32(count)),
+		}.Build()
+	}
+
+	recentUnified := make([]*musicv1.UnifiedPlayRecord, 0, len(recentUnifiedEvs))
+	for _, ev := range recentUnifiedEvs {
+		uKey := ev.ExternalKey
+		if !ev.ItemID.IsZero() {
+			uKey = "item:" + ev.ItemID.String()
+		}
+		if rec := buildUnifiedRecord(ev, unifiedCount[uKey]); rec != nil {
+			recentUnified = append(recentUnified, rec)
+		}
+	}
+
+	repeatKeys := make([]string, 0, len(unifiedRepeatCount))
+	for k := range unifiedRepeatCount {
+		repeatKeys = append(repeatKeys, k)
+	}
+	slices.SortFunc(repeatKeys, func(a, b string) int { return unifiedRepeatCount[b] - unifiedRepeatCount[a] })
+	if len(repeatKeys) > limit {
+		repeatKeys = repeatKeys[:limit]
+	}
+	unifiedOnRepeat := make([]*musicv1.UnifiedPlayRecord, 0, len(repeatKeys))
+	for _, k := range repeatKeys {
+		if rec := buildUnifiedRecord(unifiedRepeatSample[k], unifiedRepeatCount[k]); rec != nil {
+			unifiedOnRepeat = append(unifiedOnRepeat, rec)
 		}
 	}
 
@@ -1643,6 +1676,7 @@ func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetM
 		TopArtists:         topArtists,
 		RecentPlays:        buildRanked(recentIDs, trackAgg),
 		RecentUnifiedPlays: recentUnified,
+		UnifiedOnRepeat:    unifiedOnRepeat,
 	}.Build(), nil
 }
 

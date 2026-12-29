@@ -221,12 +221,31 @@ func (r RepeatMode) Valid() bool {
 	return r == RepeatOff || r == RepeatAll || r == RepeatOne
 }
 
+// QueueEntry represents a single item inside a persistent cross-device PlayQueue,
+// supporting both local/cloud library items and online streaming tracks.
+type QueueEntry struct {
+	ItemID        ID     `json:"item_id,omitempty"`
+	PluginID      string `json:"plugin_id,omitempty"`
+	PluginName    string `json:"plugin_name,omitempty"`
+	ExternalIDKey string `json:"external_id_key,omitempty"`
+	ExternalID    string `json:"external_id,omitempty"`
+	Title         string `json:"title,omitempty"`
+	Artist        string `json:"artist,omitempty"`
+	ArtistID      string `json:"artist_id,omitempty"`
+	Album         string `json:"album,omitempty"`
+	AlbumID       string `json:"album_id,omitempty"`
+	CoverURL      string `json:"cover_url,omitempty"`
+	DurationMs    int64  `json:"duration_ms,omitempty"`
+	LocalItemID   string `json:"local_item_id,omitempty"`
+}
+
 // PlayQueue is a user's persistent cross-device playback queue.
 type PlayQueue struct {
 	ID           ID
 	UserID       ID
 	DeviceID     string
 	ItemIDs      []ID
+	Entries      []QueueEntry
 	CurrentIndex int
 	Position     time.Duration
 	Shuffle      bool

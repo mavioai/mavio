@@ -78,6 +78,24 @@ func (_u *PlayQueueUpdate) ClearItemIds() *PlayQueueUpdate {
 	return _u
 }
 
+// SetEntries sets the "entries" field.
+func (_u *PlayQueueUpdate) SetEntries(v []core.QueueEntry) *PlayQueueUpdate {
+	_u.mutation.SetEntries(v)
+	return _u
+}
+
+// AppendEntries appends value to the "entries" field.
+func (_u *PlayQueueUpdate) AppendEntries(v []core.QueueEntry) *PlayQueueUpdate {
+	_u.mutation.AppendEntries(v)
+	return _u
+}
+
+// ClearEntries clears the value of the "entries" field.
+func (_u *PlayQueueUpdate) ClearEntries() *PlayQueueUpdate {
+	_u.mutation.ClearEntries()
+	return _u
+}
+
 // SetCurrentIndex sets the "current_index" field.
 func (_u *PlayQueueUpdate) SetCurrentIndex(v int) *PlayQueueUpdate {
 	_u.mutation.ResetCurrentIndex()
@@ -246,6 +264,17 @@ func (_u *PlayQueueUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.ItemIdsCleared() {
 		_spec.ClearField(playqueue.FieldItemIds, field.TypeJSON)
 	}
+	if value, ok := _u.mutation.Entries(); ok {
+		_spec.SetField(playqueue.FieldEntries, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedEntries(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, playqueue.FieldEntries, value)
+		})
+	}
+	if _u.mutation.EntriesCleared() {
+		_spec.ClearField(playqueue.FieldEntries, field.TypeJSON)
+	}
 	if value, ok := _u.mutation.CurrentIndex(); ok {
 		_spec.SetField(playqueue.FieldCurrentIndex, field.TypeInt, value)
 	}
@@ -361,6 +390,24 @@ func (_u *PlayQueueUpdateOne) AppendItemIds(v []core.ID) *PlayQueueUpdateOne {
 // ClearItemIds clears the value of the "item_ids" field.
 func (_u *PlayQueueUpdateOne) ClearItemIds() *PlayQueueUpdateOne {
 	_u.mutation.ClearItemIds()
+	return _u
+}
+
+// SetEntries sets the "entries" field.
+func (_u *PlayQueueUpdateOne) SetEntries(v []core.QueueEntry) *PlayQueueUpdateOne {
+	_u.mutation.SetEntries(v)
+	return _u
+}
+
+// AppendEntries appends value to the "entries" field.
+func (_u *PlayQueueUpdateOne) AppendEntries(v []core.QueueEntry) *PlayQueueUpdateOne {
+	_u.mutation.AppendEntries(v)
+	return _u
+}
+
+// ClearEntries clears the value of the "entries" field.
+func (_u *PlayQueueUpdateOne) ClearEntries() *PlayQueueUpdateOne {
+	_u.mutation.ClearEntries()
 	return _u
 }
 
@@ -561,6 +608,17 @@ func (_u *PlayQueueUpdateOne) sqlSave(ctx context.Context) (_node *PlayQueue, er
 	}
 	if _u.mutation.ItemIdsCleared() {
 		_spec.ClearField(playqueue.FieldItemIds, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.Entries(); ok {
+		_spec.SetField(playqueue.FieldEntries, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedEntries(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, playqueue.FieldEntries, value)
+		})
+	}
+	if _u.mutation.EntriesCleared() {
+		_spec.ClearField(playqueue.FieldEntries, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.CurrentIndex(); ok {
 		_spec.SetField(playqueue.FieldCurrentIndex, field.TypeInt, value)

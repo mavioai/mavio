@@ -947,3 +947,67 @@ export function useMixedPlaylistActions(server: ServerEntry | undefined) {
   });
   return { add, remove };
 }
+
+/** Reads the caller's server-synced music routing and archival preferences. */
+export function useMusicPreferences(server: ServerEntry | undefined, enabled = true) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server ? serverKey(server.id, "music", "preferences") : ["music", "preferences", "none"],
+    queryFn: async () => (await servers.client(MusicLibraryService, server!).getMusicPreferences({})).preferences,
+    enabled: !!server?.token && enabled,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+}
+
+/** Persists the caller's server-synced music preferences across devices. */
+export function useUpdateMusicPreferences(server: ServerEntry | undefined) {
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: {
+      sourcePriority: string;
+      crossPlatformRescue: boolean;
+      autoArchiveLiked: boolean;
+      archiveLibraryId: string;
+    }) =>
+      servers.client(MusicLibraryService, server!).updateMusicPreferences({
+        preferences: v,
+      }),
+    onSuccess: () => {
+      if (server) {
+        void qc.invalidateQueries({ queryKey: serverKey(server.id, "music", "preferences") });
+      }
+    },
+  });
+}
+
+/** Lists recent music.archive background jobs; auto-refreshes while active jobs exist. */
+export function useArchiveJobs(server: ServerEntry | undefined, limit = 25, enabled = true) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server ? serverKey(server.id, "music", "archive-jobs", limit) : ["music", "archive-jobs", "none"],
+    queryFn: async () => (await servers.client(MusicDiscoverService, server!).listArchiveJobs({ limit })).jobs,
+    enabled: !!server?.token && enabled,
+    staleTime: 10_000,
+    refetchInterval: (q) => {
+      const jobs = q.state.data ?? [];
+      return jobs.some((j) => j.state === "pending" || j.state === "running") ? 4_000 : false;
+    },
+    retry: false,
+  });
+}
+
+/** Retries a failed music.archive job immediately. */
+export function useRetryArchiveJob(server: ServerEntry | undefined) {
+  const servers = useServersStore();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (jobId: string) => servers.client(MusicDiscoverService, server!).retryArchiveJob({ jobId }),
+    onSuccess: () => {
+      if (server) {
+        void qc.invalidateQueries({ queryKey: serverKey(server.id, "music", "archive-jobs") });
+      }
+    },
+  });
+}

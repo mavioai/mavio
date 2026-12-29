@@ -46923,6 +46923,8 @@ type PlayQueueMutation struct {
 	device_id        *string
 	item_ids         *[]core.ID
 	appenditem_ids   []core.ID
+	entries          *[]core.QueueEntry
+	appendentries    []core.QueueEntry
 	current_index    *int
 	addcurrent_index *int
 	position         *time.Duration
@@ -47177,6 +47179,71 @@ func (m *PlayQueueMutation) ResetItemIds() {
 	m.item_ids = nil
 	m.appenditem_ids = nil
 	delete(m.clearedFields, playqueue.FieldItemIds)
+}
+
+// SetEntries sets the "entries" field.
+func (m *PlayQueueMutation) SetEntries(ce []core.QueueEntry) {
+	m.entries = &ce
+	m.appendentries = nil
+}
+
+// Entries returns the value of the "entries" field in the mutation.
+func (m *PlayQueueMutation) Entries() (r []core.QueueEntry, exists bool) {
+	v := m.entries
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEntries returns the old "entries" field's value of the PlayQueue entity.
+// If the PlayQueue object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayQueueMutation) OldEntries(ctx context.Context) (v []core.QueueEntry, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEntries is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEntries requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEntries: %w", err)
+	}
+	return oldValue.Entries, nil
+}
+
+// AppendEntries adds ce to the "entries" field.
+func (m *PlayQueueMutation) AppendEntries(ce []core.QueueEntry) {
+	m.appendentries = append(m.appendentries, ce...)
+}
+
+// AppendedEntries returns the list of values that were appended to the "entries" field in this mutation.
+func (m *PlayQueueMutation) AppendedEntries() ([]core.QueueEntry, bool) {
+	if len(m.appendentries) == 0 {
+		return nil, false
+	}
+	return m.appendentries, true
+}
+
+// ClearEntries clears the value of the "entries" field.
+func (m *PlayQueueMutation) ClearEntries() {
+	m.entries = nil
+	m.appendentries = nil
+	m.clearedFields[playqueue.FieldEntries] = struct{}{}
+}
+
+// EntriesCleared returns if the "entries" field was cleared in this mutation.
+func (m *PlayQueueMutation) EntriesCleared() bool {
+	_, ok := m.clearedFields[playqueue.FieldEntries]
+	return ok
+}
+
+// ResetEntries resets all changes to the "entries" field.
+func (m *PlayQueueMutation) ResetEntries() {
+	m.entries = nil
+	m.appendentries = nil
+	delete(m.clearedFields, playqueue.FieldEntries)
 }
 
 // SetCurrentIndex sets the "current_index" field.
@@ -47460,7 +47527,7 @@ func (m *PlayQueueMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PlayQueueMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.user != nil {
 		fields = append(fields, playqueue.FieldUserID)
 	}
@@ -47469,6 +47536,9 @@ func (m *PlayQueueMutation) Fields() []string {
 	}
 	if m.item_ids != nil {
 		fields = append(fields, playqueue.FieldItemIds)
+	}
+	if m.entries != nil {
+		fields = append(fields, playqueue.FieldEntries)
 	}
 	if m.current_index != nil {
 		fields = append(fields, playqueue.FieldCurrentIndex)
@@ -47499,6 +47569,8 @@ func (m *PlayQueueMutation) Field(name string) (ent.Value, bool) {
 		return m.DeviceID()
 	case playqueue.FieldItemIds:
 		return m.ItemIds()
+	case playqueue.FieldEntries:
+		return m.Entries()
 	case playqueue.FieldCurrentIndex:
 		return m.CurrentIndex()
 	case playqueue.FieldPosition:
@@ -47524,6 +47596,8 @@ func (m *PlayQueueMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldDeviceID(ctx)
 	case playqueue.FieldItemIds:
 		return m.OldItemIds(ctx)
+	case playqueue.FieldEntries:
+		return m.OldEntries(ctx)
 	case playqueue.FieldCurrentIndex:
 		return m.OldCurrentIndex(ctx)
 	case playqueue.FieldPosition:
@@ -47563,6 +47637,13 @@ func (m *PlayQueueMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetItemIds(v)
+		return nil
+	case playqueue.FieldEntries:
+		v, ok := value.([]core.QueueEntry)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEntries(v)
 		return nil
 	case playqueue.FieldCurrentIndex:
 		v, ok := value.(int)
@@ -47659,6 +47740,9 @@ func (m *PlayQueueMutation) ClearedFields() []string {
 	if m.FieldCleared(playqueue.FieldItemIds) {
 		fields = append(fields, playqueue.FieldItemIds)
 	}
+	if m.FieldCleared(playqueue.FieldEntries) {
+		fields = append(fields, playqueue.FieldEntries)
+	}
 	return fields
 }
 
@@ -47676,6 +47760,9 @@ func (m *PlayQueueMutation) ClearField(name string) error {
 	case playqueue.FieldItemIds:
 		m.ClearItemIds()
 		return nil
+	case playqueue.FieldEntries:
+		m.ClearEntries()
+		return nil
 	}
 	return fmt.Errorf("unknown PlayQueue nullable field %s", name)
 }
@@ -47692,6 +47779,9 @@ func (m *PlayQueueMutation) ResetField(name string) error {
 		return nil
 	case playqueue.FieldItemIds:
 		m.ResetItemIds()
+		return nil
+	case playqueue.FieldEntries:
+		m.ResetEntries()
 		return nil
 	case playqueue.FieldCurrentIndex:
 		m.ResetCurrentIndex()

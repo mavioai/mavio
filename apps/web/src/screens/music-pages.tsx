@@ -54,6 +54,7 @@ import { Icon } from "../icon.tsx";
 import { isOnlineTrackId, onlineTrackId, useMusicPlayer } from "../music/music-context.tsx";
 import { prefs, usePrefs } from "../prefs.ts";
 import { Artwork, Button, ItemCard, Loading, Shelf, StatusView } from "../ui.tsx";
+import { UnifiedSearchTrackTable } from "./music/unified-search-table.tsx";
 
 /** Returns the active music server and its local Music library IDs. */
 function useActiveMusicServer(): { server?: ServerEntry; libraryIds: string[]; pending: boolean } {
@@ -836,8 +837,16 @@ export function MusicSearchScreen() {
         </div>
       )}
 
-      {/* Local & Cloud Library Matches */}
-      {localTracks.length > 0 && (
+      {/* Entity-Aggregated Tracks in "All Sources" mode (merges local + multi-platform duplicates) */}
+      {pluginFilter === "" && (localTracks.length > 0 || tracks.length > 0) && (
+        <section className="flex flex-col gap-3">
+          <h2 className="type-title3">{t("music.searchTracks")}</h2>
+          <UnifiedSearchTrackTable server={server} localTracks={localTracks} onlineTracks={rawOnlineTracks} />
+        </section>
+      )}
+
+      {/* Single-scope Local Tracks */}
+      {pluginFilter === "local" && localTracks.length > 0 && (
         <section className="flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <h2 className="type-title3">{t("music.searchTracks")}</h2>
@@ -893,8 +902,8 @@ export function MusicSearchScreen() {
         </section>
       )}
 
-      {/* Online Songs */}
-      {tracks.length > 0 && (
+      {/* Single-platform Online Songs (All Sources mode already rendered aggregated tracks above) */}
+      {pluginFilter !== "" && tracks.length > 0 && (
         <section className="flex flex-col gap-3">
           <h2 className="type-title3">{t("music.searchTracks")}</h2>
           <MusicTrackTable server={server} tracks={tracks} />

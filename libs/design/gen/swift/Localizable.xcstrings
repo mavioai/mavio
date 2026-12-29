@@ -56268,6 +56268,204 @@
           }
         }
       }
+    },
+    "musicSettings.archiveLibrary": {
+      "comment": "Setting to select which Music library receives archived tracks.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default Archive Library"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认归档音乐库"
+          }
+        }
+      }
+    },
+    "musicSettings.archiveLibraryDetail": {
+      "comment": "Helper description for default archive library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target Music library for archived tracks (supports local folders and rclone remotes)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "执行「归档到本地曲库」时写入的目标音乐库（支持本地目录或 rclone 网盘）。"
+          }
+        }
+      }
+    },
+    "musicSettings.archiveLibraryAuto": {
+      "comment": "Option that automatically selects the first available Music library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First Music library (auto)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动选择首个音乐库"
+          }
+        }
+      }
+    },
+    "music.archiveQueue": {
+      "comment": "Heading for the background music archival jobs list.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive Queue"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "归档队列"
+          }
+        }
+      }
+    },
+    "music.archiveStatePending": {
+      "comment": "Archive job state badge: waiting to run.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queued"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "排队中"
+          }
+        }
+      }
+    },
+    "music.archiveStateRunning": {
+      "comment": "Archive job state badge: currently downloading and tagging.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archiving"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "归档中"
+          }
+        }
+      }
+    },
+    "music.archiveStateDone": {
+      "comment": "Archive job state badge: finished successfully.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成"
+          }
+        }
+      }
+    },
+    "music.archiveStateFailed": {
+      "comment": "Archive job state badge: failed with error.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失败"
+          }
+        }
+      }
+    },
+    "music.archiveRetry": {
+      "comment": "Action button to retry a failed archive job.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试"
+          }
+        }
+      }
+    },
+    "music.sourcesBadge": {
+      "comment": "Badge showing how many playable sources were merged into a single search result row.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sources"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 个音源"
+          }
+        }
+      }
+    },
+    "music.onlyMyShelf": {
+      "comment": "Compact filter toggle showing only tracks pinned to the user's personal music shelf.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My shelf only"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅看个人书架"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

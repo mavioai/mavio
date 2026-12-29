@@ -77,6 +77,12 @@ class MusicDiscoverService(Protocol):
     async def archive_online_music(self, request: mavio_dot_music_dot_v1_dot_music__pb2.ArchiveOnlineMusicRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.ArchiveOnlineMusicResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def list_archive_jobs(self, request: mavio_dot_music_dot_v1_dot_music__pb2.ListArchiveJobsRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.ListArchiveJobsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def retry_archive_job(self, request: mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
 
 class MusicDiscoverServiceASGIApplication(ConnectASGIApplication[MusicDiscoverService]):
     def __init__(self, service: MusicDiscoverService | AsyncGenerator[MusicDiscoverService], *, interceptors: Iterable[Interceptor]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
@@ -282,6 +288,26 @@ class MusicDiscoverServiceASGIApplication(ConnectASGIApplication[MusicDiscoverSe
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=svc.archive_online_music,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/ListArchiveJobs": Endpoint.unary(
+                    method=MethodInfo(
+                        name="ListArchiveJobs",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.ListArchiveJobsRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.ListArchiveJobsResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.list_archive_jobs,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/RetryArchiveJob": Endpoint.unary(
+                    method=MethodInfo(
+                        name="RetryArchiveJob",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.retry_archive_job,
                 ),
             },
             interceptors=interceptors,
@@ -722,6 +748,48 @@ class MusicDiscoverServiceClient(ConnectClient):
             timeout_ms=timeout_ms,
         )
 
+    async def list_archive_jobs(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.ListArchiveJobsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.ListArchiveJobsResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListArchiveJobs",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.ListArchiveJobsRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.ListArchiveJobsResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def retry_archive_job(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="RetryArchiveJob",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
 
 
 class MusicLibraryService(Protocol):
@@ -768,6 +836,18 @@ class MusicLibraryService(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
     async def prefetch_local_track(self, request: mavio_dot_music_dot_v1_dot_music__pb2.PrefetchLocalTrackRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.PrefetchLocalTrackResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def get_music_preferences(self, request: mavio_dot_music_dot_v1_dot_music__pb2.GetMusicPreferencesRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.GetMusicPreferencesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def update_music_preferences(self, request: mavio_dot_music_dot_v1_dot_music__pb2.UpdateMusicPreferencesRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.UpdateMusicPreferencesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def get_mixed_play_queue(self, request: mavio_dot_music_dot_v1_dot_music__pb2.GetMixedPlayQueueRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.GetMixedPlayQueueResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def save_mixed_play_queue(self, request: mavio_dot_music_dot_v1_dot_music__pb2.SaveMixedPlayQueueRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.SaveMixedPlayQueueResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
 
@@ -925,6 +1005,46 @@ class MusicLibraryServiceASGIApplication(ConnectASGIApplication[MusicLibraryServ
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=svc.prefetch_local_track,
+                ),
+                "/mavio.music.v1.MusicLibraryService/GetMusicPreferences": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetMusicPreferences",
+                        service_name="mavio.music.v1.MusicLibraryService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.GetMusicPreferencesRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.GetMusicPreferencesResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.get_music_preferences,
+                ),
+                "/mavio.music.v1.MusicLibraryService/UpdateMusicPreferences": Endpoint.unary(
+                    method=MethodInfo(
+                        name="UpdateMusicPreferences",
+                        service_name="mavio.music.v1.MusicLibraryService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.UpdateMusicPreferencesRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.UpdateMusicPreferencesResponse,
+                        idempotency_level=IdempotencyLevel.IDEMPOTENT,
+                    ),
+                    function=svc.update_music_preferences,
+                ),
+                "/mavio.music.v1.MusicLibraryService/GetMixedPlayQueue": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetMixedPlayQueue",
+                        service_name="mavio.music.v1.MusicLibraryService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.GetMixedPlayQueueRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.GetMixedPlayQueueResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.get_mixed_play_queue,
+                ),
+                "/mavio.music.v1.MusicLibraryService/SaveMixedPlayQueue": Endpoint.unary(
+                    method=MethodInfo(
+                        name="SaveMixedPlayQueue",
+                        service_name="mavio.music.v1.MusicLibraryService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.SaveMixedPlayQueueRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.SaveMixedPlayQueueResponse,
+                        idempotency_level=IdempotencyLevel.IDEMPOTENT,
+                    ),
+                    function=svc.save_mixed_play_queue,
                 ),
             },
             interceptors=interceptors,
@@ -1248,6 +1368,90 @@ class MusicLibraryServiceClient(ConnectClient):
                 input=mavio_dot_music_dot_v1_dot_music__pb2.PrefetchLocalTrackRequest,
                 output=mavio_dot_music_dot_v1_dot_music__pb2.PrefetchLocalTrackResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def get_music_preferences(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.GetMusicPreferencesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.GetMusicPreferencesResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetMusicPreferences",
+                service_name="mavio.music.v1.MusicLibraryService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.GetMusicPreferencesRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.GetMusicPreferencesResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def update_music_preferences(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.UpdateMusicPreferencesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.UpdateMusicPreferencesResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="UpdateMusicPreferences",
+                service_name="mavio.music.v1.MusicLibraryService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.UpdateMusicPreferencesRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.UpdateMusicPreferencesResponse,
+                idempotency_level=IdempotencyLevel.IDEMPOTENT,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def get_mixed_play_queue(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.GetMixedPlayQueueRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.GetMixedPlayQueueResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetMixedPlayQueue",
+                service_name="mavio.music.v1.MusicLibraryService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.GetMixedPlayQueueRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.GetMixedPlayQueueResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def save_mixed_play_queue(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.SaveMixedPlayQueueRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.SaveMixedPlayQueueResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SaveMixedPlayQueue",
+                service_name="mavio.music.v1.MusicLibraryService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.SaveMixedPlayQueueRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.SaveMixedPlayQueueResponse,
+                idempotency_level=IdempotencyLevel.IDEMPOTENT,
             ),
             headers=headers,
             timeout_ms=timeout_ms,
@@ -1741,6 +1945,10 @@ class MusicDiscoverServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def archive_online_music(self, request: mavio_dot_music_dot_v1_dot_music__pb2.ArchiveOnlineMusicRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.ArchiveOnlineMusicResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def list_archive_jobs(self, request: mavio_dot_music_dot_v1_dot_music__pb2.ListArchiveJobsRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.ListArchiveJobsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def retry_archive_job(self, request: mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
 
 class MusicDiscoverServiceWSGIApplication(ConnectWSGIApplication):
@@ -1946,6 +2154,26 @@ class MusicDiscoverServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=service.archive_online_music,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/ListArchiveJobs": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="ListArchiveJobs",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.ListArchiveJobsRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.ListArchiveJobsResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.list_archive_jobs,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/RetryArchiveJob": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="RetryArchiveJob",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.retry_archive_job,
                 ),
             },
             interceptors=interceptors,
@@ -2386,6 +2614,48 @@ class MusicDiscoverServiceClientSync(ConnectClientSync):
             timeout_ms=timeout_ms,
         )
 
+    def list_archive_jobs(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.ListArchiveJobsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.ListArchiveJobsResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListArchiveJobs",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.ListArchiveJobsRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.ListArchiveJobsResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def retry_archive_job(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="RetryArchiveJob",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.RetryArchiveJobResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
 class MusicLibraryServiceSync(Protocol):
     def get_my_music_library(self, request: mavio_dot_music_dot_v1_dot_music__pb2.GetMyMusicLibraryRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.GetMyMusicLibraryResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
@@ -2416,6 +2686,14 @@ class MusicLibraryServiceSync(Protocol):
     def remove_mixed_playlist_entries(self, request: mavio_dot_music_dot_v1_dot_music__pb2.RemoveMixedPlaylistEntriesRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.RemoveMixedPlaylistEntriesResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def prefetch_local_track(self, request: mavio_dot_music_dot_v1_dot_music__pb2.PrefetchLocalTrackRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.PrefetchLocalTrackResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def get_music_preferences(self, request: mavio_dot_music_dot_v1_dot_music__pb2.GetMusicPreferencesRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.GetMusicPreferencesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def update_music_preferences(self, request: mavio_dot_music_dot_v1_dot_music__pb2.UpdateMusicPreferencesRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.UpdateMusicPreferencesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def get_mixed_play_queue(self, request: mavio_dot_music_dot_v1_dot_music__pb2.GetMixedPlayQueueRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.GetMixedPlayQueueResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def save_mixed_play_queue(self, request: mavio_dot_music_dot_v1_dot_music__pb2.SaveMixedPlayQueueRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.SaveMixedPlayQueueResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
 
@@ -2572,6 +2850,46 @@ class MusicLibraryServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=service.prefetch_local_track,
+                ),
+                "/mavio.music.v1.MusicLibraryService/GetMusicPreferences": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetMusicPreferences",
+                        service_name="mavio.music.v1.MusicLibraryService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.GetMusicPreferencesRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.GetMusicPreferencesResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.get_music_preferences,
+                ),
+                "/mavio.music.v1.MusicLibraryService/UpdateMusicPreferences": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="UpdateMusicPreferences",
+                        service_name="mavio.music.v1.MusicLibraryService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.UpdateMusicPreferencesRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.UpdateMusicPreferencesResponse,
+                        idempotency_level=IdempotencyLevel.IDEMPOTENT,
+                    ),
+                    function=service.update_music_preferences,
+                ),
+                "/mavio.music.v1.MusicLibraryService/GetMixedPlayQueue": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetMixedPlayQueue",
+                        service_name="mavio.music.v1.MusicLibraryService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.GetMixedPlayQueueRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.GetMixedPlayQueueResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.get_mixed_play_queue,
+                ),
+                "/mavio.music.v1.MusicLibraryService/SaveMixedPlayQueue": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="SaveMixedPlayQueue",
+                        service_name="mavio.music.v1.MusicLibraryService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.SaveMixedPlayQueueRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.SaveMixedPlayQueueResponse,
+                        idempotency_level=IdempotencyLevel.IDEMPOTENT,
+                    ),
+                    function=service.save_mixed_play_queue,
                 ),
             },
             interceptors=interceptors,
@@ -2895,6 +3213,90 @@ class MusicLibraryServiceClientSync(ConnectClientSync):
                 input=mavio_dot_music_dot_v1_dot_music__pb2.PrefetchLocalTrackRequest,
                 output=mavio_dot_music_dot_v1_dot_music__pb2.PrefetchLocalTrackResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def get_music_preferences(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.GetMusicPreferencesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.GetMusicPreferencesResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetMusicPreferences",
+                service_name="mavio.music.v1.MusicLibraryService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.GetMusicPreferencesRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.GetMusicPreferencesResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def update_music_preferences(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.UpdateMusicPreferencesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.UpdateMusicPreferencesResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="UpdateMusicPreferences",
+                service_name="mavio.music.v1.MusicLibraryService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.UpdateMusicPreferencesRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.UpdateMusicPreferencesResponse,
+                idempotency_level=IdempotencyLevel.IDEMPOTENT,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def get_mixed_play_queue(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.GetMixedPlayQueueRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.GetMixedPlayQueueResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetMixedPlayQueue",
+                service_name="mavio.music.v1.MusicLibraryService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.GetMixedPlayQueueRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.GetMixedPlayQueueResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def save_mixed_play_queue(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.SaveMixedPlayQueueRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.SaveMixedPlayQueueResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="SaveMixedPlayQueue",
+                service_name="mavio.music.v1.MusicLibraryService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.SaveMixedPlayQueueRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.SaveMixedPlayQueueResponse,
+                idempotency_level=IdempotencyLevel.IDEMPOTENT,
             ),
             headers=headers,
             timeout_ms=timeout_ms,

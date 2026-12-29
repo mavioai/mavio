@@ -5,15 +5,12 @@ import (
 	"crypto/rand"
 	"crypto/tls"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/url"
-	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -23,7 +20,9 @@ import (
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/mavioai/mavio/apps/server/internal/music"
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/library"
 	"github.com/mavioai/mavio/libs/metadata"
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 	musicv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1"
@@ -126,18 +125,18 @@ func (t *musicStreamTransport) RoundTrip(r *http.Request) (*http.Response, error
 	return t.base.RoundTrip(r)
 }
 
-// JobMusicArchive is the background job kind queued by ArchiveOnlineMusic.
-const JobMusicArchive = "music.archive"
-
 // MusicDiscoverService implements mavio.music.v1.MusicDiscoverService and
 // serves short-lived proxied audio streams for online tracks.
 type MusicDiscoverService struct {
 	plugins    func() []MusicDiscoverPlugin
 	store      core.Store
+	storages   *library.Storages
+	matcher    *music.LibraryMatcher
 	httpClient *http.Client
 	streamRT   *musicStreamTransport
 	now        func() time.Time
 	notifyJob  func()
+	wakeProbe  func()
 
 	mu                sync.Mutex
 	cache             *musicStreamCache
@@ -177,6 +176,7 @@ func NewMusicDiscoverService(plugins func() []MusicDiscoverPlugin, store ...core
 	return &MusicDiscoverService{
 		plugins:  plugins,
 		store:    st,
+		matcher:  music.NewLibraryMatcher(st),
 		streamRT: streamRT,
 		httpClient: &http.Client{
 			Transport: streamRT,
@@ -225,6 +225,18 @@ func (s *MusicDiscoverService) SetJobNotifier(fn func()) {
 	s.mu.Lock()
 	s.notifyJob = fn
 	s.mu.Unlock()
+}
+
+// SetStorages configures the storage registry used by RunArchiveJob so tracks
+// can be archived cleanly to both local folders and rclone cloud remotes.
+func (s *MusicDiscoverService) SetStorages(st *library.Storages) {
+	s.storages = st
+}
+
+// SetProbeNotifier registers a callback waking the media.probe worker after an
+// archive finishes writing a new audio file.
+func (s *MusicDiscoverService) SetProbeNotifier(fn func()) {
+	s.wakeProbe = fn
 }
 
 // SetCacheDir enables the persistent LRU audio stream cache (modeled on
@@ -1755,377 +1767,6 @@ func (s *MusicDiscoverService) ListTrackSources(ctx context.Context, req *musicv
 	return musicv1.ListTrackSourcesResponse_builder{Sources: sources}.Build(), nil
 }
 
-// ArchiveOnlineMusic queues one or more streaming tracks (from a track, album,
-// or playlist) into the user's local/cloud Music library as monitored items
-// backed by a background music.archive acquisition job.
-func (s *MusicDiscoverService) ArchiveOnlineMusic(ctx context.Context, req *musicv1.ArchiveOnlineMusicRequest) (*musicv1.ArchiveOnlineMusicResponse, error) {
-	p, err := principal(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if s.store == nil {
-		return nil, connect.Errorf(connect.CodeFailedPrecondition, "music library storage is unavailable")
-	}
-
-	// Locate target music library.
-	var targetLib *core.Library
-	libs, err := s.store.Libraries().List(ctx)
-	if err != nil {
-		return nil, connectError(ctx, err)
-	}
-	wantLibID := strings.TrimSpace(req.GetLibraryId())
-	for i := range libs {
-		if libs[i].Kind != core.LibraryMusic {
-			continue
-		}
-		if wantLibID == "" || libs[i].ID.String() == wantLibID {
-			targetLib = &libs[i]
-			break
-		}
-	}
-	if targetLib == nil {
-		return musicv1.ArchiveOnlineMusicResponse_builder{
-			QueuedCount:       proto.Int32(0),
-			AlreadyLocalCount: proto.Int32(0),
-			StatusMessage:     proto.String("no_music_library"),
-		}.Build(), nil
-	}
-
-	tracks := req.GetTracks()
-	if len(tracks) == 0 && strings.TrimSpace(req.GetTitle()) != "" {
-		tracks = []*musicv1.OnlineMusicTrack{
-			musicv1.OnlineMusicTrack_builder{
-				Title:  proto.String(req.GetTitle()),
-				Artist: proto.String(req.GetArtist()),
-			}.Build(),
-		}
-	}
-
-	// Single batch check for already-owned real local files (avoids N+1 queries).
-	s.annotateLocalMatches(ctx, tracks)
-
-	// Also build a set of already-queued virtual monitored tracks in targetLib so
-	// repeated clicks do not create duplicate virtual rows.
-	existingVirtual := map[string]core.ID{}
-	if vpage, err := s.store.Items().Query(ctx, core.ItemQuery{
-		Kinds:      []core.ItemKind{core.KindTrack},
-		LibraryIDs: []core.ID{targetLib.ID},
-		Limit:      2000,
-	}); err == nil {
-		for _, it := range vpage.Items {
-			if !it.Virtual {
-				continue
-			}
-			tk := normalizeMusicKey(it.Name)
-			if tk == "" {
-				continue
-			}
-			ak := ""
-			if len(it.Artists) > 0 {
-				ak = normalizeMusicKey(firstArtist(it.Artists[0]))
-			}
-			existingVirtual[tk+"|"+ak] = it.ID
-		}
-	}
-
-	var (
-		queued       int32
-		alreadyLocal int32
-		reqIDs       []string
-		now          = time.Now().UTC()
-	)
-	for _, tr := range tracks {
-		tTitle := strings.TrimSpace(tr.GetTitle())
-		tArtist := strings.TrimSpace(tr.GetArtist())
-		if tTitle == "" {
-			continue
-		}
-		if tr.GetLocalItemId() != "" {
-			alreadyLocal++
-			continue
-		}
-
-		vKey := normalizeMusicKey(tTitle) + "|" + normalizeMusicKey(firstArtist(tArtist))
-		itemID, alreadyVirtual := existingVirtual[vKey]
-		if !alreadyVirtual {
-			itemID = core.NewID()
-			extIDs := map[core.Provider]string{}
-			if k, v := strings.TrimSpace(tr.GetExternalIdKey()), strings.TrimSpace(tr.GetExternalId()); k != "" && v != "" {
-				extIDs[core.Provider(k)] = v
-			}
-			artists := nonEmptyStrings(tArtist)
-			it := core.Item{
-				ID:          itemID,
-				LibraryID:   targetLib.ID,
-				Kind:        core.KindTrack,
-				Name:        tTitle,
-				Artists:     artists,
-				Album:       strings.TrimSpace(tr.GetAlbum()),
-				Runtime:     time.Duration(tr.GetDurationMs()) * time.Millisecond,
-				ExternalIDs: extIDs,
-				Virtual:     true,
-				Monitored:   true,
-				DateAdded:   now,
-			}
-			if err := s.store.Items().Upsert(ctx, it); err != nil {
-				continue
-			}
-			existingVirtual[vKey] = itemID
-		}
-		_ = s.store.UserLibrary().Add(ctx, &core.UserLibraryEntry{
-			UserID:  p.User.ID,
-			ItemID:  itemID,
-			Kind:    core.KindTrack,
-			Pinned:  true,
-			AddedAt: now,
-		})
-		payload, _ := json.Marshal(map[string]any{
-			"item_id":         itemID.String(),
-			"library_id":      targetLib.ID.String(),
-			"plugin_id":       tr.GetPluginId(),
-			"external_id_key": tr.GetExternalIdKey(),
-			"external_id":     tr.GetExternalId(),
-			"title":           tTitle,
-			"artist":          tArtist,
-			"album":           tr.GetAlbum(),
-			"duration_ms":     tr.GetDurationMs(),
-		})
-		dedupeKey := JobMusicArchive + ":" + vKey
-		_, _ = s.store.Jobs().Enqueue(ctx, &core.Job{
-			ID:          core.NewID(),
-			Kind:        JobMusicArchive,
-			UniqueKey:   dedupeKey,
-			Payload:     payload,
-			State:       core.JobPending,
-			MaxAttempts: 3,
-			RunAt:       now,
-			CreatedAt:   now,
-		})
-		queued++
-		reqIDs = append(reqIDs, itemID.String())
-	}
-
-	if queued > 0 {
-		s.mu.Lock()
-		notify := s.notifyJob
-		s.mu.Unlock()
-		if notify != nil {
-			notify()
-		}
-	}
-
-	return musicv1.ArchiveOnlineMusicResponse_builder{
-		QueuedCount:       proto.Int32(queued),
-		AlreadyLocalCount: proto.Int32(alreadyLocal),
-		StatusMessage:     proto.String("queued"),
-		RequestIds:        reqIDs,
-	}.Build(), nil
-}
-
-// RunArchiveJob executes a queued music.archive background job: resolves the
-// highest-quality stream available across plugins, writes the audio file into
-// the target Music library folder, attaches a MediaSource, and promotes the
-// virtual track into a real playable local item.
-func (s *MusicDiscoverService) RunArchiveJob(ctx context.Context, job core.Job) error {
-	if s.store == nil {
-		return fmt.Errorf("music archive: store unavailable")
-	}
-	var payload struct {
-		ItemID        string `json:"item_id"`
-		LibraryID     string `json:"library_id"`
-		PluginID      string `json:"plugin_id"`
-		ExternalIDKey string `json:"external_id_key"`
-		ExternalID    string `json:"external_id"`
-		Title         string `json:"title"`
-		Artist        string `json:"artist"`
-		Album         string `json:"album"`
-		DurationMs    int64  `json:"duration_ms"`
-	}
-	if err := json.Unmarshal(job.Payload, &payload); err != nil {
-		return fmt.Errorf("decode music archive payload: %w", err)
-	}
-	itemID, err := core.ParseID(payload.ItemID)
-	if err != nil {
-		return fmt.Errorf("parse archive item ID: %w", err)
-	}
-	it, err := s.store.Items().Get(ctx, itemID)
-	if err != nil {
-		if errors.Is(err, core.ErrNotFound) {
-			return nil
-		}
-		return fmt.Errorf("load archive item: %w", err)
-	}
-	if !it.Virtual {
-		if existing, merr := s.store.MediaSources().ListForItem(ctx, it.ID); merr == nil && len(existing) > 0 {
-			return nil
-		}
-	}
-	lib, err := s.store.Libraries().Get(ctx, it.LibraryID)
-	if err != nil {
-		return fmt.Errorf("load target music library: %w", err)
-	}
-	var targetRoot string
-	for _, f := range lib.Paths {
-		if f != "" && !core.IsRemotePath(f) {
-			targetRoot = filepath.FromSlash(f)
-			break
-		}
-	}
-	if targetRoot == "" {
-		return fmt.Errorf("music archive: library %q has no writable local folder", lib.Name)
-	}
-
-	rawURL, _, _, _, hdrs, rescuedID, _ := s.resolveStreamURL(
-		ctx,
-		payload.PluginID,
-		payload.ExternalIDKey,
-		payload.ExternalID,
-		payload.Title,
-		payload.Artist,
-		"lossless",
-		payload.DurationMs,
-		true,
-		false,
-	)
-	if rawURL == "" {
-		return fmt.Errorf("music archive: no playable stream found for %q - %q", payload.Artist, payload.Title)
-	}
-	effectivePlugin := payload.PluginID
-	if rescuedID != "" {
-		effectivePlugin = rescuedID
-	}
-
-	reqCtx := withStreamPlugin(ctx, effectivePlugin)
-	httpReq, err := http.NewRequestWithContext(reqCtx, http.MethodGet, rawURL, nil)
-	if err != nil {
-		return fmt.Errorf("music archive: build request: %w", err)
-	}
-	for k, v := range s.headersForStreamURL(ctx, rawURL) {
-		httpReq.Header.Set(k, v)
-	}
-	for k, v := range hdrs {
-		httpReq.Header.Set(k, v)
-	}
-	resp, err := s.httpClient.Do(httpReq)
-	if err != nil {
-		return fmt.Errorf("music archive: fetch audio stream: %w", err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return fmt.Errorf("music archive: upstream returned HTTP %d", resp.StatusCode)
-	}
-
-	ext, container := inferAudioExt(resp.Header.Get("Content-Type"), rawURL)
-	artistDir := sanitizeArchiveSegment(firstArtist(payload.Artist), "Unknown Artist")
-	albumDir := sanitizeArchiveSegment(payload.Album, "Singles")
-	fileBase := sanitizeArchiveSegment(payload.Title, itemID.String())
-
-	root, err := os.OpenRoot(targetRoot)
-	if err != nil {
-		return fmt.Errorf("music archive: open library root %q: %w", targetRoot, err)
-	}
-	defer root.Close()
-	relDir := filepath.Join(artistDir, albumDir)
-	if err := root.MkdirAll(relDir, 0o755); err != nil {
-		return fmt.Errorf("music archive: create folder %q: %w", relDir, err)
-	}
-	relFinal := filepath.Join(relDir, fileBase+ext)
-	relPart := relFinal + ".part"
-	f, err := root.OpenFile(relPart, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644)
-	if err != nil {
-		return fmt.Errorf("music archive: create file %q: %w", relPart, err)
-	}
-	written, copyErr := io.Copy(f, resp.Body)
-	closeErr := f.Close()
-	if copyErr != nil || closeErr != nil || written < 4096 {
-		_ = root.Remove(relPart)
-		if copyErr != nil {
-			return fmt.Errorf("music archive: write audio: %w", copyErr)
-		}
-		if closeErr != nil {
-			return fmt.Errorf("music archive: close audio: %w", closeErr)
-		}
-		return fmt.Errorf("music archive: downloaded audio too small (%d bytes)", written)
-	}
-	if err := root.Rename(relPart, relFinal); err != nil {
-		_ = root.Remove(relPart)
-		return fmt.Errorf("music archive: finalize file: %w", err)
-	}
-
-	absPath := filepath.ToSlash(filepath.Join(targetRoot, relFinal))
-	now := time.Now().UTC()
-	src := core.MediaSource{
-		ID:        core.NewID(),
-		ItemID:    it.ID,
-		Path:      absPath,
-		Container: container,
-		Size:      written,
-		Modified:  now,
-		Duration:  time.Duration(payload.DurationMs) * time.Millisecond,
-	}
-	if err := s.store.MediaSources().Replace(ctx, it.ID, []core.MediaSource{src}); err != nil {
-		return fmt.Errorf("music archive: save media source: %w", err)
-	}
-	it.Virtual = false
-	if err := s.store.Items().Upsert(ctx, it); err != nil {
-		return fmt.Errorf("music archive: mark item local: %w", err)
-	}
-	slog.InfoContext(ctx, "archived online track to local music library", "item", it.ID, "path", absPath, "bytes", written)
-	return nil
-}
-
-func sanitizeArchiveSegment(s, fallback string) string {
-	s = strings.TrimSpace(s)
-	var b strings.Builder
-	for _, r := range s {
-		switch r {
-		case '/', '\\', ':', '*', '?', '"', '<', '>', '|', '\x00':
-			b.WriteByte('_')
-		default:
-			b.WriteRune(r)
-		}
-	}
-	out := strings.Trim(strings.TrimSpace(b.String()), ".")
-	if out == "" {
-		return fallback
-	}
-	if len(out) > 120 {
-		out = strings.TrimSpace(out[:120])
-	}
-	return out
-}
-
-func inferAudioExt(contentType, rawURL string) (string, string) {
-	ct := strings.ToLower(strings.TrimSpace(contentType))
-	switch {
-	case strings.Contains(ct, "flac"):
-		return ".flac", "flac"
-	case strings.Contains(ct, "mp4"), strings.Contains(ct, "m4a"), strings.Contains(ct, "aac"):
-		return ".m4a", "m4a"
-	case strings.Contains(ct, "ogg"), strings.Contains(ct, "opus"):
-		return ".ogg", "ogg"
-	case strings.Contains(ct, "wav"):
-		return ".wav", "wav"
-	case strings.Contains(ct, "mpeg"), strings.Contains(ct, "mp3"):
-		return ".mp3", "mp3"
-	}
-	if u, err := url.Parse(rawURL); err == nil {
-		switch strings.ToLower(filepath.Ext(u.Path)) {
-		case ".flac":
-			return ".flac", "flac"
-		case ".m4a", ".mp4", ".aac":
-			return ".m4a", "m4a"
-		case ".ogg", ".opus":
-			return ".ogg", "ogg"
-		case ".wav":
-			return ".wav", "wav"
-		case ".mp3":
-			return ".mp3", "mp3"
-		}
-	}
-	return ".mp3", "mp3"
-}
-
 func (s *MusicDiscoverService) isLocalTrackLossless(ctx context.Context, localID string) bool {
 	if s.store == nil || localID == "" {
 		return false
@@ -2179,45 +1820,20 @@ func pickBestPlatformTrackScored(tracks []*pluginv1.MusicTrack, wantTitle, wantA
 	if len(tracks) == 0 {
 		return nil, -1
 	}
-	wt := normalizeMusicKey(wantTitle)
-	wa := normalizeMusicKey(firstArtist(wantArtist))
-	bestScore := -1
+	bestScore := -1000
 	var best *pluginv1.MusicTrack
 	for _, tr := range tracks {
 		if tr == nil || tr.GetId() == "" {
 			continue
 		}
-		score := 0
-		if !tr.GetUnavailable() {
-			score += 20
-		}
-		tt := normalizeMusicKey(tr.GetTitle())
 		var artName string
 		if len(tr.GetArtists()) > 0 {
 			artName = tr.GetArtists()[0].GetName()
 		}
-		ta := normalizeMusicKey(firstArtist(artName))
-		if wt != "" && tt == wt {
-			score += 50
-		} else if wt != "" && (strings.Contains(tt, wt) || strings.Contains(wt, tt)) {
-			score += 25
-		}
-		if wa != "" && ta == wa {
-			score += 35
-		} else if wa != "" && (strings.Contains(ta, wa) || strings.Contains(wa, ta)) {
-			score += 18
-		}
-		if wantDurationMs > 0 && tr.GetDurationMs() > 0 {
-			diff := tr.GetDurationMs() - wantDurationMs
-			if diff < 0 {
-				diff = -diff
-			}
-			if diff <= 3000 {
-				score += 20
-			} else if diff <= 8000 {
-				score += 8
-			}
-		}
+		score := music.ScoreTrackMatch(
+			tr.GetTitle(), artName, tr.GetDurationMs(), tr.GetUnavailable(),
+			wantTitle, wantArtist, wantDurationMs,
+		)
 		if score > bestScore {
 			bestScore = score
 			best = tr
@@ -2641,105 +2257,39 @@ func (s *MusicDiscoverService) resolveLyrics(
 // annotateLocalMatches checks whether the user's local/cloud music libraries
 // already contain a matching track so the UI can show a "Local" badge and
 // prioritize lossless local playback.
+// annotateLocalMatches sets local_item_id on online tracks that match a real
+// (non-virtual) local/cloud library track via the O(1) cached canonical matcher.
 func (s *MusicDiscoverService) annotateLocalMatches(ctx context.Context, tracks []*musicv1.OnlineMusicTrack) {
-	if s.store == nil || len(tracks) == 0 {
+	if s.matcher == nil || len(tracks) == 0 {
 		return
 	}
 	p, err := principal(ctx)
 	if err != nil {
 		return
 	}
-	libs, err := s.store.Libraries().List(ctx)
-	if err != nil {
-		return
-	}
-	var musicLibIDs []core.ID
-	for _, l := range libs {
-		if l.Kind == core.LibraryMusic {
-			musicLibIDs = append(musicLibIDs, l.ID)
-		}
-	}
-	if len(musicLibIDs) == 0 {
-		return
-	}
-	access := p.User.EffectiveAccess()
-	q := core.ItemQuery{
-		Kinds:      []core.ItemKind{core.KindTrack},
-		LibraryIDs: musicLibIDs,
-		Limits:     scopeLimits(&access, nil),
-		Limit:      2000,
-	}
-	// Targeted DB lookup for single-track checks (ResolveOnlineTrack, ListTrackSources)
-	// so libraries larger than 2,000 tracks match accurately and fast.
-	if len(tracks) == 1 {
-		if qTitle := strings.TrimSpace(tracks[0].GetTitle()); qTitle != "" {
-			q.Search = qTitle
-			q.Limit = 50
-		}
-	}
-	page, err := s.store.Items().Query(ctx, q)
-	if err != nil || len(page.Items) == 0 {
-		return
-	}
-	byKey := make(map[string]string, len(page.Items))
-	for _, it := range page.Items {
-		// Never match virtual/unarchived placeholder items that have no audio file on disk.
-		if it.Virtual {
-			continue
-		}
-		title := normalizeMusicKey(it.Name)
-		if title == "" {
-			continue
-		}
-		if len(it.Artists) > 0 {
-			byKey[title+"|"+normalizeMusicKey(firstArtist(it.Artists[0]))] = it.ID.String()
-		}
-		if _, exists := byKey[title]; !exists {
-			byKey[title] = it.ID.String()
-		}
-	}
 	for _, tr := range tracks {
-		title := normalizeMusicKey(tr.GetTitle())
-		if title == "" {
+		if tr == nil {
 			continue
 		}
-		artist := normalizeMusicKey(firstArtist(tr.GetArtist()))
-		if artist != "" {
-			if id, ok := byKey[title+"|"+artist]; ok {
-				tr.SetLocalItemId(id)
-				continue
-			}
+		var isrc string
+		if strings.EqualFold(tr.GetExternalIdKey(), "isrc") {
+			isrc = tr.GetExternalId()
+		}
+		if id := s.matcher.MatchTrack(ctx, &p.User, isrc, tr.GetTitle(), tr.GetArtist(), tr.GetDurationMs()); id != "" {
+			tr.SetLocalItemId(id)
 		}
 	}
 }
 
 func (s *MusicDiscoverService) findLocalTrackID(ctx context.Context, title, artist string) string {
-	if s.store == nil || strings.TrimSpace(title) == "" {
+	if s.matcher == nil || strings.TrimSpace(title) == "" {
 		return ""
 	}
-	tr := musicv1.OnlineMusicTrack_builder{
-		Title:  proto.String(title),
-		Artist: proto.String(artist),
-	}.Build()
-	s.annotateLocalMatches(ctx, []*musicv1.OnlineMusicTrack{tr})
-	return tr.GetLocalItemId()
-}
-
-func normalizeMusicKey(s string) string {
-	s = strings.ToLower(strings.TrimSpace(s))
-	if idx := strings.IndexAny(s, "（("); idx > 0 {
-		s = strings.TrimSpace(s[:idx])
+	p, err := principal(ctx)
+	if err != nil {
+		return ""
 	}
-	return s
-}
-
-func firstArtist(s string) string {
-	for _, sep := range []string{" / ", "/", ",", "、"} {
-		if head, _, ok := strings.Cut(s, sep); ok {
-			return strings.TrimSpace(head)
-		}
-	}
-	return strings.TrimSpace(s)
+	return s.matcher.MatchTrack(ctx, &p.User, "", title, artist, 0)
 }
 
 func (s *MusicDiscoverService) headersForStreamURL(ctx context.Context, rawURL string) map[string]string {

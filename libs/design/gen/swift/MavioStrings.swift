@@ -9983,6 +9983,41 @@ public enum MavioStrings {
     /// Helper description for auto-archive liked songs.
     public static var musicSettingsAutoArchiveLikedDetail: String { NSLocalizedString("musicSettings.autoArchiveLikedDetail", bundle: .module, comment: "") }
 
+    /// Setting to select which Music library receives archived tracks.
+    public static var musicSettingsArchiveLibrary: String { NSLocalizedString("musicSettings.archiveLibrary", bundle: .module, comment: "") }
+
+    /// Helper description for default archive library.
+    public static var musicSettingsArchiveLibraryDetail: String { NSLocalizedString("musicSettings.archiveLibraryDetail", bundle: .module, comment: "") }
+
+    /// Option that automatically selects the first available Music library.
+    public static var musicSettingsArchiveLibraryAuto: String { NSLocalizedString("musicSettings.archiveLibraryAuto", bundle: .module, comment: "") }
+
+    /// Heading for the background music archival jobs list.
+    public static var musicArchiveQueue: String { NSLocalizedString("music.archiveQueue", bundle: .module, comment: "") }
+
+    /// Archive job state badge: waiting to run.
+    public static var musicArchiveStatePending: String { NSLocalizedString("music.archiveStatePending", bundle: .module, comment: "") }
+
+    /// Archive job state badge: currently downloading and tagging.
+    public static var musicArchiveStateRunning: String { NSLocalizedString("music.archiveStateRunning", bundle: .module, comment: "") }
+
+    /// Archive job state badge: finished successfully.
+    public static var musicArchiveStateDone: String { NSLocalizedString("music.archiveStateDone", bundle: .module, comment: "") }
+
+    /// Archive job state badge: failed with error.
+    public static var musicArchiveStateFailed: String { NSLocalizedString("music.archiveStateFailed", bundle: .module, comment: "") }
+
+    /// Action button to retry a failed archive job.
+    public static var musicArchiveRetry: String { NSLocalizedString("music.archiveRetry", bundle: .module, comment: "") }
+
+    /// Badge showing how many playable sources were merged into a single search result row.
+    public static func musicSourcesBadge(count: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("music.sourcesBadge", bundle: .module, comment: ""), count)
+    }
+
+    /// Compact filter toggle showing only tracks pinned to the user's personal music shelf.
+    public static var musicOnlyMyShelf: String { NSLocalizedString("music.onlyMyShelf", bundle: .module, comment: "") }
+
     /// The string the server names by key, of the keyed namespaces (activityTitle, taskName, taskDescription,
     /// jobKind), with its arguments by name; nil when there is no such string or an argument is missing.
     public static func keyed(_ key: String, _ args: [String: String]) -> String? {
