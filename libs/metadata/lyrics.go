@@ -184,9 +184,16 @@ func parseLRC(content string) (*Lyrics, bool) {
 			case k+1 < len(l.tags):
 				e := at(l.tags[k+1].time)
 				cue.End = &e
-			case i+1 < len(lines):
-				e := at(lines[i+1].start)
-				cue.End = &e
+			default:
+				// Skip same-timestamp translation lines right after this lyric line
+				// so the final word's End never points backwards to the line start.
+				for j := i + 1; j < len(lines); j++ {
+					if next := at(lines[j].start); next > cue.Start {
+						e := next
+						cue.End = &e
+						break
+					}
+				}
 			}
 			line.Cues = append(line.Cues, cue)
 		}
@@ -209,23 +216,34 @@ func parseLRC(content string) (*Lyrics, bool) {
 }
 
 func isLikelyBilingualPair(a, b string) bool {
-	hasCJK := func(s string) bool {
+	hasHan := func(s string) bool {
 		for _, r := range s {
-			if unicode.In(r, unicode.Han, unicode.Hiragana, unicode.Katakana, unicode.Hangul) {
+			if unicode.In(r, unicode.Han) {
 				return true
 			}
 		}
 		return false
 	}
-	hasLatin := func(s string) bool {
+	hasKanaOrHangul := func(s string) bool {
 		for _, r := range s {
-			if (r >= 'A' && r <= 'Z') || (r >= 'a' && r <= 'z') {
+			if unicode.In(r, unicode.Hiragana, unicode.Katakana, unicode.Hangul) {
 				return true
 			}
 		}
 		return false
 	}
-	return (hasCJK(a) && !hasCJK(b) && hasLatin(b)) || (!hasCJK(a) && hasLatin(a) && hasCJK(b)) || (hasCJK(a) && hasCJK(b))
+	hasNonHanLetter := func(s string) bool {
+		for _, r := range s {
+			if unicode.IsLetter(r) && !unicode.In(r, unicode.Han) {
+				return true
+			}
+		}
+		return false
+	}
+	aHan, bHan := hasHan(a), hasHan(b)
+	aKH, bKH := hasKanaOrHangul(a), hasKanaOrHangul(b)
+	aOther, bOther := hasNonHanLetter(a), hasNonHanLetter(b)
+	return (aHan && bOther) || (bHan && aOther) || (aKH && bOther) || (bKH && aOther) || (aHan && bHan)
 }
 
 // utf16Offsets maps rune positions of text to UTF-16 code unit positions,

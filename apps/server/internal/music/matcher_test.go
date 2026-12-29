@@ -25,4 +25,16 @@ func TestCanonicalMatchingRules(t *testing.T) {
 	if studio <= live || studio <= inst {
 		t.Fatalf("expected studio (%d) to beat live (%d) and instrumental (%d)", studio, live, inst)
 	}
+
+	// Duet/collaboration matches non-primary artist with full artist score.
+	duet := ScoreTrackMatch("四人游", "方大同 / 薛凯琪", 240000, false, "四人游", "薛凯琪", 240000)
+	if duet < 100 {
+		t.Fatalf("duet secondary artist score = %d, want >= 100", duet)
+	}
+
+	// Wrong artist with substring title match must be penalized below rescue threshold (40).
+	wrongArtist := ScoreTrackMatch("Love Yourself", "Justin Bieber", 0, false, "Love", "Taylor Swift", 0)
+	if wrongArtist >= 40 {
+		t.Fatalf("wrong-artist substring score = %d, want < 40", wrongArtist)
+	}
 }

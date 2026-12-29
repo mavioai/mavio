@@ -607,17 +607,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (!srv?.token) return;
       const repeatMode = rep === RepeatMode.ONE ? "one" : rep === RepeatMode.ALL ? "all" : "";
       if (items.length === 0) {
-        void servers
-          .client(MusicLibraryService, srv)
-          .saveMixedPlayQueue({
-            deviceId: "web",
-            entries: [],
-            currentIndex: 0,
-            position: { seconds: 0n, nanos: 0 },
-            shuffle: shuf,
-            repeatMode,
-          })
-          .catch(() => {});
+        // PlayQueueService.clearPlayQueue deletes the shared (user_id, device_id) row
+        // read by GetMixedPlayQueue; avoid racing a concurrent saveMixedPlayQueue UPSERT.
         void servers.client(PlayQueueService, srv).clearPlayQueue({ deviceId: "web" }).catch(() => {});
         return;
       }
@@ -781,13 +772,77 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           onlineMetaRef.current = { ...onlineMetaRef.current, [track.id]: updated };
           setOnlineMeta((prev) => ({ ...prev, [track.id]: updated }));
 
+          const hydrateOnlineLyrics = (localItemId?: string) => {
+            if (updated.lyrics && updated.lyrics.lines.length > 0) {
+              if (seq === loadSeqRef.current) setLyricsLoading(false);
+              return;
+            }
+            if (seq === loadSeqRef.current) setLyricsLoading(true);
+            const fetchRemote = () =>
+              servers
+                .client(MusicDiscoverService, srv)
+                .resolveOnlineTrack(
+                  {
+                    pluginId: meta.track.pluginId,
+                    externalIdKey: meta.track.externalIdKey,
+                    externalId: meta.track.externalId,
+                    title: meta.track.title,
+                    artist: meta.track.artist,
+                    quality: qualityParam,
+                  },
+                  { headers: { "X-Mavio-Lyrics-Only": "1" }, signal: ctrl.signal },
+                )
+                .then((lyrRes) => lyrRes.lyrics)
+                .catch(() => undefined);
+
+            const task = localItemId
+              ? servers
+                  .client(ItemService, srv)
+                  .getLyrics({ itemId: localItemId }, { signal: ctrl.signal })
+                  .then((r) => (r.lines.length > 0 ? r : fetchRemote()))
+                  .catch(() => fetchRemote())
+              : fetchRemote();
+
+            void task
+              .then((lyrics) => {
+                if (ctrl.signal.aborted || seq !== loadSeqRef.current) return;
+                if (!lyrics || lyrics.lines.length === 0) return;
+                const cur = onlineMetaRef.current[track.id] ?? updated;
+                const hydrated: OnlineTrackMeta = { ...cur, lyrics };
+                onlineMetaRef.current = { ...onlineMetaRef.current, [track.id]: hydrated };
+                setOnlineMeta((prev) => ({ ...prev, [track.id]: hydrated }));
+              })
+              .catch(() => {})
+              .finally(() => {
+                if (seq === loadSeqRef.current) setLyricsLoading(false);
+              });
+          };
+
           if (updated.localItemId && !res.streamPath) {
-            if (seq === loadSeqRef.current) setLyricsLoading(false);
+            hydrateOnlineLyrics(updated.localItemId);
+            const [itemRes, analysisRes] = await Promise.all([
+              servers
+                .client(ItemService, srv)
+                .getItem({ id: updated.localItemId }, { signal: ctrl.signal })
+                .catch(() => undefined),
+              servers
+                .client(MusicLibraryService, srv)
+                .getTrackAnalysis({ itemId: updated.localItemId }, { signal: ctrl.signal })
+                .catch(() => undefined),
+            ]);
+            if (ctrl.signal.aborted || seq !== loadSeqRef.current) return;
+            const source = itemRes?.mediaSources?.[0];
+            const cueStartSec = source?.cueStart ? durationMs(source.cueStart) / 1000 : 0;
+            const cueEndSec = source?.cueEnd ? durationMs(source.cueEnd) / 1000 : 0;
+            const lufs = analysisRes?.analysis?.loudnessLufs;
+            const fadeInSec = analysisRes?.analysis?.fadeIn ? durationMs(analysisRes.analysis.fadeIn) / 1000 : 0;
+            const fadeOutSec = analysisRes?.analysis?.fadeOut ? durationMs(analysisRes.analysis.fadeOut) / 1000 : 0;
+
             const pb = await Playback.start(
               servers,
               srv,
               updated.localItemId,
-              { capabilities: capabilities(undefined, audioQualityBitrate(prefs().music.audioQuality)) },
+              { mediaSourceId: source?.id, capabilities: capabilities(undefined, audioQualityBitrate(prefs().music.audioQuality)) },
               () => ({ positionMs: clockStore.getSnapshot().positionMs, paused: !stateRef.current.playing }),
             );
             if (ctrl.signal.aborted || seq !== loadSeqRef.current) {
@@ -796,7 +851,17 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
             }
             playbackRef.current = pb;
             if (seq === loadSeqRef.current) setResolving(false);
-            await engine.loadTrack(pb.url, { crossfadeSec: crossfade, autoplay: true });
+            engine.setCrossfadeSec(prefs().music.crossfadeSec);
+            await engine.loadTrack(pb.url, {
+              loudnessLufs: lufs,
+              cueStartSec,
+              cueEndSec,
+              fadeInSec,
+              fadeOutSec,
+              crossfadeSec: crossfade,
+              startAtSec: opts?.startAtSec,
+              autoplay: true,
+            });
             return;
           }
 
@@ -807,36 +872,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           const streamUrl = res.streamPath.startsWith("http") ? res.streamPath : `${base}${res.streamPath}`;
           if (seq === loadSeqRef.current) setResolving(false);
           startProgressPoll(streamUrl, seq);
-          if (!updated.lyrics || updated.lyrics.lines.length === 0) {
-            if (seq === loadSeqRef.current) setLyricsLoading(true);
-            void servers
-              .client(MusicDiscoverService, srv)
-              .resolveOnlineTrack(
-                {
-                  pluginId: meta.track.pluginId,
-                  externalIdKey: meta.track.externalIdKey,
-                  externalId: meta.track.externalId,
-                  title: meta.track.title,
-                  artist: meta.track.artist,
-                  quality: qualityParam,
-                },
-                { headers: { "X-Mavio-Lyrics-Only": "1" }, signal: ctrl.signal },
-              )
-              .then((lyrRes) => {
-                if (ctrl.signal.aborted || seq !== loadSeqRef.current) return;
-                if (!lyrRes.lyrics || lyrRes.lyrics.lines.length === 0) return;
-                const cur = onlineMetaRef.current[track.id] ?? updated;
-                const hydrated: OnlineTrackMeta = { ...cur, lyrics: lyrRes.lyrics };
-                onlineMetaRef.current = { ...onlineMetaRef.current, [track.id]: hydrated };
-                setOnlineMeta((prev) => ({ ...prev, [track.id]: hydrated }));
-              })
-              .catch(() => {})
-              .finally(() => {
-                if (seq === loadSeqRef.current) setLyricsLoading(false);
-              });
-          } else if (seq === loadSeqRef.current) {
-            setLyricsLoading(false);
-          }
+          hydrateOnlineLyrics();
           await engine.loadTrack(streamUrl, {
             crossfadeSec: crossfade,
             startAtSec: opts?.startAtSec,

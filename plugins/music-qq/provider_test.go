@@ -9,6 +9,7 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -517,5 +518,17 @@ func TestQQMusicSearchLyricsSmartboxAndTitleFallback(t *testing.T) {
 	}
 	if got, want := resp.GetLyrics()[0].GetId(), "0008hVbW4I1Z2G"; got != want {
 		t.Fatalf("got mid = %q, want %q", got, want)
+	}
+}
+
+func TestCheckQQMusicuWriteInnerDataErrors(t *testing.T) {
+	if err := checkQQMusicuWrite([]byte(`{"code":0,"req":{"code":0,"data":{"code":0,"ret":0}}}`)); err != nil {
+		t.Fatalf("expected nil on success, got %v", err)
+	}
+	if err := checkQQMusicuWrite([]byte(`{"code":0,"req":{"code":0,"data":{"ret":-100,"msg":"duplicate playlist"}}}`)); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Fatalf("inner data.ret error = %v (code %v), want FailedPrecondition", err, connect.CodeOf(err))
+	}
+	if err := checkQQMusicuWrite([]byte(`{"code":0,"req":{"code":0,"data":{"subCode":200001}}}`)); connect.CodeOf(err) != connect.CodeUnauthenticated {
+		t.Fatalf("inner data.subCode auth error = %v (code %v), want Unauthenticated", err, connect.CodeOf(err))
 	}
 }

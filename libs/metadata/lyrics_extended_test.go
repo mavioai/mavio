@@ -88,8 +88,9 @@ func TestParseQRC(t *testing.T) {
 }
 
 func TestBilingualLRCMergeAndOffsetYRCQRC(t *testing.T) {
-	// Same-timestamp translation line in bilingual .lrc merges into primary line's Translation.
-	lrc := "[00:01.00]<00:01.00>Hello <00:01.50>world\n[00:01.00]你好世界\n[00:04.00]Next\n"
+	// Same-timestamp translation line in bilingual .lrc merges into primary line's Translation,
+	// and the last word's cue.End skips the same-timestamp translation line to reach the next line (4s).
+	lrc := "[00:01.00]<00:01.00>Hello <00:01.50>world\n[00:01.00]你好世界\n[00:04.00]Привет мир\n[00:04.00]你好世界\n"
 	parsed, ok := ParseLyrics("bilingual.lrc", lrc)
 	if !ok {
 		t.Fatal("ParseLyrics(bilingual.lrc) = false")
@@ -99,6 +100,19 @@ func TestBilingualLRCMergeAndOffsetYRCQRC(t *testing.T) {
 	}
 	if parsed.Lines[0].Text != "Hello world" || parsed.Lines[0].Translation != "你好世界" || len(parsed.Lines[0].Cues) != 2 {
 		t.Fatalf("line0 = %+v, want merged translation preserving cues", parsed.Lines[0])
+	}
+	if parsed.Lines[0].Cues[1].End == nil || *parsed.Lines[0].Cues[1].End != 4*time.Second {
+		t.Fatalf("last cue End = %v, want 4s (must not invert to same-timestamp translation)", parsed.Lines[0].Cues[1].End)
+	}
+	if parsed.Lines[1].Text != "Привет мир" || parsed.Lines[1].Translation != "你好世界" {
+		t.Fatalf("Cyrillic+Chinese bilingual pair not merged: %+v", parsed.Lines[1])
+	}
+
+	// Trailing closing word tag preserves exact last-word End even when followed by bilingual translation.
+	lrcClosed := "[00:01.00]<00:01.00>Hello <00:01.50>world<00:02.20>\n[00:01.00]你好世界\n[00:05.00]Next\n"
+	closed, ok := ParseLyrics("closed.lrc", lrcClosed)
+	if !ok || len(closed.Lines) != 2 || closed.Lines[0].Cues[1].End == nil || *closed.Lines[0].Cues[1].End != 2200*time.Millisecond {
+		t.Fatalf("closed trailing tag End = %+v, want 2200ms", closed)
 	}
 
 	// QRC [offset:500] shifts line and word cue timestamps earlier by 500ms (LRC convention) and sorts lines.

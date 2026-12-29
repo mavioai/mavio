@@ -2161,16 +2161,39 @@ func checkQQMusicuWrite(raw []byte) error {
 			Code    int    `json:"code"`
 			Subcode int    `json:"subcode"`
 			Msg     string `json:"msg"`
+			Data    struct {
+				Code    int    `json:"code"`
+				Subcode int    `json:"subcode"`
+				SubCode int    `json:"subCode"`
+				Ret     int    `json:"ret"`
+				RetCode int    `json:"retcode"`
+				Msg     string `json:"msg"`
+			} `json:"data"`
 		} `json:"req"`
 	}
 	if err := json.Unmarshal(raw, &res); err != nil {
 		return nil
 	}
-	if res.Code == 1000 || res.Code == 200001 || res.Req.Code == 1000 || res.Req.Code == 200001 || res.Req.Subcode == 1000 {
+	isAuthErr := func(c int) bool { return c == 1000 || c == 200001 }
+	if isAuthErr(res.Code) || isAuthErr(res.Req.Code) || isAuthErr(res.Req.Subcode) ||
+		isAuthErr(res.Req.Data.Code) || isAuthErr(res.Req.Data.Subcode) || isAuthErr(res.Req.Data.SubCode) ||
+		isAuthErr(res.Req.Data.Ret) || isAuthErr(res.Req.Data.RetCode) {
 		return connect.NewError(connect.CodeUnauthenticated, "QQ Music session expired; please sign in again")
 	}
-	if res.Code != 0 || res.Req.Code != 0 || res.Req.Subcode != 0 {
-		return connect.Errorf(connect.CodeFailedPrecondition, "QQ Music rejected request (code=%d req=%d sub=%d %s)", res.Code, res.Req.Code, res.Req.Subcode, strings.TrimSpace(res.Req.Msg))
+	if res.Code != 0 || res.Req.Code != 0 || res.Req.Subcode != 0 ||
+		res.Req.Data.Code != 0 || res.Req.Data.Subcode != 0 || res.Req.Data.SubCode != 0 ||
+		res.Req.Data.Ret != 0 || res.Req.Data.RetCode != 0 {
+		msg := strings.TrimSpace(res.Req.Data.Msg)
+		if msg == "" {
+			msg = strings.TrimSpace(res.Req.Msg)
+		}
+		return connect.Errorf(
+			connect.CodeFailedPrecondition,
+			"QQ Music rejected request (code=%d req=%d sub=%d data=%d/%d/%d/%d/%d %s)",
+			res.Code, res.Req.Code, res.Req.Subcode,
+			res.Req.Data.Code, res.Req.Data.Subcode, res.Req.Data.SubCode,
+			res.Req.Data.Ret, res.Req.Data.RetCode, msg,
+		)
 	}
 	return nil
 }

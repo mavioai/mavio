@@ -106,12 +106,38 @@ func VersionTag(title string) string {
 	}
 }
 
+// SplitArtists splits a multi-artist string into individual trimmed artist names.
+func SplitArtists(s string) []string {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return nil
+	}
+	repl := strings.NewReplacer(
+		" / ", "\n",
+		"/", "\n",
+		",", "\n",
+		"、", "\n",
+		";", "\n",
+		" & ", "\n",
+		" feat. ", "\n",
+		" ft. ", "\n",
+		" Feat. ", "\n",
+		" Ft. ", "\n",
+	)
+	parts := strings.Split(repl.Replace(s), "\n")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
 // FirstArtist extracts the primary artist name from multi-artist strings.
 func FirstArtist(s string) string {
-	for _, sep := range []string{" / ", "/", ",", "、", " & ", " feat. ", " ft. "} {
-		if head, _, ok := strings.Cut(s, sep); ok {
-			return strings.TrimSpace(head)
-		}
+	if parts := SplitArtists(s); len(parts) > 0 {
+		return parts[0]
 	}
 	return strings.TrimSpace(s)
 }
@@ -141,7 +167,8 @@ func NormalizeKey(s string) string {
 
 // ScoreTrackMatch scores how well a candidate track matches the requested
 // (title, artist, durationMs), accounting for Traditional/Simplified folding,
-// variant tag agreement (Live/Remix/Instrumental), and duration tolerance.
+// multi-artist collaboration matching, variant tag agreement (Live/Remix/Instrumental),
+// and duration tolerance.
 func ScoreTrackMatch(
 	candTitle, candArtist string,
 	candDurMs int64,
@@ -154,19 +181,45 @@ func ScoreTrackMatch(
 		score += 20
 	}
 	wt := NormalizeKey(wantTitle)
-	wa := NormalizeKey(FirstArtist(wantArtist))
 	tt := NormalizeKey(candTitle)
-	ta := NormalizeKey(FirstArtist(candArtist))
 
 	if wt != "" && tt == wt {
 		score += 50
 	} else if wt != "" && tt != "" && (strings.Contains(tt, wt) || strings.Contains(wt, tt)) {
 		score += 24
 	}
-	if wa != "" && ta == wa {
-		score += 35
-	} else if wa != "" && ta != "" && (strings.Contains(ta, wa) || strings.Contains(wa, ta)) {
-		score += 16
+
+	wantArtists := SplitArtists(wantArtist)
+	candArtists := SplitArtists(candArtist)
+	if len(wantArtists) > 0 && len(candArtists) > 0 {
+		bestArtist := 0
+		for _, waRaw := range wantArtists {
+			wa := NormalizeKey(waRaw)
+			if wa == "" {
+				continue
+			}
+			for _, caRaw := range candArtists {
+				ta := NormalizeKey(caRaw)
+				if ta == "" {
+					continue
+				}
+				if ta == wa {
+					bestArtist = 35
+					break
+				}
+				if bestArtist < 16 && (strings.Contains(ta, wa) || strings.Contains(wa, ta)) {
+					bestArtist = 16
+				}
+			}
+			if bestArtist == 35 {
+				break
+			}
+		}
+		if bestArtist > 0 {
+			score += bestArtist
+		} else {
+			score -= 25
+		}
 	}
 
 	// Penalize studio <-> live/instrumental/remix mismatches.

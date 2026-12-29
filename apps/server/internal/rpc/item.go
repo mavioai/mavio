@@ -6,7 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"path"
+	"path/filepath"
 	"slices"
 	"time"
 
@@ -306,14 +308,37 @@ func (s *ItemService) lyricFile(ctx context.Context, lib *core.Library, media st
 	if !ok {
 		return "", "", false
 	}
-	st, err := s.Storages.Open(ctx, root)
+	stem := library.LyricStem(rel)
+	if s.Storages != nil {
+		st, err := s.Storages.Open(ctx, root)
+		if err != nil {
+			return "", "", false
+		}
+		defer st.Close()
+		for _, ext := range metadata.LyricExtensions {
+			f, err := st.Open(ctx, stem+ext)
+			if err != nil {
+				continue
+			}
+			data, err := io.ReadAll(io.LimitReader(f, maxLyrics))
+			_ = f.Close()
+			if err != nil {
+				continue
+			}
+			if utf8, _, err := subtitle.ToUTF8(data); err == nil {
+				data = utf8
+			}
+			return path.Base(stem + ext), string(data), true
+		}
+		return "", "", false
+	}
+	osRoot, err := os.OpenRoot(filepath.FromSlash(root))
 	if err != nil {
 		return "", "", false
 	}
-	defer st.Close()
-	stem := library.LyricStem(rel)
+	defer func() { _ = osRoot.Close() }()
 	for _, ext := range metadata.LyricExtensions {
-		f, err := st.Open(ctx, stem+ext)
+		f, err := osRoot.Open(filepath.FromSlash(stem + ext))
 		if err != nil {
 			continue
 		}

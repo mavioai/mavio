@@ -409,6 +409,16 @@ func (s *MusicDiscoverService) lookupArchiveLyricsLRC(ctx context.Context, plugi
 				if cursor < len(u16) {
 					b.WriteString(string(utf16.Decode(u16[cursor:])))
 				}
+				if last := cues[len(cues)-1]; last.GetEnd() != nil {
+					ems := max(last.GetEnd().AsDuration().Milliseconds(), 0)
+					var sms int64
+					if last.GetStart() != nil {
+						sms = max(last.GetStart().AsDuration().Milliseconds(), 0)
+					}
+					if ems >= sms {
+						fmt.Fprintf(&b, "<%02d:%02d.%02d>", ems/60000, (ems%60000)/1000, (ems%1000)/10)
+					}
+				}
 				b.WriteByte('\n')
 			} else {
 				fmt.Fprintf(&b, "[%02d:%02d.%02d]%s\n", min, sec, cs, txt)

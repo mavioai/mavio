@@ -1596,11 +1596,29 @@ func (s *MusicDiscoverService) resolveStreamURL(
 				if err == nil && len(sr.GetTitles()) > 0 {
 					var bestTitle *pluginv1.DiscoveredTitle
 					bestScore := 0
+					wantId := acmusic.TrackIdentity{
+						Title:       title,
+						Artist:      artist,
+						DurationSec: int(durationMs / 1000),
+					}
+					prof := acmusic.DefaultProfiles()[0]
 					for _, dt := range sr.GetTitles() {
 						if len(dt.GetExternalIds()) == 0 {
 							continue
 						}
-						if sc := music.ScoreTrackMatch(dt.GetName(), "", 0, false, title, artist, durationMs); sc >= 40 && sc > bestScore {
+						candArtist, candTitle := splitArtistTitle(dt.GetName())
+						if candTitle == "" {
+							candTitle = dt.GetName()
+						}
+						acq := acmusic.ScoreCandidate(wantId, acmusic.MusicCandidate{
+							Title:       candTitle,
+							Artist:      candArtist,
+							ReleaseName: dt.GetName(),
+						}, prof)
+						if acq.Rejected || acq.ReviewHold {
+							continue
+						}
+						if sc := music.ScoreTrackMatch(candTitle, candArtist, 0, false, title, artist, durationMs); sc >= 40 && sc > bestScore {
 							bestScore = sc
 							bestTitle = dt
 						}
@@ -1880,10 +1898,13 @@ func pickBestPlatformTrackScored(tracks []*pluginv1.MusicTrack, wantTitle, wantA
 		if tr == nil || tr.GetId() == "" {
 			continue
 		}
-		var artName string
-		if len(tr.GetArtists()) > 0 {
-			artName = tr.GetArtists()[0].GetName()
+		var artNames []string
+		for _, a := range tr.GetArtists() {
+			if n := strings.TrimSpace(a.GetName()); n != "" {
+				artNames = append(artNames, n)
+			}
 		}
+		artName := strings.Join(artNames, " / ")
 		acq := acmusic.ScoreCandidate(wantIdentity, acmusic.MusicCandidate{
 			Title:       tr.GetTitle(),
 			Artist:      artName,

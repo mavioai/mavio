@@ -491,15 +491,15 @@ func (m *MusicManager) replaceOrMoveFile(ctx context.Context, root, oldRel, targ
 	return nil
 }
 
-// moveSidecarLyrics keeps companion .lrc / .ttml sidecar files alongside an
-// organized audio track when it is moved or renamed.
+// moveSidecarLyrics keeps companion sidecar lyric files alongside an organized
+// audio track when it is moved or renamed.
 func (m *MusicManager) moveSidecarLyrics(ctx context.Context, root, oldRel, targetRel string) {
-	oldStem := strings.TrimSuffix(oldRel, path.Ext(oldRel))
-	newStem := strings.TrimSuffix(targetRel, path.Ext(targetRel))
+	oldStem := LyricStem(oldRel)
+	newStem := LyricStem(targetRel)
 	if oldStem == newStem {
 		return
 	}
-	for _, ext := range []string{".lrc", ".ttml"} {
+	for _, ext := range metadata.LyricExtensions {
 		src := oldStem + ext
 		dst := newStem + ext
 		raw, err := m.readFileBytes(ctx, root, src)
