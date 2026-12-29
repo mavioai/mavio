@@ -11,7 +11,6 @@ import { Icon } from "../icon.tsx";
 import { usePrefs, useWidthClass } from "../prefs.ts";
 import { isTabPlace } from "../shell/places.ts";
 import { Artwork } from "../ui.tsx";
-import { useLiquidGlass } from "./liquid-glass.tsx";
 import { useMusicPlayer } from "./music-context.tsx";
 
 export function QueueDrawer() {
@@ -50,13 +49,6 @@ export function QueueDrawer() {
     const timer = window.setTimeout(() => setRendered(false), 280);
     return () => window.clearTimeout(timer);
   }, [open, rendered]);
-
-  const { filterNode, backdropStyle } = useLiquidGlass(panelRef, "drawer", rendered, {
-    bezel: 28,
-    refraction: 32,
-    radius: 14,
-    blur: 9.5,
-  });
 
   // Light-dismiss on Escape or outside clicks (ignoring the bottom player bar so
   // users can play/pause/skip/adjust volume while browsing the queue).
@@ -106,29 +98,22 @@ export function QueueDrawer() {
         : "calc(88px + env(safe-area-inset-bottom))";
 
   return (
-    <>
-      {filterNode}
-      <aside
-        id="music-queue-drawer"
-        ref={panelRef}
-        role="dialog"
-        aria-label={t("music.queue")}
-        aria-hidden={!open || undefined}
-        data-state={open ? "open" : "closed"}
-        onAnimationEnd={(e) => {
-          if (e.target === e.currentTarget && !open) setRendered(false);
-        }}
-        style={{ bottom: bottomOffset }}
-        className={`music-liquid-glass-drawer music-queue-panel fixed top-0 right-0 z-40 flex w-[372px] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-l-[14px] rounded-r-none ${
-          open ? "" : "pointer-events-none"
-        }`}
-      >
-        <div
-          aria-hidden
-          style={backdropStyle}
-          className="music-liquid-glass-drawer-bg pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
-        />
-        {/* Refined header: Title + count pill on left, Clear + close on right */}
+    <aside
+      id="music-queue-drawer"
+      ref={panelRef}
+      role="dialog"
+      aria-label={t("music.queue")}
+      aria-hidden={!open || undefined}
+      data-state={open ? "open" : "closed"}
+      onAnimationEnd={(e) => {
+        if (e.target === e.currentTarget && !open) setRendered(false);
+      }}
+      style={{ bottom: bottomOffset }}
+      className={`music-liquid-glass-drawer music-queue-panel fixed top-0 right-0 z-40 flex w-[372px] max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-l-[14px] rounded-r-none ${
+        open ? "" : "pointer-events-none"
+      }`}
+    >
+      {/* Refined header: Title + count pill on left, Clear + close on right */}
         <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 px-4 pt-[max(16px,env(safe-area-inset-top))] pb-2">
           <div className="flex min-w-0 items-center gap-2">
             <h2 className="truncate text-[15px] font-semibold tracking-[-0.015em] text-on-background">
@@ -186,7 +171,6 @@ export function QueueDrawer() {
           })}
         </ol>
       </aside>
-    </>
   );
 }
 
