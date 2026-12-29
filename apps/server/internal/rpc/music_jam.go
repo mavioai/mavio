@@ -146,13 +146,13 @@ func snapshotJamRoom(r *jamRoom, now time.Time) *musicv1.JamSession {
 		}.Build()
 	}
 	// Extrapolate live playback position while playing so late joiners and
-	// polling members stay synchronized with the host's actual wall-clock playhead.
+	// polling members stay synchronized with the host's actual wall-clock
+	// playhead, while keeping UpdatedAt anchored to the last real room mutation
+	// so polling clients do not mistake clock ticks for remote state changes.
 	posMs := r.positionMs
-	ts := r.updatedAt
 	if r.playing && !r.updatedAt.IsZero() {
 		if elapsed := now.Sub(r.updatedAt).Milliseconds(); elapsed > 0 {
 			posMs += elapsed
-			ts = now
 		}
 	}
 	return musicv1.JamSession_builder{
@@ -165,7 +165,7 @@ func snapshotJamRoom(r *jamRoom, now time.Time) *musicv1.JamSession {
 		CurrentIndex: proto.Int32(r.currentIndex),
 		Playing:      proto.Bool(r.playing),
 		PositionMs:   proto.Int64(posMs),
-		UpdatedAt:    timestamppb.New(ts),
+		UpdatedAt:    timestamppb.New(r.updatedAt),
 	}.Build()
 }
 

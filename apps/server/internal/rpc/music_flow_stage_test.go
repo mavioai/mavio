@@ -43,9 +43,15 @@ func TestFlowOfflineStagingPromotionAndEviction(t *testing.T) {
 	}
 	uctx := auth.WithPrincipal(ctx, auth.Principal{User: admin})
 
-	// Fake audio bytes with fLaC header (> 4096 bytes).
+	// Fake audio bytes with fLaC header (> 4096 bytes) and fake JPEG cover (> 64 bytes).
 	flacBytes := append([]byte("fLaC"), make([]byte, 8192)...)
+	jpgBytes := append([]byte{0xff, 0xd8, 0xff, 0xe0}, make([]byte, 128)...)
 	audioSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, ".jpg") {
+			w.Header().Set("Content-Type", "image/jpeg")
+			_, _ = w.Write(jpgBytes)
+			return
+		}
 		w.Header().Set("Content-Type", "audio/flac")
 		_, _ = w.Write(flacBytes)
 	}))
@@ -56,11 +62,13 @@ func TestFlowOfflineStagingPromotionAndEviction(t *testing.T) {
 			pluginv1.DiscoveredTitle_builder{
 				MediaKind:   pluginv1.MediaKind_MEDIA_KIND_TRACK.Enum(),
 				Name:        proto.String("Nujabes - Feather"),
+				PosterUrl:   proto.String(audioSrv.URL + "/cover_{size}.jpg"),
 				ExternalIds: map[string]string{"qqmusic": "flow-1"},
 			}.Build(),
 			pluginv1.DiscoveredTitle_builder{
 				MediaKind:   pluginv1.MediaKind_MEDIA_KIND_TRACK.Enum(),
 				Name:        proto.String("Nujabes - Luv(sic)"),
+				PosterUrl:   proto.String(audioSrv.URL + "/cover_{size}.jpg"),
 				ExternalIds: map[string]string{"qqmusic": "flow-2"},
 			}.Build(),
 		},
@@ -176,6 +184,13 @@ func TestFlowOfflineStagingPromotionAndEviction(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.FromSlash(promoted.Path)); err != nil {
 		t.Fatalf("promoted file missing on disk: %v", err)
+	}
+	promotedImgs, err := db.Images().ListForOwner(ctx, promoted.ID)
+	if err != nil || len(promotedImgs) == 0 || strings.Contains(promotedImgs[0].Path, "/_flows/") {
+		t.Fatalf("promoted track missing migrated cover image: imgs=%+v err=%v", promotedImgs, err)
+	}
+	if _, err := os.Stat(filepath.FromSlash(promotedImgs[0].Path)); err != nil {
+		t.Fatalf("promoted cover file missing on disk: %v", err)
 	}
 	if _, err := db.Items().Get(ctx, evictedID); err == nil {
 		t.Fatalf("unloved temporary track %s should have been evicted from DB", evictedID)

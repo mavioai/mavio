@@ -174,18 +174,26 @@ func (r *Runtime) importMusicDownload(ctx context.Context, d *core.Download, p p
 		d.State = core.DownloadImportBlocked
 		return r.warn(ctx, d, msgNoLibraryFolder.english)
 	}
-	libPath := filepath.Clean(lib.Paths[0])
-	baseSlash := strings.TrimSuffix(filepath.ToSlash(libPath), "/")
-
-	var folder string
+	// Resolve the exact library root (supporting multi-root music libraries and
+	// rclone: remote paths without mangling URIs via OS-specific filepath.Clean).
+	var (
+		libPath string
+		folder  string
+	)
 	if it.Path != "" {
-		cleanItem := filepath.ToSlash(it.Path)
-		if rel, ok := strings.CutPrefix(cleanItem, baseSlash+"/"); ok && rel != "" {
+		if root, rel, ok := library.RootOf(lib.Paths, it.Path); ok {
+			libPath = root
 			if it.Kind == core.KindTrack {
 				folder = path.Dir(rel)
 			} else {
 				folder = rel
 			}
+		}
+	}
+	if libPath == "" {
+		libPath = lib.Paths[0]
+		if !core.IsRemotePath(libPath) {
+			libPath = filepath.Clean(libPath)
 		}
 	}
 	if folder == "" || folder == "." {

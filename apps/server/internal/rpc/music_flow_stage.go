@@ -91,37 +91,32 @@ func (s *FlowService) listFlowTemporaryTracks(ctx context.Context, libID, flowID
 }
 
 // cleanupFlowStaging removes all temporary files, empty staging folder, and
-// temporary items staged for a deleted Flow. It resolves the library directly
-// without gating on current user access so revoked permissions cannot leak
-// orphaned temporary files on disk.
+// temporary items staged for a deleted Flow. When LibraryID is unset, it scans
+// every music library so multi-library setups never leave orphaned _flows/ dirs.
 func (s *FlowService) cleanupFlowStaging(ctx context.Context, _ *core.User, fc core.FlowConfig) {
-	var (
-		lib core.Library
-		ok  bool
-	)
+	var targets []core.Library
 	if !fc.LibraryID.IsZero() {
 		if got, err := s.store.Libraries().Get(ctx, fc.LibraryID); err == nil && got.Kind == core.LibraryMusic && len(got.Paths) > 0 {
-			lib, ok = got, true
+			targets = append(targets, got)
 		}
 	}
-	if !ok {
+	if len(targets) == 0 {
 		if libs, err := s.store.Libraries().List(ctx); err == nil {
 			for _, l := range libs {
 				if l.Kind == core.LibraryMusic && len(l.Paths) > 0 {
-					lib, ok = l, true
-					break
+					targets = append(targets, l)
 				}
 			}
 		}
 	}
-	if !ok {
-		return
-	}
-	for _, it := range s.listFlowTemporaryTracks(ctx, lib.ID, fc.ID) {
-		s.evictFlowItem(ctx, lib, it)
-	}
-	if len(lib.Paths) > 0 {
-		s.removeFlowFile(ctx, lib.Paths[0], path.Join(flowStageDirName, fc.ID.String()))
+	for _, lib := range targets {
+		tracks := s.listFlowTemporaryTracks(ctx, lib.ID, fc.ID)
+		for _, it := range tracks {
+			s.evictFlowItem(ctx, lib, it)
+		}
+		if len(lib.Paths) > 0 {
+			s.removeFlowFile(ctx, lib.Paths[0], path.Join(flowStageDirName, fc.ID.String()))
+		}
 	}
 }
 
@@ -245,6 +240,21 @@ func (s *FlowService) evictAndStageFlowTracks(ctx context.Context, u *core.User,
 			Container: ext,
 			Size:      int64(len(raw)),
 		}})
+		// Stage external cover artwork beside the temporary audio file so both
+		// staged previews and promoted permanent tracks retain artwork.
+		if coverURL := strings.TrimSpace(cand.GetCoverUrl()); coverURL != "" {
+			if coverData, coverExt := s.discover.DownloadFlowCoverBytes(ctx, coverURL); len(coverData) > 0 && coverExt != "" {
+				coverRel := path.Join(flowStageDirName, fc.ID.String(), baseName+coverExt)
+				if s.writeFlowFile(ctx, root, coverRel, coverData) == nil {
+					_ = s.store.Images().Replace(ctx, it.ID, []core.Image{{
+						ID:      core.NewID(),
+						OwnerID: it.ID,
+						Kind:    core.ImagePrimary,
+						Path:    path.Join(root, coverRel),
+					}})
+				}
+			}
+		}
 		usedBytes += int64(len(raw))
 		staged = append(staged, it)
 	}
@@ -252,6 +262,15 @@ func (s *FlowService) evictAndStageFlowTracks(ctx context.Context, u *core.User,
 }
 
 func (s *FlowService) evictFlowItem(ctx context.Context, lib core.Library, it core.Item) {
+	if imgs, err := s.store.Images().ListForOwner(ctx, it.ID); err == nil {
+		for _, img := range imgs {
+			if strings.Contains(img.Path, "/"+flowStageDirName+"/") {
+				if root, rel, ok := library.RootOf(lib.Paths, img.Path); ok {
+					s.removeFlowFile(ctx, root, rel)
+				}
+			}
+		}
+	}
 	if root, rel, ok := library.RootOf(lib.Paths, it.Path); ok {
 		s.removeFlowFile(ctx, root, rel)
 	}
@@ -305,14 +324,42 @@ func (s *FlowService) promoteFlowItem(ctx context.Context, u *core.User, it core
 		if werr := s.writeFlowFile(ctx, root, newRel, raw); werr != nil {
 			return it, fmt.Errorf("write promoted track %q: %w", newRel, werr)
 		}
-		// Persist embedded cover artwork beside the promoted album when present.
-		if coverData, mime, hasCover, cerr := metadata.ExtractAudioCover(ctx, path.Base(newRel), raw); cerr == nil && hasCover && len(coverData) > 0 {
-			coverExt := ".jpg"
-			if strings.Contains(strings.ToLower(mime), "png") {
-				coverExt = ".png"
-			} else if strings.Contains(strings.ToLower(mime), "webp") {
-				coverExt = ".webp"
+		// Migrate staged sidecar cover artwork first (online CDN audio streams
+		// rarely carry embedded pictures), falling back to embedded audio cover.
+		var (
+			coverData    []byte
+			coverExt     string
+			stagedCovRel string
+		)
+		if existingImgs, ierr := s.store.Images().ListForOwner(ctx, it.ID); ierr == nil {
+			for _, img := range existingImgs {
+				if img.Kind == core.ImagePrimary && strings.Contains(img.Path, "/"+flowStageDirName+"/") {
+					if cRoot, cRel, cok := library.RootOf(lib.Paths, img.Path); cok && cRoot == root {
+						if b, rerr := s.readFlowFile(ctx, root, cRel); rerr == nil && len(b) > 0 {
+							coverData = b
+							coverExt = strings.ToLower(path.Ext(cRel))
+							if coverExt == "" {
+								coverExt = ".jpg"
+							}
+							stagedCovRel = cRel
+							break
+						}
+					}
+				}
 			}
+		}
+		if len(coverData) == 0 {
+			if extracted, mime, hasCover, cerr := metadata.ExtractAudioCover(ctx, path.Base(newRel), raw); cerr == nil && hasCover && len(extracted) > 0 {
+				coverData = extracted
+				coverExt = ".jpg"
+				if strings.Contains(strings.ToLower(mime), "png") {
+					coverExt = ".png"
+				} else if strings.Contains(strings.ToLower(mime), "webp") {
+					coverExt = ".webp"
+				}
+			}
+		}
+		if len(coverData) > 0 && coverExt != "" {
 			coverRel := path.Join(artistDir, albumDir, "cover"+coverExt)
 			if !s.flowFileExists(ctx, root, coverRel) {
 				if s.writeFlowFile(ctx, root, coverRel, coverData) == nil {
@@ -320,6 +367,9 @@ func (s *FlowService) promoteFlowItem(ctx context.Context, u *core.User, it core
 				}
 			} else {
 				coverFullPath = path.Join(root, coverRel)
+			}
+			if stagedCovRel != "" {
+				s.removeFlowFile(ctx, root, stagedCovRel)
 			}
 		}
 
@@ -349,7 +399,17 @@ func (s *FlowService) promoteFlowItem(ctx context.Context, u *core.User, it core
 		return it, err
 	}
 	if coverFullPath != "" {
-		if existingImgs, ierr := s.store.Images().ListForOwner(ctx, it.ID); ierr != nil || len(existingImgs) == 0 {
+		// Always update the track's primary image when replacing a staged _flows/ cover
+		// (or when no cover existed yet).
+		existingImgs, ierr := s.store.Images().ListForOwner(ctx, it.ID)
+		needsUpdate := ierr != nil || len(existingImgs) == 0
+		for _, img := range existingImgs {
+			if strings.Contains(img.Path, "/"+flowStageDirName+"/") {
+				needsUpdate = true
+				break
+			}
+		}
+		if needsUpdate {
 			_ = s.store.Images().Replace(ctx, it.ID, []core.Image{{
 				ID:      core.NewID(),
 				OwnerID: it.ID,
@@ -358,7 +418,7 @@ func (s *FlowService) promoteFlowItem(ctx context.Context, u *core.User, it core
 			}})
 		}
 		if !albumID.IsZero() {
-			if existingImgs, ierr := s.store.Images().ListForOwner(ctx, albumID); ierr != nil || len(existingImgs) == 0 {
+			if albImgs, aerr := s.store.Images().ListForOwner(ctx, albumID); aerr != nil || len(albImgs) == 0 {
 				_ = s.store.Images().Replace(ctx, albumID, []core.Image{{
 					ID:      core.NewID(),
 					OwnerID: albumID,
@@ -685,6 +745,44 @@ func (s *MusicDiscoverService) DownloadFlowTrackBytes(ctx context.Context, u *co
 	}
 	ext := detectAudioExt(resp.Header.Get("Content-Type"), streamURL, raw)
 	return raw, ext, nil
+}
+
+// DownloadFlowCoverBytes fetches cover artwork for a staged Flow track using
+// the service's SSRF-protected HTTP client, resolving {size} URL templates.
+func (s *MusicDiscoverService) DownloadFlowCoverBytes(ctx context.Context, rawURL string) ([]byte, string) {
+	u := strings.ReplaceAll(strings.TrimSpace(rawURL), "{size}", "600")
+	if u == "" || (!strings.HasPrefix(u, "http://") && !strings.HasPrefix(u, "https://")) {
+		return nil, ""
+	}
+	cctx, cancel := context.WithTimeout(ctx, 6*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(cctx, http.MethodGet, u, nil)
+	if err != nil {
+		return nil, ""
+	}
+	resp, err := s.httpClient.Do(req)
+	if err != nil {
+		return nil, ""
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		return nil, ""
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+	if err != nil || len(data) < 64 {
+		return nil, ""
+	}
+	ct := strings.ToLower(resp.Header.Get("Content-Type"))
+	switch {
+	case strings.Contains(ct, "png"), len(data) >= 4 && string(data[:4]) == "\x89PNG":
+		return data, ".png"
+	case strings.Contains(ct, "webp"), len(data) >= 12 && string(data[:4]) == "RIFF" && string(data[8:12]) == "WEBP":
+		return data, ".webp"
+	case strings.Contains(ct, "jpeg"), strings.Contains(ct, "jpg"), len(data) >= 2 && data[0] == 0xff && data[1] == 0xd8:
+		return data, ".jpg"
+	default:
+		return nil, ""
+	}
 }
 
 func detectAudioExt(ct, rawURL string, data []byte) string {

@@ -129,11 +129,12 @@ func TestMusicSourcesIndexerAndDownloadClientIntegration(t *testing.T) {
 	if dls.GetDownloads()[0].GetCanMoveFiles() {
 		t.Fatalf("slskd CanMoveFiles = true, want false to protect multi-track album imports")
 	}
-	// Multi-disc CD1 folder combines parent album name and defaults download dir to /app/downloads.
+	// Multi-disc CD1 folder combines parent album name for display while mapping
+	// local output path to slskd's real flat <download_dir>/<leaf> directory.
 	if got, want := slskdReleaseFolderName("Music/Pink Floyd - The Wall/CD1"), "Pink Floyd - The Wall - CD1"; got != want {
 		t.Fatalf("slskdReleaseFolderName = %q, want %q", got, want)
 	}
-	if got, want := slskdLocalOutputPath("", "Music/Pink Floyd - The Wall/CD1"), "/app/downloads/Pink Floyd - The Wall/CD1"; got != want {
+	if got, want := slskdLocalOutputPath("", "Music/Pink Floyd - The Wall/CD1"), "/app/downloads/CD1"; got != want {
 		t.Fatalf("slskdLocalOutputPath = %q, want %q", got, want)
 	}
 }

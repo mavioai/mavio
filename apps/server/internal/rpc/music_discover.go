@@ -1371,9 +1371,9 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 		// Fast path: reuse an already in-flight buffer (e.g. from next-track prefetch)
 		// or a completed entry in the persistent LRU disk cache with zero upstream call.
 		// Skip cached buffers when the user has pinned a replacement mapping so
-		// same-plugin or cross-plugin overrides take effect immediately.
+		// same-plugin (always) or cross-plugin (when allowRescue) overrides take effect immediately.
 		var cachedBuf *musicStreamBuffer
-		pinnedOverride := allowRescue && s.hasPinnedOverride(ctx, localID, pluginID, extID, title, artist, durationMs)
+		pinnedOverride := s.hasPinnedOverride(ctx, localID, pluginID, extID, title, artist, durationMs, allowRescue)
 		if cacheKey != "" && !pinnedOverride {
 			if buf := s.acquireExistingBuffer(cacheKey); buf != nil {
 				cachedBuf = buf
@@ -1532,45 +1532,54 @@ func (s *MusicDiscoverService) resolveStreamURL(
 	durationMs int64,
 	allowRescue, refresh bool,
 ) (string, string, string, int32, map[string]string, string, string) {
-	// 0. Check explicit user-pinned TrackSourceMappings FIRST (both same-plugin
-	// version overrides such as studio vs. live and cross-plugin pins).
-	var savedMappings []core.TrackSourceMapping
-	if allowRescue {
-		var itemID core.ID
-		if idStr := s.findLocalTrackID(ctx, "", title, artist, durationMs); idStr != "" {
-			itemID, _ = core.ParseID(idStr)
+	// 0. Check explicit user-pinned TrackSourceMappings FIRST. Always honor
+	// same-plugin pinned version overrides (even when cross-platform rescue is
+	// disabled), and prioritize pins matching the requested pluginID ahead of
+	// cross-plugin pins.
+	var itemID core.ID
+	if idStr := s.findLocalTrackID(ctx, "", title, artist, durationMs); idStr != "" {
+		itemID, _ = core.ParseID(idStr)
+	}
+	savedMappings := s.lookupSavedMappings(ctx, itemID, title, artist, durationMs)
+	var pinnedOrder []core.TrackSourceMapping
+	for _, sm := range savedMappings {
+		if sm.Pinned && sm.PluginID == pluginID && sm.ExternalID != "" {
+			pinnedOrder = append(pinnedOrder, sm)
 		}
-		savedMappings = s.lookupSavedMappings(ctx, itemID, title, artist, durationMs)
+	}
+	if allowRescue {
 		for _, sm := range savedMappings {
-			if !sm.Pinned || sm.PluginID == "" || sm.ExternalID == "" {
-				continue
+			if sm.Pinned && sm.PluginID != "" && sm.PluginID != pluginID && sm.ExternalID != "" {
+				pinnedOrder = append(pinnedOrder, sm)
 			}
-			cand, ok := s.findPlugin(sm.PluginID)
-			if !ok || cand.Platform == nil {
-				continue
+		}
+	}
+	for _, sm := range pinnedOrder {
+		cand, ok := s.findPlugin(sm.PluginID)
+		if !ok || cand.Platform == nil {
+			continue
+		}
+		sctx, scancel := context.WithTimeout(ctx, musicPluginCallTimeout)
+		if refresh {
+			var ci *connect.CallInfo
+			sctx, ci = connect.NewClientContext(sctx)
+			ci.RequestHeader().Set("X-Mavio-Refresh-Stream", "1")
+		}
+		resp, serr := cand.Platform.GetMusicStream(sctx, pluginv1.GetMusicStreamRequest_builder{
+			TrackId: proto.String(sm.ExternalID),
+			Quality: proto.String(quality),
+		}.Build())
+		scancel()
+		if serr == nil && strings.TrimSpace(resp.GetUrl()) != "" {
+			srcName := resp.GetSourceName()
+			if srcName == "" {
+				srcName = cand.Name
 			}
-			sctx, scancel := context.WithTimeout(ctx, musicPluginCallTimeout)
-			if refresh {
-				var ci *connect.CallInfo
-				sctx, ci = connect.NewClientContext(sctx)
-				ci.RequestHeader().Set("X-Mavio-Refresh-Stream", "1")
+			rID, rName := "", ""
+			if cand.ID != pluginID {
+				rID, rName = cand.ID, cand.Name
 			}
-			resp, serr := cand.Platform.GetMusicStream(sctx, pluginv1.GetMusicStreamRequest_builder{
-				TrackId: proto.String(sm.ExternalID),
-				Quality: proto.String(quality),
-			}.Build())
-			scancel()
-			if serr == nil && strings.TrimSpace(resp.GetUrl()) != "" {
-				srcName := resp.GetSourceName()
-				if srcName == "" {
-					srcName = cand.Name
-				}
-				rID, rName := "", ""
-				if cand.ID != pluginID {
-					rID, rName = cand.ID, cand.Name
-				}
-				return strings.TrimSpace(resp.GetUrl()), srcName, resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), rID, rName
-			}
+			return strings.TrimSpace(resp.GetUrl()), srcName, resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), rID, rName
 		}
 	}
 
@@ -3383,7 +3392,7 @@ func (s *MusicDiscoverService) lookupSavedMappings(ctx context.Context, itemID c
 	return out
 }
 
-func (s *MusicDiscoverService) hasPinnedOverride(ctx context.Context, localIDStr, pluginID, extID, title, artist string, durationMs int64) bool {
+func (s *MusicDiscoverService) hasPinnedOverride(ctx context.Context, localIDStr, pluginID, extID, title, artist string, durationMs int64, allowRescue bool) bool {
 	if s.store == nil {
 		return false
 	}
@@ -3392,7 +3401,13 @@ func (s *MusicDiscoverService) hasPinnedOverride(ctx context.Context, localIDStr
 		itemID, _ = core.ParseID(localIDStr)
 	}
 	for _, sm := range s.lookupSavedMappings(ctx, itemID, title, artist, durationMs) {
-		if sm.Pinned && sm.PluginID != "" && sm.ExternalID != "" && (sm.PluginID != pluginID || sm.ExternalID != extID) {
+		if !sm.Pinned || sm.PluginID == "" || sm.ExternalID == "" {
+			continue
+		}
+		if sm.PluginID == pluginID && sm.ExternalID != extID {
+			return true
+		}
+		if allowRescue && sm.PluginID != pluginID {
 			return true
 		}
 	}

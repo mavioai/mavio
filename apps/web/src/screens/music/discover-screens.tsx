@@ -112,31 +112,45 @@ export function MusicDiscoverScreen() {
       {/* Header & platform scope pills */}
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="type-title1">{t("music.tabExplore")}</h1>
-        {platforms.length > 1 && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setPluginFilter("")}
-              className={`rounded-full px-3.5 py-1.5 type-footnote font-semibold transition-colors ${
-                pluginFilter === "" ? "bg-accent text-on-accent" : "bg-fill text-text-secondary hover:text-on-background"
-              }`}
-            >
-              {t("music.allPlatforms")}
-            </button>
-            {platforms.map((p) => (
+        <div className="flex flex-wrap items-center gap-2">
+          {platforms.length > 1 && (
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
-                key={p.pluginId}
                 type="button"
-                onClick={() => setPluginFilter(p.pluginId)}
+                onClick={() => setPluginFilter("")}
                 className={`rounded-full px-3.5 py-1.5 type-footnote font-semibold transition-colors ${
-                  pluginFilter === p.pluginId ? "bg-accent text-on-accent" : "bg-fill text-text-secondary hover:text-on-background"
+                  pluginFilter === "" ? "bg-accent text-on-accent" : "bg-fill text-text-secondary hover:text-on-background"
                 }`}
               >
-                {p.name}
+                {t("music.allPlatforms")}
               </button>
-            ))}
-          </div>
-        )}
+              {platforms.map((p) => (
+                <button
+                  key={p.pluginId}
+                  type="button"
+                  onClick={() => setPluginFilter(p.pluginId)}
+                  className={`rounded-full px-3.5 py-1.5 type-footnote font-semibold transition-colors ${
+                    pluginFilter === p.pluginId ? "bg-accent text-on-accent" : "bg-fill text-text-secondary hover:text-on-background"
+                  }`}
+                >
+                  {p.name}
+                </button>
+              ))}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => player.setDrawerTab(player.drawerTab === "queue" ? "none" : "queue")}
+            className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3.5 py-1.5 type-footnote font-semibold transition-colors ${
+              player.jam
+                ? "bg-accent/18 text-accent-text hover:bg-accent/25"
+                : "bg-fill text-on-background hover:bg-fill-selected"
+            }`}
+          >
+            <Icon name="music" size={14} />
+            <span>{player.jam ? `Jam · ${player.jam.code}` : "Jam"}</span>
+          </button>
+        </div>
       </header>
 
       {/* Daily Picks Vinyl Hero Card (mygo-music inspiration x Mavio aesthetic) */}

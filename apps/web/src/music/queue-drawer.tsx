@@ -43,8 +43,13 @@ export function QueueDrawer() {
   const [jamOpen, setJamOpen] = useState(false);
   const [joinCode, setJoinCode] = useState("");
 
-  const open = !!server && !!current && drawerTab === "queue";
+  const open = drawerTab === "queue";
   const [rendered, setRendered] = useState(open);
+
+  // Automatically reveal Jam join/start controls when opening the drawer with an empty queue.
+  useEffect(() => {
+    if (open && (!current || jam)) setJamOpen(true);
+  }, [current, jam, open]);
 
   useEffect(() => {
     if (open) {
@@ -91,14 +96,18 @@ export function QueueDrawer() {
     return () => cancelAnimationFrame(id);
   }, [open, index]);
 
-  if (!rendered || !current) return null;
+  if (!rendered) return null;
 
   const compact = width === "compact";
   const hasPhoneTabs = compact && !prefs.tv && isTabPlace(pathname);
 
-  // Flush to top and right edges, leaving a crisp 12px gap above the 76px bottom bar.
-  const bottomOffset =
-    viewMode === "pill"
+  // Flush to top and right edges, leaving a crisp 12px gap above the 76px bottom bar
+  // (or extending cleanly to the bottom when no mini-player bar is visible yet).
+  const bottomOffset = !current
+    ? hasPhoneTabs
+      ? "calc(72px + max(12px, env(safe-area-inset-bottom)))"
+      : "0px"
+    : viewMode === "pill"
       ? "calc(72px + max(14px, env(safe-area-inset-bottom)))"
       : hasPhoneTabs
         ? "calc(160px + max(12px, env(safe-area-inset-bottom)))"

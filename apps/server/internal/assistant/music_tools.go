@@ -9,12 +9,14 @@ import (
 	assistantv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/assistant/v1"
 	libraryv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 	musicv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1"
+	sessionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/session/v1"
 )
 
 func musicTools(def func(name, desc string, params, returns map[string]any, fn func(*call, json.RawMessage) (any, error)) *tool) []*tool {
 	trackSchema := obj(map[string]any{
 		"id": str(""), "title": str(""), "artist": str(""), "album": str(""),
-		"source": str("local or streaming plugin name"), "plugin_id": str(""), "external_id": str(""),
+		"source": str("local or streaming plugin name"), "plugin_id": str(""),
+		"external_id_key": str(""), "external_id": str(""),
 	})
 	return []*tool{
 		def("search_music", "Searches music tracks across both the user's local library and connected online streaming platforms (QQ Music, NetEase, YouTube Music).",
@@ -24,16 +26,18 @@ func musicTools(def func(name, desc string, params, returns map[string]any, fn f
 			}, "query"),
 			obj(map[string]any{"tracks": arrOf(trackSchema)}),
 			(*call).searchMusic),
-		def("play_online_music", "Plays or queues an online streaming track found by search_music into the caller's cross-device mixed play queue and resolves its playback stream.",
+		def("play_online_music", "Plays an online streaming track found by search_music on the current or named device and updates the cross-device mixed play queue.",
 			obj(map[string]any{
 				"plugin_id":       str("Streaming plugin ID from search_music"),
 				"external_id":     str("Track external_id from search_music"),
-				"external_id_key": str("Optional external ID key (e.g. qqmusic, netease, youtube)"),
+				"external_id_key": str("External ID key from search_music (e.g. qqmusic, netease, youtube)"),
 				"title":           str("Track title"),
 				"artist":          str("Track artist"),
-				"device_id":       str("Target device queue ID, default web"),
+				"album":           str("Optional album title"),
+				"local_item_id":   str("Optional local library item ID returned by search_music"),
+				"device_id":       str("Target device name or ID; omit to play on the current device"),
 			}, "plugin_id", "external_id", "title"),
-			obj(map[string]any{"playing": str(""), "stream_path": str(""), "local_item_id": str("")}),
+			obj(map[string]any{"playing": str(""), "local_item_id": str(""), "device": str("")}),
 			(*call).playOnlineMusic),
 		def("list_flows", "Lists the user's rotating music discovery playlists (Flows) with their seeds and offline download budgets.",
 			obj(map[string]any{}),
@@ -84,13 +88,14 @@ func (c *call) searchMusic(raw json.RawMessage) (any, error) {
 		limit = 10
 	}
 	type trackRow struct {
-		ID         string `json:"id,omitempty"`
-		Title      string `json:"title"`
-		Artist     string `json:"artist,omitempty"`
-		Album      string `json:"album,omitempty"`
-		Source     string `json:"source"`
-		PluginID   string `json:"plugin_id,omitempty"`
-		ExternalID string `json:"external_id,omitempty"`
+		ID            string `json:"id,omitempty"`
+		Title         string `json:"title"`
+		Artist        string `json:"artist,omitempty"`
+		Album         string `json:"album,omitempty"`
+		Source        string `json:"source"`
+		PluginID      string `json:"plugin_id,omitempty"`
+		ExternalIDKey string `json:"external_id_key,omitempty"`
+		ExternalID    string `json:"external_id,omitempty"`
 	}
 	tracks := make([]trackRow, 0)
 	if c.s.cfg.Services.Items != nil {
@@ -122,19 +127,37 @@ func (c *call) searchMusic(raw json.RawMessage) (any, error) {
 				if src == "" {
 					src = tr.GetPluginId()
 				}
+				extKey := strings.TrimSpace(tr.GetExternalIdKey())
+				if extKey == "" {
+					extKey = defaultMusicExtKey(tr.GetPluginId())
+				}
 				tracks = append(tracks, trackRow{
-					ID:         tr.GetLocalItemId(),
-					Title:      tr.GetTitle(),
-					Artist:     tr.GetArtist(),
-					Album:      tr.GetAlbum(),
-					Source:     src,
-					PluginID:   tr.GetPluginId(),
-					ExternalID: tr.GetExternalId(),
+					ID:            tr.GetLocalItemId(),
+					Title:         tr.GetTitle(),
+					Artist:        tr.GetArtist(),
+					Album:         tr.GetAlbum(),
+					Source:        src,
+					PluginID:      tr.GetPluginId(),
+					ExternalIDKey: extKey,
+					ExternalID:    tr.GetExternalId(),
 				})
 			}
 		}
 	}
 	return map[string]any{"tracks": tracks}, nil
+}
+
+func defaultMusicExtKey(pluginID string) string {
+	switch strings.TrimSpace(pluginID) {
+	case "dev.mavio.music-qq":
+		return "qqmusic"
+	case "dev.mavio.music-netease":
+		return "netease"
+	case "dev.mavio.music-youtube":
+		return "youtube"
+	default:
+		return "track_id"
+	}
 }
 
 func (c *call) playOnlineMusic(raw json.RawMessage) (any, error) {
@@ -150,64 +173,154 @@ func (c *call) playOnlineMusic(raw json.RawMessage) (any, error) {
 		ExternalIDKey string `json:"external_id_key"`
 		Title         string `json:"title"`
 		Artist        string `json:"artist"`
+		Album         string `json:"album"`
+		LocalItemID   string `json:"local_item_id"`
 		DeviceID      string `json:"device_id"`
 	}
 	if err := json.Unmarshal(raw, &a); err != nil {
 		return nil, err
 	}
-	res, err := c.s.cfg.Services.MusicDiscover.ResolveOnlineTrack(c.ctx, musicv1.ResolveOnlineTrackRequest_builder{
-		PluginId:      proto.String(strings.TrimSpace(a.PluginID)),
-		ExternalIdKey: proto.String(strings.TrimSpace(a.ExternalIDKey)),
-		ExternalId:    proto.String(strings.TrimSpace(a.ExternalID)),
-		Title:         proto.String(strings.TrimSpace(a.Title)),
-		Artist:        proto.String(strings.TrimSpace(a.Artist)),
-	}.Build())
+	pluginID := strings.TrimSpace(a.PluginID)
+	extID := strings.TrimSpace(a.ExternalID)
+	extKey := strings.TrimSpace(a.ExternalIDKey)
+	if extKey == "" {
+		extKey = defaultMusicExtKey(pluginID)
+	}
+	title := strings.TrimSpace(a.Title)
+	artist := strings.TrimSpace(a.Artist)
+	album := strings.TrimSpace(a.Album)
+	localID := strings.TrimSpace(a.LocalItemID)
+
+	// Resolve target device safely before dispatching any ClientAction so
+	// headless/device-less calls never panic on nil c.act.
+	devArg := strings.TrimSpace(a.DeviceID)
+	var (
+		tgt target
+		err error
+	)
+	if devArg == "" || (strings.EqualFold(devArg, "web") && c.act != nil) {
+		tgt, err = c.target("")
+	} else {
+		tgt, err = c.target(devArg)
+	}
 	if err != nil {
 		return nil, err
 	}
-	track := musicv1.OnlineMusicTrack_builder{
-		PluginId:      proto.String(strings.TrimSpace(a.PluginID)),
-		ExternalIdKey: proto.String(strings.TrimSpace(a.ExternalIDKey)),
-		ExternalId:    proto.String(strings.TrimSpace(a.ExternalID)),
-		Title:         proto.String(strings.TrimSpace(a.Title)),
-		Artist:        proto.String(strings.TrimSpace(a.Artist)),
-		LocalItemId:   proto.String(res.GetLocalItemId()),
-	}.Build()
-	// Dispatch an immediate ClientAction so the requesting device starts playback right away.
-	if localID := strings.TrimSpace(res.GetLocalItemId()); localID != "" {
-		c.action(assistantv1.ClientAction_builder{
-			Play: assistantv1.PlayAction_builder{
-				ItemIds:    []string{localID},
-				StartIndex: proto.Int32(0),
-			}.Build(),
-		}.Build())
-	} else {
-		c.action(assistantv1.ClientAction_builder{
-			Play: assistantv1.PlayAction_builder{
-				OnlineTracks: []*musicv1.OnlineMusicTrack{track},
-				StartIndex:   proto.Int32(0),
-			}.Build(),
-		}.Build())
-	}
-	if c.s.cfg.Services.MusicLibrary != nil {
-		dev := strings.TrimSpace(a.DeviceID)
-		if dev == "" {
-			dev = "web"
+
+	// Opportunistically match a local library track without allocating an
+	// upstream streaming buffer twice (the playing client resolves the stream).
+	if localID == "" && c.s.cfg.Services.Items != nil && title != "" {
+		if resp, lerr := c.s.cfg.Services.Items.ListItems(c.ctx, libraryv1.ListItemsRequest_builder{
+			Search: proto.String(title),
+			Kinds:  []libraryv1.ItemKind{libraryv1.ItemKind_ITEM_KIND_TRACK},
+			Limit:  proto.Int32(8),
+		}.Build()); lerr == nil {
+			wantTitle := normalize(title)
+			wantArtist := normalize(artist)
+			for _, it := range resp.GetItems() {
+				if normalize(it.GetName()) != wantTitle {
+					continue
+				}
+				if wantArtist != "" {
+					matched := false
+					for _, ar := range it.GetArtists() {
+						if strings.Contains(normalize(ar), wantArtist) || strings.Contains(wantArtist, normalize(ar)) {
+							matched = true
+							break
+						}
+					}
+					if !matched {
+						continue
+					}
+				}
+				localID = it.GetId()
+				break
+			}
 		}
+	}
+
+	track := musicv1.OnlineMusicTrack_builder{
+		PluginId:      proto.String(pluginID),
+		ExternalIdKey: proto.String(extKey),
+		ExternalId:    proto.String(extID),
+		Title:         proto.String(title),
+		Artist:        proto.String(artist),
+		Album:         proto.String(album),
+		LocalItemId:   proto.String(localID),
+	}.Build()
+
+	targetDevice := "here"
+	queueDev := "web"
+	if tgt.here {
+		if c.act == nil {
+			return nil, failure("no_device", map[string]string{"device": "here"}, "the request has no device; name one from list_devices")
+		}
+		if localID != "" {
+			c.action(assistantv1.ClientAction_builder{
+				Play: assistantv1.PlayAction_builder{
+					ItemIds:    []string{localID},
+					StartIndex: proto.Int32(0),
+				}.Build(),
+			}.Build())
+		} else {
+			c.action(assistantv1.ClientAction_builder{
+				Play: assistantv1.PlayAction_builder{
+					OnlineTracks: []*musicv1.OnlineMusicTrack{track},
+					StartIndex:   proto.Int32(0),
+				}.Build(),
+			}.Build())
+		}
+	} else if tgt.session != nil {
+		targetDevice = tgt.session.GetDeviceName()
+		if d := strings.TrimSpace(tgt.session.GetDeviceId()); d != "" {
+			queueDev = d
+		}
+		if localID != "" {
+			cmd := sessionv1.Command_builder{
+				Play: sessionv1.Play_builder{
+					ItemIds:    []string{localID},
+					StartIndex: proto.Int32(0),
+				}.Build(),
+			}.Build()
+			if err := c.send(tgt, cmd); err != nil {
+				return nil, err
+			}
+		} else {
+			// Save to the remote device's mixed queue and report cleanly.
+			if c.s.cfg.Services.MusicLibrary != nil {
+				entry := musicv1.MixedPlaylistEntryInput_builder{
+					OnlineTrack: track,
+				}.Build()
+				_, _ = c.s.cfg.Services.MusicLibrary.SaveMixedPlayQueue(c.ctx, musicv1.SaveMixedPlayQueueRequest_builder{
+					DeviceId:     proto.String(queueDev),
+					Entries:      []*musicv1.MixedPlaylistEntryInput{entry},
+					CurrentIndex: proto.Int32(0),
+				}.Build())
+			}
+			return map[string]any{
+				"playing":       title,
+				"local_item_id": "",
+				"device":        targetDevice,
+				"queued":        true,
+			}, nil
+		}
+	}
+
+	if c.s.cfg.Services.MusicLibrary != nil {
 		entry := musicv1.MixedPlaylistEntryInput_builder{
-			ItemId:      proto.String(res.GetLocalItemId()),
+			ItemId:      proto.String(localID),
 			OnlineTrack: track,
 		}.Build()
 		_, _ = c.s.cfg.Services.MusicLibrary.SaveMixedPlayQueue(c.ctx, musicv1.SaveMixedPlayQueueRequest_builder{
-			DeviceId:     proto.String(dev),
+			DeviceId:     proto.String(queueDev),
 			Entries:      []*musicv1.MixedPlaylistEntryInput{entry},
 			CurrentIndex: proto.Int32(0),
 		}.Build())
 	}
 	return map[string]any{
-		"playing":       strings.TrimSpace(a.Title),
-		"stream_path":   res.GetStreamPath(),
-		"local_item_id": res.GetLocalItemId(),
+		"playing":       title,
+		"local_item_id": localID,
+		"device":        targetDevice,
 	}, nil
 }
 

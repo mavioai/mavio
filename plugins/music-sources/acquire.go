@@ -51,12 +51,8 @@ func slskdLocalOutputPath(localDownloadDir, normDir string) string {
 	if leaf == "" || leaf == "." || leaf == "/" {
 		return ""
 	}
-	if slskdDiscFolderRe.MatchString(leaf) {
-		parent := path.Base(path.Dir(normDir))
-		if parent != "" && parent != "." && parent != "/" {
-			return path.Join(localDownloadDir, parent, leaf)
-		}
-	}
+	// Official slskd stores completed transfers directly under <download_dir>/<leaf_folder>
+	// (it does not mirror remote parent folders on disk by default).
 	return path.Join(localDownloadDir, leaf)
 }
 

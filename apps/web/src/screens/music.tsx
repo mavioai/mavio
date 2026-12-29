@@ -89,6 +89,7 @@ export function MusicScreen() {
   }
 
   const server = activeServer!;
+  const player = useMusicPlayer();
 
   const tabs: { id: MusicTab; label: string }[] = [
     { id: "songs", label: t("music.tabSongs") },
@@ -124,6 +125,18 @@ export function MusicScreen() {
           ))}
         </div>
         <div className="ms-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => player.setDrawerTab(player.drawerTab === "queue" ? "none" : "queue")}
+            className={`inline-flex min-h-8 items-center gap-1.5 rounded-md px-3 type-callout font-medium transition ${
+              player.jam
+                ? "bg-accent/18 text-accent-text hover:bg-accent/25"
+                : "bg-fill text-on-background hover:bg-fill-selected"
+            }`}
+          >
+            <Icon name="music" size={15} />
+            <span>{player.jam ? `Jam · ${player.jam.code}` : "Jam"}</span>
+          </button>
           <Link
             to="/settings/$section"
             params={{ section: "music" }}

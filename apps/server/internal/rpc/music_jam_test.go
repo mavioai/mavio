@@ -83,6 +83,15 @@ func TestMusicJamCollaborativeSessionLifecycle(t *testing.T) {
 	if err != nil || !synced.GetSession().GetPlaying() || synced.GetSession().GetPositionMs() != 42000 {
 		t.Fatalf("UpdateJamPlayback = %+v, err=%v", synced, err)
 	}
+	// Polling GetJamSession while playing must keep UpdatedAt anchored to the last
+	// real mutation so clients do not mistake clock ticks for remote state changes.
+	polled, err := svc.GetJamSession(bobCtx, musicv1.GetJamSessionRequest_builder{Code: proto.String(code)}.Build())
+	if err != nil {
+		t.Fatalf("GetJamSession while playing: %v", err)
+	}
+	if !polled.GetSession().GetUpdatedAt().AsTime().Equal(synced.GetSession().GetUpdatedAt().AsTime()) {
+		t.Fatalf("UpdatedAt mutated on read poll: got %v, want %v", polled.GetSession().GetUpdatedAt().AsTime(), synced.GetSession().GetUpdatedAt().AsTime())
+	}
 	// Host deletes track 0 (before currentIndex=1) -> currentIndex must decrement to 0.
 	afterDel, err := svc.RemoveJamQueueTrack(aliceCtx, musicv1.RemoveJamQueueTrackRequest_builder{
 		Code:    proto.String(code),

@@ -17,6 +17,10 @@ import (
 // MovieSearchService. An unmonitored movie is searched for only when a
 // user asks.
 func (r *Runtime) SearchMovie(ctx context.Context, itemID core.ID, userInvoked bool) error {
+	if it, err := r.Store.Items().Get(ctx, itemID); err == nil &&
+		(it.Kind == core.KindMusicAlbum || it.Kind == core.KindTrack) {
+		return r.SearchMusic(ctx, itemID, userInvoked)
+	}
 	rn, err := r.newRun(ctx)
 	if err != nil {
 		return err
