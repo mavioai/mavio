@@ -182,32 +182,32 @@ export function MusicMoreIcon({ size = 18, className }: IconProps) {
   );
 }
 
-/** Delicate SF-Symbols-inspired volume speaker with smooth rounded body & 0/1/2 sound wave arcs. */
-export function MusicVolumeIcon({ size = 16, level = 1, className }: IconProps & { level?: number }) {
+/** Bold Apple Music / SF Symbols-style sculpted speaker with sweeping sound wave arcs. */
+export function MusicVolumeIcon({ size = 18, level = 1, className }: IconProps & { level?: number }) {
   return (
     <svg
       viewBox="0 0 24 24"
       width={size}
       height={size}
       fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
       className={className}
       aria-hidden
     >
-      <path d="M3.5 9.6h3.1l4.4-3.7a.85.85 0 0 1 1.4.66v10.88a.85.85 0 0 1-1.4.66l-4.4-3.7H3.5A1.5 1.5 0 0 1 2 12.9v-1.8a1.5 1.5 0 0 1 1.5-1.5Z" />
+      {/* Solid sculpted speaker body with generous proportions and smooth rounded shoulders */}
+      <path
+        fill="currentColor"
+        d="M11.15 4.18a1.15 1.15 0 0 1 1.85.91v13.82a1.15 1.15 0 0 1-1.85.91l-4.5-3.48a1.6 1.6 0 0 0-.98-.34H3.6A1.6 1.6 0 0 1 2 14.4V9.6A1.6 1.6 0 0 1 3.6 8h2.07c.36 0 .7-.12.98-.34l4.5-3.48Z"
+      />
       {level <= 0.001 ? (
-        <>
-          <path d="m16.2 9.4 5.2 5.2" />
-          <path d="m21.4 9.4-5.2 5.2" />
-        </>
+        <g stroke="currentColor" strokeWidth="2.1" strokeLinecap="round">
+          <path d="m16.2 9.1 5.6 5.8" />
+          <path d="m21.8 9.1-5.6 5.8" />
+        </g>
       ) : (
-        <>
-          <path d="M15.7 9.1a4.2 4.2 0 0 1 0 5.8" />
-          {level >= 0.45 && <path d="M18.6 6.4a8 8 0 0 1 0 11.2" />}
-        </>
+        <g stroke="currentColor" strokeWidth="2.05" strokeLinecap="round">
+          <path d="M16 8.3a5.2 5.2 0 0 1 0 7.4" />
+          {level >= 0.45 && <path d="M19.2 5.2a9.6 9.6 0 0 1 0 13.6" />}
+        </g>
       )}
     </svg>
   );

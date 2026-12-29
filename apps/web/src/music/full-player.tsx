@@ -491,9 +491,9 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
                   className="flex size-8 items-center justify-center rounded-full text-white/65 transition-colors hover:text-white active:scale-90"
                 >
                   {playMode === "shuffle" ? (
-                    <MusicShuffleIcon size={15} />
+                    <MusicShuffleIcon size={17} />
                   ) : (
-                    <MusicRepeatIcon size={15} one={playMode === "one"} />
+                    <MusicRepeatIcon size={17} one={playMode === "one"} />
                   )}
                 </button>
                 <button
@@ -526,7 +526,7 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
                   onVolumeChange={setVolume}
                   onToggleMute={toggleMute}
                   tone="dark"
-                  iconSize={16}
+                  iconSize={19}
                   className="size-8 active:scale-90"
                 />
               </div>
@@ -829,9 +829,9 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
                 className="flex size-9 items-center justify-center rounded-full text-white/65 transition-colors hover:text-white active:scale-90"
               >
                 {playMode === "shuffle" ? (
-                  <MusicShuffleIcon size={17} />
+                  <MusicShuffleIcon size={19} />
                 ) : (
-                  <MusicRepeatIcon size={17} one={playMode === "one"} />
+                  <MusicRepeatIcon size={19} one={playMode === "one"} />
                 )}
               </button>
               <button
@@ -864,7 +864,7 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
                 onVolumeChange={setVolume}
                 onToggleMute={toggleMute}
                 tone="dark"
-                iconSize={18}
+                iconSize={21}
                 className="size-9 active:scale-90"
               />
             </div>

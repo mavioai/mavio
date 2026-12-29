@@ -335,12 +335,12 @@ export function MiniPlayer() {
                 onClick={cyclePlayMode}
                 aria-label={playModeLabel}
                 title={playModeLabel}
-                className="flex size-7 items-center justify-center rounded-full text-text-secondary transition-colors hover:text-on-background active:scale-95"
+                className="flex size-8 items-center justify-center rounded-full text-text-secondary transition-colors hover:text-on-background active:scale-95"
               >
                 {playMode === "shuffle" ? (
-                  <MusicShuffleIcon size={14} />
+                  <MusicShuffleIcon size={16} />
                 ) : (
-                  <MusicRepeatIcon size={14} one={playMode === "one"} />
+                  <MusicRepeatIcon size={16} one={playMode === "one"} />
                 )}
               </button>
               <button
@@ -372,8 +372,8 @@ export function MiniPlayer() {
                 muted={muted}
                 onVolumeChange={setVolume}
                 onToggleMute={toggleMute}
-                iconSize={15}
-                className="size-7 active:scale-95"
+                iconSize={18}
+                className="size-8 active:scale-95"
               />
             </div>
 

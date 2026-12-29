@@ -597,7 +597,7 @@ export function VolumePopoverButton({
   onVolumeChange,
   onToggleMute,
   tone = "theme",
-  iconSize = 17,
+  iconSize = 18,
   className = "",
 }: {
   volume: number;
@@ -749,7 +749,7 @@ export function VolumePopoverButton({
                 : "text-text-tertiary hover:bg-fill hover:text-on-background"
             }`}
           >
-            <MusicVolumeIcon level={effectiveVol} size={14} />
+            <MusicVolumeIcon level={effectiveVol} size={15} />
           </button>
         </div>
       )}
