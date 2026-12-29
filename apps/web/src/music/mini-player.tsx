@@ -14,7 +14,7 @@ import { isTabPlace } from "../shell/places.ts";
 import { sidebarWidth } from "../shell/sidebar.tsx";
 import { CometScrubber, VolumePopoverButton } from "./comet-scrubber.tsx";
 import { isCoverLoaded, markCoverLoaded } from "./cover-cache.ts";
-import { isOnlineTrackId, useMusicClock, useMusicPlayer } from "./music-context.tsx";
+import { isOnlineTrackId, useMusicBuffering, useMusicClock, useMusicPlayer } from "./music-context.tsx";
 import {
   MusicHeartIcon,
   MusicLyricsIcon,
@@ -88,6 +88,57 @@ function MiniCover({ src, alt, className }: { src?: string; alt: string; classNa
   );
 }
 
+/** Isolated 10Hz scrubber + timestamp row so progress ticks never re-render the glass bar shell. */
+function MiniPlayerProgress({
+  trackKey,
+  playing,
+  resolving,
+  onSeek,
+  engine,
+  smokeColor,
+}: {
+  trackKey: string;
+  playing: boolean;
+  resolving: boolean;
+  onSeek: (ms: number) => void;
+  engine: ReturnType<typeof useMusicPlayer>["engine"];
+  smokeColor: string;
+}) {
+  const { positionMs, durationMs, bufferedRatio, buffering } = useMusicClock();
+  const [scrubPreviewMs, setScrubPreviewMs] = useState<number | null>(null);
+  const shownPosMs = scrubPreviewMs ?? positionMs;
+
+  return (
+    <div className="-mt-0.5 flex items-center gap-2.5">
+      <span className="w-8 shrink-0 text-right text-[10.5px] text-text-tertiary tabular-nums">
+        {formatTrackTime(shownPosMs)}
+      </span>
+      <div className="min-w-0 flex-1">
+        <CometScrubber
+          trackKey={trackKey}
+          positionMs={positionMs}
+          durationMs={durationMs}
+          bufferedRatio={bufferedRatio}
+          playing={playing}
+          loading={resolving || buffering}
+          onSeek={onSeek}
+          onScrubPreview={setScrubPreviewMs}
+          showHoverBubble={false}
+          engine={engine}
+          trackColor="color-mix(in srgb, var(--color-on-background) 13%, transparent)"
+          bufferColor="color-mix(in srgb, var(--color-on-background) 24%, transparent)"
+          fillColor="color-mix(in srgb, var(--color-on-background) 78%, transparent)"
+          smokeColor={smokeColor}
+          height={14}
+        />
+      </div>
+      <span className="w-8 shrink-0 text-[10.5px] text-text-tertiary tabular-nums">
+        {formatTrackTime(durationMs)}
+      </span>
+    </div>
+  );
+}
+
 export function MiniPlayer() {
   const {
     server,
@@ -119,13 +170,11 @@ export function MiniPlayer() {
     setDrawerTab,
     openNowPlaying,
   } = useMusicPlayer();
-  const { positionMs, durationMs, bufferedRatio, buffering } = useMusicClock();
-  const [scrubPreviewMs, setScrubPreviewMs] = useState<number | null>(null);
+  const buffering = useMusicBuffering();
   const prefs = usePrefs();
   const width = useWidthClass();
   const { pathname } = useLocation();
   const isBuffering = resolving || buffering;
-  const shownPosMs = scrubPreviewMs ?? positionMs;
 
   if (!current || !server) return null;
 
@@ -198,8 +247,12 @@ export function MiniPlayer() {
         left: contentLeft,
         bottom: hasPhoneTabs ? "calc(72px + max(12px, env(safe-area-inset-bottom)))" : "0px",
       }}
-      className="music-liquid-glass-bar fixed right-0 z-40 h-[76px] pb-[env(safe-area-inset-bottom)]"
+      className="fixed right-0 z-40 h-[76px] pb-[env(safe-area-inset-bottom)]"
     >
+      {/* Dedicated static GPU-promoted glass backdrop plate: isolated from the
+          overflowing CometScrubber canvas and 10Hz progress ticks so Chromium's
+          compositor never invalidates or drops the backdrop-filter pass while scrolling. */}
+      <div aria-hidden className="music-liquid-glass-bar pointer-events-none absolute inset-0" />
       <div className="relative z-10 flex h-full w-full items-center gap-4 px-5 sm:gap-5">
           {/* Left: Cover with subtle hover chevron + title/artist + sleek heart */}
           <div className="flex min-w-[150px] flex-1 basis-0 items-center gap-1.5 overflow-hidden">
@@ -320,33 +373,14 @@ export function MiniPlayer() {
               </button>
             </div>
 
-            <div className="-mt-0.5 flex items-center gap-2.5">
-              <span className="w-8 shrink-0 text-right text-[10.5px] text-text-tertiary tabular-nums">
-                {formatTrackTime(shownPosMs)}
-              </span>
-              <div className="min-w-0 flex-1">
-                <CometScrubber
-                  trackKey={current.id}
-                  positionMs={positionMs}
-                  durationMs={durationMs}
-                  bufferedRatio={bufferedRatio}
-                  playing={playing}
-                  loading={isBuffering}
-                  onSeek={seek}
-                  onScrubPreview={setScrubPreviewMs}
-                  showHoverBubble={false}
-                  engine={engine}
-                  trackColor="color-mix(in srgb, var(--color-on-background) 13%, transparent)"
-                  bufferColor="color-mix(in srgb, var(--color-on-background) 24%, transparent)"
-                  fillColor="color-mix(in srgb, var(--color-on-background) 78%, transparent)"
-                  smokeColor={accent}
-                  height={14}
-                />
-              </div>
-              <span className="w-8 shrink-0 text-[10.5px] text-text-tertiary tabular-nums">
-                {formatTrackTime(durationMs)}
-              </span>
-            </div>
+            <MiniPlayerProgress
+              trackKey={current.id}
+              playing={playing}
+              resolving={resolving}
+              onSeek={seek}
+              engine={engine}
+              smokeColor={accent}
+            />
           </div>
 
           {/* Right: Clean 3-button cluster matching MyGo Music — Lyrics, Playlist drawer, Volume */}

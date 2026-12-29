@@ -212,6 +212,14 @@ export function useMusicClock(): MusicClockState {
   return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 }
 
+/** Boolean buffering flag only — avoids 10Hz progress re-renders on containers that don't display timestamps. */
+export function useMusicBuffering(): boolean {
+  const store = useContext(MusicClockContext);
+  if (!store) throw new Error("useMusicBuffering must be used within MusicPlayerProvider");
+  const getBuffering = useCallback(() => store.getSnapshot().buffering, [store]);
+  return useSyncExternalStore(store.subscribe, getBuffering, getBuffering);
+}
+
 export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const servers = useServersStore();
   const { pathname } = useLocation();

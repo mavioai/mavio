@@ -163,7 +163,7 @@ const SMOKE_WISPS = 24; // alive at once, at most
 const PAD_LEFT = 92;
 const PAD_RIGHT = 32;
 const PAD_TOP = 84;
-const PAD_BOTTOM = 24;
+const PAD_BOTTOM = 12;
 
 export function CometScrubber({
   trackKey,
@@ -296,7 +296,23 @@ export function CometScrubber({
     let lastRatio = -1;
     let lastBuffered = -1;
     let lastLoading = stateRef.current.loading;
+    let paintedOnce = false;
     const bins = new Uint8Array(new ArrayBuffer(64));
+
+    // Cache CSS canvas dimensions via ResizeObserver so the rAF loop never calls
+    // getBoundingClientRect() (avoiding forced synchronous layouts during scrolling).
+    let cssW = canvas.clientWidth;
+    let cssH = canvas.clientHeight;
+    let sizeDirty = true;
+    const ro = new ResizeObserver((entries) => {
+      const box = entries[0]?.contentRect;
+      if (box && (box.width !== cssW || box.height !== cssH)) {
+        cssW = box.width;
+        cssH = box.height;
+        sizeDirty = true;
+      }
+    });
+    ro.observe(canvas);
 
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
@@ -312,6 +328,7 @@ export function CometScrubber({
         st.flRgba = resolveCssColor(st.fillColor, host);
         st.smRgba = resolveCssColor(st.smokeColor, host);
         st.colorsDirty = false;
+        sizeDirty = true;
       }
 
       // Snappy ease for thick (4 -> 6) and knob (0 -> 1), 600ms ease for smoking (mygo-music ui_player.go).
@@ -333,16 +350,26 @@ export function CometScrubber({
         if (Math.abs(wantSmoke - smoking) < 0.005) smoking = wantSmoke;
       }
 
-      // Throttle steady-state smoke frames to ~30fps, but paint immediately on any track/seek/buffer change.
+      // Skip redundant repaints when idle/paused; throttle steady-state smoke frames to ~30fps.
       const stateJumped =
+        !paintedOnce ||
+        sizeDirty ||
         Math.abs(st.ratio - lastRatio) > 0.0005 ||
         Math.abs(st.bufferedRatio - lastBuffered) > 0.005 ||
         st.loading !== lastLoading;
       const animatingFast =
         stateJumped || Math.abs(wantThick - thick) > 0.01 || Math.abs(wantKnob - knob) > 0.005 || st.dragging;
-      if (!animatingFast && smoking > 0.01 && now - lastSmokePaint < 30) {
-        return;
+      if (!animatingFast) {
+        if (smoking <= 0.01) return;
+        if (now - lastSmokePaint < 30) return;
       }
+      if (cssW <= 0 || cssH <= 0) {
+        cssW = canvas.clientWidth;
+        cssH = canvas.clientHeight;
+        if (cssW <= 0 || cssH <= 0) return;
+      }
+      paintedOnce = true;
+      sizeDirty = false;
       lastSmokePaint = now;
       lastRatio = st.ratio;
       lastBuffered = st.bufferedRatio;
@@ -364,18 +391,17 @@ export function CometScrubber({
       const bass = Math.min(1, smoothBass);
 
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const rect = canvas.getBoundingClientRect();
-      const cw = Math.max(1, Math.round(rect.width * dpr));
-      const ch = Math.max(1, Math.round(rect.height * dpr));
+      const cw = Math.max(1, Math.round(cssW * dpr));
+      const ch = Math.max(1, Math.round(cssH * dpr));
       if (canvas.width !== cw || canvas.height !== ch) {
         canvas.width = cw;
         canvas.height = ch;
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, rect.width, rect.height);
+      ctx.clearRect(0, 0, cssW, cssH);
 
       const x0 = PAD_LEFT;
-      const trackW = Math.max(1, rect.width - PAD_LEFT - PAD_RIGHT);
+      const trackW = Math.max(1, cssW - PAD_LEFT - PAD_RIGHT);
       const cy = PAD_TOP + height / 2;
       const y = cy - thick / 2;
       const head = x0 + trackW * st.ratio;
@@ -451,7 +477,10 @@ export function CometScrubber({
     };
 
     raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
   }, [engine, height]);
 
   const computeFrac = (clientX: number) => {
@@ -531,7 +560,7 @@ export function CometScrubber({
           left: -PAD_LEFT,
           top: -PAD_TOP,
         }}
-        className="pointer-events-none absolute"
+        className="pointer-events-none absolute [transform:translateZ(0)]"
       />
 
       {/* Crisp floating timestamp preview bubble on hover / drag */}

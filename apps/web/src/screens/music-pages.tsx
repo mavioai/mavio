@@ -293,7 +293,7 @@ function DailyPicksHeroCard({
   }, [player.current, tracks]);
 
   return (
-    <div className="group relative overflow-hidden rounded-3xl border border-white/10 bg-[#18161a] text-white shadow-level3">
+    <div className="group relative overflow-hidden rounded-3xl border border-white/10 bg-[#18161a] text-white shadow-level3 [contain:layout_paint]">
       {/* Blurred atmospheric backdrop from lead cover */}
       {leadCover && (
         <img
@@ -343,7 +343,7 @@ function DailyPicksHeroCard({
                 const shuffled = [...tracks].sort(() => Math.random() - 0.5);
                 player.playOnlineTracks(server, shuffled, 0);
               }}
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-white/12 px-4 type-callout font-medium text-white backdrop-blur-md transition hover:bg-white/20"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-white/15 px-4 type-callout font-medium text-white transition hover:bg-white/24"
             >
               <Icon name="shuffle" size={16} />
               {t("music.shuffleAll")}
@@ -756,7 +756,7 @@ export function MusicLikedScreen() {
         className="flex flex-col items-start gap-6 rounded-3xl p-6 text-white shadow-level3 sm:flex-row sm:items-end sm:p-8"
         style={{ background: "linear-gradient(135deg, #c72c48 0%, #f0412f 52%, #ff9a2e 100%)" }}
       >
-        <div className="flex size-36 shrink-0 items-center justify-center rounded-2xl bg-white/18 shadow-xl backdrop-blur-md">
+        <div className="flex size-36 shrink-0 items-center justify-center rounded-2xl bg-white/20 shadow-xl">
           <Icon name="favorite" fill size={60} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -779,7 +779,7 @@ export function MusicLikedScreen() {
                   const shuffled = [...liked].sort(() => Math.random() - 0.5);
                   player.playOnlineTracks(server, shuffled, 0);
                 }}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-white/18 px-4 type-callout font-medium text-white backdrop-blur-md transition hover:bg-white/28"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-white/20 px-4 type-callout font-medium text-white transition hover:bg-white/30"
               >
                 <Icon name="shuffle" size={16} />
                 {t("music.shuffleAll")}
@@ -1384,7 +1384,7 @@ function PlaylistCard({ playlist }: { playlist: OnlineMusicPlaylist }) {
       <div className="relative aspect-square overflow-hidden rounded-2xl bg-fill shadow-level1 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:shadow-level2">
         <Artwork src={sizedMusicCover(playlist.imageUrl, 300)} alt={playlist.name} icon="playlists" className="aspect-square w-full rounded-2xl" />
         {playlist.playCount > 0n && (
-          <span className="absolute top-2 right-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-md">
+          <span className="absolute top-2 right-2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-medium text-white">
             {formatPlayCount(playlist.playCount)}
           </span>
         )}
