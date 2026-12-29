@@ -4,12 +4,13 @@
 
 > 相关文档：[架构](architecture.zh-CN.md) · [领域模型](domain.zh-CN.md) · [插件平台](plugins.zh-CN.md) · [客户端](clients.zh-CN.md) · [电视端](tv.zh-CN.md) · [助手](assistant.zh-CN.md) · [mavio.dev](mavio-dev.zh-CN.md) · [路线图](roadmap.zh-CN.md)
 
-> 音乐是与电影、剧集、JAV 并列的一等媒体领域：涵盖本地与云盘曲库扫描、整轨 CUE、MusicBrainz 元数据与逐字歌词、个性化发现与 Flows 轮换歌单、多源音乐获取与验货入库、核心内嵌音频 DSP 与可选神经声学分析、专业跨平台音频播放引擎，以及深度融入现有全部 Mavio 客户端的原生听歌体验（常驻 Mini Player、全屏沉浸听歌模式、CarPlay、Android Auto 与电视客厅全屏逐字歌词）。本设计综合借鉴了 Aurral 的流媒体发现体验与 DroppedNeedle 的严谨曲库工程，在 [路线图](roadmap.zh-CN.md) 的 P38 至 P41 阶段落地。
+> 音乐是与电影、剧集、JAV 并列的一等媒体领域：采用**以“音乐作品”为中心、以“数据源”为管道（Entity-First, Source-Agnostic）**的融合架构，将本地与 `rclone` 网盘无损曲库和第三方流媒体平台（`music-qq`、`music-netease`、`music-youtube`、`music-discover`）统一为一体。流媒体负责发现、长尾播放与社区热评，本地与网盘承载永久无损资产——由跨源曲目归并、智能音源路由与灰歌换源、统一听歌历史、多源音乐获取与验货入库、核心内嵌 Rust WASM 音频 DSP 与可选神经声学分析、专业跨平台音频播放引擎，以及深度融入现有全部 Mavio 客户端的原生听歌体验（常驻 Mini Player、全屏沉浸听歌模式、CarPlay、Android Auto 与电视客厅全屏逐字歌词）完整串联。本设计融合了 Roon 的统一实体模型、Music Assistant 的多源路由、Apple Music 的云端/本地融合体验、Aurral 的发现质感与 DroppedNeedle 的严谨曲库工程，在 [路线图](roadmap.zh-CN.md) 的 P38 至 P41 阶段落地。
 
 ---
 
 ## 1. 原则与定位
 
+* **以作品为中心，数据源无关。** 用户始终围绕*音乐本身*（曲目、专辑、艺人、歌单）进行搜索、收藏、编排与播放，而不是在“本地”和“在线”两套孤岛之间切换。曲目规范身份与可播放音源彻底解耦：流媒体提供即时发现、热评与长尾覆盖，本地磁盘与 `rclone` 网盘提供永久无损所有权，并通过自动音源路由、灰歌跨平台救活与一键归档入库形成闭环。
 * **一套底座，零重复模块。** 音乐直接扩展 Mavio 既有的 `Item` 树、`core.Storage`（本地磁盘与 `rclone` 云盘）、`libs/naming`、`libs/release`、`libs/metadata`、`libs/media/dsp`、`libs/imaging/imgdsp`、`libs/acquire` 获取引擎、`ImportList` 关注机制、`MetadataCandidate` 复核、`RequestService` 审批与配额、`libs/plugin` 双运行时、`mavio.dev` 好友与中继，以及 `libs/client-rust` 全端共享核心，不另起平行服务端，也不新建职责重叠的顶层库。
 * **轻量零 CGO 核心 + Rust WASM SIMD128 加速。** 服务端与全部第一方插件均保持 `CGO_ENABLED=0` 的纯 Go 二进制交付。音视频/图像 DSP 热路径与跨格式无损音频标签解析以 Rust WASM 模块运行在 `wazero` 中（`libs/media/dsp`、`libs/imaging/imgdsp`、`libs/metadata/tagwasm`）；外部站点、可选神经网络推理与第三方生态（镜像元数据、开放歌词、ListenBrainz/Last.fm 发现与 Scrobble、YouTube Music / 网易云音乐 / QQ 音乐独立平台插件、slskd/deemix/Tidarr 音源、`purego` 零 CGO ONNX MusiCNN 声学嵌入、OpenSubsonic 兼容网关）通过高内聚的 Go 插件与可选容器依赖交付。
 * **默认不改动用户文件。** 音乐库扫描以只读方式识别内嵌标签、目录结构、封面、歌词与 `.cue` 分轨；带预览和撤销的 Picard 风格标签与命名整理默认关闭，仅由管理员显式开启。
@@ -96,11 +97,12 @@ flowchart TB
 | **`Item`（音乐字段）** | `ReleaseType`（`album`、`ep`、`single`、`live`、`compilation`、`soundtrack`、`remix`）、`ReleaseEdition`（如 `Standard`、`Deluxe`、`Remastered`）、`CatalogNumber`、`DiscSubtitle`、`ISRC`、`AudioFingerprint`（Chromaprint）、`Popularity`（ListenBrainz 听众数与相对热度，用于标出专辑热门曲目火焰）、`Temporary`（标记属于 Flow 临时区的曲目） |
 | **`MediaSource`（整轨分轨）** | `CueStart`、`CueEnd`（可选起止偏移）：同一物理整轨文件（如 `.flac` + `.cue`）映射为多个逻辑 `track` 的 `MediaSource`，互不重复存储音频字节 |
 | **`AudioAnalysis`** | 关联 `Item`：`Loudness`（LUFS）、`TruePeak`（dBTP）、`FadeInAt`、`FadeOutAt`（智能淡入淡出边界）、`BPM`、`Energy`、`MusicalKey`、`WaveformPeaks`（进度条波形峰值数组）、`Beats`（可选节拍点摘要）——均由核心内嵌 `libs/media/dsp`（`dsp.wasm`）计算；以及由可选 `plugins/audio-analysis` 填充的 `Embedding`（定长 `float32` 声学向量）与 `AnalyzedAt` |
-| **`UserLibraryEntry`** | `(UserID, ItemID, Source, AddedAt)`，配合 `User.MusicLibraryScope`（`server` 全服曲库 / `personal` 仅个人曲库）：底层仅存一份音频文件，用户可在“我的曲库”视角下只浏览自己收藏或请求的专辑；一键加入服务器已有专辑无需重复下载 |
-| **`PlayEvent`** | `(ID, UserID, ItemID, PlayedAt, DurationPlayed, Completed, Source, ExcludeFromTaste)`：独立听歌流水表，驱动近 30 天常听、On Repeat、时段混音、年度总结（Year in Review）、排味开关与 Scrobble 投递 |
-| **`Playlist` 扩展** | 新增 `PlaylistMode`：`static`（手工/导入静态歌单）、`smart`（规则驱动的动态智能歌单，规则树兼容导入 Navidrome `.nsp`）、`flow`（按周期自动刷新轮换的发现歌单） |
+| **`TrackSourceMapping` 与 `TrackRef`** | 将曲目的规范身份（优先按 `ISRC` 精确对齐，其次按规范化 `(主艺人别名集, 规范曲名, 专辑名, 时长 ±3s)` 与繁简归一匹配）与其全部可播放音源列表解耦，涵盖本地磁盘（`local:<itemId>`）、网盘（`cloud:<itemId>`）及流媒体插件（`plugin:<pluginId>:<externalId>`）。统一的 `TrackRef` 同时携带本地 `localItemId`（如已拥有）与外部音源映射，使播放队列、歌单、搜索结果与播放状态全源统一 |
+| **`UserLibraryEntry`** | `(UserID, ItemID, Kind[track/album], Source, AddedAt)`，配合 `User.MusicLibraryScope`（`server` 全服曲库 / `personal` 仅个人曲库）：底层仅存一份音频文件，同时每位听众独立维护个人书架。严格区分**单曲级收藏/红心**与**完整专辑收藏**，收藏单曲不会把残缺的 1 首单曲专辑塞进“我的专辑”视图 |
+| **`PlayEvent`** | `(ID, UserID, ItemID?, ExternalTrackKey?, CanonicalMeta, PlayedAt, DurationPlayed, Completed, Source, ExcludeFromTaste)`：**同时覆盖本地/网盘与流媒体播放**的统一听歌流水表，驱动跨源最近播放、近 30 天常听、On Repeat、时段混音、年度总结（Year in Review）、Flows、排味开关与 Scrobble 投递 |
+| **`Playlist` 与 `PlaylistEntry` 扩展** | 新增 `PlaylistMode`：`static`（Mavio 托管的手动/导入歌单）、`smart`（规则驱动的动态智能歌单，兼容导入 Navidrome `.nsp`）、`flow`（按周期自动刷新轮换的发现歌单）。`PlaylistEntry` 存储数据源无关的 `TrackRef`，使 Mavio 原生歌单支持**本地 FLAC、网盘与 QQ / 网易云 / YouTube Music 跨源混编**；第三方平台歌单保持原平台归属、标注清晰来源角标并直接透传编辑（避免脆弱的多平台双向合并冲突） |
 | **`FlowConfig`** | 关联 `flow` 歌单：各来源曲目配比（推荐 / 曲库 / 榜单 / 艺人标签 / 新发行）、包含与排除标签、发行年份范围、Deeper Cuts 开关、刷新计划（星期与小时）、是否自动下载、是否在曲库中临时可见、是否排除出品味画像 |
-| **`PlayQueue`** | `(UserID, DeviceID, Entries[], CurrentIndex, PositionMs, Shuffle, RepeatMode[off/all/one/smart], Revision, UpdatedAt)`：持久化服务端队列，驱动跨设备接力（Pick up / Move playback）与 OpenSubsonic 队列同步 |
+| **`PlayQueue`** | `(UserID, DeviceID, Entries[TrackRef], CurrentIndex, PositionMs, Shuffle, RepeatMode[off/all/one/smart], Revision, UpdatedAt)`：持久化服务端混合队列，支持本地/网盘/流媒体混播队列的跨设备无缝接力（Pick up / Move playback）与 OpenSubsonic 队列同步 |
 | **`MusicTasteProfile`** | 每用户一份：推荐屏蔽列表（艺人 / 流派）、导入的外部听歌历史摘要（Spotify / YouTube Music / ListenBrainz）、可编辑的品味分组（Taste Groups）与发现深度滑块 |
 
 ---
@@ -124,9 +126,13 @@ flowchart TB
   * `local` 存储：完整读取标签，按媒体库配置排入核心内嵌 DSP 作业（响度、`LoudnessEdges`、BPM、Chromaprint、波形峰值）与可选神经声学分析任务；
   * `network` 与 `cloud`（`rclone`）存储：仅通过头部 Range 读取标签与流信息，避免为声纹或响度下载整张无损专辑；响度与声学分析改为播放时顺便计算并缓存，或在静默闸门下低并发执行。
 
-### 4.3 可选曲库整理与同名艺人治理
+### 4.3 跨源曲目归并、智能音源路由与曲库整理
 * **Library Management（默认关闭）**：管理员可在媒体库设置中启用 Picard 风格整理，由 `libs/metadata/tagwasm`（`wazero` Rust `lofty`）保障跨格式无损标签写回。任何重命名、目录归档或标签写回操作均先生成完整的 Dry-Run 差异预览并要求确认，保留可撤销日志；对包含无法无损保真的特殊帧的文件自动拒绝写入并说明原因。
-* **插件零互调与服务端跨平台曲目归并**：遵循[插件平台 §8.12](plugins.zh-CN.md#812-资源获取提供者)，各音乐插件彼此不直接调用，均由服务端按能力槽位（`METADATA_PROVIDER`、`IMAGE_PROVIDER`、`LYRICS_PROVIDER`、`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`MEDIA_SOURCE_PROVIDER`、`INDEXER_PROVIDER`、`DOWNLOAD_CLIENT_PROVIDER`）编排聚合。为将任意平台（`music-netease`、`music-qq`、`music-youtube`、`music-discover`）发现的榜单或歌单曲目与本地曲库及下载源（`music-sources`、`indexers`）无缝对齐，服务端提供统一的曲目归并层：优先按 **`ISRC`** 精确对齐，无 ISRC 时按规范化 **`(主艺人别名集, 规范曲名, 专辑名, 时长 ±3s)`**（结合繁简归一）匹配，防止重复下载并让任意平台的发现条目平滑流向任意下载源。
+* **插件零互调与服务端跨平台曲目归并**：遵循[插件平台 §8.12](plugins.zh-CN.md#812-资源获取提供者)，各音乐插件彼此不直接调用，均由服务端按能力槽位（`METADATA_PROVIDER`、`IMAGE_PROVIDER`、`LYRICS_PROVIDER`、`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`MEDIA_SOURCE_PROVIDER`、`INDEXER_PROVIDER`、`DOWNLOAD_CLIENT_PROVIDER`）编排聚合。统一的曲目归并层将本地/网盘曲库、流媒体平台（`music-netease`、`music-qq`、`music-youtube`、`music-discover`）与下载源（`music-sources`、`indexers`）中的同一作品对齐——优先按 **`ISRC`** 精确匹配，无 ISRC 时按规范化 **`(主艺人别名集, 规范曲名, 专辑名, 时长 ±3s)`**（含繁简归一）对齐，防止重复并关联同一作品的全部版本。
+* **智能音源路由与可配置优先级策略**：播放时由服务端根据用户在「设置 → 音乐」（`/settings/music`）中设定的音源策略动态解析 `TrackRef`，默认优先级链为 **`本地无损 → 网盘无损 → 已登录高音质流媒体 → 备选流媒体 → 本地有损 → 30 秒官方试听`**（支持切换本地优先 / 音质优先 / 指定平台优先）；用户可在曲目菜单或播放页查看并手动切换同一首歌的全部**可用音源版本（Versions / Sources）**。
+* **灰歌跨平台救活与附属资产双向互补**：
+  * **灰歌自动换源**：当流媒体歌单或榜单中的曲目因版权置灰、地区限制或解析失败无法播放时，音源路由器自动在本地/网盘曲库或其他已启用流媒体插件中匹配可用音源无缝接管播放（界面低调提示补源平台）；
+  * **元数据、歌词与热评双向互补**：在线曲目命中本地/网盘文件时按策略优先播放本地无损；本地与网盘曲目播放时同样可按需拉取已绑定流媒体平台的逐字双语歌词（`qrc`/`yrc`/LRCLIB/AI 翻译）与歌曲热评。
 * **同名艺人合并与拆分**：扫描或刷新发现“同名但外部 ID 冲突”或“标签拼写差异导致的疑似同一艺人”时，写入 `MetadataCandidate` 队列，由管理员在元数据复核页对比证据后执行合并（沿用 P33 人物合并机制）或标记为不同艺人。
 
 ---
@@ -167,6 +173,9 @@ flowchart LR
   * 复用既有 `plugins/indexers` 与 `plugins/download-clients` 的 Prowlarr / Newznab / Torznab（音频分类 `3000`，含华语/国际无损 FLAC/CUE 私有 Tracker）、SABnzbd、NZBGet、qBittorrent（整包保种并按需导入）与 rclone 云盘离线下载；
   * 可选 `plugins/music-youtube` 通过 `yt-dlp` 提供纯内存、零落盘完整试听（`MEDIA_SOURCE_PROVIDER`，统一复用该插件的代理 / Cookie / PO Token 配置），并允许管理员显式开启为最低优先级兜底下载源以补齐冷门翻唱、现场 Live 与独立单曲；可选 `plugins/music-netease` 与 `plugins/music-qq` 同样可在各自登录态下提供试听；
   * 管理员可分别设定**单曲**与**整专**的下载源优先级顺序；试听任意未入库曲目并点击“加入曲库”时提供“下完立即切播”或“下完插队下一首”。
+* **流媒体 → 永久本地资产闭环**：
+  * **一键归档到本地/网盘曲库**：任意在线歌曲、专辑或歌单均提供**「归档到本地曲库」**操作，直接进入 `libs/acquire/music` 抓取管道（按优先级搜索音源 → `ffprobe` + AcoustID 验货 → 落盘到本地或 `rclone` 音乐库）；
+  * **自动化无损归档规则**：用户可按需开启**红心歌曲**、**关注艺人**（`ImportList`）或指定**同步歌单**的后台自动入库规则——日常在流媒体轻松发现与点红心，Mavio 在后台结合 `QualityProfile` 静默抓取校验通过的无损拷贝并永久留存，就绪后后续播放自动升级切换至本地无损源。
 * **Drop Imports**：支持在 Web 端与桌面端直接拖入本地购买的 `.zip` 或散装音频文件（或配置服务端监控导入文件夹），自动走匹配、验货、打标与入库流程。
 
 ---
@@ -175,7 +184,7 @@ flowchart LR
 
 ### 6.1 服务端音频传输与核心内嵌 DSP（`libs/media/dsp`）
 * **直放与按带宽实时转码**：客户端声明可直放格式（FLAC、ALAC、MP3、AAC、Opus、WAV、OGG 等），服务端优先通过签名 URL + HTTP Range 直放；移动弱网或客户端设置带宽上限时，由 `libs/media/decision` 与 `planner` 实时转码为 Opus 或 AAC，整轨 CUE 曲目按 `CueStart`/`CueEnd` 精确切片输出。
-* **云盘低延迟预取**：对位于 `rclone` 远端的队列曲目，服务端在播放当前曲目时主动向 `BlockCache` 预取下一首的头部数据与索引。
+* **全源统一预缓冲管线**：将本地 HTTP Range 预读、`rclone` `BlockCache` 预热与流媒体 URL 预解析及服务端环形缓冲收口为同一套下一首预取引擎，保证本地/云盘/多流媒体混播队列切歌零卡顿。
 * **核心内嵌 Rust WASM DSP（`libs/media/dsp`）**：扩展已有 SIMD128 `dsp.wasm` 模块（`wazero`，零 CGO），在一次解码 PCM 遍历中同步计算 EBU R128 积分响度与真实峰值、淡入淡出边界（`FadeInAt` / `FadeOutAt`）、BPM / 节拍 / 能量 / 调性、Chromaprint（AcoustID）声纹与进度条波形峰值——无需安装外部插件即可开箱即用。
 
 ### 6.2 神经声学分析（`plugins/audio-analysis`）
@@ -214,10 +223,14 @@ flowchart LR
 ### 7.2 各端主应用中的独立音乐空间
 每个 Mavio 主应用均在导航栏左上角采用紧凑方形 **M** 图标，并在语音助手左侧提供一键 **影视 ↔ 音乐模式切换按钮**（影视视图显示音乐图标，音乐视图显示影视图标）。切入音乐模式后，侧边栏（及手机端底部标签栏）完整切换为独立音乐空间，无需维护第二套 App，同时保持影视首页与影视侧边栏的纯粹性：
 
-* **流媒体增强的「发现」首页（`/music`）与通用频道浏览（`/music/browse/$pluginId/$page`）**：经由 `CAPABILITY_MUSIC_PLATFORM`（`MusicPlatformService`）聚合已启用音乐插件（`music-qq`、`music-netease`、`music-youtube`、`music-discover`）的结构化资源——封面动态取色的**每日推荐黑胶 Hero 大卡**、**推荐歌单**、**新碟上架**、**精选频道**（通过 `links` 与 `more_page` 承载插件自定义频道页，无需改动客户端路由）、**电台与私人 FM**（支持 `StationNext` 无限连播）与**榜单与电台**页（`/music/charts`），并配有按插件能力自适应的多维度**音乐搜索**（`/music/search`：综合 / 单曲 / 艺人 / 专辑 / 歌单）及完整的二级**专辑页**（`/music/album/$pluginId/$albumId`）、**艺人页**（`/music/artist/$pluginId/$artistId`）与**歌单页**（`/music/playlist/$pluginId/$playlistId`）。封面 URL 支持 `{size}` 动态尺寸模板，客户端按卡片/列表/全屏尺寸按需填充（对 `y.gtimg.cn` 自动吸附到 `150/300/500/800` 合法档位）。
-* **账号个人资产同步、批量红心与歌单管理（`/music/liked` 与侧边栏歌单）**：已绑定音乐账号后自动将**我喜欢的音乐**、**我的歌单**、**收藏的歌单**与**收藏的专辑**同步到音乐侧边栏与喜欢页。曲目列表通过 `CheckOnlineLiked` 批量回显红心状态；红心喜欢、收藏专辑/歌单、关注艺人、歌单管理（**新建 / 重命名 / 删除 / 增删曲目**）与曲目发评/点赞均支持双向写回原平台，遇到未登录（`Unauthenticated`）错误时就地弹出该平台的扫码/账号登录面板；若曲目已存在于本地或网盘无损曲库中，自动标注**本地**徽章并支持本地优先播放，无音源曲目则自动置灰并在连播时自动跳过。
-* **本地与网盘曲库工作区（`/music/library`）**：集中承载本地/云盘音乐库的**为你推荐**（听歌统计、品味分组、Flows）、**曲库**（“我的曲库 / 全服曲库”切换）、**歌单与漫游**（智能歌单、`.nsp` 导入、定时轮换 Flows）与**声学桥接**（双曲桥接、按听感找相似）。
-* **Web（`apps/web`）**：窗口底部采用通栏磨砂玻璃**播放条**（封面悬停上滑箭头入口、居中播控下嵌低音联动**彗星烟雾进度条**、右侧滚轮直调与原生竖向**音量浮窗**），跨影视与音乐空间持续播控；展开进入支持上滑弹出与顶部下拉关闭的**正在播放**全屏层——内含封面主色驱动的 WebGL **流光雾境**动态背景、可切换的**封面 / 黑胶唱机 / 磁带机**拟态展示（3D 倾斜反光、暂停呼吸缩放、横向拖拽切歌）、无边框大字**歌词**（逐字卡拉 OK、双语翻译与罗马音）、全屏**舞台**（**流光 / 云阶 / 倾诉**三种动效 + 星火粒子 + 间奏三点呼吸）、沉浸**封面墙**、**待播队列**与无边框**歌曲热评**（支持发评与点赞）。启动视频播放时自动暂停音频。
+* **全源统一音乐搜索（`⌘K` / `/music/search`）**：并行检索本地/网盘曲库与全部已启用流媒体插件，覆盖单曲、艺人、专辑与歌单四维结果；顶部来源胶囊可在 **全部 / 本地与网盘 / QQ 音乐 / 网易云 / YouTube Music** 间切换，同一曲目自动去重聚合，已入库曲目标注**本地**无损徽章。
+* **发现首页（`/music`）与通用频道浏览（`/music/browse/$pluginId/$page`）**：经由 `CAPABILITY_MUSIC_PLATFORM`（`MusicPlatformService`）聚合流媒体发现与统一听歌历史——涵盖封面动态取色的**每日推荐黑胶 Hero 大卡**、全源**最近播放**（合并本地/网盘与流媒体 `PlayEvent`）、**推荐歌单**、**新碟上架**、**精选频道**（通过 `links` 与 `more_page` 承载插件自定义频道页，无需改动客户端路由）、**电台与私人 FM**（支持 `StationNext` 无限连播）与轮换 **Flows**。封面 URL 支持 `{size}` 动态尺寸模板，客户端按卡片/列表/全屏尺寸按需填充（对 `y.gtimg.cn` 自动吸附到 `150/300/500/800` 合法档位）。
+* **榜单与电台（`/music/charts`）**：聚合各平台热门榜单、私人 FM / 风格电台及声学 **Song Radio**。
+* **融合式「我的曲库」（`/music/library`）**：回归音乐本身的一级维度——**歌曲**、**专辑**、**艺人**与**声学桥接**（双曲桥接、按听感找相似）——顶部通过单一来源范围切换 **全部 / 本地与网盘 / 已收藏流媒体**（多用户服务器同时支持“我的曲库 / 全服曲库”视角）；单曲级收藏与完整专辑收藏严格分离，零散红心单曲不污染“专辑”网格。
+* **统一「我喜欢的音乐」（`/music/liked`）与侧边栏歌单分组**：
+  * **我喜欢的音乐**合并本地/网盘红心与各流媒体平台喜欢，支持来源筛选、批量红心回显（`CheckOnlineLiked`）与一键归档到本地无损；
+  * **侧边栏歌单**清晰划分为三组可折叠分组：**Mavio 歌单**（支持跨源混编的原生歌单、智能歌单 / `.nsp` 导入与轮换 Flows）、**我的歌单**（各平台同步的自建歌单，带来源角标并直接写回原平台的新建 / 重命名 / 删除 / 增删曲目）与**收藏的歌单**（各平台收藏的他人歌单）。任意上游写操作返回 `Unauthenticated` 时就地弹出该平台扫码/账号登录面板；匹配到本地无损的曲目优先由智能音源路由器播放本地文件，无音源曲目先尝试跨平台自动换源救活，无法救活时再置灰跳过。
+* **Web（`apps/web`）**：内容区专属的无边框 Liquid Glass **底部播放条**（采用独立静态 GPU 玻璃底板防止滚动透闪），涵盖封面悬停上滑箭头入口、对称 5 键居中播控——左侧为三态合一**播放模式**按钮（`顺序播放（顺序循环） / 单曲循环 / 随机播放`，静默态不高亮）、中间为 `上一首 / 播放暂停 / 下一首`、右侧为纯弹出式**音量浮窗**按钮——下嵌低音联动**彗星烟雾进度条**，最右侧精简为**歌词**与无边框 Liquid Glass 侧滑**播放列表浮窗**入口；展开进入支持上滑弹出与顶部下拉关闭的**正在播放**全屏层——内含封面主色驱动的 WebGL **流光雾境**动态背景、可切换的**封面 / 黑胶唱机 / 磁带机**拟态展示（3D 倾斜反光、暂停呼吸缩放、横向拖拽切歌）、一致的居中 5 键播控（含深色磨砂音量浮窗）、无边框大字**歌词**（逐字卡拉 OK、双语翻译与罗马音）、全屏**舞台**（**流光 / 云阶 / 倾诉**三种动效 + 星火粒子 + 间奏三点呼吸）、沉浸**封面墙**、**待播队列**与无边框**歌曲热评**（支持发评与点赞）。启动视频播放时自动暂停音频。
 * **macOS（`apps/macos`）与 Desktop（`apps/desktop`）**：悬浮 Mini Player、侧滑队列/歌词面板、全屏沉浸听歌模式，同时内置菜单栏 / 系统托盘迷你播放弹窗、全局媒体快捷键、10 段 EQ 浮窗与 CoreAudio / WASAPI / PipeWire 独占音频输出。
 * **iOS / iPadOS（`apps/ios`）与 Android（`apps/android`）**：顶栏影视/音乐切换按钮使底部标签栏在影视与音乐两套目的地间切换；播放音频后，悬浮玻璃 Mini Player 贴合在标签栏上方，上滑无缝展开全屏播放 Sheet，与视频播放器互斥；原生 **CarPlay**、**Android Auto**、灵动岛 / 锁屏 Live Activity、桌面小组件与沉浸媒体通知直接集成在现有移动主应用中。
 * **电视端（`apps/tvos`、`apps/android-tv` 及各端 TV 模式）**：遥控器焦点优化为大封面横向货架；播放进入**客厅全屏听歌模式（Listening Room）**——动态封面流体背景、3 米可读的大号逐字歌词、可选音频律动可视化与底部队列浮层，播放期间保持屏幕常亮。
@@ -247,3 +260,13 @@ flowchart LR
 | **P39** | 发现、Flows、Scrobble 与获取 | `plugins/music-discover`（ListenBrainz / Last.fm / Apple Music RSS 榜单 / 演出与 Scrobble）、可选独立平台插件（`plugins/music-youtube`、`plugins/music-netease`、`plugins/music-qq`——每平台统一代理与扫码/Cookie 登录，覆盖发现、歌单、中文元数据、逐字双语歌词与试听）、`libs/acquire/music`（音质配置、打分/复核/隔离、Drop Imports、关注艺人）、`plugins/music-sources`（slskd 容器 / deemix / Tidarr / Prowlarr 与官方片段试听）、Flows 与智能歌单（`.nsp`/M3U/多平台导入） |
 | **P40** | 全端主应用音乐融合 | `libs/client-rust` & `libs/client-ts` 音乐核心（持久队列、预缓存、离线、歌词）、`libs/design` 音乐 tokens（直接消费服务端封面色板）、全端 `AudioEngine`（Gapless/智能 Crossfade/响度/10 段 EQ）、主应用音乐空间、常驻 Mini Player、全屏沉浸听歌模式、CarPlay / Android Auto / Live Activity / 小组件 / 托盘控制与电视客厅全屏歌词 |
 | **P41** | 声学智能、社交与开放生态 | 可选 `plugins/audio-analysis`（`CGO_ENABLED=0` Go + `purego` ONNX MusiCNN：Song Radio、Bridge Two Songs、By Ear、可选 Smart Repeat）、`Music Jam`、`mavio.dev` 好友在听与 Blend、`libs/intent`、`plugins/speech` & `plugins/ai` 音乐工具、可选 `plugins/subsonic` |
+
+### 9.1 本地曲库与流媒体融合演进阶段
+
+在 P38–P41 基础上，以“作品为中心”的本地/网盘与流媒体深度融合按三个增量阶段落地：
+
+| 阶段 | 核心目标 | 关键交付 |
+| :--- | :--- | :--- |
+| **阶段 A** | 体验层统一与全源听歌记忆 | `/music/search` 本地 + 流媒体并行搜索与同曲去重；`/music/liked` 合并本地红心与流媒体喜欢；侧边栏新增 **Mavio 歌单**分组（混编/智能/Flows）与平台歌单并列；全源统一 `PlayEvent` 记录与跨源最近播放；不可播放曲目自动跨源换源救活 |
+| **阶段 B** | 智能音源路由与跨源混合歌单 | `/settings/music` 音源优先级策略配置（`本地无损 → 网盘 → 流媒体`）；基于 `TrackRef` 的 Mavio 跨源混合歌单；统一艺人/专辑聚合视图与**可用音源版本**切换；本地/网盘播放自动按需补齐流媒体逐字双语歌词与热评 |
+| **阶段 C** | 流媒体 → 永久本地资产闭环 | 任意在线歌曲、专辑与歌单接入 `libs/acquire/music` 的**一键归档到本地**；可选的红心歌曲 / 关注艺人 / 同步歌单自动无损入库规则；本地、网盘与流媒体统一的下一首预缓冲管线 |
