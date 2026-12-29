@@ -1172,6 +1172,12 @@ pub struct UserPolicyView<'a> {
     ///
     /// Field 18: `allow_adult`
     pub allow_adult: ::core::option::Option<bool>,
+    /// Lets a non-administrator archive online streaming music tracks into
+    /// accessible music libraries on server storage. Off by default;
+    /// administrators may always archive.
+    ///
+    /// Field 19: `archive_music`
+    pub archive_music: ::core::option::Option<bool>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for UserPolicyView<'a> {
@@ -1339,6 +1345,13 @@ impl<'a> ::buffa::MessageView<'a> for UserPolicyView<'a> {
                 )?;
                 view.allow_adult = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            19u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.archive_music = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
             2u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -1428,6 +1441,7 @@ impl<'a> ::buffa::MessageView<'a> for UserPolicyView<'a> {
             allowed_labels: self.allowed_labels.iter().map(|s| s.to_string()).collect(),
             blocked_labels: self.blocked_labels.iter().map(|s| s.to_string()).collect(),
             allow_adult: self.allow_adult,
+            archive_music: self.archive_music,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -1501,6 +1515,9 @@ impl<'a> ::buffa::ViewEncode<'a> for UserPolicyView<'a> {
             size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         if self.allow_adult.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if self.archive_music.is_some() {
             size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -1577,6 +1594,9 @@ impl<'a> ::buffa::ViewEncode<'a> for UserPolicyView<'a> {
         }
         if let Some(v) = self.allow_adult {
             ::buffa::types::put_bool_field(18u32, v, buf);
+        }
+        if let Some(v) = self.archive_music {
+            ::buffa::types::put_bool_field(19u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1790,6 +1810,15 @@ impl UserPolicyOwnedView {
     #[must_use]
     pub fn allow_adult(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().allow_adult
+    }
+    /// Lets a non-administrator archive online streaming music tracks into
+    /// accessible music libraries on server storage. Off by default;
+    /// administrators may always archive.
+    ///
+    /// Field 19: `archive_music`
+    #[must_use]
+    pub fn archive_music(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().archive_music
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<UserPolicyView<'static>>>

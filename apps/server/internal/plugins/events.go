@@ -6,6 +6,7 @@ import (
 	"sync"
 	"time"
 
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
@@ -239,6 +240,12 @@ func (q *eventQueue) deliver(ctx context.Context, batch []core.Activity) {
 	for attempt := 0; ; attempt++ {
 		err := q.consume(ctx, batch)
 		if err == nil {
+			return
+		}
+		// FailedPrecondition signals the plugin intentionally declined the batch
+		// (e.g. user has no linked scrobble account); do not retry or mark delivered.
+		if connect.CodeOf(err) == connect.CodeFailedPrecondition {
+			q.log.DebugContext(ctx, "event batch declined by plugin", "plugin", q.id, "count", len(batch), "err", err)
 			return
 		}
 		if attempt == eventRetries {

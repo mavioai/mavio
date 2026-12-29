@@ -557,6 +557,7 @@ func policyFromProto(p *userv1.UserPolicy, requests core.RequestPermissions) (co
 		MaxStreamingBitrate: p.GetMaxStreamingBitrate(),
 		MaxSessions:         int(p.GetMaxSessions()),
 		Requests:            requests,
+		ArchiveMusic:        p.GetArchiveMusic(),
 	}
 	r := &out.Requests
 	for _, f := range []struct {

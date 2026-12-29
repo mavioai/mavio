@@ -567,6 +567,7 @@ export function LocalMusicTrackList({
                 onClick={() => {
                   const next = !isFav;
                   setFavOverrides((m) => ({ ...m, [tr.id]: next }));
+                  player.syncLocalFavorite(tr.id, next);
                   userDataMut.mutate(
                     { itemId: tr.id, favorite: next },
                     {
@@ -575,6 +576,7 @@ export function LocalMusicTrackList({
                       },
                       onError: () => {
                         setFavOverrides((m) => ({ ...m, [tr.id]: !next }));
+                        player.syncLocalFavorite(tr.id, !next);
                       },
                     },
                   );

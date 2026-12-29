@@ -1332,8 +1332,9 @@ func TestArchivePermissionsAndTenantIsolation(t *testing.T) {
 
 	admin := core.User{ID: core.NewID(), Name: "admin", Kind: core.UserAdmin}
 	member := core.User{ID: core.NewID(), Name: "member", Kind: core.UserMember}
+	archiver := core.User{ID: core.NewID(), Name: "archiver", Kind: core.UserMember, Policy: core.UserPolicy{ArchiveMusic: true}}
 	managed := core.User{ID: core.NewID(), Name: "kid", Kind: core.UserManaged, Restriction: core.RestrictionYoungerChild}
-	for _, u := range []core.User{admin, member, managed} {
+	for _, u := range []core.User{admin, member, archiver, managed} {
 		if err := db.Users().Create(ctx, &u); err != nil {
 			t.Fatalf("create user %s: %v", u.Name, err)
 		}
@@ -1349,8 +1350,11 @@ func TestArchivePermissionsAndTenantIsolation(t *testing.T) {
 		Artist:     proto.String("Tester"),
 	}.Build()
 
-	// Restricted/unprivileged member and managed user must be denied ArchiveOnlineMusic.
-	for _, u := range []core.User{member, managed} {
+	// Restricted/unprivileged member, movie-auto-approve-only member, and managed
+	// user must all be denied ArchiveOnlineMusic (decoupled from movie/series flags).
+	movieOnly := member
+	movieOnly.Policy.Requests.AutoApproveMovies = true
+	for _, u := range []core.User{member, movieOnly, managed} {
 		uctx := auth.WithPrincipal(ctx, auth.Principal{User: u})
 		_, err := svc.ArchiveOnlineMusic(uctx, musicv1.ArchiveOnlineMusicRequest_builder{
 			Kind:   proto.String("track"),
@@ -1361,7 +1365,24 @@ func TestArchivePermissionsAndTenantIsolation(t *testing.T) {
 		}
 	}
 
-	// Admin queues a job; non-admin must NOT see it in ListArchiveJobs or retry it.
+	// Non-admin member with dedicated ArchiveMusic=true permission is permitted.
+	archiverCtx := auth.WithPrincipal(ctx, auth.Principal{User: archiver})
+	if _, err := svc.ArchiveOnlineMusic(archiverCtx, musicv1.ArchiveOnlineMusicRequest_builder{
+		Kind: proto.String("track"),
+		Tracks: []*musicv1.OnlineMusicTrack{
+			musicv1.OnlineMusicTrack_builder{
+				PluginId:   proto.String("dev.mavio.music-qq"),
+				ExternalId: proto.String("qq-2"),
+				Title:      proto.String("Allowed Song"),
+				Artist:     proto.String("Tester"),
+			}.Build(),
+		},
+	}.Build()); err != nil {
+		t.Fatalf("member with ArchiveMusic=true: ArchiveOnlineMusic = %v", err)
+	}
+
+	// Admin queues a job; admin sees both jobs, archiver sees only their own 1,
+	// and unprivileged member sees 0 and cannot retry another user's job.
 	adminCtx := auth.WithPrincipal(ctx, auth.Principal{User: admin})
 	if _, err := svc.ArchiveOnlineMusic(adminCtx, musicv1.ArchiveOnlineMusicRequest_builder{
 		Kind:   proto.String("track"),
@@ -1371,8 +1392,12 @@ func TestArchivePermissionsAndTenantIsolation(t *testing.T) {
 	}
 
 	adminJobs, err := svc.ListArchiveJobs(adminCtx, &musicv1.ListArchiveJobsRequest{})
-	if err != nil || len(adminJobs.GetJobs()) != 1 {
-		t.Fatalf("admin ListArchiveJobs = %d (err=%v), want 1", len(adminJobs.GetJobs()), err)
+	if err != nil || len(adminJobs.GetJobs()) != 2 {
+		t.Fatalf("admin ListArchiveJobs = %d (err=%v), want 2", len(adminJobs.GetJobs()), err)
+	}
+	archiverJobs, err := svc.ListArchiveJobs(archiverCtx, &musicv1.ListArchiveJobsRequest{})
+	if err != nil || len(archiverJobs.GetJobs()) != 1 {
+		t.Fatalf("archiver ListArchiveJobs = %d (err=%v), want 1", len(archiverJobs.GetJobs()), err)
 	}
 	memberCtx := auth.WithPrincipal(ctx, auth.Principal{User: member})
 	memberJobs, err := svc.ListArchiveJobs(memberCtx, &musicv1.ListArchiveJobsRequest{})

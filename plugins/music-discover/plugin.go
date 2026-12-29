@@ -65,22 +65,25 @@ type config struct {
 }
 
 type plugin struct {
-	mu         sync.RWMutex
-	cfg        config
-	httpClient *http.Client
-	appleBase  string
-	lbBase     string
-	lastfmBase string
-	itunesBase string
+	mu            sync.RWMutex
+	cfg           config
+	httpClient    *http.Client
+	appleBase     string
+	lbBase        string
+	lastfmBase    string
+	itunesBase    string
+	scrobbleMu    sync.Mutex
+	scrobbledKeys map[string]struct{}
 }
 
 func newPlugin() *plugin {
 	return &plugin{
-		cfg:        config{Region: "us"},
-		appleBase:  "https://rss.marketingtools.apple.com",
-		lbBase:     "https://api.listenbrainz.org",
-		lastfmBase: "https://ws.audioscrobbler.com/2.0/",
-		itunesBase: "https://itunes.apple.com",
+		cfg:           config{Region: "us"},
+		appleBase:     "https://rss.marketingtools.apple.com",
+		lbBase:        "https://api.listenbrainz.org",
+		lastfmBase:    "https://ws.audioscrobbler.com/2.0/",
+		itunesBase:    "https://itunes.apple.com",
+		scrobbledKeys: map[string]struct{}{},
 	}
 }
 
@@ -485,13 +488,42 @@ func (p *plugin) FetchList(ctx context.Context, req *pluginv1.FetchListRequest) 
 	return pluginv1.FetchListResponse_builder{Entries: entries}.Build(), nil
 }
 
+func (p *plugin) wasScrobbled(key string) bool {
+	if key == "" {
+		return false
+	}
+	p.scrobbleMu.Lock()
+	defer p.scrobbleMu.Unlock()
+	_, ok := p.scrobbledKeys[key]
+	return ok
+}
+
+func (p *plugin) markScrobbledKey(key string) {
+	if key == "" {
+		return
+	}
+	p.scrobbleMu.Lock()
+	defer p.scrobbleMu.Unlock()
+	if p.scrobbledKeys == nil {
+		p.scrobbledKeys = map[string]struct{}{}
+	}
+	if len(p.scrobbledKeys) >= 4096 {
+		clear(p.scrobbledKeys)
+	}
+	p.scrobbledKeys[key] = struct{}{}
+}
+
 // Consume receives playback.completed events and scrobbles music tracks to
 // ListenBrainz and/or Last.fm using the user's linked credentials.
-// Returns an error if any upstream scrobble API fails so the host event queue
-// retries and does not prematurely mark the play event as scrobbled.
+// Returns FailedPrecondition when the user has no configured scrobble accounts
+// so the host leaves play_events.scrobbled=false until they link one, and
+// deduplicates per (play_event_id, provider) so partial-failure retries never
+// duplicate already-accepted scrobbles.
 func (p *plugin) Consume(ctx context.Context, req *pluginv1.ConsumeRequest) (*pluginv1.ConsumeResponse, error) {
 	lfmKey, lfmSecret := p.lastfmKey()
 	var firstErr error
+	var trackEvents int
+	var deliveredAny bool
 	for _, ev := range req.GetEvents() {
 		if ev.GetType() != "playback.completed" {
 			continue
@@ -500,26 +532,55 @@ func (p *plugin) Consume(ctx context.Context, req *pluginv1.ConsumeRequest) (*pl
 		if attrs["kind"] != "track" || attrs["title"] == "" || attrs["artist"] == "" {
 			continue
 		}
+		trackEvents++
 		lbToken, lfmSK := p.resolvedUserScrobbleCreds(ctx, ev.GetUserId())
+		hasLB := lbToken != ""
+		hasLFM := lfmKey != "" && lfmSecret != "" && lfmSK != ""
+		if !hasLB && !hasLFM {
+			continue
+		}
 		ts := time.Now().Unix()
 		if ev.GetTime() != nil && ev.GetTime().IsValid() {
 			if t := ev.GetTime().AsTime().Unix(); t > 0 {
 				ts = t
 			}
 		}
-		if lbToken != "" {
-			if err := p.scrobbleListenBrainz(ctx, lbToken, attrs["artist"], attrs["title"], attrs["album"], ts); err != nil && firstErr == nil {
-				firstErr = err
+		evKey := attrs["play_event_id"]
+		if evKey == "" {
+			evKey = ev.GetId()
+		}
+		if hasLB {
+			lbKey := evKey + ":lb"
+			if p.wasScrobbled(lbKey) {
+				deliveredAny = true
+			} else if err := p.scrobbleListenBrainz(ctx, lbToken, attrs["artist"], attrs["title"], attrs["album"], ts); err != nil {
+				if firstErr == nil {
+					firstErr = err
+				}
+			} else {
+				p.markScrobbledKey(lbKey)
+				deliveredAny = true
 			}
 		}
-		if lfmKey != "" && lfmSecret != "" && lfmSK != "" {
-			if err := p.scrobbleLastfm(ctx, lfmKey, lfmSecret, lfmSK, attrs["artist"], attrs["title"], attrs["album"], ts); err != nil && firstErr == nil {
-				firstErr = err
+		if hasLFM {
+			lfmK := evKey + ":lfm"
+			if p.wasScrobbled(lfmK) {
+				deliveredAny = true
+			} else if err := p.scrobbleLastfm(ctx, lfmKey, lfmSecret, lfmSK, attrs["artist"], attrs["title"], attrs["album"], ts); err != nil {
+				if firstErr == nil {
+					firstErr = err
+				}
+			} else {
+				p.markScrobbledKey(lfmK)
+				deliveredAny = true
 			}
 		}
 	}
 	if firstErr != nil {
 		return nil, connect.NewError(connect.CodeUnavailable, firstErr.Error())
+	}
+	if trackEvents > 0 && !deliveredAny {
+		return nil, connect.NewError(connect.CodeFailedPrecondition, "no scrobble credentials linked for user")
 	}
 	return &pluginv1.ConsumeResponse{}, nil
 }

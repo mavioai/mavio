@@ -3291,6 +3291,12 @@ public enum MavioStrings {
     /// Toggle letting a user report issues.
     public static var usersReportIssues: String { NSLocalizedString("users.reportIssues", bundle: .module, comment: "") }
 
+    /// Toggle letting a user archive streaming tracks into accessible music libraries.
+    public static var usersArchiveMusic: String { NSLocalizedString("users.archiveMusic", bundle: .module, comment: "") }
+
+    /// Detail of allowing a user to archive online music.
+    public static var usersArchiveMusicDetail: String { NSLocalizedString("users.archiveMusicDetail", bundle: .module, comment: "") }
+
     /// A user's quota of movie requests.
     public static var usersMovieQuota: String { NSLocalizedString("users.movieQuota", bundle: .module, comment: "") }
 

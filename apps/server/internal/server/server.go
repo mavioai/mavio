@@ -331,7 +331,10 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 		DataDir: cfg.PluginDataDir, DeviceID: identity.DeviceID(key.ID()), Fetch: pluginFetch, Activity: activityLog, DevicesChanged: hub.SharedSessionsChanged,
 		Catalogs: func() []string { return set.Get().PluginCatalogs }, Containers: deps, Env: users.env, Track: cfg.track("plugin"),
 		ResolveAccountCredentials: accountLink.ResolveCredentials,
-		OnEventsDelivered: func(ctx context.Context, _ string, events []core.Activity) {
+		OnEventsDelivered: func(ctx context.Context, pluginID string, events []core.Activity) {
+			if pluginID != "dev.mavio.music-discover" {
+				return
+			}
 			var ids []core.ID
 			for _, ev := range events {
 				if ev.Type != "playback.completed" {

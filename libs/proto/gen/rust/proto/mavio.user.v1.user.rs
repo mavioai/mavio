@@ -1448,6 +1448,12 @@ pub struct UserPolicy {
     ///
     /// Field 18: `allow_adult`
     pub allow_adult: ::core::option::Option<bool>,
+    /// Lets a non-administrator archive online streaming music tracks into
+    /// accessible music libraries on server storage. Off by default;
+    /// administrators may always archive.
+    ///
+    /// Field 19: `archive_music`
+    pub archive_music: ::core::option::Option<bool>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -1472,6 +1478,7 @@ impl ::core::fmt::Debug for UserPolicy {
             .field("allowed_labels", &self.allowed_labels)
             .field("blocked_labels", &self.blocked_labels)
             .field("allow_adult", &self.allow_adult)
+            .field("archive_music", &self.archive_music)
             .finish()
     }
 }
@@ -1574,6 +1581,13 @@ impl UserPolicy {
         self.allow_adult = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::archive_music`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_archive_music(mut self, value: bool) -> Self {
+        self.archive_music = Some(value);
+        self
+    }
 }
 ::buffa::impl_default_instance!(UserPolicy);
 impl ::buffa::MessageName for UserPolicy {
@@ -1659,6 +1673,9 @@ impl ::buffa::Message for UserPolicy {
         if self.allow_adult.is_some() {
             size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if self.archive_music.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1732,6 +1749,9 @@ impl ::buffa::Message for UserPolicy {
         }
         if let Some(v) = self.allow_adult {
             ::buffa::types::put_bool_field(18u32, v, buf);
+        }
+        if let Some(v) = self.archive_music {
+            ::buffa::types::put_bool_field(19u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1918,6 +1938,15 @@ impl ::buffa::Message for UserPolicy {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            19u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.archive_music = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -1944,6 +1973,7 @@ impl ::buffa::Message for UserPolicy {
         self.allowed_labels.clear();
         self.blocked_labels.clear();
         self.allow_adult = ::core::option::Option::None;
+        self.archive_music = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

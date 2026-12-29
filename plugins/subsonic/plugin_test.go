@@ -24,6 +24,9 @@ type stubPlaybackClient struct {
 	gotItemID    string
 	stoppedID    string
 	gotMaxBitrat int64
+	gotCaps      *playbackv1.ClientCapabilities
+	gotStartPos  int64
+	gotStopPos   *int64
 }
 
 func (s *stubPlaybackClient) StartPlayback(ctx context.Context, req *playbackv1.StartPlaybackRequest) (*playbackv1.StartPlaybackResponse, error) {
@@ -32,6 +35,12 @@ func (s *stubPlaybackClient) StartPlayback(ctx context.Context, req *playbackv1.
 	}
 	s.gotItemID = req.GetItemId()
 	s.gotMaxBitrat = req.GetMaxBitrate()
+	s.gotCaps = req.GetCapabilities()
+	if req.HasStartPosition() {
+		s.gotStartPos = req.GetStartPosition().GetSeconds()
+	} else {
+		s.gotStartPos = 0
+	}
 	return playbackv1.StartPlaybackResponse_builder{
 		PlaybackId: proto.String("pb-session-1"),
 		Url:        proto.String(s.streamURL),
@@ -40,6 +49,12 @@ func (s *stubPlaybackClient) StartPlayback(ctx context.Context, req *playbackv1.
 
 func (s *stubPlaybackClient) StopPlayback(_ context.Context, req *playbackv1.StopPlaybackRequest) (*playbackv1.StopPlaybackResponse, error) {
 	s.stoppedID = req.GetPlaybackId()
+	if req.HasPosition() {
+		v := req.GetPosition().GetSeconds()
+		s.gotStopPos = &v
+	} else {
+		s.gotStopPos = nil
+	}
 	return &playbackv1.StopPlaybackResponse{}, nil
 }
 
@@ -113,20 +128,37 @@ func TestSubsonicAuthXMLJSONPAndRealPlaybackStream(t *testing.T) {
 		t.Fatalf("expected 400 for invalid jsonp callback, got %d", recXSS.Code)
 	}
 
-	// 5. Real stream endpoint must start a PlaybackService session with Mavio-User,
-	// proxy /media/{playback}/{file}, and stop the session afterward.
+	// 5. Real stream endpoint must start a PlaybackService session with valid
+	// ClientCapabilities, StartPosition, and Mavio-User, proxy /media/{playback}/{file},
+	// and stop with Position=0 so Range requests never inflate PlayCount.
 	recStream := httptest.NewRecorder()
-	h.ServeHTTP(recStream, httptest.NewRequest(http.MethodGet, "/rest/stream?id=track-42&maxBitRate=320&"+authQ, nil))
+	h.ServeHTTP(recStream, httptest.NewRequest(http.MethodGet, "/rest/stream?id=track-42&maxBitRate=320&format=mp3&timeOffset=30&"+authQ, nil))
 	if recStream.Code != http.StatusOK || recStream.Body.String() != "FLAC_STREAM_BYTES" {
 		t.Fatalf("stream status=%d body=%q", recStream.Code, recStream.Body.String())
 	}
 	if pb.gotUser != "alice" || gotMediaUser != "alice" {
 		t.Fatalf("Mavio-User propagation failed: rpc=%q media=%q", pb.gotUser, gotMediaUser)
 	}
-	if pb.gotItemID != "track-42" || pb.gotMaxBitrat != 320_000 {
-		t.Fatalf("StartPlayback args: item=%q bitrate=%d", pb.gotItemID, pb.gotMaxBitrat)
+	if pb.gotItemID != "track-42" || pb.gotMaxBitrat != 320_000 || pb.gotStartPos != 30 {
+		t.Fatalf("StartPlayback args: item=%q bitrate=%d startPos=%d", pb.gotItemID, pb.gotMaxBitrat, pb.gotStartPos)
 	}
-	if pb.stoppedID != "pb-session-1" {
-		t.Fatalf("expected StopPlayback(pb-session-1), got %q", pb.stoppedID)
+	if pb.gotCaps == nil || len(pb.gotCaps.GetTranscoding()) == 0 || pb.gotCaps.GetTranscoding()[0].GetAudioCodec() != "mp3" {
+		t.Fatalf("expected valid mp3 transcoding capabilities, got %+v", pb.gotCaps)
+	}
+	if len(pb.gotCaps.GetDirectPlay()) != 0 {
+		t.Fatalf("expected DirectPlay omitted when timeOffset > 0, got %+v", pb.gotCaps.GetDirectPlay())
+	}
+	if pb.stoppedID != "pb-session-1" || pb.gotStopPos == nil || *pb.gotStopPos != 0 {
+		t.Fatalf("expected StopPlayback(pb-session-1, pos=0), got id=%q pos=%v", pb.stoppedID, pb.gotStopPos)
+	}
+
+	// 6. Empty default_user with shared password must be rejected so callers
+	// cannot impersonate arbitrary admins via ?u=admin.
+	pNoDefault := newPlugin()
+	pNoDefault.cfg = config{DefaultUser: "", SubsonicPassword: "s3cret-password"}
+	recAdminSpoof := httptest.NewRecorder()
+	pNoDefault.httpHandler().ServeHTTP(recAdminSpoof, httptest.NewRequest(http.MethodGet, "/rest/ping.view?f=json&u=admin&t="+tok+"&s="+salt, nil))
+	if !strings.Contains(recAdminSpoof.Body.String(), `"status":"failed"`) {
+		t.Fatalf("expected empty default_user to reject ?u=admin, got %s", recAdminSpoof.Body.String())
 	}
 }

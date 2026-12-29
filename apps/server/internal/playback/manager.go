@@ -451,6 +451,11 @@ func (m *Manager) Start(ctx context.Context, r Request) (*Playback, error) {
 			(m.cfg.Class != nil && m.cfg.Class(ctx, s.Path) == core.StorageCloud)
 		s.NoTranscoding = !r.User.Policy.AllowTranscoding || m.cfg.FFmpeg == nil
 		s.NoDirectStream = m.cfg.FFmpeg == nil
+		if s.CueStart > 0 || s.CueEnd > 0 {
+			// Monolithic CUE image files cannot be served via raw direct play
+			// without exposing the entire album; force progressive ffmpeg slicing.
+			s.NoDirectPlay = true
+		}
 		sources[i] = s
 	}
 	maxBitrate := r.MaxBitrate
@@ -512,6 +517,8 @@ func (m *Manager) Start(ctx context.Context, r Request) (*Playback, error) {
 			}
 		}
 	}
+	p.StartPosition = p.startPosition(r.Start)
+	p.position = p.StartPosition
 	switch {
 	case d.Method == decision.DirectPlay:
 	case d.Protocol == decision.HLS && !r.Download:
@@ -544,8 +551,6 @@ func (m *Manager) Start(ctx context.Context, r Request) (*Playback, error) {
 	if m.cfg.QuietGate != nil {
 		m.cfg.QuietGate.NoteActivity()
 	}
-	p.StartPosition = p.startPosition(r.Start)
-	p.position = p.StartPosition
 	m.prepareStart(ctx, p)
 
 	p.started = time.Now()
@@ -652,7 +657,19 @@ func (m *Manager) prepareProgressive(p *Playback) error {
 		return fmt.Errorf("%w: no ffmpeg to transcode with", ErrUnsupported)
 	}
 	pl := m.planner.Load()
-	job := pl.Job(p.Decision, 0)
+	ms := p.Source()
+	start := p.StartPosition
+	var dur time.Duration
+	if ms != nil && (ms.CueStart > 0 || ms.CueEnd > 0) {
+		start = ms.CueStart + p.StartPosition
+		if ms.CueEnd > ms.CueStart {
+			if rem := ms.CueEnd - start; rem > 0 {
+				dur = rem
+			}
+		}
+	}
+	job := pl.Job(p.Decision, start)
+	job.Duration = dur
 	if job.Container == "" {
 		job.Container = cmp.Or(p.Decision.Container, "mp4")
 	}
@@ -967,17 +984,22 @@ func (m *Manager) check(ctx context.Context) {
 	sessions := map[core.ID][]core.AuthSession{}
 	now := time.Now()
 	for _, p := range all {
-		list, ok := sessions[p.UserID]
-		if !ok {
-			var err error
-			if list, err = m.cfg.Store.AuthSessions().ListForUser(ctx, p.UserID); err != nil {
-				m.log.WarnContext(ctx, "list sessions", "user", p.UserID, "err", err)
-				continue
+		// Plugin (Mavio-User) and API-key playbacks do not carry an interactive
+		// AuthSession ID; only expire them by IdleTimeout rather than sign-out.
+		signedIn := p.SessionID.IsZero()
+		if !signedIn {
+			list, ok := sessions[p.UserID]
+			if !ok {
+				var err error
+				if list, err = m.cfg.Store.AuthSessions().ListForUser(ctx, p.UserID); err != nil {
+					m.log.WarnContext(ctx, "list sessions", "user", p.UserID, "err", err)
+					continue
+				}
+				sessions[p.UserID] = list
 			}
-			sessions[p.UserID] = list
+			signedIn = slices.ContainsFunc(list, func(s core.AuthSession) bool { return s.ID == p.SessionID }) ||
+				m.cfg.Device != nil && m.cfg.Device(p.SessionID)
 		}
-		signedIn := slices.ContainsFunc(list, func(s core.AuthSession) bool { return s.ID == p.SessionID }) ||
-			m.cfg.Device != nil && m.cfg.Device(p.SessionID)
 		p.mu.Lock()
 		idle, pos := now.Sub(p.lastActive) > m.cfg.IdleTimeout, p.position
 		p.mu.Unlock()

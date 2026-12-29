@@ -1100,6 +1100,7 @@ type UserPolicy struct {
 	xxx_hidden_AllowedLabels       []string               `protobuf:"bytes,16,rep,name=allowed_labels,json=allowedLabels"`
 	xxx_hidden_BlockedLabels       []string               `protobuf:"bytes,17,rep,name=blocked_labels,json=blockedLabels"`
 	xxx_hidden_AllowAdult          bool                   `protobuf:"varint,18,opt,name=allow_adult,json=allowAdult"`
+	xxx_hidden_ArchiveMusic        bool                   `protobuf:"varint,19,opt,name=archive_music,json=archiveMusic"`
 	XXX_raceDetectHookData         protoimpl.RaceDetectHookData
 	XXX_presence                   [1]uint32
 	unknownFields                  protoimpl.UnknownFields
@@ -1257,9 +1258,16 @@ func (x *UserPolicy) GetAllowAdult() bool {
 	return false
 }
 
+func (x *UserPolicy) GetArchiveMusic() bool {
+	if x != nil {
+		return x.xxx_hidden_ArchiveMusic
+	}
+	return false
+}
+
 func (x *UserPolicy) SetAllLibraries(v bool) {
 	x.xxx_hidden_AllLibraries = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 19)
 }
 
 func (x *UserPolicy) SetLibraryIds(v []string) {
@@ -1268,57 +1276,57 @@ func (x *UserPolicy) SetLibraryIds(v []string) {
 
 func (x *UserPolicy) SetMaxParentalRating(v int32) {
 	x.xxx_hidden_MaxParentalRating = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 19)
 }
 
 func (x *UserPolicy) SetBlockUnrated(v bool) {
 	x.xxx_hidden_BlockUnrated = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 19)
 }
 
 func (x *UserPolicy) SetAllowTranscoding(v bool) {
 	x.xxx_hidden_AllowTranscoding = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 19)
 }
 
 func (x *UserPolicy) SetAllowDownload(v bool) {
 	x.xxx_hidden_AllowDownload = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 19)
 }
 
 func (x *UserPolicy) SetMaxStreamingBitrate(v int64) {
 	x.xxx_hidden_MaxStreamingBitrate = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 19)
 }
 
 func (x *UserPolicy) SetMaxSessions(v int32) {
 	x.xxx_hidden_MaxSessions = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 19)
 }
 
 func (x *UserPolicy) SetRequestMovies(v bool) {
 	x.xxx_hidden_RequestMovies = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 19)
 }
 
 func (x *UserPolicy) SetRequestSeries(v bool) {
 	x.xxx_hidden_RequestSeries = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 19)
 }
 
 func (x *UserPolicy) SetAutoApproveMovies(v bool) {
 	x.xxx_hidden_AutoApproveMovies = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 19)
 }
 
 func (x *UserPolicy) SetAutoApproveSeries(v bool) {
 	x.xxx_hidden_AutoApproveSeries = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 19)
 }
 
 func (x *UserPolicy) SetReportIssues(v bool) {
 	x.xxx_hidden_ReportIssues = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 19)
 }
 
 func (x *UserPolicy) SetMovieQuota(v *RequestQuota) {
@@ -1339,7 +1347,12 @@ func (x *UserPolicy) SetBlockedLabels(v []string) {
 
 func (x *UserPolicy) SetAllowAdult(v bool) {
 	x.xxx_hidden_AllowAdult = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 19)
+}
+
+func (x *UserPolicy) SetArchiveMusic(v bool) {
+	x.xxx_hidden_ArchiveMusic = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 19)
 }
 
 func (x *UserPolicy) HasAllLibraries() bool {
@@ -1447,6 +1460,13 @@ func (x *UserPolicy) HasAllowAdult() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 17)
 }
 
+func (x *UserPolicy) HasArchiveMusic() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 18)
+}
+
 func (x *UserPolicy) ClearAllLibraries() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_AllLibraries = false
@@ -1520,6 +1540,11 @@ func (x *UserPolicy) ClearAllowAdult() {
 	x.xxx_hidden_AllowAdult = false
 }
 
+func (x *UserPolicy) ClearArchiveMusic() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 18)
+	x.xxx_hidden_ArchiveMusic = false
+}
+
 type UserPolicy_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -1559,6 +1584,10 @@ type UserPolicy_builder struct {
 	// items. Off by default; administrators are not restricted, and users
 	// with a restriction profile cannot have it.
 	AllowAdult *bool
+	// Lets a non-administrator archive online streaming music tracks into
+	// accessible music libraries on server storage. Off by default;
+	// administrators may always archive.
+	ArchiveMusic *bool
 }
 
 func (b0 UserPolicy_builder) Build() *UserPolicy {
@@ -1566,52 +1595,52 @@ func (b0 UserPolicy_builder) Build() *UserPolicy {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.AllLibraries != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 19)
 		x.xxx_hidden_AllLibraries = *b.AllLibraries
 	}
 	x.xxx_hidden_LibraryIds = b.LibraryIds
 	if b.MaxParentalRating != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 19)
 		x.xxx_hidden_MaxParentalRating = *b.MaxParentalRating
 	}
 	if b.BlockUnrated != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 19)
 		x.xxx_hidden_BlockUnrated = *b.BlockUnrated
 	}
 	if b.AllowTranscoding != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 19)
 		x.xxx_hidden_AllowTranscoding = *b.AllowTranscoding
 	}
 	if b.AllowDownload != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 19)
 		x.xxx_hidden_AllowDownload = *b.AllowDownload
 	}
 	if b.MaxStreamingBitrate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 19)
 		x.xxx_hidden_MaxStreamingBitrate = *b.MaxStreamingBitrate
 	}
 	if b.MaxSessions != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 19)
 		x.xxx_hidden_MaxSessions = *b.MaxSessions
 	}
 	if b.RequestMovies != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 19)
 		x.xxx_hidden_RequestMovies = *b.RequestMovies
 	}
 	if b.RequestSeries != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 19)
 		x.xxx_hidden_RequestSeries = *b.RequestSeries
 	}
 	if b.AutoApproveMovies != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 19)
 		x.xxx_hidden_AutoApproveMovies = *b.AutoApproveMovies
 	}
 	if b.AutoApproveSeries != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 19)
 		x.xxx_hidden_AutoApproveSeries = *b.AutoApproveSeries
 	}
 	if b.ReportIssues != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 19)
 		x.xxx_hidden_ReportIssues = *b.ReportIssues
 	}
 	x.xxx_hidden_MovieQuota = b.MovieQuota
@@ -1619,8 +1648,12 @@ func (b0 UserPolicy_builder) Build() *UserPolicy {
 	x.xxx_hidden_AllowedLabels = b.AllowedLabels
 	x.xxx_hidden_BlockedLabels = b.BlockedLabels
 	if b.AllowAdult != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 19)
 		x.xxx_hidden_AllowAdult = *b.AllowAdult
+	}
+	if b.ArchiveMusic != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 19)
+		x.xxx_hidden_ArchiveMusic = *b.ArchiveMusic
 	}
 	return m0
 }
@@ -6734,7 +6767,7 @@ const file_mavio_user_v1_user_proto_rawDesc = "" +
 	"\x05rp_id\x18\x03 \x01(\tR\x04rpId\x12;\n" +
 	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"createTime\x12>\n" +
-	"\rlast_use_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\vlastUseTime\"\xe0\x06\n" +
+	"\rlast_use_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\vlastUseTime\"\x85\a\n" +
 	"\n" +
 	"UserPolicy\x12#\n" +
 	"\rall_libraries\x18\x01 \x01(\bR\fallLibraries\x12.\n" +
@@ -6761,7 +6794,8 @@ const file_mavio_user_v1_user_proto_rawDesc = "" +
 	"\x0eblocked_labels\x18\x11 \x03(\tB\x10\xbaH\r\x92\x01\n" +
 	"\x10d\"\x06r\x04\x10\x01\x18dR\rblockedLabels\x12\x1f\n" +
 	"\vallow_adult\x18\x12 \x01(\bR\n" +
-	"allowAdult\"J\n" +
+	"allowAdult\x12#\n" +
+	"\rarchive_music\x18\x13 \x01(\bR\farchiveMusic\"J\n" +
 	"\fRequestQuota\x12\x1d\n" +
 	"\x05limit\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x05limit\x12\x1b\n" +
 	"\x04days\x18\x02 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x04days\"\xd8\x03\n" +

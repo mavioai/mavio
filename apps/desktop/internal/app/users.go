@@ -72,6 +72,7 @@ type userDraft struct {
 	autoApproveMovies       bool
 	autoApproveSeries       bool
 	reportIssues            bool
+	archiveMusic            bool
 	movieQuota, seriesQuota *quota
 }
 
@@ -149,6 +150,7 @@ func draftOf(u *userv1.User) userDraft {
 		maxBitrate: p.GetMaxStreamingBitrate(), maxSessions: float64(p.GetMaxSessions()),
 		requestMovies: p.GetRequestMovies(), requestSeries: p.GetRequestSeries(),
 		autoApproveMovies: p.GetAutoApproveMovies(), autoApproveSeries: p.GetAutoApproveSeries(), reportIssues: p.GetReportIssues(),
+		archiveMusic: p.GetArchiveMusic(),
 	}
 	if q := p.GetMovieQuota(); q != nil {
 		d.movieQuota = &quota{float64(q.GetLimit()), float64(q.GetDays())}
@@ -198,7 +200,8 @@ func (d userDraft) policy() *userv1.UserPolicy {
 		MaxStreamingBitrate: new(d.maxBitrate), MaxSessions: new(int32(d.maxSessions)),
 		RequestMovies: new(d.requestMovies), RequestSeries: new(d.requestSeries),
 		AutoApproveMovies: new(d.autoApproveMovies), AutoApproveSeries: new(d.autoApproveSeries), ReportIssues: new(d.reportIssues),
-		MovieQuota: quotaOf(d.movieQuota), SeriesQuota: quotaOf(d.seriesQuota),
+		ArchiveMusic: new(d.archiveMusic),
+		MovieQuota:   quotaOf(d.movieQuota), SeriesQuota: quotaOf(d.seriesQuota),
 	}
 	if !d.allLibraries {
 		b.LibraryIds = d.libraryIDs
@@ -676,6 +679,7 @@ func (a *App) userForm(user *userv1.User) {
 				quotaRow(g, "series", style.T("users.seriesQuota"), &d.seriesQuota)
 			}
 			g.switchRow(style.T("users.reportIssues"), "", &d.reportIssues)
+			g.switchRow(style.T("users.archiveMusic"), style.T("users.archiveMusicDetail"), &d.archiveMusic)
 		})
 	}
 	changed := !d.equal(f.saved)

@@ -30325,6 +30325,11 @@
             "type": "boolean",
             "title": "allow_adult",
             "description": "Shows adult content: adult libraries and collections and their\n items. Off by default; administrators are not restricted, and users\n with a restriction profile cannot have it."
+          },
+          "archiveMusic": {
+            "type": "boolean",
+            "title": "archive_music",
+            "description": "Lets a non-administrator archive online streaming music tracks into\n accessible music libraries on server storage. Off by default;\n administrators may always archive."
           }
         },
         "title": "UserPolicy",

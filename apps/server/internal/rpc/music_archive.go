@@ -47,7 +47,7 @@ func canArchiveToLibrary(u *core.User, libID core.ID) bool {
 	if !canAccessMusicLibrary(u, libID) {
 		return false
 	}
-	return u.IsAdmin() || u.Policy.Requests.AutoApproveMovies || u.Policy.Requests.AutoApproveSeries
+	return u.IsAdmin() || u.Policy.ArchiveMusic
 }
 
 // JobMusicArchive is the background job kind queued by ArchiveOnlineMusic.

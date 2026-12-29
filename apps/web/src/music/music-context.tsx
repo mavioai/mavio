@@ -165,6 +165,7 @@ export interface MusicPlayerValue {
   removeAt: (index: number) => void;
   moveItem: (from: number, to: number) => void;
   clearQueue: () => void;
+  syncLocalFavorite: (itemId: string, favorite: boolean) => void;
 }
 
 export interface MusicClockState {
@@ -302,7 +303,15 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   stateRef.current = { server, queue, index, shuffle, repeat, playing, crossfadeSec };
 
   const playbackRef = useRef<Playback | null>(null);
-  const recordedForTrackRef = useRef<string>("");
+  const listenTrackerRef = useRef<{
+    recKey: string;
+    server: ServerEntry;
+    track: Item;
+    lastPosMs: number;
+    listenedMs: number;
+    durationMs: number;
+    flushed: boolean;
+  } | null>(null);
   const loadSeqRef = useRef(0);
   const loadAbortRef = useRef<AbortController | null>(null);
   const prefetchAbortRef = useRef<AbortController | null>(null);
@@ -409,22 +418,66 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     [qc, servers],
   );
 
+  const flushListenTracker = useCallback(
+    (reachedNaturalEnd: boolean) => {
+      const tr = listenTrackerRef.current;
+      if (!tr || tr.flushed) return;
+      const snap = clockStore.getSnapshot();
+      const dur = tr.durationMs > 0 ? tr.durationMs : snap.durationMs;
+      let playedMs = tr.listenedMs;
+      if (reachedNaturalEnd) {
+        // When a track finishes naturally, credit the greater of accumulated
+        // listen time or actual track duration (capped at duration) so
+        // total listening duration is never truncated to the 50% threshold.
+        playedMs = Math.max(playedMs, dur > 0 ? dur : snap.positionMs);
+      } else if (playedMs <= 0 && snap.positionMs > 0) {
+        playedMs = snap.positionMs;
+      }
+      if (dur > 0 && playedMs > dur * 1.05) {
+        playedMs = dur;
+      }
+      const scrobbleAtMs = dur > 0 ? Math.min(Math.max(dur * 0.5, Math.min(dur * 0.8, 15_000)), 240_000) : 30_000;
+      const completed =
+        (reachedNaturalEnd && (playedMs >= 5_000 || (dur > 0 && playedMs >= dur * 0.5))) ||
+        playedMs >= scrobbleAtMs;
+      if (completed || playedMs >= 15_000) {
+        tr.flushed = true;
+        submitPlayEvent(tr.server, tr.track, playedMs, completed);
+      }
+      if (reachedNaturalEnd) {
+        listenTrackerRef.current = null;
+      }
+    },
+    [clockStore, submitPlayEvent],
+  );
+
   const engine = useMemo(
     () =>
       new MusicAudioEngine({
         onTimeUpdate: (pos, dur) => {
           clockStore.update(dur > 0 ? { positionMs: pos, durationMs: dur } : { positionMs: pos });
-          // Follow standard scrobble completion semantics: record a completed play
-          // once the track reaches min(50% of duration, 4 minutes) (at least 15s for
-          // normal tracks, or 50% for short tracks), so UserData.PlayCount and
-          // Last.fm / ListenBrainz scrobbling fire reliably on real listens.
           const st = stateRef.current;
           const track = st.queue[st.index];
-          const recKey = track ? `${st.index}:${track.id}` : "";
-          const scrobbleAtMs = dur > 0 ? Math.min(Math.max(dur * 0.5, Math.min(dur * 0.8, 15_000)), 240_000) : 30_000;
-          if (track && st.server && recordedForTrackRef.current !== recKey && pos >= scrobbleAtMs) {
-            recordedForTrackRef.current = recKey;
-            submitPlayEvent(st.server, track, pos, true);
+          if (!track || !st.server) return;
+          const recKey = `${st.index}:${track.id}`;
+          const cur = listenTrackerRef.current;
+          if (cur && cur.recKey === recKey && !cur.flushed) {
+            const delta = pos - cur.lastPosMs;
+            if (delta > 0 && delta < 5_000) {
+              cur.listenedMs += delta;
+            }
+            cur.lastPosMs = pos;
+            if (dur > 0) cur.durationMs = dur;
+          } else if (!cur || cur.recKey !== recKey) {
+            listenTrackerRef.current = {
+              recKey,
+              server: st.server,
+              track,
+              lastPosMs: pos,
+              listenedMs: 0,
+              durationMs: dur > 0 ? dur : track.runtime ? durationMs(track.runtime) : 0,
+              flushed: false,
+            };
           }
         },
         onBufferUpdate: (bufferedRatio, buffering) => {
@@ -433,33 +486,26 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         },
         onPlayState: (p) => setPlaying(p),
         onEnded: () => {
-          // Ensure short tracks or seeks near the end still record completion on natural end.
-          const st = stateRef.current;
-          const track = st.queue[st.index];
-          const recKey = track ? `${st.index}:${track.id}` : "";
-          if (track && st.server && recordedForTrackRef.current !== recKey) {
-            const snap = clockStore.getSnapshot();
-            if (snap.positionMs >= 5_000 || (snap.durationMs > 0 && snap.positionMs >= snap.durationMs * 0.5)) {
-              recordedForTrackRef.current = recKey;
-              submitPlayEvent(st.server, track, Math.max(snap.positionMs, snap.durationMs), true);
-            }
-          }
+          flushListenTracker(true);
           handleEndedRef.current();
         },
         onError: (msg) => setError(msg),
       }),
-    [clockStore, submitPlayEvent],
+    [clockStore, flushListenTracker],
   );
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const onPageHide = () => flushListenTracker(false);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      flushListenTracker(false);
       loadAbortRef.current?.abort();
       prefetchAbortRef.current?.abort();
       stopProgressPoll();
       engine.dispose();
-    },
-    [engine, stopProgressPoll],
-  );
+    };
+  }, [engine, flushListenTracker, stopProgressPoll]);
 
   // Keep live AudioEngine synchronized with persisted MusicPrefs (changed in Settings or EQ drawer).
   useEffect(() => {
@@ -617,6 +663,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       opts?: { sourcePriorityOverride?: MusicSourcePriority; disableRescueOverride?: boolean },
     ) => {
       const seq = ++loadSeqRef.current;
+      flushListenTracker(false);
+      listenTrackerRef.current = null;
       loadAbortRef.current?.abort();
       prefetchAbortRef.current?.abort();
       const ctrl = new AbortController();
@@ -1429,7 +1477,24 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const syncLocalFavorite = useCallback((itemId: string, favorite: boolean) => {
+    setQueue((q) => {
+      let changed = false;
+      const next = q.map((it) => {
+        if (it.id !== itemId) return it;
+        changed = true;
+        return {
+          ...it,
+          userData: it.userData ? { ...it.userData, favorite } : ({ favorite } as Item["userData"]),
+        };
+      });
+      return changed ? next : q;
+    });
+  }, []);
+
   const clearQueue = useCallback(() => {
+    flushListenTracker(false);
+    listenTrackerRef.current = null;
     loadAbortRef.current?.abort();
     prefetchAbortRef.current?.abort();
     stopProgressPoll();
@@ -1450,7 +1515,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     if (stateRef.current.server?.token) {
       void servers.client(PlayQueueService, stateRef.current.server).clearPlayQueue({ deviceId: "web" }).catch(() => {});
     }
-  }, [clockStore, engine, servers, stopProgressPoll]);
+  }, [clockStore, engine, flushListenTracker, servers, stopProgressPoll]);
 
   // Prefetch the next track in the queue once the current track is playing
   // steadily (modeled on mygo-music/internal/player/ahead.go), so skipping or
@@ -1731,6 +1796,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       removeAt,
       moveItem,
       clearQueue,
+      syncLocalFavorite,
     }),
     [
       server,
@@ -1793,6 +1859,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       removeAt,
       moveItem,
       clearQueue,
+      syncLocalFavorite,
     ],
   );
 

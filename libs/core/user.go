@@ -172,6 +172,9 @@ type UserPolicy struct {
 	// MovieQuota and SeriesQuota bound the user's requests; nil uses the
 	// server's RequestSettings.
 	MovieQuota, SeriesQuota *Quota
+	// ArchiveMusic lets a non-administrator archive streaming tracks into
+	// accessible music libraries on server storage; off by default.
+	ArchiveMusic bool
 }
 
 // CanAccess reports whether the user may see the item: their own

@@ -234,6 +234,7 @@ interface Draft {
   autoApproveMovies: boolean;
   autoApproveSeries: boolean;
   reportIssues: boolean;
+  archiveMusic: boolean;
   movieQuota?: { limit: number; days: number };
   seriesQuota?: { limit: number; days: number };
 }
@@ -262,6 +263,7 @@ function draftOf(u: User): Draft {
     autoApproveMovies: p.autoApproveMovies,
     autoApproveSeries: p.autoApproveSeries,
     reportIssues: p.reportIssues,
+    archiveMusic: p.archiveMusic,
     movieQuota: p.movieQuota && { limit: p.movieQuota.limit, days: p.movieQuota.days },
     seriesQuota: p.seriesQuota && { limit: p.seriesQuota.limit, days: p.seriesQuota.days },
   };
@@ -285,6 +287,7 @@ function policyOf(d: Draft): UserPolicy {
     autoApproveMovies: d.autoApproveMovies,
     autoApproveSeries: d.autoApproveSeries,
     reportIssues: d.reportIssues,
+    archiveMusic: d.archiveMusic,
     movieQuota: d.movieQuota && create(RequestQuotaSchema, d.movieQuota),
     seriesQuota: d.seriesQuota && create(RequestQuotaSchema, d.seriesQuota),
   });
@@ -494,6 +497,7 @@ function UserForm({ server, user }: { server: ServerEntry; user: User }) {
           {draft.requestSeries && toggle("autoApproveSeries", t("users.autoApproveSeries"))}
           {draft.requestSeries && quota("seriesQuota", t("users.seriesQuota"))}
           {toggle("reportIssues", t("users.reportIssues"))}
+          {toggle("archiveMusic", t("users.archiveMusic"), t("users.archiveMusicDetail"))}
         </Group>
       )}
       <div className="flex flex-wrap items-center gap-3">

@@ -768,6 +768,18 @@ public nonisolated struct Mavio_User_V1_UserPolicy: @unchecked Sendable {
   /// Clears the value of `allowAdult`. Subsequent reads from it will return its default value.
   public mutating func clearAllowAdult() {_uniqueStorage()._allowAdult = nil}
 
+  /// Lets a non-administrator archive online streaming music tracks into
+  /// accessible music libraries on server storage. Off by default;
+  /// administrators may always archive.
+  public var archiveMusic: Bool {
+    get {_storage._archiveMusic ?? false}
+    set {_uniqueStorage()._archiveMusic = newValue}
+  }
+  /// Returns true if `archiveMusic` has been explicitly set.
+  public var hasArchiveMusic: Bool {_storage._archiveMusic != nil}
+  /// Clears the value of `archiveMusic`. Subsequent reads from it will return its default value.
+  public mutating func clearArchiveMusic() {_uniqueStorage()._archiveMusic = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -2549,7 +2561,7 @@ nonisolated extension Mavio_User_V1_Passkey: SwiftProtobuf.Message, SwiftProtobu
 
 nonisolated extension Mavio_User_V1_UserPolicy: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".UserPolicy"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}all_libraries\0\u{3}library_ids\0\u{3}max_parental_rating\0\u{3}block_unrated\0\u{3}allow_transcoding\0\u{3}allow_download\0\u{3}max_streaming_bitrate\0\u{3}max_sessions\0\u{3}request_movies\0\u{3}request_series\0\u{3}auto_approve_movies\0\u{3}auto_approve_series\0\u{3}report_issues\0\u{3}movie_quota\0\u{3}series_quota\0\u{3}allowed_labels\0\u{3}blocked_labels\0\u{3}allow_adult\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}all_libraries\0\u{3}library_ids\0\u{3}max_parental_rating\0\u{3}block_unrated\0\u{3}allow_transcoding\0\u{3}allow_download\0\u{3}max_streaming_bitrate\0\u{3}max_sessions\0\u{3}request_movies\0\u{3}request_series\0\u{3}auto_approve_movies\0\u{3}auto_approve_series\0\u{3}report_issues\0\u{3}movie_quota\0\u{3}series_quota\0\u{3}allowed_labels\0\u{3}blocked_labels\0\u{3}allow_adult\0\u{3}archive_music\0")
 
   fileprivate class _StorageClass {
     var _allLibraries: Bool? = nil
@@ -2570,6 +2582,7 @@ nonisolated extension Mavio_User_V1_UserPolicy: SwiftProtobuf.Message, SwiftProt
     var _allowedLabels: [String] = []
     var _blockedLabels: [String] = []
     var _allowAdult: Bool? = nil
+    var _archiveMusic: Bool? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -2598,6 +2611,7 @@ nonisolated extension Mavio_User_V1_UserPolicy: SwiftProtobuf.Message, SwiftProt
       _allowedLabels = source._allowedLabels
       _blockedLabels = source._blockedLabels
       _allowAdult = source._allowAdult
+      _archiveMusic = source._archiveMusic
     }
   }
 
@@ -2634,6 +2648,7 @@ nonisolated extension Mavio_User_V1_UserPolicy: SwiftProtobuf.Message, SwiftProt
         case 16: try { try decoder.decodeRepeatedStringField(value: &_storage._allowedLabels) }()
         case 17: try { try decoder.decodeRepeatedStringField(value: &_storage._blockedLabels) }()
         case 18: try { try decoder.decodeSingularBoolField(value: &_storage._allowAdult) }()
+        case 19: try { try decoder.decodeSingularBoolField(value: &_storage._archiveMusic) }()
         default: break
         }
       }
@@ -2700,6 +2715,9 @@ nonisolated extension Mavio_User_V1_UserPolicy: SwiftProtobuf.Message, SwiftProt
       try { if let v = _storage._allowAdult {
         try visitor.visitSingularBoolField(value: v, fieldNumber: 18)
       } }()
+      try { if let v = _storage._archiveMusic {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 19)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -2727,6 +2745,7 @@ nonisolated extension Mavio_User_V1_UserPolicy: SwiftProtobuf.Message, SwiftProt
         if _storage._allowedLabels != rhs_storage._allowedLabels {return false}
         if _storage._blockedLabels != rhs_storage._blockedLabels {return false}
         if _storage._allowAdult != rhs_storage._allowAdult {return false}
+        if _storage._archiveMusic != rhs_storage._archiveMusic {return false}
         return true
       }
       if !storagesAreEqual {return false}

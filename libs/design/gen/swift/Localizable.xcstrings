@@ -18595,6 +18595,42 @@
         }
       }
     },
+    "users.archiveMusic": {
+      "comment": "Toggle letting a user archive streaming tracks into accessible music libraries.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive online music"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "归档在线音乐"
+          }
+        }
+      }
+    },
+    "users.archiveMusicDetail": {
+      "comment": "Detail of allowing a user to archive online music.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download streaming tracks into accessible music libraries on server storage"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许将在线流媒体曲目下载归档至有权访问的音乐媒体库"
+          }
+        }
+      }
+    },
     "users.movieQuota": {
       "comment": "A user's quota of movie requests.",
       "extractionState": "manual",

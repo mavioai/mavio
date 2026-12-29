@@ -559,3 +559,95 @@ func TestRemoteSource(t *testing.T) {
 		t.Errorf("GET = %d %q, want a redirect to %q", resp.StatusCode, resp.Header.Get("Location"), remote.Path)
 	}
 }
+
+type fakeAudioTranscoder struct{}
+
+func (fakeAudioTranscoder) CanEncodeAudio(string) bool      { return true }
+func (fakeAudioTranscoder) CanExtractSubtitles(string) bool { return false }
+
+func TestZeroSessionSurvivesCheckAndCueSlicesProgressive(t *testing.T) {
+	e := newEnv(t)
+	ctx := t.Context()
+
+	// Create a Music library with a monolithic FLAC image + CUE virtual track.
+	musicRoot := t.TempDir()
+	lib := core.Library{Name: "Music", Kind: core.LibraryMusic, Paths: []string{musicRoot}}
+	if err := e.store.Libraries().Create(ctx, &lib); err != nil {
+		t.Fatal(err)
+	}
+	imgPath := filepath.ToSlash(filepath.Join(musicRoot, "Album", "CDImage.flac"))
+	if err := os.MkdirAll(filepath.Dir(imgPath), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(imgPath, []byte("fLaC_FAKE_MONOLITHIC_DATA"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	track := core.Item{
+		ID: core.NewID(), LibraryID: lib.ID, Kind: core.KindTrack,
+		Name: "Track 2", Path: imgPath + "#track=02", Runtime: 3 * time.Minute,
+	}
+	if err := e.store.Items().Upsert(ctx, track); err != nil {
+		t.Fatal(err)
+	}
+	src := core.MediaSource{
+		ID: core.NewID(), ItemID: track.ID, Path: imgPath, Container: "flac",
+		Size: 1024, Duration: 3 * time.Minute, Bitrate: 900_000,
+		CueStart: 2 * time.Minute, CueEnd: 5 * time.Minute,
+		Streams: []core.MediaStream{
+			{Index: 0, Kind: core.StreamAudio, Codec: "flac", Channels: 2, SampleRate: 44100, Default: true},
+		},
+	}
+	if err := e.store.MediaSources().Replace(ctx, track.ID, []core.MediaSource{src}); err != nil {
+		t.Fatal(err)
+	}
+
+	e.m = NewManager(Config{
+		Store: e.store, Dir: t.TempDir(), MetadataDir: t.TempDir(),
+		FFmpegPath:  "/usr/bin/ffmpeg",
+		FFmpeg:      func(context.Context, []string) (supervisor.Process, error) { return nil, errors.New("unused") },
+		Builder:     &decision.Builder{Transcoder: fakeAudioTranscoder{}},
+		IdleTimeout: 5 * time.Minute,
+	})
+	caps := &decision.ClientCapabilities{
+		Name: "OpenSubsonic",
+		DirectPlay: []decision.DirectPlayProfile{
+			{Kind: decision.Audio, Container: "flac,mp3"},
+		},
+		Transcoding: []decision.TranscodingProfile{
+			{Kind: decision.Audio, Context: decision.Streaming, Protocol: decision.HTTP, Container: "flac", AudioCodec: "flac"},
+		},
+	}
+	// Start playback with SessionID = zero UUID (as plugins via Mavio-User do) and Start = 15s.
+	p, err := e.m.Start(ctx, Request{
+		User: e.user, ItemID: track.ID, Client: caps, Start: 15 * time.Second,
+	})
+	if err != nil {
+		t.Fatalf("Start CUE track: %v", err)
+	}
+	if p.Method == decision.DirectPlay {
+		t.Fatalf("CUE track must not DirectPlay monolithic file")
+	}
+	if p.progressive == nil {
+		t.Fatalf("expected progressive ffmpeg job for CUE track")
+	}
+	wantStart := 2*time.Minute + 15*time.Second
+	wantDur := 2*time.Minute + 45*time.Second
+	if p.progressive.Start != wantStart || p.progressive.Duration != wantDur {
+		t.Fatalf("progressive CUE slice = (%v, %v), want (%v, %v)", p.progressive.Start, p.progressive.Duration, wantStart, wantDur)
+	}
+
+	// check() must NOT kill a zero-SessionID playback while not idle.
+	e.m.check(ctx)
+	if e.m.Get(p.ID) == nil {
+		t.Fatalf("zero-SessionID playback was prematurely killed by check()")
+	}
+
+	// Stop(Position=0) must free the playback without incrementing PlayCount.
+	zero := time.Duration(0)
+	if err := e.m.Stop(ctx, e.user.ID, p.ID, &zero); err != nil {
+		t.Fatalf("Stop(pos=0): %v", err)
+	}
+	if ud, err := e.store.UserData().Get(ctx, e.user.ID, track.ID); err == nil && ud.PlayCount > 0 {
+		t.Fatalf("Stop(pos=0) incremented PlayCount = %d, want 0", ud.PlayCount)
+	}
+}

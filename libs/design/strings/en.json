@@ -1047,6 +1047,8 @@
   "users.autoApproveMovies": { "message": "Approve movie requests at once", "description": "Toggle approving a user's movie requests automatically." },
   "users.autoApproveSeries": { "message": "Approve show requests at once", "description": "Toggle approving a user's show requests automatically." },
   "users.reportIssues": { "message": "Report issues", "description": "Toggle letting a user report issues." },
+  "users.archiveMusic": { "message": "Archive online music", "description": "Toggle letting a user archive streaming tracks into accessible music libraries." },
+  "users.archiveMusicDetail": { "message": "Download streaming tracks into accessible music libraries on server storage", "description": "Detail of allowing a user to archive online music." },
   "users.movieQuota": { "message": "Movie quota", "description": "A user's quota of movie requests." },
   "users.seriesQuota": { "message": "Show quota", "description": "A user's quota of show requests." },
   "users.quotaServer": { "message": "The server's", "description": "A quota taken from the server's settings." },

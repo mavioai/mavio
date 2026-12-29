@@ -285,6 +285,10 @@ message UserPolicy {
   // items. Off by default; administrators are not restricted, and users
   // with a restriction profile cannot have it.
   bool allow_adult = 18;
+  // Lets a non-administrator archive online streaming music tracks into
+  // accessible music libraries on server storage. Off by default;
+  // administrators may always archive.
+  bool archive_music = 19;
 }
 
 // RequestQuota bounds a user's requests: limit requests of movies, or

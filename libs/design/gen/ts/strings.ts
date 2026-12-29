@@ -1010,6 +1010,8 @@ export type MessageKey =
   | 'users.autoApproveMovies'
   | 'users.autoApproveSeries'
   | 'users.reportIssues'
+  | 'users.archiveMusic'
+  | 'users.archiveMusicDetail'
   | 'users.movieQuota'
   | 'users.seriesQuota'
   | 'users.quotaServer'
@@ -4243,6 +4245,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "users.autoApproveMovies": "Approve movie requests at once",
     "users.autoApproveSeries": "Approve show requests at once",
     "users.reportIssues": "Report issues",
+    "users.archiveMusic": "Archive online music",
+    "users.archiveMusicDetail": "Download streaming tracks into accessible music libraries on server storage",
     "users.movieQuota": "Movie quota",
     "users.seriesQuota": "Show quota",
     "users.quotaServer": "The server's",
@@ -7474,6 +7478,8 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "users.autoApproveMovies": "自动批准电影请求",
     "users.autoApproveSeries": "自动批准剧集请求",
     "users.reportIssues": "报告问题",
+    "users.archiveMusic": "归档在线音乐",
+    "users.archiveMusicDetail": "允许将在线流媒体曲目下载归档至有权访问的音乐媒体库",
     "users.movieQuota": "电影配额",
     "users.seriesQuota": "剧集配额",
     "users.quotaServer": "使用服务器设置",

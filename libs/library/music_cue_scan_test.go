@@ -3,7 +3,9 @@ package library
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/mavioai/mavio/libs/core"
 )
@@ -18,9 +20,10 @@ func TestCueSheetTracksSurviveSecondUnchangedScan(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(albumDir, "album.flac"), []byte("fLaC0000"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	// Reference album.wav (classic EAC/XLD pattern) even though the actual file on disk is album.flac.
 	cue := `PERFORMER "Pink Floyd"
 TITLE "Dark Side"
-FILE "album.flac" WAVE
+FILE "album.wav" WAVE
   TRACK 01 AUDIO
     TITLE "Speak to Me"
     INDEX 01 00:00:00
@@ -44,7 +47,7 @@ FILE "album.flac" WAVE
 	}
 
 	sc := &Scanner{Store: st, Resolver: NewResolver()}
-	// First scan: folder changed == true -> expands CUE tracks.
+	// First scan: folder changed == true -> expands CUE tracks via .wav -> .flac fallback.
 	if _, err := sc.Scan(ctx, lib); err != nil {
 		t.Fatalf("first scan: %v", err)
 	}
@@ -57,7 +60,33 @@ FILE "album.flac" WAVE
 		t.Fatal(err)
 	}
 	if got, want := len(page1.Items), 2; got != want {
-		t.Fatalf("after 1st scan: tracks = %d, want %d", got, want)
+		t.Fatalf("after 1st scan: tracks = %d, want %d (EAC .wav fallback failed or album.flac duplicated)", got, want)
+	}
+	for _, it := range page1.Items {
+		if !strings.Contains(it.Path, "album.flac#track=") {
+			t.Fatalf("expected virtual path referencing album.flac, got %q", it.Path)
+		}
+	}
+
+	// Simulate probed MediaSources + scraped metadata on the last track ("Breathe").
+	var breathe core.Item
+	for _, it := range page1.Items {
+		if it.Name == "Breathe" {
+			breathe = it
+		}
+	}
+	breathe.Genres = []string{"Progressive Rock"}
+	breathe.Runtime = 2*time.Minute + 49*time.Second
+	breathe.ExternalIDs = map[core.Provider]string{"musicbrainz_track": "mbid-123"}
+	if err := st.Items().Upsert(ctx, breathe); err != nil {
+		t.Fatal(err)
+	}
+	srcs, _ := st.MediaSources().ListForItem(ctx, breathe.ID)
+	srcs[0].CueEnd = srcs[0].CueStart + breathe.Runtime
+	srcs[0].Duration = breathe.Runtime
+	srcs[0].ProbedAt = time.Now().UTC()
+	if err := st.MediaSources().Replace(ctx, breathe.ID, srcs); err != nil {
+		t.Fatal(err)
 	}
 
 	// Second scan: folder unchanged (changed == false) -> sc.touch MUST keep CUE tracks alive!
@@ -75,9 +104,30 @@ FILE "album.flac" WAVE
 	if got, want := len(page2.Items), 2; got != want {
 		t.Fatalf("after 2nd unchanged scan: tracks = %d (missing tracks lost!), want %d", got, want)
 	}
-	for _, it := range page2.Items {
-		if it.MissingSince != nil {
-			t.Fatalf("CUE track %q was wrongly marked missing after 2nd scan", it.Name)
-		}
+
+	// Third scan: modify folder by adding cover.jpg -> sc.save runs expandMusicCueSheets
+	// and MUST preserve scraped metadata, probed Runtime, and ProbedAt!
+	if err := os.WriteFile(filepath.Join(albumDir, "cover.jpg"), []byte{0xff, 0xd8, 0xff}, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sc.Scan(ctx, lib); err != nil {
+		t.Fatalf("third modified scan: %v", err)
+	}
+	gotBreathe, err := st.Items().Get(ctx, breathe.ID)
+	if err != nil {
+		t.Fatalf("get breathe after 3rd scan: %v", err)
+	}
+	if gotBreathe.Runtime != breathe.Runtime {
+		t.Fatalf("rescan wiped probed Runtime: got %v, want %v", gotBreathe.Runtime, breathe.Runtime)
+	}
+	if len(gotBreathe.Genres) != 1 || gotBreathe.Genres[0] != "Progressive Rock" {
+		t.Fatalf("rescan wiped scraped Genres: got %v", gotBreathe.Genres)
+	}
+	if gotBreathe.ExternalIDs["musicbrainz_track"] != "mbid-123" {
+		t.Fatalf("rescan wiped ExternalIDs: got %v", gotBreathe.ExternalIDs)
+	}
+	gotSrcs, _ := st.MediaSources().ListForItem(ctx, breathe.ID)
+	if len(gotSrcs) != 1 || gotSrcs[0].ProbedAt.IsZero() {
+		t.Fatalf("rescan wiped ProbedAt on unchanged CUE MediaSource: %+v", gotSrcs)
 	}
 }

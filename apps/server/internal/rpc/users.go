@@ -63,6 +63,7 @@ func userToProto(u *core.User, creds []core.Credential) *userv1.User {
 	policy.SetAutoApproveMovies(u.Policy.Requests.AutoApproveMovies)
 	policy.SetAutoApproveSeries(u.Policy.Requests.AutoApproveSeries)
 	policy.SetReportIssues(u.Policy.Requests.ReportIssues)
+	policy.SetArchiveMusic(u.Policy.ArchiveMusic)
 	policy.SetMovieQuota(quotaToProto(u.Policy.MovieQuota))
 	policy.SetSeriesQuota(quotaToProto(u.Policy.SeriesQuota))
 	var lastLogin *timestamppb.Timestamp

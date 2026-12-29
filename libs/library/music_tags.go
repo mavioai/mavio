@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"path"
+	"slices"
 	"strings"
 	"time"
 
@@ -299,6 +300,60 @@ func ExpandCueSheet(cueData []byte, dirPath string, libraryID, albumID core.ID, 
 	return sheet, out, nil
 }
 
+// cueFallbackExts lists audio extensions matched when an EAC/XLD .cue sheet
+// references e.g. FILE "CDImage.wav" WAVE whose actual file was compressed to
+// .flac, .ape, .wv, etc.
+var cueFallbackExts = []string{".flac", ".ape", ".wv", ".m4a", ".alac", ".wav", ".aiff", ".aif", ".mp3", ".ogg", ".opus", ".dsf", ".dff"}
+
+// resolveCueAudioPath resolves a CUE track's FILE reference against stats in
+// dirPath, falling back to case-insensitive matching and same-stem lossless
+// audio files when a CUE sheet still names an uncompressed .wav source.
+func resolveCueAudioPath(dirPath, cueFile string, stats map[string]core.FolderEntry) (string, core.FolderEntry, bool) {
+	exact := path.Join(dirPath, cueFile)
+	if fi, ok := stats[exact]; ok && !fi.IsDir {
+		return exact, fi, true
+	}
+	lowerExact := strings.ToLower(exact)
+	for p, fi := range stats {
+		if !fi.IsDir && strings.ToLower(p) == lowerExact {
+			return p, fi, true
+		}
+	}
+	wantStem := strings.ToLower(strings.TrimSuffix(path.Base(cueFile), path.Ext(cueFile)))
+	if wantStem != "" {
+		for _, ext := range cueFallbackExts {
+			wantPath := strings.ToLower(path.Join(dirPath, wantStem+ext))
+			for p, fi := range stats {
+				if !fi.IsDir && strings.ToLower(p) == wantPath {
+					return p, fi, true
+				}
+			}
+		}
+	}
+	// If the folder contains a single audio file, fall back to it for single-FILE CUE sheets.
+	var onlyPath string
+	var onlyEntry core.FolderEntry
+	audioCount := 0
+	for p, fi := range stats {
+		if fi.IsDir || path.Dir(p) != dirPath {
+			continue
+		}
+		ext := strings.ToLower(path.Ext(p))
+		for _, cand := range cueFallbackExts {
+			if ext == cand {
+				onlyPath = p
+				onlyEntry = fi
+				audioCount++
+				break
+			}
+		}
+	}
+	if audioCount == 1 {
+		return onlyPath, onlyEntry, true
+	}
+	return exact, core.FolderEntry{}, false
+}
+
 // cueVirtualPaths returns the #track=NN virtual paths for every .cue sheet in
 // stats so unchanged-folder scans (sc.touch) keep CUE tracks in the current
 // scan generation and MarkMissing never hides them.
@@ -323,7 +378,7 @@ func (sc *scan) cueVirtualPaths(ctx context.Context, rfs rootFS, stats map[strin
 		}
 		dirPath := path.Dir(p)
 		for _, tr := range sheet.Tracks {
-			audioPath := path.Join(dirPath, tr.File)
+			audioPath, _, _ := resolveCueAudioPath(dirPath, tr.File, stats)
 			paths = append(paths, fmt.Sprintf("%s#track=%02d", audioPath, tr.Number))
 		}
 	}
@@ -363,27 +418,92 @@ func (sc *scan) expandMusicCueSheets(
 			continue
 		}
 		for _, vt := range tracks {
-			// Look up each track's referenced audio file individually so
-			// multi-FILE CUE sheets record the right size & modtime per track.
-			if fi, ok := stats[vt.Source.Path]; ok {
+			// Resolve actual audio file (supporting EAC .wav -> .flac/.ape/.wv fallback)
+			// so multi-FILE and transcoded CUE sheets match real files cleanly.
+			resolvedPath, fi, found := resolveCueAudioPath(dirPath, path.Base(vt.Source.Path), stats)
+			if found {
+				vt.Source.Path = resolvedPath
+				vt.Source.Container = strings.TrimPrefix(strings.ToLower(path.Ext(resolvedPath)), ".")
 				vt.Source.Size = fi.Size
 				vt.Source.Modified = fi.ModTime
 				vt.Item.FileModified = fi.ModTime
+				if vt.Item.IndexNumber != nil {
+					vt.Item.Path = fmt.Sprintf("%s#track=%02d", resolvedPath, *vt.Item.IndexNumber)
+				}
 			}
+
+			needProbe := true
 			if existing, gerr := tx.Items().GetByPath(ctx, sc.lib.ID, vt.Item.Path); gerr == nil {
-				vt.Item.ID = existing.ID
-				vt.Item.DateAdded = existing.DateAdded
+				// Preserve scraped metadata, locked fields, probed duration, and
+				// unchanged MediaSources when a folder rescans (e.g. cover.jpg added).
+				merged := existing
+				merged.ParentID = albumID
+				merged.FileModified = vt.Item.FileModified
+				merged.ScanGeneration = sc.gen
+				merged.MissingSince = nil
+				if !existing.Locked {
+					if merged.Name == "" && !slices.Contains(existing.LockedFields, core.FieldName) {
+						merged.Name = vt.Item.Name
+					}
+					if len(merged.Artists) == 0 && len(vt.Item.Artists) > 0 {
+						merged.Artists = vt.Item.Artists
+					}
+					if len(merged.AlbumArtists) == 0 && len(vt.Item.AlbumArtists) > 0 {
+						merged.AlbumArtists = vt.Item.AlbumArtists
+					}
+					if merged.Album == "" {
+						merged.Album = vt.Item.Album
+					}
+					if len(merged.Genres) == 0 && len(vt.Item.Genres) > 0 && !slices.Contains(existing.LockedFields, core.FieldGenres) {
+						merged.Genres = vt.Item.Genres
+					}
+					if merged.ProductionYear == 0 && vt.Item.ProductionYear > 0 {
+						merged.ProductionYear = vt.Item.ProductionYear
+					}
+					if merged.CatalogNumber == "" {
+						merged.CatalogNumber = vt.Item.CatalogNumber
+					}
+					if merged.ISRC == "" {
+						merged.ISRC = vt.Item.ISRC
+					}
+					if vt.Item.IndexNumber != nil {
+						merged.IndexNumber = vt.Item.IndexNumber
+					}
+					if vt.Item.ParentIndexNumber != nil {
+						merged.ParentIndexNumber = vt.Item.ParentIndexNumber
+					}
+					if vt.Item.Runtime > 0 {
+						merged.Runtime = vt.Item.Runtime
+					}
+				}
+				vt.Item = merged
 				vt.Source.ItemID = existing.ID
+
+				if prevSrcs, serr := tx.MediaSources().ListForItem(ctx, existing.ID); serr == nil && len(prevSrcs) == 1 {
+					ps := prevSrcs[0]
+					if ps.Path == vt.Source.Path &&
+						ps.Size == vt.Source.Size &&
+						ps.Modified.Equal(vt.Source.Modified) &&
+						ps.CueStart == vt.Source.CueStart &&
+						(vt.Source.CueEnd == 0 || ps.CueEnd == vt.Source.CueEnd) &&
+						!ps.ProbedAt.IsZero() {
+						needProbe = false
+					}
+				}
+			} else {
+				vt.Item.ScanGeneration = sc.gen
 			}
-			vt.Item.ScanGeneration = sc.gen
+
 			if err := tx.Items().Upsert(ctx, vt.Item); err != nil {
 				return expandedFiles, err
 			}
-			if err := tx.MediaSources().Replace(ctx, vt.Item.ID, []core.MediaSource{vt.Source}); err != nil {
-				return expandedFiles, err
-			}
-			if probes != nil {
-				*probes = append(*probes, vt.Item.ID)
+			if needProbe {
+				if err := tx.MediaSources().Replace(ctx, vt.Item.ID, []core.MediaSource{vt.Source}); err != nil {
+					return expandedFiles, err
+				}
+				if probes != nil {
+					*probes = append(*probes, vt.Item.ID)
+				}
 			}
 			if vt.Source.Path != "" {
 				expandedFiles[strings.ToLower(vt.Source.Path)] = true

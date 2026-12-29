@@ -1046,6 +1046,8 @@
     <string name="users_auto_approve_movies">自动批准电影请求</string>
     <string name="users_auto_approve_series">自动批准剧集请求</string>
     <string name="users_report_issues">报告问题</string>
+    <string name="users_archive_music">归档在线音乐</string>
+    <string name="users_archive_music_detail">允许将在线流媒体曲目下载归档至有权访问的音乐媒体库</string>
     <string name="users_movie_quota">电影配额</string>
     <string name="users_series_quota">剧集配额</string>
     <string name="users_quota_server">使用服务器设置</string>

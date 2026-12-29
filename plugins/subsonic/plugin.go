@@ -23,10 +23,12 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/mavioai/mavio/libs/plugin/guest"
 	"github.com/mavioai/mavio/libs/plugin/guest/process"
@@ -171,19 +173,20 @@ func (p *plugin) authenticate(r *http.Request) (string, int, string, bool) {
 		return "", 40, "Subsonic password is not configured on this server", false
 	}
 
+	// Shared subsonic_password must be explicitly bound to a configured Mavio
+	// user so callers cannot impersonate arbitrary administrators via ?u=.
 	defaultUser := strings.TrimSpace(cfg.DefaultUser)
+	if defaultUser == "" {
+		return "", 40, "Subsonic default_user must be configured on this server", false
+	}
 	// Allow Authorization: Bearer <subsonic_password> for API/test clients.
 	if authz := strings.TrimSpace(r.Header.Get("Authorization")); strings.HasPrefix(strings.ToLower(authz), "bearer ") {
 		tok := strings.TrimSpace(authz[7:])
 		if subtle.ConstantTimeCompare([]byte(tok), []byte(secret)) == 1 {
-			u := strings.TrimSpace(r.URL.Query().Get("u"))
-			if u == "" {
-				u = defaultUser
+			if u := strings.TrimSpace(r.URL.Query().Get("u")); u != "" && !strings.EqualFold(u, defaultUser) {
+				return "", 40, "Wrong username or password", false
 			}
-			if u == "" {
-				return "", 10, "Required parameter 'u' or configured default_user is missing", false
-			}
-			return u, 0, "", true
+			return defaultUser, 0, "", true
 		}
 		return "", 40, "Wrong username or password", false
 	}
@@ -193,7 +196,7 @@ func (p *plugin) authenticate(r *http.Request) (string, int, string, bool) {
 	if u == "" {
 		return "", 10, "Required parameter 'u' is missing", false
 	}
-	if defaultUser != "" && !strings.EqualFold(u, defaultUser) {
+	if !strings.EqualFold(u, defaultUser) {
 		return "", 40, "Wrong username or password", false
 	}
 
@@ -205,7 +208,7 @@ func (p *plugin) authenticate(r *http.Request) (string, int, string, bool) {
 		sum := md5.Sum([]byte(secret + salt))
 		want := hex.EncodeToString(sum[:])
 		if subtle.ConstantTimeCompare([]byte(strings.ToLower(tok)), []byte(want)) == 1 {
-			return u, 0, "", true
+			return defaultUser, 0, "", true
 		}
 		return "", 40, "Wrong username or password", false
 	}
@@ -219,7 +222,7 @@ func (p *plugin) authenticate(r *http.Request) (string, int, string, bool) {
 		pass = string(decoded)
 	}
 	if pass != "" && subtle.ConstantTimeCompare([]byte(pass), []byte(secret)) == 1 {
-		return u, 0, "", true
+		return defaultUser, 0, "", true
 	}
 	return "", 40, "Wrong username or password", false
 }
@@ -955,13 +958,28 @@ func (p *plugin) httpHandler() http.Handler {
 			return
 		}
 		uCtx := withMavioUser(r.Context(), username)
-		pbReq := playbackv1.StartPlaybackRequest_builder{
-			ItemId: proto.String(id),
-		}
+		var maxBitrateBps int64
 		if rawBR := strings.TrimSpace(r.URL.Query().Get("maxBitRate")); rawBR != "" {
 			if kbps, err := strconv.ParseInt(rawBR, 10, 64); err == nil && kbps > 0 {
-				pbReq.MaxBitrate = proto.Int64(kbps * 1000)
+				maxBitrateBps = kbps * 1000
 			}
+		}
+		var timeOffsetSec int64
+		if rawOff := strings.TrimSpace(r.URL.Query().Get("timeOffset")); rawOff != "" {
+			if sec, err := strconv.ParseInt(rawOff, 10, 64); err == nil && sec > 0 {
+				timeOffsetSec = sec
+			}
+		}
+		reqFormat := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("format")))
+		pbReq := playbackv1.StartPlaybackRequest_builder{
+			ItemId:       proto.String(id),
+			Capabilities: subsonicAudioCapabilities(reqFormat, maxBitrateBps, timeOffsetSec),
+		}
+		if maxBitrateBps > 0 {
+			pbReq.MaxBitrate = proto.Int64(maxBitrateBps)
+		}
+		if timeOffsetSec > 0 {
+			pbReq.StartPosition = durationpb.New(time.Duration(timeOffsetSec) * time.Second)
 		}
 		resp, err := p.playback.StartPlayback(uCtx, pbReq.Build())
 		if err != nil {
@@ -970,9 +988,13 @@ func (p *plugin) httpHandler() http.Handler {
 		}
 		if pbID := resp.GetPlaybackId(); pbID != "" {
 			defer func() {
+				// Pass Position=0 so releasing the HTTP stream session frees
+				// server resources without falsely marking the track as played;
+				// Subsonic play counts are recorded via /rest/scrobble.
 				stopCtx := withMavioUser(context.Background(), username)
 				_, _ = p.playback.StopPlayback(stopCtx, playbackv1.StopPlaybackRequest_builder{
 					PlaybackId: proto.String(pbID),
+					Position:   durationpb.New(0),
 				}.Build())
 			}()
 		}
@@ -1045,4 +1067,104 @@ func (p *plugin) httpHandler() http.Handler {
 	})
 
 	return mux
+}
+
+// subsonicAudioCapabilities constructs valid MEDIA_KIND_AUDIO ClientCapabilities
+// matching Subsonic format/maxBitRate/timeOffset parameters so host
+// buf.validate and decision.Builder.Audio resolve direct play or progressive
+// HTTP transcoding (including CUE sheet slicing) reliably.
+func subsonicAudioCapabilities(format string, maxBitrateBps, timeOffsetSec int64) *playbackv1.ClientCapabilities {
+	audio := playbackv1.MediaKind_MEDIA_KIND_AUDIO
+	httpProto := playbackv1.Protocol_PROTOCOL_HTTP
+	streaming := playbackv1.Context_CONTEXT_STREAMING
+
+	var directPlay []*playbackv1.DirectPlayProfile
+	var transcoding []*playbackv1.TranscodingProfile
+
+	addTranscode := func(container, codec string) {
+		transcoding = append(transcoding, playbackv1.TranscodingProfile_builder{
+			Kind:       &audio,
+			Context:    &streaming,
+			Protocol:   &httpProto,
+			Container:  proto.String(container),
+			AudioCodec: proto.String(codec),
+		}.Build())
+	}
+
+	// Only allow raw direct play when no seek timeOffset is requested;
+	// non-zero timeOffset requires a progressive ffmpeg seek (-ss).
+	switch format {
+	case "", "raw":
+		if timeOffsetSec == 0 {
+			directPlay = append(directPlay, playbackv1.DirectPlayProfile_builder{
+				Kind:      &audio,
+				Container: proto.String("mp3,m4a,mp4,aac,flac,wav,aiff,alac,ogg,oga,opus,webm,mka,ape,wv,dsf"),
+			}.Build())
+		}
+		if maxBitrateBps > 0 {
+			addTranscode("mp3", "mp3")
+			addTranscode("ogg", "opus")
+			addTranscode("flac", "flac")
+		} else {
+			// Lossless progressive fallback for CUE slicing or unsupported containers.
+			addTranscode("flac", "flac")
+			addTranscode("mp3", "mp3")
+		}
+	case "mp3":
+		if timeOffsetSec == 0 {
+			directPlay = append(directPlay, playbackv1.DirectPlayProfile_builder{
+				Kind: &audio, Container: proto.String("mp3"), AudioCodec: proto.String("mp3"),
+			}.Build())
+		}
+		addTranscode("mp3", "mp3")
+	case "opus":
+		if timeOffsetSec == 0 {
+			directPlay = append(directPlay, playbackv1.DirectPlayProfile_builder{
+				Kind: &audio, Container: proto.String("ogg,opus,webm"), AudioCodec: proto.String("opus"),
+			}.Build())
+		}
+		addTranscode("ogg", "opus")
+	case "ogg", "vorbis":
+		if timeOffsetSec == 0 {
+			directPlay = append(directPlay, playbackv1.DirectPlayProfile_builder{
+				Kind: &audio, Container: proto.String("ogg,oga"), AudioCodec: proto.String("vorbis"),
+			}.Build())
+		}
+		addTranscode("ogg", "vorbis")
+	case "aac", "m4a":
+		if timeOffsetSec == 0 {
+			directPlay = append(directPlay, playbackv1.DirectPlayProfile_builder{
+				Kind: &audio, Container: proto.String("m4a,mp4,aac"), AudioCodec: proto.String("aac"),
+			}.Build())
+		}
+		addTranscode("m4a", "aac")
+	case "flac":
+		if timeOffsetSec == 0 {
+			directPlay = append(directPlay, playbackv1.DirectPlayProfile_builder{
+				Kind: &audio, Container: proto.String("flac"), AudioCodec: proto.String("flac"),
+			}.Build())
+		}
+		addTranscode("flac", "flac")
+	case "wav":
+		if timeOffsetSec == 0 {
+			directPlay = append(directPlay, playbackv1.DirectPlayProfile_builder{
+				Kind: &audio, Container: proto.String("wav"), AudioCodec: proto.String("pcm_s16le"),
+			}.Build())
+		}
+		addTranscode("wav", "pcm_s16le")
+	default:
+		addTranscode("mp3", "mp3")
+		addTranscode("flac", "flac")
+	}
+
+	b := playbackv1.ClientCapabilities_builder{
+		Name:        proto.String("OpenSubsonic"),
+		DirectPlay:  directPlay,
+		Transcoding: transcoding,
+	}
+	if maxBitrateBps > 0 {
+		b.MaxStreamingBitrate = proto.Int64(maxBitrateBps)
+		b.MusicStreamingTranscodingBitrate = proto.Int64(maxBitrateBps)
+	}
+	return b.Build()
 }

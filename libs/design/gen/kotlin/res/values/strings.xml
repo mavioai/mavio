@@ -2077,6 +2077,10 @@
     <string name="users_auto_approve_series">Approve show requests at once</string>
     <!-- Toggle letting a user report issues. -->
     <string name="users_report_issues">Report issues</string>
+    <!-- Toggle letting a user archive streaming tracks into accessible music libraries. -->
+    <string name="users_archive_music">Archive online music</string>
+    <!-- Detail of allowing a user to archive online music. -->
+    <string name="users_archive_music_detail">Download streaming tracks into accessible music libraries on server storage</string>
     <!-- A user's quota of movie requests. -->
     <string name="users_movie_quota">Movie quota</string>
     <!-- A user's quota of show requests. -->
