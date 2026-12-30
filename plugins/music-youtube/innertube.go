@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -1031,10 +1032,14 @@ func (p *plugin) resolveDirectAudioStream(ctx context.Context, videoID string, f
 	attempts = append(attempts,
 		attempt{name: "visionos", prof: ytClientVisionOS(vd, true), ua: ytVisionUA},
 		attempt{name: "android-vr", prof: ytClientAndroidVR(vd, true), ua: ytAndroidVRUA},
-		attempt{name: "ios", prof: ytClientIOS(vd), ua: ytIOSUA},
 	)
+	// When no optional yt-dlp container is running, also try IOS as a last pure-Go attempt.
+	if p.ytdlpURL(ctx) == "" {
+		attempts = append(attempts, attempt{name: "ios", prof: ytClientIOS(vd), ua: ytIOSUA})
+	}
 
 	var lastErr error
+	botGated := 0
 	for _, a := range attempts {
 		body := map[string]any{
 			"videoId":        videoID,
@@ -1044,7 +1049,9 @@ func (p *plugin) resolveDirectAudioStream(ctx context.Context, videoID string, f
 		if poToken != "" {
 			body["serviceIntegrityDimensions"] = map[string]any{"poToken": poToken}
 		}
-		r, err := p.callInnertube(ctx, "player", body, a.prof)
+		actx, acancel := context.WithTimeout(ctx, 4*time.Second)
+		r, err := p.callInnertube(actx, "player", body, a.prof)
+		acancel()
 		if err != nil {
 			lastErr = err
 			continue
@@ -1060,6 +1067,15 @@ func (p *plugin) resolveDirectAudioStream(ctx context.Context, videoID string, f
 				return nil, connect.NewError(connect.CodeNotFound, reason)
 			}
 			lastErr = fmt.Errorf("youtube %s: %s", a.name, reason)
+			low := strings.ToLower(reason)
+			if strings.Contains(low, "bot") || st == "LOGIN_REQUIRED" {
+				botGated++
+				// Once 2 clients hit the IP bot/login gate and yt-dlp container is available,
+				// hand off quickly instead of burning the stream budget on remaining clients.
+				if botGated >= 2 && p.ytdlpURL(ctx) != "" {
+					break
+				}
+			}
 			continue
 		}
 		bestURL, bestFmt, bestBitrate := pickBestAudioFormat(r)
@@ -1089,6 +1105,7 @@ func (p *plugin) resolveDirectAudioStream(ctx context.Context, videoID string, f
 	if lastErr == nil {
 		lastErr = fmt.Errorf("youtube direct InnerTube returned no playable audio")
 	}
+	log.Printf("music-youtube direct stream failed video=%s auth=%t pot=%t err=%v", videoID, cred.AccessToken != "" || cred.CookiesTxt != "", poToken != "", lastErr)
 	return nil, lastErr
 }
 
@@ -1193,6 +1210,8 @@ func (p *plugin) resolveBestAudioStream(ctx context.Context, videoID string, for
 	}
 	if cont, contErr := p.resolveYtDlpContainer(ctx, videoID, forceRefresh); contErr == nil && cont != nil && cont.url != "" {
 		return cont, nil
+	} else if contErr != nil {
+		log.Printf("music-youtube yt-dlp container fallback failed video=%s err=%v", videoID, contErr)
 	}
 	if directErr != nil {
 		return nil, directErr

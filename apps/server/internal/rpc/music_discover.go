@@ -51,6 +51,7 @@ const MusicStreamPrefix = "/music/stream/"
 const (
 	musicStreamGrantTTL         = 2 * time.Hour
 	musicPluginCallTimeout      = 10 * time.Second
+	musicStreamResolveTimeout   = 35 * time.Second
 	musicLyricsCallTimeout      = 10 * time.Second
 	musicLyricsPerPluginTimeout = 8 * time.Second
 	musicLyricsGraceTimeout     = 600 * time.Millisecond
@@ -1559,7 +1560,7 @@ func (s *MusicDiscoverService) resolveStreamURL(
 		if !ok || cand.Platform == nil {
 			continue
 		}
-		sctx, scancel := context.WithTimeout(ctx, musicPluginCallTimeout)
+		sctx, scancel := context.WithTimeout(ctx, musicStreamResolveTimeout)
 		if refresh {
 			var ci *connect.CallInfo
 			sctx, ci = connect.NewClientContext(sctx)
@@ -1581,12 +1582,15 @@ func (s *MusicDiscoverService) resolveStreamURL(
 			}
 			return strings.TrimSpace(resp.GetUrl()), srcName, resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), rID, rName
 		}
+		if serr != nil {
+			slog.WarnContext(ctx, "pinned music stream resolution failed", "plugin", cand.ID, "track_id", sm.ExternalID, "err", serr)
+		}
 	}
 
 	// 1. Prefer the owning plugin's quality-aware GetMusicStream if available.
 	if pl, ok := s.findPlugin(pluginID); ok {
 		if pl.Platform != nil && extID != "" {
-			pctx, cancel := context.WithTimeout(ctx, musicPluginCallTimeout)
+			pctx, cancel := context.WithTimeout(ctx, musicStreamResolveTimeout)
 			if refresh {
 				var ci *connect.CallInfo
 				pctx, ci = connect.NewClientContext(pctx)
@@ -1600,8 +1604,10 @@ func (s *MusicDiscoverService) resolveStreamURL(
 			if err == nil && strings.TrimSpace(resp.GetUrl()) != "" {
 				return strings.TrimSpace(resp.GetUrl()), resp.GetSourceName(), resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), "", ""
 			}
-		}
-		if pl.MediaSources != nil {
+			if err != nil {
+				slog.WarnContext(ctx, "music stream resolution failed", "plugin", pl.ID, "track_id", extID, "title", title, "err", err)
+			}
+		} else if pl.MediaSources != nil {
 			if u, name := callMediaSources(ctx, pl, title, map[string]string{extKey: extID}); u != "" {
 				return u, name, "", 0, nil, "", ""
 			}
