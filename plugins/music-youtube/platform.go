@@ -602,9 +602,14 @@ func (p *plugin) GetMusicStationTracks(ctx context.Context, req *pluginv1.GetMus
 	p.mu.RUnlock()
 
 	if seed == "" {
-		if homeResp, err := p.GetMusicHome(ctx, pluginv1.GetMusicHomeRequest_builder{Language: proto.String(req.GetLanguage())}.Build()); err == nil {
-			for _, s := range homeResp.GetSections() {
-				if len(s.GetTracks()) > 0 {
+		// Fetch only page 1 of FEmusic_home with a tight timeout so we quickly
+		// pick a personalized seed without burning the RPC budget on continuations.
+		seedCtx, cancel := context.WithTimeout(ctx, 3500*time.Millisecond)
+		ans, err := p.callInnertube(seedCtx, "browse", map[string]any{"browseId": "FEmusic_home"}, prof)
+		cancel()
+		if err == nil {
+			for _, s := range p.ytSectionsOf(ctx, ans) {
+				if len(s.GetTracks()) > 0 && s.GetTracks()[0].GetId() != "" {
 					seed = s.GetTracks()[0].GetId()
 					break
 				}
@@ -613,26 +618,50 @@ func (p *plugin) GetMusicStationTracks(ctx context.Context, req *pluginv1.GetMus
 	}
 
 	var tracks []*pluginv1.MusicTrack
+	seen := make(map[string]struct{}, 25)
 	if seed != "" {
-		if ans, err := p.callInnertube(ctx, "next", map[string]any{
+		nextCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+		ans, err := p.callInnertube(nextCtx, "next", map[string]any{
 			"videoId":                       seed,
 			"playlistId":                    "RDAMVM" + seed,
 			"isAudioOnly":                   true,
 			"enablePersistentPlaylistPanel": true,
 			"tunerSettingValue":             "AUTOMIX_SETTING_NORMAL",
-		}, prof); err == nil {
+		}, prof)
+		cancel()
+		if err == nil {
 			for _, raw := range ytFindAll(ans, "playlistPanelVideoRenderer") {
-				if vm := ytAsMap(raw); vm != nil && ytAsStr(vm["videoId"]) != "" && ytAsStr(vm["videoId"]) != seed {
-					tracks = append(tracks, ytPanelTrack(vm))
+				vm := ytAsMap(raw)
+				vid := ytAsStr(vm["videoId"])
+				if vm == nil || vid == "" || vid == seed {
+					continue
 				}
+				if _, dup := seen[vid]; dup {
+					continue
+				}
+				seen[vid] = struct{}{}
+				tracks = append(tracks, ytPanelTrack(vm))
 			}
 		}
 	}
 	if len(tracks) == 0 {
-		if items, err := p.innertubeSearch(ctx, "popular music mix"); err == nil {
-			for _, it := range items {
-				tracks = append(tracks, ytItemToMusicTrack(it))
-			}
+		fbCtx, cancel := context.WithTimeout(ctx, 4*time.Second)
+		fb, _, err := p.ytSearchKind(fbCtx, "popular music mix", "tracks", 20, req.GetLanguage())
+		cancel()
+		if err == nil {
+			tracks = fb
+		}
+	}
+	if len(tracks) > 20 {
+		tracks = tracks[:20]
+	}
+	// Advance the per-user radio seed to the tail track so subsequent silent
+	// queue refills fetch fresh continuation tracks instead of repeating.
+	if len(tracks) > 0 {
+		if tailID := tracks[len(tracks)-1].GetId(); tailID != "" {
+			p.mu.Lock()
+			p.lastPlayedByUser[uKey] = tailID
+			p.mu.Unlock()
 		}
 	}
 	return pluginv1.GetMusicStationTracksResponse_builder{

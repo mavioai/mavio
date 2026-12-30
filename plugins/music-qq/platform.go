@@ -1920,13 +1920,27 @@ func (p *plugin) GetMusicStationTracks(ctx context.Context, req *pluginv1.GetMus
 	stationID := strings.TrimSpace(req.GetStationId())
 	if stationID == "personal-fm" {
 		if cred := p.resolvedCred(ctx); cred.MusicKey != "" || cred.Cookie != "" {
-			if raw, err := p.postMusicuAuthed(ctx, map[string]any{
-				"req_0": map[string]any{
-					"module": "music.radioProxy.MbTrackRadioSvr",
-					"method": "get_radio_track",
-					"param":  map[string]any{"id": 99, "firstplay": 1, "num": 15},
-				},
-			}); err == nil {
+			const (
+				targetTracks = 15
+				maxRounds    = 3
+			)
+			seen := make(map[string]struct{}, targetTracks)
+			tracks := make([]*pluginv1.MusicTrack, 0, targetTracks)
+			for round := range maxRounds {
+				firstplay := 0
+				if round == 0 {
+					firstplay = 1
+				}
+				raw, err := p.postMusicuAuthed(ctx, map[string]any{
+					"req_0": map[string]any{
+						"module": "music.radioProxy.MbTrackRadioSvr",
+						"method": "get_radio_track",
+						"param":  map[string]any{"id": 99, "firstplay": firstplay, "num": targetTracks},
+					},
+				})
+				if err != nil {
+					break
+				}
 				var radio struct {
 					Req0 struct {
 						Code int `json:"code"`
@@ -1935,20 +1949,30 @@ func (p *plugin) GetMusicStationTracks(ctx context.Context, req *pluginv1.GetMus
 						} `json:"data"`
 					} `json:"req_0"`
 				}
-				if json.Unmarshal(raw, &radio) == nil && radio.Req0.Code == 0 && len(radio.Req0.Data.Tracks) > 0 {
-					tracks := make([]*pluginv1.MusicTrack, 0, len(radio.Req0.Data.Tracks))
-					for _, s := range radio.Req0.Data.Tracks {
-						if s.MID != "" {
-							tracks = append(tracks, qqToMusicTrack(s))
-						}
-					}
-					if len(tracks) > 0 {
-						return pluginv1.GetMusicStationTracksResponse_builder{
-							Station: pluginv1.MusicStationRef_builder{Id: proto.String("personal-fm"), Name: proto.String("QQ 音乐私人 FM")}.Build(),
-							Tracks:  tracks,
-						}.Build(), nil
-					}
+				if json.Unmarshal(raw, &radio) != nil || radio.Req0.Code != 0 || len(radio.Req0.Data.Tracks) == 0 {
+					break
 				}
+				added := 0
+				for _, s := range radio.Req0.Data.Tracks {
+					if s.MID == "" {
+						continue
+					}
+					if _, dup := seen[s.MID]; dup {
+						continue
+					}
+					seen[s.MID] = struct{}{}
+					tracks = append(tracks, qqToMusicTrack(s))
+					added++
+				}
+				if added == 0 || len(tracks) >= targetTracks {
+					break
+				}
+			}
+			if len(tracks) > 0 {
+				return pluginv1.GetMusicStationTracksResponse_builder{
+					Station: pluginv1.MusicStationRef_builder{Id: proto.String("personal-fm"), Name: proto.String("QQ 音乐私人 FM")}.Build(),
+					Tracks:  tracks,
+				}.Build(), nil
 			}
 		}
 	}

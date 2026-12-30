@@ -395,6 +395,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const [activeStation, setActiveStation] = useState<ActiveStation>();
   const activeStationRef = useRef<ActiveStation | undefined>(undefined);
   activeStationRef.current = activeStation;
+  const stationRefillKeyRef = useRef<string>("");
   const [signInPrompt, setSignInPrompt] = useState<{ server: ServerEntry; pluginId: string } | null>(null);
 
   const homeCapsQuery = useOnlineMusicHome(server, "", discoverLanguage, !!server);
@@ -1555,13 +1556,17 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         };
         const items: Item[] = [];
         const metaPatch: Record<string, OnlineTrackMeta> = {};
+        const seen = new Set<string>();
         for (const tr of resp.tracks) {
           const item = onlineTrackToItem(tr);
+          if (seen.has(item.id)) continue;
+          seen.add(item.id);
           items.push(item);
           metaPatch[item.id] = { track: tr, liked: tr.liked, localItemId: tr.localItemId };
         }
         onlineMetaRef.current = { ...onlineMetaRef.current, ...metaPatch };
         setOnlineMeta((prev) => ({ ...prev, ...metaPatch }));
+        stationRefillKeyRef.current = "";
         setActiveStation(station);
         playTracks(srv, items, 0);
       } catch (err) {
@@ -1570,6 +1575,68 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     },
     [playTracks, servers],
   );
+
+  // Proactively replenish active online radio stations when <= 3 tracks remain
+  // so endless FM playback never pauses at the end of a batch.
+  useEffect(() => {
+    if (!activeStation || !server || queue.length === 0) return;
+    const remaining = queue.length - 1 - index;
+    if (remaining > 3) return;
+    const refillKey = `${activeStation.pluginId}:${activeStation.stationId}:${queue.length}`;
+    if (stationRefillKeyRef.current === refillKey) return;
+    stationRefillKeyRef.current = refillKey;
+
+    const targetStation = activeStation;
+    const targetServer = server;
+    void servers
+      .client(MusicDiscoverService, targetServer)
+      .getOnlineStationTracks({
+        pluginId: targetStation.pluginId,
+        stationId: targetStation.stationId,
+        language: "",
+      })
+      .then((resp) => {
+        const cur = stateRef.current;
+        const curStation = activeStationRef.current;
+        if (
+          !curStation ||
+          curStation.pluginId !== targetStation.pluginId ||
+          curStation.stationId !== targetStation.stationId ||
+          cur.server?.id !== targetServer.id
+        ) {
+          return;
+        }
+        const seen = new Set(cur.queue.map((t) => t.id));
+        const items: Item[] = [];
+        const metaPatch: Record<string, OnlineTrackMeta> = {};
+        for (const tr of resp.tracks) {
+          const item = onlineTrackToItem(tr);
+          if (seen.has(item.id)) continue;
+          seen.add(item.id);
+          items.push(item);
+          metaPatch[item.id] = { track: tr, liked: tr.liked, localItemId: tr.localItemId };
+        }
+        if (items.length === 0) return;
+        onlineMetaRef.current = { ...onlineMetaRef.current, ...metaPatch };
+        setOnlineMeta((prev) => ({ ...prev, ...metaPatch }));
+        const nextQueue = [...cur.queue, ...items];
+        setQueue(nextQueue);
+        persistQueue(
+          targetServer,
+          nextQueue,
+          cur.index,
+          cur.shuffle,
+          cur.repeat,
+          Math.max(0, Math.round(clockStore.getSnapshot().positionMs)),
+        );
+      })
+      .catch(() => {
+        // Allow retry on the next track transition if this refill failed.
+        if (stationRefillKeyRef.current === refillKey) {
+          stationRefillKeyRef.current = "";
+        }
+      });
+  }, [activeStation, clockStore, index, persistQueue, queue.length, server, servers]);
 
   const toggleOnlineLike = useCallback(
     async (target?: Item) => {

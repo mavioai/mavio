@@ -1385,46 +1385,87 @@ func (p *plugin) GetMusicStationTracks(ctx context.Context, req *pluginv1.GetMus
 		stationID = "DEFAULT"
 	}
 
+	const targetTracks = 15
+	seenIDs := make(map[int64]struct{}, targetTracks)
 	var tracks []*pluginv1.MusicTrack
 	if p.resolvedCookie(ctx) != "" {
-		raw, err := p.postEAPI(ctx, "/api/v1/radio/get", map[string]any{"mode": mode, "limit": 5}, true)
-		if err != nil {
-			raw, err = p.doGet(ctx, "/api/v1/radio/get")
-		}
-		if err == nil {
+		const maxRounds = 4
+		var collectedIDs []int64
+		var collectedSongs []neteaseSong
+		for round := range maxRounds {
+			raw, err := p.postEAPI(ctx, "/api/v1/radio/get", map[string]any{"mode": mode, "limit": 5}, true)
+			if err != nil {
+				raw, err = p.doGet(ctx, "/api/v1/radio/get")
+			}
+			if err != nil {
+				break
+			}
 			var payload struct {
 				Data []neteaseSong `json:"data"`
 			}
-			if json.Unmarshal(raw, &payload) == nil && len(payload.Data) > 0 {
-				ids := make([]int64, 0, len(payload.Data))
-				for _, s := range payload.Data {
-					ids = append(ids, s.ID)
-				}
-				for _, s := range p.fetchSongDetails(ctx, ids, payload.Data) {
-					tracks = append(tracks, neteaseSongToMusicTrack(s))
-				}
-			} else if len(payload.Data) == 0 {
-				// Diagnose whether NetEase personalization service is disabled in the official app.
-				if setRaw, sErr := p.doGetFast(ctx, "/api/user/setting"); sErr == nil {
-					var pref struct {
-						Setting struct {
-							PersonalServiceSetting int `json:"personalServiceSetting"`
-						} `json:"setting"`
-					}
-					if json.Unmarshal(setRaw, &pref) == nil && pref.Setting.PersonalServiceSetting == 2 {
-						return nil, connect.NewError(connect.CodeFailedPrecondition, "网易云的「个性化服务」已关闭，请在官方 App 的「设置 → 消息和隐私 → 个性化服务」中开启后重试")
+			if json.Unmarshal(raw, &payload) != nil {
+				break
+			}
+			if len(payload.Data) == 0 {
+				if round == 0 {
+					// Diagnose whether NetEase personalization service is disabled in the official app.
+					if setRaw, sErr := p.doGetFast(ctx, "/api/user/setting"); sErr == nil {
+						var pref struct {
+							Setting struct {
+								PersonalServiceSetting int `json:"personalServiceSetting"`
+							} `json:"setting"`
+						}
+						if json.Unmarshal(setRaw, &pref) == nil && pref.Setting.PersonalServiceSetting == 2 {
+							return nil, connect.NewError(connect.CodeFailedPrecondition, "网易云的「个性化服务」已关闭，请在官方 App 的「设置 → 消息和隐私 → 个性化服务」中开启后重试")
+						}
 					}
 				}
+				break
+			}
+			added := 0
+			for _, s := range payload.Data {
+				if s.ID <= 0 {
+					continue
+				}
+				if _, dup := seenIDs[s.ID]; dup {
+					continue
+				}
+				seenIDs[s.ID] = struct{}{}
+				collectedIDs = append(collectedIDs, s.ID)
+				collectedSongs = append(collectedSongs, s)
+				added++
+			}
+			if added == 0 || len(collectedIDs) >= targetTracks {
+				break
+			}
+		}
+		if len(collectedIDs) > 0 {
+			for _, s := range p.fetchSongDetails(ctx, collectedIDs, collectedSongs) {
+				tracks = append(tracks, neteaseSongToMusicTrack(s))
 			}
 		}
 	}
-	if len(tracks) == 0 {
-		if songs, err := p.fetchPlaylistTracks(ctx, "19723756"); err == nil {
+	if len(tracks) < targetTracks {
+		fallbackPID := "19723756" // 飙升榜 (DEFAULT)
+		switch mode {
+		case "EXPLORE":
+			fallbackPID = "3779629" // 新歌榜
+		case "FAMILIAR":
+			fallbackPID = "3778678" // 热歌榜
+		}
+		if songs, err := p.fetchPlaylistTracks(ctx, fallbackPID); err == nil {
 			rand.Shuffle(len(songs), func(i, j int) { songs[i], songs[j] = songs[j], songs[i] })
-			for i, s := range songs {
-				if i >= 15 {
+			for _, s := range songs {
+				if len(tracks) >= targetTracks {
 					break
 				}
+				if s.ID <= 0 {
+					continue
+				}
+				if _, dup := seenIDs[s.ID]; dup {
+					continue
+				}
+				seenIDs[s.ID] = struct{}{}
 				tracks = append(tracks, neteaseSongToMusicTrack(s))
 			}
 		}
