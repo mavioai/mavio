@@ -48,7 +48,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Confirm, Sheet } from "../../controls/dialog.tsx";
 import { input } from "../../controls/styles.ts";
 import { discoverLanguage, t } from "../../i18n.ts";
-import { Icon } from "../../icon.tsx";
+import { Icon, type IconName } from "../../icon.tsx";
 import { isOnlineTrackId, onlineTrackId, useMusicPlayer } from "../../music/music-context.tsx";
 import { prefs, usePrefs } from "../../prefs.ts";
 import { Artwork, Button, ItemCard, Loading, Shelf, StatusView } from "../../ui.tsx";
@@ -204,24 +204,145 @@ export function ArtistCard({ artist }: { artist: OnlineMusicArtist }) {
   );
 }
 
+interface StationVisual {
+  gradient: string;
+  orb: string;
+  icon: IconName;
+  fillIcon?: boolean;
+  tag: string;
+}
+
+const STATION_VISUALS: Record<string, StationVisual> = {
+  "dev.mavio.music-qq:personal-fm": {
+    gradient: "from-[#00c875] via-[#0ea5a4] to-[#0b4f6c]",
+    orb: "bg-[#86efac]/35",
+    icon: "audio",
+    tag: "FM",
+  },
+  "dev.mavio.music-qq:qq_radio_hot": {
+    gradient: "from-[#ff512f] via-[#f09819] to-[#dd2476]",
+    orb: "bg-[#fde047]/35",
+    icon: "activity",
+    tag: "HOT",
+  },
+  "dev.mavio.music-qq:qq_radio_new": {
+    gradient: "from-[#06b6d4] via-[#3b82f6] to-[#4f46e5]",
+    orb: "bg-[#67e8f9]/35",
+    icon: "discover",
+    tag: "NEW",
+  },
+  "dev.mavio.music-netease:DEFAULT": {
+    gradient: "from-[#e60026] via-[#f43f5e] to-[#881337]",
+    orb: "bg-[#fda4af]/35",
+    icon: "audio",
+    tag: "FM",
+  },
+  "dev.mavio.music-netease:FAMILIAR": {
+    gradient: "from-[#f59e0b] via-[#ec4899] to-[#6d28d9]",
+    orb: "bg-[#fcd34d]/35",
+    icon: "music",
+    tag: "MIX",
+  },
+  "dev.mavio.music-netease:EXPLORE": {
+    gradient: "from-[#7c3aed] via-[#6366f1] to-[#06b6d4]",
+    orb: "bg-[#c4b5fd]/35",
+    icon: "discover",
+    tag: "NEW",
+  },
+  "dev.mavio.music-netease:HEART": {
+    gradient: "from-[#ff2e63] via-[#ff6b81] to-[#f97316]",
+    orb: "bg-[#fecdd3]/40",
+    icon: "favorite",
+    fillIcon: true,
+    tag: "HEART",
+  },
+  "dev.mavio.music-youtube:radio": {
+    gradient: "from-[#ff0033] via-[#c81e45] to-[#1f1224]",
+    orb: "bg-[#fb7185]/35",
+    icon: "shuffle",
+    tag: "MIX",
+  },
+};
+
+const FALLBACK_STATION_VISUALS: StationVisual[] = [
+  { gradient: "from-[#2563eb] via-[#7c3aed] to-[#db2777]", orb: "bg-[#93c5fd]/35", icon: "audio", tag: "FM" },
+  { gradient: "from-[#059669] via-[#0d9488] to-[#0369a1]", orb: "bg-[#6ee7b7]/35", icon: "music", tag: "RADIO" },
+  { gradient: "from-[#ea580c] via-[#e11d48] to-[#7e22ce]", orb: "bg-[#fdba74]/35", icon: "discover", tag: "MIX" },
+];
+
+function stationVisualFor(pluginId: string, stationId: string): StationVisual {
+  const key = `${pluginId}:${stationId}`;
+  if (STATION_VISUALS[key]) return STATION_VISUALS[key];
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) | 0;
+  return FALLBACK_STATION_VISUALS[Math.abs(hash) % FALLBACK_STATION_VISUALS.length]!;
+}
+
 export function StationCard({ server, station }: { server: ServerEntry; station: OnlineMusicStation }) {
   const player = useMusicPlayer();
   const active = player.activeStation?.pluginId === station.pluginId && player.activeStation?.stationId === station.id;
+  const liveCover = active && player.current ? player.coverUrlFor(player.current, 160) : undefined;
+  const visual = stationVisualFor(station.pluginId, station.id);
+
+  const handleClick = () => {
+    if (active) {
+      player.togglePlay();
+      return;
+    }
+    void player.startOnlineStation(server, station.pluginId, station.id, station.name);
+  };
+
   return (
     <button
       type="button"
-      onClick={() => void player.startOnlineStation(server, station.pluginId, station.id, station.name)}
+      onClick={handleClick}
       className={`group flex items-center gap-4 rounded-2xl border p-3.5 text-left transition ${
         active
           ? "border-accent/50 bg-fill-selected shadow-level1"
           : "border-border/70 bg-surface hover:border-accent/35 hover:bg-fill/60"
       }`}
     >
-      <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-fill">
-        <Artwork src={sizedMusicCover(station.imageUrl, 150)} alt={station.name} icon="audio" className="size-16 rounded-xl" />
+      <div className="relative size-16 shrink-0 overflow-hidden rounded-xl shadow-level1 ring-1 ring-inset ring-white/15">
+        {liveCover ? (
+          <Artwork src={liveCover} alt={player.current?.name ?? station.name} icon="audio" className="size-16 rounded-xl" />
+        ) : (
+          <div
+            className={`relative flex size-16 items-center justify-center overflow-hidden bg-gradient-to-br ${visual.gradient} text-white`}
+          >
+            <span aria-hidden="true" className={`pointer-events-none absolute -top-3 -right-3 size-11 rounded-full blur-md ${visual.orb}`} />
+            <span aria-hidden="true" className="pointer-events-none absolute -bottom-4 -left-4 size-12 rounded-full border border-white/18" />
+            <span aria-hidden="true" className="pointer-events-none absolute -bottom-2 -left-2 size-8 rounded-full border border-white/15" />
+            <span className="pointer-events-none absolute top-1 left-1.5 text-[8.5px] font-bold tracking-wider text-white/80 uppercase">
+              {visual.tag}
+            </span>
+            <Icon name={visual.icon} fill={visual.fillIcon} size={24} className="relative z-10 drop-shadow-sm" />
+          </div>
+        )}
+
+        {/* Live playing equalizer indicator */}
+        {active && player.playing && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-1.5 bottom-1.5 z-10 flex h-3.5 items-end gap-[2px] rounded-md bg-black/55 px-1 py-0.5 backdrop-blur-xs group-hover:opacity-0"
+          >
+            <span
+              className="w-[2.5px] origin-bottom rounded-full bg-white motion-reduce:animate-none"
+              style={{ height: "100%", animation: "music-eq-bounce 0.55s ease-in-out infinite alternate" }}
+            />
+            <span
+              className="w-[2.5px] origin-bottom rounded-full bg-white motion-reduce:animate-none"
+              style={{ height: "100%", animation: "music-eq-bounce 0.42s ease-in-out 0.15s infinite alternate" }}
+            />
+            <span
+              className="w-[2.5px] origin-bottom rounded-full bg-white motion-reduce:animate-none"
+              style={{ height: "100%", animation: "music-eq-bounce 0.62s ease-in-out 0.08s infinite alternate" }}
+            />
+          </span>
+        )}
+
         <span
-          className={`absolute inset-0 flex items-center justify-center bg-black/40 text-white transition-opacity ${
-            active ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+          className={`absolute inset-0 z-20 flex items-center justify-center bg-black/45 text-white transition-opacity ${
+            active && !player.playing ? "opacity-100" : "opacity-0 group-hover:opacity-100"
           }`}
         >
           <Icon name={active && player.playing ? "pause" : "play"} fill size={22} />
@@ -231,7 +352,14 @@ export function StationCard({ server, station }: { server: ServerEntry; station:
         <div className="flex items-center gap-2">
           <span className={`truncate type-headline ${active ? "text-accent-text" : ""}`}>{station.name}</span>
         </div>
-        {station.description && <div className="mt-0.5 line-clamp-1 type-footnote text-text-secondary">{station.description}</div>}
+        {active && player.current ? (
+          <div className="mt-0.5 truncate type-footnote font-medium text-accent-text/90">
+            {player.current.name}
+            {player.current.artists?.[0] ? ` · ${player.current.artists[0]}` : ""}
+          </div>
+        ) : (
+          station.description && <div className="mt-0.5 line-clamp-1 type-footnote text-text-secondary">{station.description}</div>
+        )}
         <div className="mt-1 type-caption text-text-tertiary">{station.pluginName}</div>
       </div>
     </button>
