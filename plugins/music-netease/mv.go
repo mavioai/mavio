@@ -8,10 +8,12 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/mavioai/mavio/libs/plugin/guest"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 )
 
@@ -168,6 +170,19 @@ func (p *plugin) GetMusicVideoStream(ctx context.Context, req *pluginv1.GetMusic
 	if maxH <= 0 {
 		maxH = 1080
 	}
+	forceRefresh := false
+	if ci, ok := connect.CallInfoForServerContext(ctx); ok {
+		forceRefresh = strings.TrimSpace(ci.RequestHeader().Get("X-Mavio-Refresh-Stream")) == "1"
+	}
+	cacheKey := fmt.Sprintf("%s:%s:%d", guest.AccountUserID(ctx), mvID, maxH)
+	if !forceRefresh {
+		p.mu.RLock()
+		cached, hit := p.mvStreamCache[cacheKey]
+		p.mu.RUnlock()
+		if hit && cached.resp != nil && time.Since(cached.at) < 10*time.Minute {
+			return cached.resp, nil
+		}
+	}
 
 	// Best-effort fetch MV detail to discover available resolutions & duration.
 	var avail []int32
@@ -264,7 +279,7 @@ func (p *plugin) GetMusicVideoStream(ctx context.Context, req *pluginv1.GetMusic
 		chosenLbl = "4K"
 	}
 
-	return pluginv1.GetMusicVideoStreamResponse_builder{
+	outResp := pluginv1.GetMusicVideoStreamResponse_builder{
 		StreamKind:      pluginv1.MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_PROGRESSIVE.Enum(),
 		Url:             proto.String(streamURL),
 		ContentType:     proto.String("video/mp4"),
@@ -275,5 +290,15 @@ func (p *plugin) GetMusicVideoStream(ctx context.Context, req *pluginv1.GetMusic
 			"Referer": "https://music.163.com/",
 		},
 		Qualities: qualities,
-	}.Build(), nil
+	}.Build()
+	p.mu.Lock()
+	if p.mvStreamCache == nil {
+		p.mvStreamCache = make(map[string]neteaseCachedMVStream)
+	}
+	if len(p.mvStreamCache) >= 64 {
+		clear(p.mvStreamCache)
+	}
+	p.mvStreamCache[cacheKey] = neteaseCachedMVStream{resp: outResp, at: time.Now()}
+	p.mu.Unlock()
+	return outResp, nil
 }

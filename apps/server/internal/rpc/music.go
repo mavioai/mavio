@@ -1894,17 +1894,19 @@ func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetM
 		uKey := ev.ExternalKey
 		if !ev.ItemID.IsZero() {
 			uKey = "item:" + ev.ItemID.String()
-			if trackAgg[ev.ItemID] == nil {
-				trackAgg[ev.ItemID] = &agg{}
-			}
-			trackAgg[ev.ItemID].count++
-			trackAgg[ev.ItemID].dur += ev.DurationPlayed
-			if ev.PlayedAt.After(repeatCutoff) {
-				if repeatAgg[ev.ItemID] == nil {
-					repeatAgg[ev.ItemID] = &agg{}
+			if !isConcert {
+				if trackAgg[ev.ItemID] == nil {
+					trackAgg[ev.ItemID] = &agg{}
 				}
-				repeatAgg[ev.ItemID].count++
-				repeatAgg[ev.ItemID].dur += ev.DurationPlayed
+				trackAgg[ev.ItemID].count++
+				trackAgg[ev.ItemID].dur += ev.DurationPlayed
+				if ev.PlayedAt.After(repeatCutoff) {
+					if repeatAgg[ev.ItemID] == nil {
+						repeatAgg[ev.ItemID] = &agg{}
+					}
+					repeatAgg[ev.ItemID].count++
+					repeatAgg[ev.ItemID].dur += ev.DurationPlayed
+				}
 			}
 			if !seenRecent[ev.ItemID] && len(recentIDs) < limit {
 				seenRecent[ev.ItemID] = true
@@ -1912,11 +1914,13 @@ func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetM
 			}
 		}
 		if uKey != "" {
-			unifiedCount[uKey]++
-			if ev.PlayedAt.After(repeatCutoff) {
-				unifiedRepeatCount[uKey]++
-				if _, exists := unifiedRepeatSample[uKey]; !exists {
-					unifiedRepeatSample[uKey] = ev
+			if !isConcert {
+				unifiedCount[uKey]++
+				if ev.PlayedAt.After(repeatCutoff) {
+					unifiedRepeatCount[uKey]++
+					if _, exists := unifiedRepeatSample[uKey]; !exists {
+						unifiedRepeatSample[uKey] = ev
+					}
 				}
 			}
 			if !seenUnified[uKey] && len(recentUnifiedEvs) < limit {
@@ -1968,6 +1972,9 @@ func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetM
 				continue
 			}
 			a := m[id]
+			if a == nil {
+				a = &agg{}
+			}
 			out = append(out, musicv1.RankedPlayItem_builder{
 				Item:          pi,
 				PlayCount:     proto.Int32(int32(a.count)),

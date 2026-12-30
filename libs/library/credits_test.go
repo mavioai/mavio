@@ -48,3 +48,29 @@ func TestReplaceCreditsKeepsIDsAndHeadshots(t *testing.T) {
 		t.Errorf("images = %+v, want = the first headshot kept", images)
 	}
 }
+
+func TestEnsureMVArtistsPreservesCreditArtist(t *testing.T) {
+	mv := core.Item{
+		ID:      core.NewID(),
+		Kind:    core.KindMusicVideo,
+		Artists: []string{"Taylor Swift", "Post Malone"},
+	}
+	// Incoming metadata only has a Director — ensureMVArtists must append CreditArtist edges.
+	in := []metadata.Person{{Name: "Joseph Kahn", Kind: core.CreditDirector}}
+	got := ensureMVArtists(&mv, in)
+	if len(got) != 3 {
+		t.Fatalf("len(ensureMVArtists) = %d, want = 3 (%+v)", len(got), got)
+	}
+	if got[1].Kind != core.CreditArtist || got[1].Name != "Taylor Swift" || got[2].Kind != core.CreditArtist || got[2].Name != "Post Malone" {
+		t.Errorf("missing expected CreditArtist entries: %+v", got)
+	}
+	// When CreditArtist is already present, do not duplicate.
+	withArtist := []metadata.Person{
+		{Name: "Joseph Kahn", Kind: core.CreditDirector},
+		{Name: "Taylor Swift", Kind: core.CreditArtist},
+	}
+	got2 := ensureMVArtists(&mv, withArtist)
+	if len(got2) != 2 {
+		t.Errorf("expected no duplicate CreditArtist when already present: got = %d, want = 2", len(got2))
+	}
+}

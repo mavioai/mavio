@@ -326,9 +326,11 @@ func (r *Refresher) RefreshWith(ctx context.Context, lib core.Library, itemID co
 			return err
 		}
 		// The most trusted source with people and images provides them.
+		// For KindMusicVideo, always preserve CreditArtist edges from it.Artists
+		// even when an NFO or scraper only supplies director/cast credits.
 		credited := slices.Contains(it.LockedFields, core.FieldCast)
 		if !credited && processedPeople != nil {
-			ambiguous, err := replaceCredits(ctx, tx, it.ID, processedPeople)
+			ambiguous, err := replaceCredits(ctx, tx, it.ID, ensureMVArtists(&it, processedPeople))
 			if err != nil {
 				return err
 			}
@@ -336,7 +338,7 @@ func (r *Refresher) RefreshWith(ctx context.Context, lib core.Library, itemID co
 		}
 		for i := len(results) - 1; i >= 0 && !credited; i-- {
 			if len(results[i].People) > 0 {
-				ambiguous, err := replaceCredits(ctx, tx, it.ID, results[i].People)
+				ambiguous, err := replaceCredits(ctx, tx, it.ID, ensureMVArtists(&it, results[i].People))
 				if err != nil {
 					return err
 				}
@@ -344,12 +346,7 @@ func (r *Refresher) RefreshWith(ctx context.Context, lib core.Library, itemID co
 			}
 		}
 		if !credited && it.Kind == core.KindMusicVideo && len(it.Artists) > 0 {
-			people := make([]metadata.Person, 0, len(it.Artists))
-			for _, a := range it.Artists {
-				if a = strings.TrimSpace(a); a != "" {
-					people = append(people, metadata.Person{Name: a, Kind: core.CreditArtist})
-				}
-			}
+			people := ensureMVArtists(&it, nil)
 			if len(people) > 0 {
 				ambiguous, err := replaceCredits(ctx, tx, it.ID, people)
 				if err != nil {
@@ -932,4 +929,25 @@ func nfoPaths(it core.Item, rel, root string) []string {
 		return paths
 	}
 	return []string{strings.TrimSuffix(rel, path.Ext(rel)) + ".nfo"}
+}
+
+// ensureMVArtists appends CreditArtist entries derived from it.Artists when
+// refreshing a KindMusicVideo whose NFO/scraper metadata only provided
+// director/cast credits, preventing artist graph edges from being wiped out.
+func ensureMVArtists(it *core.Item, people []metadata.Person) []metadata.Person {
+	if it == nil || it.Kind != core.KindMusicVideo || len(it.Artists) == 0 {
+		return people
+	}
+	for _, p := range people {
+		if p.Kind == core.CreditArtist {
+			return people
+		}
+	}
+	out := slices.Clone(people)
+	for _, a := range it.Artists {
+		if a = strings.TrimSpace(a); a != "" {
+			out = append(out, metadata.Person{Name: a, Kind: core.CreditArtist})
+		}
+	}
+	return out
 }

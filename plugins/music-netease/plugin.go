@@ -65,13 +65,19 @@ type neteaseLikedCache struct {
 	at  time.Time
 }
 
+type neteaseCachedMVStream struct {
+	resp *pluginv1.GetMusicVideoStreamResponse
+	at   time.Time
+}
+
 type plugin struct {
-	mu          sync.RWMutex
-	cfg         config
-	httpClient  *http.Client
-	deviceID    string
-	nmtid       string
-	likedCaches map[string]*neteaseLikedCache
+	mu            sync.RWMutex
+	cfg           config
+	httpClient    *http.Client
+	deviceID      string
+	nmtid         string
+	likedCaches   map[string]*neteaseLikedCache
+	mvStreamCache map[string]neteaseCachedMVStream
 }
 
 func newPlugin() *plugin {

@@ -110,6 +110,14 @@ func TestParseMusicVideoPath(t *testing.T) {
 			want: MusicVideo{Artists: []string{"Jay Chou", "A-Mei"}, Title: "不该", Kind: "mv", Resolution: "4K", Container: "mkv"},
 		},
 		{
+			path: "Taylor Swift/2014 - Blank Space (Official MV) [1080p].mkv",
+			want: MusicVideo{Artists: []string{"Taylor Swift"}, Title: "Blank Space", Year: intPtr(2014), Kind: "mv", Resolution: "1080p", Container: "mkv"},
+		},
+		{
+			path: "Lil Nas X - MONTERO (Official MV).mkv",
+			want: MusicVideo{Artists: []string{"Lil Nas X"}, Title: "MONTERO", Kind: "mv", Container: "mkv"},
+		},
+		{
 			path: "Radiohead - Creep (Live) (1994)/video.mkv",
 			want: MusicVideo{Artists: []string{"Radiohead"}, Title: "Creep", Year: intPtr(1994), Kind: "live", Container: "mkv"},
 		},

@@ -6,10 +6,12 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/mavioai/mavio/libs/plugin/guest"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 )
 
@@ -250,6 +252,19 @@ func (p *plugin) GetMusicVideoStream(ctx context.Context, req *pluginv1.GetMusic
 	if maxH <= 0 {
 		maxH = 1080
 	}
+	forceRefresh := false
+	if ci, ok := connect.CallInfoForServerContext(ctx); ok {
+		forceRefresh = strings.TrimSpace(ci.RequestHeader().Get("X-Mavio-Refresh-Stream")) == "1"
+	}
+	cacheKey := fmt.Sprintf("%s:%s:%d", guest.AccountUserID(ctx), vid, maxH)
+	if !forceRefresh {
+		p.mu.RLock()
+		cached, hit := p.mvStreamCache[cacheKey]
+		p.mu.RUnlock()
+		if hit && cached.resp != nil && time.Since(cached.at) < 10*time.Minute {
+			return cached.resp, nil
+		}
+	}
 
 	raw, err := p.postMusicuAuthed(ctx, map[string]any{
 		"getMvUrl": map[string]any{
@@ -375,7 +390,7 @@ func (p *plugin) GetMusicVideoStream(ctx context.Context, req *pluginv1.GetMusic
 	if chosen.isHLS {
 		kind = pluginv1.MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_HLS
 	}
-	return pluginv1.GetMusicVideoStreamResponse_builder{
+	outResp := pluginv1.GetMusicVideoStreamResponse_builder{
 		StreamKind:      kind.Enum(),
 		Url:             proto.String(chosen.url),
 		ContentType:     proto.String(chosen.mimeType),
@@ -386,5 +401,15 @@ func (p *plugin) GetMusicVideoStream(ctx context.Context, req *pluginv1.GetMusic
 			"User-Agent": "Mozilla/5.0",
 		},
 		Qualities: qualities,
-	}.Build(), nil
+	}.Build()
+	p.mu.Lock()
+	if p.mvStreamCache == nil {
+		p.mvStreamCache = make(map[string]qqCachedMVStream)
+	}
+	if len(p.mvStreamCache) >= 64 {
+		clear(p.mvStreamCache)
+	}
+	p.mvStreamCache[cacheKey] = qqCachedMVStream{resp: outResp, at: time.Now()}
+	p.mu.Unlock()
+	return outResp, nil
 }

@@ -15,6 +15,7 @@ import (
 	"maps"
 	"net/http"
 	"net/url"
+	"os"
 	"os/exec"
 	"slices"
 	"strings"
@@ -26,6 +27,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
+	"github.com/mavioai/mavio/apps/server/internal/music"
 	"github.com/mavioai/mavio/libs/core"
 	musicv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -459,26 +461,44 @@ func (s *MusicDiscoverService) ResolveOnlineMusicVideo(ctx context.Context, req 
 		effMvID = pinnedExtID
 	}
 
-	// If no explicit mv_id was provided, search MV-capable plugins by title+artist.
+	// If no explicit mv_id was provided, search MV-capable plugins by title+artist
+	// and require a high-confidence title/artist match (never blindly pick [0]).
 	if effMvID == "" && title != "" {
 		listResp, lerr := s.ListOnlineMusicVideos(ctx, musicv1.ListOnlineMusicVideosRequest_builder{
 			PluginId: proto.String(effPlugin),
 			Title:    proto.String(title),
 			Artist:   proto.String(artist),
-			Limit:    proto.Int32(5),
+			Limit:    proto.Int32(8),
 		}.Build())
 		if lerr == nil && len(listResp.GetVideos()) > 0 {
-			first := listResp.GetVideos()[0]
-			if first.GetLocalItemId() != "" {
-				return musicv1.ResolveOnlineMusicVideoResponse_builder{
-					LocalItemId: proto.String(first.GetLocalItemId()),
-					StreamKind:  proto.String("local"),
-					DurationMs:  proto.Int64(first.GetDurationMs()),
-					SourceName:  proto.String("Local"),
-				}.Build(), nil
+			var best *musicv1.OnlineMusicVideo
+			bestScore := 44 // minimum score 45 required
+			wantArtistNorm := music.NormalizeKey(music.FirstArtist(artist))
+			for _, cand := range listResp.GetVideos() {
+				sc := music.ScoreTrackMatch(cand.GetTitle(), cand.GetArtist(), cand.GetDurationMs(), false, title, artist, 0)
+				if wantArtistNorm != "" {
+					candArtistNorm := music.NormalizeKey(music.FirstArtist(cand.GetArtist()))
+					if candArtistNorm != "" && !strings.Contains(candArtistNorm, wantArtistNorm) && !strings.Contains(wantArtistNorm, candArtistNorm) {
+						continue
+					}
+				}
+				if sc > bestScore {
+					bestScore = sc
+					best = cand
+				}
 			}
-			effPlugin = first.GetPluginId()
-			effMvID = first.GetMvId()
+			if best != nil {
+				if best.GetLocalItemId() != "" {
+					return musicv1.ResolveOnlineMusicVideoResponse_builder{
+						LocalItemId: proto.String(best.GetLocalItemId()),
+						StreamKind:  proto.String("local"),
+						DurationMs:  proto.Int64(best.GetDurationMs()),
+						SourceName:  proto.String("Local"),
+					}.Build(), nil
+				}
+				effPlugin = best.GetPluginId()
+				effMvID = best.GetMvId()
+			}
 		}
 	}
 	if effPlugin == "" || effMvID == "" {
@@ -499,8 +519,14 @@ func (s *MusicDiscoverService) ResolveOnlineMusicVideo(ctx context.Context, req 
 		return nil, connectError(ctx, serr)
 	}
 	primaryURL := strings.TrimSpace(streamResp.GetUrl())
-	if primaryURL == "" {
-		return nil, connect.NewError(connect.CodeUnavailable, "empty music video stream URL")
+	if err := validateUpstreamVideoURL(primaryURL); err != nil {
+		return nil, connect.Errorf(connect.CodeUnavailable, "invalid music video stream URL: %v", err)
+	}
+	audioURL := strings.TrimSpace(streamResp.GetAudioUrl())
+	if audioURL != "" {
+		if err := validateUpstreamVideoURL(audioURL); err != nil {
+			return nil, connect.Errorf(connect.CodeUnavailable, "invalid music video audio URL: %v", err)
+		}
 	}
 	headers := maps.Clone(streamResp.GetHeaders())
 	if headers == nil {
@@ -516,7 +542,7 @@ func (s *MusicDiscoverService) ResolveOnlineMusicVideo(ctx context.Context, req 
 	if kind == pluginv1.MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_UNSPECIFIED {
 		if strings.Contains(strings.ToLower(primaryURL), ".m3u8") {
 			kind = pluginv1.MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_HLS
-		} else if strings.TrimSpace(streamResp.GetAudioUrl()) != "" {
+		} else if audioURL != "" {
 			kind = pluginv1.MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_DASH_SEPARATE
 		} else {
 			kind = pluginv1.MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_PROGRESSIVE
@@ -528,23 +554,27 @@ func (s *MusicDiscoverService) ResolveOnlineMusicVideo(ctx context.Context, req 
 		pl.ID,
 		kind,
 		primaryURL,
-		strings.TrimSpace(streamResp.GetAudioUrl()),
+		audioURL,
 		streamResp.GetContentType(),
 		streamResp.GetAudioContentType(),
 		headers,
 	)
 
 	var streamPath, audioPath, kindStr string
+	respCT := streamResp.GetContentType()
 	switch kind {
 	case pluginv1.MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_HLS:
 		streamPath = MusicVideoPrefix + grant.token + "/index.m3u8"
 		kindStr = "hls"
+		respCT = "application/vnd.apple.mpegurl"
 	case pluginv1.MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_DASH_SEPARATE:
-		// Primary stream_path serves an on-demand ffmpeg -c copy muxed fMP4 for
-		// browser <video>; native clients may also consume /video + /audio directly.
+		// Primary stream_path serves an on-demand ffmpeg -c copy muxed stream
+		// (video/mp4 or video/webm matching codecs); native/MSE clients may also
+		// consume /manifest.mpd or /video + /audio directly with full HTTP Range.
 		streamPath = MusicVideoPrefix + grant.token
 		audioPath = MusicVideoPrefix + grant.token + "/audio"
 		kindStr = "dash_separate"
+		_, respCT, _ = splitDASHOutputContainer(grant.contentType, grant.audioContentType)
 	default:
 		streamPath = MusicVideoPrefix + grant.token
 		kindStr = "progressive"
@@ -564,7 +594,7 @@ func (s *MusicDiscoverService) ResolveOnlineMusicVideo(ctx context.Context, req 
 		StreamPath:      proto.String(streamPath),
 		AudioStreamPath: proto.String(audioPath),
 		StreamKind:      proto.String(kindStr),
-		ContentType:     proto.String(streamResp.GetContentType()),
+		ContentType:     proto.String(respCT),
 		Height:          proto.Int32(streamResp.GetHeight()),
 		ResolutionLabel: proto.String(streamResp.GetResolutionLabel()),
 		DurationMs:      proto.Int64(streamResp.GetDurationMs()),
@@ -663,7 +693,11 @@ func (s *MusicDiscoverService) resolveMusicVideoAudioOnly(ctx context.Context, u
 			if sresp, serr := pl.Platform.GetMusicVideoStream(pctx, pluginv1.GetMusicVideoStreamRequest_builder{
 				MvId:      proto.String(mvID),
 				MaxHeight: proto.Int32(720),
-			}.Build()); serr == nil && strings.TrimSpace(sresp.GetUrl()) != "" {
+			}.Build()); serr == nil && validateUpstreamVideoURL(strings.TrimSpace(sresp.GetUrl())) == nil {
+				audioU := strings.TrimSpace(sresp.GetAudioUrl())
+				if audioU != "" && validateUpstreamVideoURL(audioU) != nil {
+					audioU = ""
+				}
 				headers := maps.Clone(sresp.GetHeaders())
 				if headers == nil {
 					headers = map[string]string{}
@@ -678,7 +712,7 @@ func (s *MusicDiscoverService) resolveMusicVideoAudioOnly(ctx context.Context, u
 					pl.ID,
 					pluginv1.MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_PROGRESSIVE,
 					strings.TrimSpace(sresp.GetUrl()),
-					strings.TrimSpace(sresp.GetAudioUrl()),
+					audioU,
 					"audio/mp4",
 					"audio/mp4",
 					headers,
@@ -727,6 +761,8 @@ func (s *MusicDiscoverService) VideoHandler() http.Handler {
 		switch {
 		case rest == "index.m3u8":
 			s.serveRewrittenHLS(reqCtx, w, r, grant, grant.videoURL)
+		case rest == "manifest.mpd":
+			s.serveSplitDASHManifest(w, r, grant)
 		case rest == "hls":
 			rawU := r.URL.Query().Get("u")
 			sig := r.URL.Query().Get("sig")
@@ -736,11 +772,11 @@ func (s *MusicDiscoverService) VideoHandler() http.Handler {
 				return
 			}
 			target := string(decoded)
-			if strings.Contains(strings.ToLower(target), ".m3u8") {
-				s.serveRewrittenHLS(reqCtx, w, r, grant, target)
-			} else {
-				s.proxyVideoDirect(reqCtx, w, r, grant, target, "")
+			if validateUpstreamVideoURL(target) != nil {
+				http.Error(w, "invalid HLS target URL", http.StatusBadRequest)
+				return
 			}
+			s.serveHLSOrSegment(reqCtx, w, r, grant, target)
 		case rest == "video":
 			s.proxyVideoDirect(reqCtx, w, r, grant, grant.videoURL, grant.contentType)
 		case rest == "audio":
@@ -763,19 +799,58 @@ func (s *MusicDiscoverService) VideoHandler() http.Handler {
 	})
 }
 
+func validateUpstreamVideoURL(raw string) error {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil {
+		return err
+	}
+	scheme := strings.ToLower(u.Scheme)
+	if (scheme != "http" && scheme != "https") || u.Hostname() == "" {
+		return fmt.Errorf("unsupported URL scheme or empty host")
+	}
+	return nil
+}
+
+func sameUpstreamHost(a, b string) bool {
+	ua, ea := url.Parse(a)
+	ub, eb := url.Parse(b)
+	if ea != nil || eb != nil || ua.Host == "" || ub.Host == "" {
+		return false
+	}
+	return strings.EqualFold(ua.Scheme, ub.Scheme) && strings.EqualFold(ua.Host, ub.Host)
+}
+
+func isSensitiveHeaderKey(k string) bool {
+	switch strings.ToLower(strings.TrimSpace(k)) {
+	case "cookie", "authorization", "proxy-authorization", "referer", "origin":
+		return true
+	default:
+		return false
+	}
+}
+
 func (s *MusicDiscoverService) buildUpstreamVideoRequest(ctx context.Context, method, targetURL string, grant *musicVideoGrant, rangeHdr string) (*http.Request, error) {
+	if err := validateUpstreamVideoURL(targetURL); err != nil {
+		return nil, err
+	}
 	req, err := http.NewRequestWithContext(ctx, method, targetURL, nil)
 	if err != nil {
 		return nil, err
 	}
 	req.Header.Set("User-Agent", musicDefaultProxyUA)
+	sameHost := sameUpstreamHost(grant.videoURL, targetURL)
 	for k, v := range grant.headers {
-		if k != "" && v != "" {
-			req.Header.Set(k, v)
+		if k == "" || v == "" {
+			continue
 		}
+		// Never leak sensitive credentials or origin headers to third-party CDN hosts.
+		if !sameHost && isSensitiveHeaderKey(k) {
+			continue
+		}
+		req.Header.Set(k, v)
 	}
 	for k, v := range s.headersForVideoURL(ctx, targetURL) {
-		if req.Header.Get(k) == "" {
+		if req.Header.Get(k) == "" || !sameHost {
 			req.Header.Set(k, v)
 		}
 	}
@@ -863,6 +938,82 @@ func (s *MusicDiscoverService) serveRewrittenHLS(ctx context.Context, w http.Res
 	_, _ = io.WriteString(w, rewritten)
 }
 
+// serveHLSOrSegment fetches an HMAC-verified /hls target via s.httpClient and
+// rewrites it if the response is an HLS playlist (by Content-Type or #EXTM3U
+// magic prefix, even when the URL lacks a ".m3u8" extension); otherwise it
+// streams the media segment bytes directly with full Range support.
+func (s *MusicDiscoverService) serveHLSOrSegment(ctx context.Context, w http.ResponseWriter, r *http.Request, grant *musicVideoGrant, targetURL string) {
+	upReq, err := s.buildUpstreamVideoRequest(ctx, r.Method, targetURL, grant, r.Header.Get("Range"))
+	if err != nil {
+		http.Error(w, "invalid HLS target URL", http.StatusBadGateway)
+		return
+	}
+	resp, err := s.httpClient.Do(upReq)
+	if err != nil {
+		if errors.Is(err, context.Canceled) {
+			return
+		}
+		http.Error(w, "upstream HLS error", http.StatusBadGateway)
+		return
+	}
+	defer resp.Body.Close()
+
+	ctLow := strings.ToLower(resp.Header.Get("Content-Type"))
+	isManifest := strings.Contains(ctLow, "mpegurl") || strings.Contains(strings.ToLower(targetURL), ".m3u8")
+
+	var bodyReader io.Reader = resp.Body
+	if !isManifest && r.Method == http.MethodGet && resp.StatusCode == http.StatusOK {
+		br := bufio.NewReader(resp.Body)
+		if peek, _ := br.Peek(7); strings.HasPrefix(string(peek), "#EXTM3U") {
+			isManifest = true
+		}
+		bodyReader = br
+	}
+
+	if isManifest {
+		if resp.StatusCode >= 400 {
+			http.Error(w, "upstream HLS error", resp.StatusCode)
+			return
+		}
+		w.Header().Set("Content-Type", "application/vnd.apple.mpegurl")
+		w.Header().Set("Cache-Control", "no-store")
+		w.WriteHeader(http.StatusOK)
+		if r.Method == http.MethodHead {
+			return
+		}
+		raw, rerr := io.ReadAll(io.LimitReader(bodyReader, maxHLSManifestBytes))
+		if rerr != nil {
+			return
+		}
+		rewritten := rewriteHLSPlaylist(string(raw), resp.Request.URL, grant)
+		_, _ = io.WriteString(w, rewritten)
+		return
+	}
+
+	ct := resp.Header.Get("Content-Type")
+	if ct == "" {
+		ct = "video/mp2t"
+	}
+	w.Header().Set("Content-Type", ct)
+	if cl := resp.Header.Get("Content-Length"); cl != "" {
+		w.Header().Set("Content-Length", cl)
+	}
+	if cr := resp.Header.Get("Content-Range"); cr != "" {
+		w.Header().Set("Content-Range", cr)
+	}
+	if ar := resp.Header.Get("Accept-Ranges"); ar != "" {
+		w.Header().Set("Accept-Ranges", ar)
+	} else {
+		w.Header().Set("Accept-Ranges", "bytes")
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(resp.StatusCode)
+	if r.Method == http.MethodHead {
+		return
+	}
+	_, _ = io.Copy(w, bodyReader)
+}
+
 func rewriteHLSPlaylist(body string, baseURL *url.URL, grant *musicVideoGrant) string {
 	rewriteURI := func(rawURI string) string {
 		trimmed := strings.TrimSpace(rawURI)
@@ -878,6 +1029,29 @@ func rewriteHLSPlaylist(body string, baseURL *url.URL, grant *musicVideoGrant) s
 		return MusicVideoPrefix + grant.token + "/hls?u=" + enc + "&sig=" + sig
 	}
 
+	rewriteAllQuotedURIs := func(line string) string {
+		var b strings.Builder
+		rest := line
+		for {
+			idx := strings.Index(rest, `URI="`)
+			if idx < 0 {
+				b.WriteString(rest)
+				break
+			}
+			start := idx + len(`URI="`)
+			end := strings.Index(rest[start:], `"`)
+			if end < 0 {
+				b.WriteString(rest)
+				break
+			}
+			b.WriteString(rest[:start])
+			b.WriteString(rewriteURI(rest[start : start+end]))
+			b.WriteByte('"')
+			rest = rest[start+end+1:]
+		}
+		return b.String()
+	}
+
 	var out strings.Builder
 	scanner := bufio.NewScanner(strings.NewReader(body))
 	scanner.Buffer(make([]byte, 0, 64*1024), maxHLSManifestBytes)
@@ -888,15 +1062,7 @@ func rewriteHLSPlaylist(body string, baseURL *url.URL, grant *musicVideoGrant) s
 		case trimmed == "":
 			out.WriteString("\n")
 		case strings.HasPrefix(trimmed, "#"):
-			// Rewrite URI="..." attributes inside #EXT-X-MEDIA, #EXT-X-MAP, #EXT-X-KEY, etc.
-			if idx := strings.Index(line, `URI="`); idx >= 0 {
-				start := idx + len(`URI="`)
-				if end := strings.Index(line[start:], `"`); end >= 0 {
-					orig := line[start : start+end]
-					line = line[:start] + rewriteURI(orig) + line[start+end:]
-				}
-			}
-			out.WriteString(line)
+			out.WriteString(rewriteAllQuotedURIs(line))
 			out.WriteByte('\n')
 		default:
 			out.WriteString(rewriteURI(trimmed))
@@ -916,95 +1082,237 @@ func (s *MusicDiscoverService) ffmpegBinary() string {
 	return p
 }
 
-func (s *MusicDiscoverService) ffmpegInputHeaders(ctx context.Context, grant *musicVideoGrant, targetURL string) string {
-	hdrs := maps.Clone(grant.headers)
-	if hdrs == nil {
-		hdrs = map[string]string{}
+// splitDASHOutputContainer chooses a container compatible with the paired
+// video/audio codecs (e.g. WebM for VP9/AV1+Opus 4K streams; fragmented MP4
+// for H.264+AAC).
+func splitDASHOutputContainer(videoCT, audioCT string) (muxer, contentType string, extraArgs []string) {
+	vLow := strings.ToLower(videoCT)
+	aLow := strings.ToLower(audioCT)
+	if strings.Contains(vLow, "webm") || strings.Contains(aLow, "webm") ||
+		strings.Contains(vLow, "vp9") || strings.Contains(vLow, "av01") || strings.Contains(aLow, "opus") {
+		return "webm", "video/webm", nil
 	}
-	if hdrs["User-Agent"] == "" {
-		hdrs["User-Agent"] = musicDefaultProxyUA
-	}
-	for k, v := range s.headersForVideoURL(ctx, targetURL) {
-		if hdrs[k] == "" {
-			hdrs[k] = v
-		}
-	}
-	var b strings.Builder
-	for k, v := range hdrs {
-		if strings.ContainsAny(k+v, "\r\n") {
-			continue
-		}
-		fmt.Fprintf(&b, "%s: %s\r\n", k, v)
-	}
-	return b.String()
+	return "mp4", "video/mp4", []string{"-movflags", "frag_keyframe+empty_moov+delay_moov"}
 }
 
-// serveFFmpegSplitDASHRemux streams an on-demand zero-transcode (-c copy)
-// fragmented MP4 remux of YouTube 1080p/4K split video+audio streams directly
-// to the HTTP response with immediate cancellation on client disconnect.
-func (s *MusicDiscoverService) serveFFmpegSplitDASHRemux(ctx context.Context, w http.ResponseWriter, r *http.Request, grant *musicVideoGrant) {
+// serveSplitDASHManifest returns a lightweight local DASH MPD pointing at the
+// Range-capable /video and /audio sub-routes so MSE/native players can seek 4K
+// split-DASH streams arbitrarily without piped remuxing.
+func (s *MusicDiscoverService) serveSplitDASHManifest(w http.ResponseWriter, r *http.Request, grant *musicVideoGrant) {
+	if grant.audioURL == "" {
+		http.Error(w, "no split DASH streams", http.StatusNotFound)
+		return
+	}
+	vMime := grant.contentType
+	if vMime == "" {
+		vMime = "video/mp4"
+	}
+	aMime := grant.audioContentType
+	if aMime == "" {
+		aMime = "audio/mp4"
+	}
+	mpd := fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" profiles="urn:mpeg:dash:profile:isoff-on-demand:2011">
+  <Period id="0">
+    <AdaptationSet mimeType="%s" contentType="video">
+      <Representation id="v0" mimeType="%s">
+        <BaseURL>%s%s/video</BaseURL>
+      </Representation>
+    </AdaptationSet>
+    <AdaptationSet mimeType="%s" contentType="audio">
+      <Representation id="a0" mimeType="%s">
+        <BaseURL>%s%s/audio</BaseURL>
+      </Representation>
+    </AdaptationSet>
+  </Period>
+</MPD>
+`, vMime, vMime, MusicVideoPrefix, grant.token, aMime, aMime, MusicVideoPrefix, grant.token)
+	w.Header().Set("Content-Type", "application/dash+xml")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(http.StatusOK)
 	if r.Method == http.MethodHead {
-		w.Header().Set("Content-Type", "video/mp4")
+		return
+	}
+	_, _ = io.WriteString(w, mpd)
+}
+
+// serveFFmpegSplitDASHRemux fetches both upstream video and audio streams
+// inside Go via s.httpClient (enforcing safeMusicDialContext SSRF protection
+// and plugin egress proxy routing) and feeds them through OS pipes into a
+// zero-transcode (-c copy) ffmpeg remuxer.
+func (s *MusicDiscoverService) serveFFmpegSplitDASHRemux(ctx context.Context, w http.ResponseWriter, r *http.Request, grant *musicVideoGrant) {
+	muxer, outCT, extraArgs := splitDASHOutputContainer(grant.contentType, grant.audioContentType)
+	if r.Method == http.MethodHead {
+		w.Header().Set("Content-Type", outCT)
+		w.Header().Set("Accept-Ranges", "none")
 		w.Header().Set("Cache-Control", "no-store")
 		w.WriteHeader(http.StatusOK)
 		return
 	}
-	args := []string{"-nostdin", "-hide_banner", "-loglevel", "error"}
-	if vh := s.ffmpegInputHeaders(ctx, grant, grant.videoURL); vh != "" {
-		args = append(args, "-headers", vh)
+
+	vReq, err := s.buildUpstreamVideoRequest(ctx, http.MethodGet, grant.videoURL, grant, "")
+	if err != nil {
+		http.Error(w, "invalid upstream video URL", http.StatusBadGateway)
+		return
 	}
-	args = append(args, "-i", grant.videoURL)
-	if ah := s.ffmpegInputHeaders(ctx, grant, grant.audioURL); ah != "" {
-		args = append(args, "-headers", ah)
+	aReq, err := s.buildUpstreamVideoRequest(ctx, http.MethodGet, grant.audioURL, grant, "")
+	if err != nil {
+		http.Error(w, "invalid upstream audio URL", http.StatusBadGateway)
+		return
 	}
-	args = append(args,
-		"-i", grant.audioURL,
+
+	var vResp, aResp *http.Response
+	var eg errgroup.Group
+	eg.Go(func() error {
+		resp, doErr := s.httpClient.Do(vReq)
+		if doErr != nil {
+			return doErr
+		}
+		if resp.StatusCode >= 400 {
+			resp.Body.Close()
+			return fmt.Errorf("upstream video status %d", resp.StatusCode)
+		}
+		vResp = resp
+		return nil
+	})
+	eg.Go(func() error {
+		resp, doErr := s.httpClient.Do(aReq)
+		if doErr != nil {
+			return doErr
+		}
+		if resp.StatusCode >= 400 {
+			resp.Body.Close()
+			return fmt.Errorf("upstream audio status %d", resp.StatusCode)
+		}
+		aResp = resp
+		return nil
+	})
+	if err := eg.Wait(); err != nil {
+		if vResp != nil {
+			vResp.Body.Close()
+		}
+		if aResp != nil {
+			aResp.Body.Close()
+		}
+		if !errors.Is(err, context.Canceled) {
+			http.Error(w, "upstream split DASH error", http.StatusBadGateway)
+		}
+		return
+	}
+	defer vResp.Body.Close()
+	defer aResp.Body.Close()
+
+	vR, vW, err := os.Pipe()
+	if err != nil {
+		http.Error(w, "failed to create video pipe", http.StatusInternalServerError)
+		return
+	}
+	aR, aW, err := os.Pipe()
+	if err != nil {
+		vR.Close()
+		vW.Close()
+		http.Error(w, "failed to create audio pipe", http.StatusInternalServerError)
+		return
+	}
+
+	args := []string{
+		"-nostdin", "-hide_banner", "-loglevel", "error",
+		"-i", "pipe:3",
+		"-i", "pipe:4",
 		"-map", "0:v:0",
 		"-map", "1:a:0",
 		"-c", "copy",
-		"-movflags", "frag_keyframe+empty_moov+delay_moov",
-		"-f", "mp4",
-		"pipe:1",
-	)
+	}
+	args = append(args, extraArgs...)
+	args = append(args, "-f", muxer, "pipe:1")
+
 	cmd := exec.CommandContext(ctx, s.ffmpegBinary(), args...)
+	cmd.ExtraFiles = []*os.File{vR, aR}
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
+		vR.Close()
+		vW.Close()
+		aR.Close()
+		aW.Close()
 		http.Error(w, "failed to prepare remux", http.StatusInternalServerError)
 		return
 	}
 	if err := cmd.Start(); err != nil {
+		vR.Close()
+		vW.Close()
+		aR.Close()
+		aW.Close()
 		http.Error(w, "ffmpeg unavailable for split DASH remux", http.StatusBadGateway)
 		return
 	}
-	w.Header().Set("Content-Type", "video/mp4")
+	// Close child read ends in parent so EOF propagates cleanly.
+	vR.Close()
+	aR.Close()
+
+	var pumpWG sync.WaitGroup
+	pumpWG.Add(2)
+	go func() {
+		defer pumpWG.Done()
+		defer vW.Close()
+		_, _ = io.Copy(vW, vResp.Body)
+	}()
+	go func() {
+		defer pumpWG.Done()
+		defer aW.Close()
+		_, _ = io.Copy(aW, aResp.Body)
+	}()
+
+	w.Header().Set("Content-Type", outCT)
+	w.Header().Set("Accept-Ranges", "none")
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(http.StatusOK)
 	_, _ = io.Copy(w, stdout)
+	_ = vResp.Body.Close()
+	_ = aResp.Body.Close()
+	pumpWG.Wait()
 	_ = cmd.Wait()
 }
 
-// serveFFmpegAudioOnlyDemux strips the video track (-vn -c:a copy) on the fly
-// for CarPlay / Android Auto audio-only playback of standalone QQ/NetEase MVs.
+// serveFFmpegAudioOnlyDemux fetches the upstream MV stream via s.httpClient
+// (enforcing SSRF & plugin proxy controls) and strips video (-vn -c:a copy)
+// over stdin pipe for CarPlay / Android Auto audio-only fallback.
 func (s *MusicDiscoverService) serveFFmpegAudioOnlyDemux(ctx context.Context, w http.ResponseWriter, r *http.Request, grant *musicVideoGrant) {
 	if r.Method == http.MethodHead {
 		w.Header().Set("Content-Type", "audio/mp4")
+		w.Header().Set("Accept-Ranges", "none")
 		w.Header().Set("Cache-Control", "no-store")
 		w.WriteHeader(http.StatusOK)
 		return
 	}
-	args := []string{"-nostdin", "-hide_banner", "-loglevel", "error"}
-	if vh := s.ffmpegInputHeaders(ctx, grant, grant.videoURL); vh != "" {
-		args = append(args, "-headers", vh)
+	upReq, err := s.buildUpstreamVideoRequest(ctx, http.MethodGet, grant.videoURL, grant, "")
+	if err != nil {
+		http.Error(w, "invalid upstream video URL", http.StatusBadGateway)
+		return
 	}
-	args = append(args,
-		"-i", grant.videoURL,
+	resp, err := s.httpClient.Do(upReq)
+	if err != nil {
+		if !errors.Is(err, context.Canceled) {
+			http.Error(w, "upstream music video error", http.StatusBadGateway)
+		}
+		return
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode >= 400 {
+		http.Error(w, "upstream music video error", resp.StatusCode)
+		return
+	}
+
+	args := []string{
+		"-hide_banner", "-loglevel", "error",
+		"-i", "pipe:0",
 		"-vn",
 		"-c:a", "copy",
 		"-movflags", "frag_keyframe+empty_moov+delay_moov",
 		"-f", "mp4",
 		"pipe:1",
-	)
+	}
 	cmd := exec.CommandContext(ctx, s.ffmpegBinary(), args...)
+	cmd.Stdin = resp.Body
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		http.Error(w, "failed to prepare audio demux", http.StatusInternalServerError)
@@ -1015,8 +1323,10 @@ func (s *MusicDiscoverService) serveFFmpegAudioOnlyDemux(ctx context.Context, w 
 		return
 	}
 	w.Header().Set("Content-Type", "audio/mp4")
+	w.Header().Set("Accept-Ranges", "none")
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(http.StatusOK)
 	_, _ = io.Copy(w, stdout)
+	_ = resp.Body.Close()
 	_ = cmd.Wait()
 }

@@ -193,7 +193,8 @@ var (
 	mvLiveRe        = regexp.MustCompile(`(?i)\b(live|acoustic\s+session|tiny\s+desk|stage|performance|现场|舞台)\b`)
 	mvLyricRe       = regexp.MustCompile(`(?i)\b(lyric\s+video|lyrics?|官方歌词版?|歌词版|pv)\b`)
 	mvTagStripRe    = regexp.MustCompile(`(?i)\b(official\s+music\s+video|official\s+video|official\s+mv|official\s+hd\s+video|official\s+4k\s+video|music\s+video|mv|official\s+lyric\s+video|lyric\s+video|official\s+audio|official\s+visualizer|visualizer|官方\s*mv|官方完整版|完整版|高清版|修复版)\b`)
-	mvArtistSplitRe = regexp.MustCompile(`(?i)(?:\s*(?:&|,|、|/)\s*|\s+(?:feat\.?|ft\.?|featuring|with|x)\s+)`)
+	mvArtistSplitRe = regexp.MustCompile(`(?i)(?:\s*(?:&|,|、|/|×)\s*|\s+(?:feat\.?|ft\.?|featuring|with)\s+)`)
+	mvLeadYearRe    = regexp.MustCompile(`^((?:19|20)\d{2})\s*[-–—.]\s*(.+)$`)
 )
 
 // ParseMusicVideoPath extracts artists, cleaned title, release year, version
@@ -233,12 +234,21 @@ func ParseMusicVideoPath(relPath string) MusicVideo {
 	}
 
 	out.Kind = "mv"
-	// Extract year from bracketed annotations or leading prefix.
-	if m := albumYearBracketRe.FindStringSubmatchIndex(work); m != nil {
-		if y, err := strconv.Atoi(work[m[2]:m[3]]); err == nil {
+	// Extract leading 4-digit year prefix (e.g. "2014 - Blank Space") before splitting "Artist - Title".
+	if m := mvLeadYearRe.FindStringSubmatch(work); m != nil {
+		if y, err := strconv.Atoi(m[1]); err == nil {
 			out.Year = &y
 		}
-		work = strings.TrimSpace(work[:m[0]] + " " + work[m[1]:])
+		work = strings.TrimSpace(m[2])
+	}
+	// Extract year from bracketed annotations.
+	if out.Year == nil {
+		if m := albumYearBracketRe.FindStringSubmatchIndex(work); m != nil {
+			if y, err := strconv.Atoi(work[m[2]:m[3]]); err == nil {
+				out.Year = &y
+			}
+			work = strings.TrimSpace(work[:m[0]] + " " + work[m[1]:])
+		}
 	}
 
 	// Strip bracketed MV/resolution/kind annotations while classifying Kind & Resolution.

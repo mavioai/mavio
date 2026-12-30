@@ -290,7 +290,13 @@ func (s *MusicDiscoverService) Close() {
 			bufs = append(bufs, g.buffer)
 		}
 	}
+	var vGrants []*musicVideoGrant
+	for _, vg := range s.videoGrants {
+		vGrants = append(vGrants, vg)
+	}
 	clear(s.grants)
+	clear(s.videoGrants)
+	clear(s.deviceVideoGrants)
 	clear(s.inFlight)
 	clear(s.activeUserGrant)
 	clear(s.prefetchUserGrant)
@@ -302,6 +308,9 @@ func (s *MusicDiscoverService) Close() {
 	s.mu.Unlock()
 	for _, b := range bufs {
 		b.Close()
+	}
+	for _, vg := range vGrants {
+		vg.revoke()
 	}
 }
 

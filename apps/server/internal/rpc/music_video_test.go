@@ -234,6 +234,18 @@ func TestPlayEventConcertExclusionAndHubExclusion(t *testing.T) {
 	if stats.GetTotalPlays() != 0 {
 		t.Errorf("concert should be excluded from TotalPlays: got = %d, want = 0", stats.GetTotalPlays())
 	}
+	if len(stats.GetTopTracks()) != 0 {
+		t.Errorf("concert should be excluded from TopTracks: got = %d, want = 0", len(stats.GetTopTracks()))
+	}
+	if len(stats.GetOnRepeat()) != 0 {
+		t.Errorf("concert should be excluded from OnRepeat: got = %d, want = 0", len(stats.GetOnRepeat()))
+	}
+	if len(stats.GetUnifiedOnRepeat()) != 0 {
+		t.Errorf("concert should be excluded from UnifiedOnRepeat: got = %d, want = 0", len(stats.GetUnifiedOnRepeat()))
+	}
+	if len(stats.GetRecentPlays()) == 0 && len(stats.GetRecentUnifiedPlays()) == 0 {
+		t.Errorf("concert should remain in RecentPlays / RecentUnifiedPlays")
+	}
 }
 
 func TestMusicVideoHLSRewriteGrantCapAndAudioOnlyFallback(t *testing.T) {
@@ -392,4 +404,214 @@ func TestMusicVideoHLSRewriteGrantCapAndAudioOnlyFallback(t *testing.T) {
 			rpc.MusicStreamPrefix, audioRes.GetStreamKind(), audioRes.GetStreamPath())
 	}
 	_ = io.Discard
+}
+
+func TestMusicVideoSecurityDASHContainerScoringAndHLS(t *testing.T) {
+	ctx := t.Context()
+	st, err := store.Open(ctx, "sqlite:"+filepath.Join(t.TempDir(), "mv_sec.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+
+	// Secondary cross-host server to verify Cookie/Authorization stripping (P1-5).
+	var crossHostCookie, crossHostAuth string
+	crossHostSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		crossHostCookie = r.Header.Get("Cookie")
+		crossHostAuth = r.Header.Get("Authorization")
+		w.Header().Set("Content-Type", "video/mp2t")
+		_, _ = w.Write([]byte("CROSSSEG"))
+	}))
+	defer crossHostSrv.Close()
+
+	upstreamSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/master":
+			// Extensionless master & variant playlists + multiple URI="..." on one line.
+			w.Header().Set("Content-Type", "application/vnd.apple.mpegurl")
+			_, _ = w.Write([]byte("#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,URI=\"audio-var\",KEYURI=\"key-var\"\n#EXT-X-STREAM-INF:BANDWIDTH=800000\nvariant-no-ext?id=1\n"))
+		case "/variant-no-ext":
+			// No .m3u8 extension and generic content-type; detected by #EXTM3U magic bytes.
+			w.Header().Set("Content-Type", "application/octet-stream")
+			_, _ = w.Write([]byte("#EXTM3U\n#EXTINF:4.0,\n" + crossHostSrv.URL + "/seg.ts\n"))
+		case "/video.webm":
+			w.Header().Set("Content-Type", "video/webm")
+			w.Header().Set("Accept-Ranges", "bytes")
+			_, _ = w.Write([]byte("WEBMVIDEO"))
+		case "/audio.webm":
+			w.Header().Set("Content-Type", "audio/webm")
+			w.Header().Set("Accept-Ranges", "bytes")
+			_, _ = w.Write([]byte("WEBMAUDIO"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer upstreamSrv.Close()
+
+	u := core.User{ID: core.NewID(), Name: "sec", Kind: core.UserAdmin}
+	uctx := auth.WithPrincipal(ctx, auth.Principal{
+		User:    u,
+		Session: core.AuthSession{ID: core.NewID(), DeviceID: "dev-sec"},
+	})
+
+	// 1. P0-1: Non-HTTP(S) scheme must be rejected before minting a grant.
+	badPlat := &stubMVPlatform{
+		caps: pluginv1.MusicPlatformCapabilities_builder{MusicVideo: proto.Bool(true)}.Build(),
+		videoStream: pluginv1.GetMusicVideoStreamResponse_builder{
+			StreamKind: pluginv1.MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_PROGRESSIVE.Enum(),
+			Url:        proto.String("file:///etc/passwd"),
+		}.Build(),
+	}
+	badSvc := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
+		return []rpc.MusicDiscoverPlugin{{ID: "dev.mavio.music-bad", Name: "Bad", Platform: badPlat}}
+	}, st)
+	rpc.AllowLoopbackForTest(badSvc)
+	defer badSvc.Close()
+	if _, err := badSvc.ResolveOnlineMusicVideo(uctx, musicv1.ResolveOnlineMusicVideoRequest_builder{
+		PluginId: proto.String("dev.mavio.music-bad"),
+		MvId:     proto.String("evil"),
+	}.Build()); err == nil {
+		t.Errorf("expected file:// upstream URL to be rejected")
+	}
+
+	// 2. P1-1: Search fallback must reject unrelated candidate videos (never blindly pick videos[0]).
+	mismatchPlat := &stubMVPlatform{
+		caps: pluginv1.MusicPlatformCapabilities_builder{MusicVideo: proto.Bool(true)}.Build(),
+		videos: []*pluginv1.MusicVideoRef{
+			pluginv1.MusicVideoRef_builder{
+				Id:      proto.String("wrong-1"),
+				Title:   proto.String("Totally Unrelated Instrumental"),
+				Artists: []*pluginv1.MusicArtistRef{pluginv1.MusicArtistRef_builder{Name: proto.String("Other Artist")}.Build()},
+			}.Build(),
+		},
+		videoStream: pluginv1.GetMusicVideoStreamResponse_builder{
+			StreamKind: pluginv1.MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_PROGRESSIVE.Enum(),
+			Url:        proto.String(upstreamSrv.URL + "/video.webm"),
+		}.Build(),
+	}
+	mismatchSvc := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
+		return []rpc.MusicDiscoverPlugin{{ID: "dev.mavio.music-qq", Name: "QQ", Platform: mismatchPlat}}
+	}, st)
+	rpc.AllowLoopbackForTest(mismatchSvc)
+	defer mismatchSvc.Close()
+	if _, err := mismatchSvc.ResolveOnlineMusicVideo(uctx, musicv1.ResolveOnlineMusicVideoRequest_builder{
+		PluginId: proto.String("dev.mavio.music-qq"),
+		Title:    proto.String("Bohemian Rhapsody"),
+		Artist:   proto.String("Queen"),
+	}.Build()); err == nil {
+		t.Errorf("expected unrelated MV search candidate to be rejected with NotFound")
+	}
+
+	// 3. P0-2: VP9/Opus split DASH selects video/webm, exposes /manifest.mpd, and sets Accept-Ranges: none on piped root.
+	dashPlat := &stubMVPlatform{
+		caps: pluginv1.MusicPlatformCapabilities_builder{MusicVideo: proto.Bool(true)}.Build(),
+		videoStream: pluginv1.GetMusicVideoStreamResponse_builder{
+			StreamKind:       pluginv1.MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_DASH_SEPARATE.Enum(),
+			Url:              proto.String(upstreamSrv.URL + "/video.webm"),
+			AudioUrl:         proto.String(upstreamSrv.URL + "/audio.webm"),
+			ContentType:      proto.String("video/webm"),
+			AudioContentType: proto.String("audio/webm"),
+			Height:           proto.Int32(2160),
+			ResolutionLabel:  proto.String("2160p"),
+		}.Build(),
+	}
+	dashSvc := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
+		return []rpc.MusicDiscoverPlugin{{ID: "dev.mavio.music-youtube", Name: "YouTube", Platform: dashPlat}}
+	}, st)
+	rpc.AllowLoopbackForTest(dashSvc)
+	dashRes, err := dashSvc.ResolveOnlineMusicVideo(uctx, musicv1.ResolveOnlineMusicVideoRequest_builder{
+		PluginId: proto.String("dev.mavio.music-youtube"),
+		MvId:     proto.String("4k-vp9"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("ResolveOnlineMusicVideo DASH: %v", err)
+	}
+	if dashRes.GetContentType() != "video/webm" {
+		t.Errorf("DASH VP9/Opus content type: got = %q, want = video/webm", dashRes.GetContentType())
+	}
+	dashMux := http.NewServeMux()
+	dashMux.Handle("GET /music/video/{token}", dashSvc.VideoHandler())
+	dashMux.Handle("HEAD /music/video/{token}", dashSvc.VideoHandler())
+	dashMux.Handle("GET /music/video/{token}/{rest...}", dashSvc.VideoHandler())
+
+	headRec := httptest.NewRecorder()
+	dashMux.ServeHTTP(headRec, httptest.NewRequest(http.MethodHead, dashRes.GetStreamPath(), nil))
+	if headRec.Header().Get("Accept-Ranges") != "none" {
+		t.Errorf("piped DASH HEAD Accept-Ranges: got = %q, want = none", headRec.Header().Get("Accept-Ranges"))
+	}
+	mpdRec := httptest.NewRecorder()
+	dashMux.ServeHTTP(mpdRec, httptest.NewRequest(http.MethodGet, dashRes.GetStreamPath()+"/manifest.mpd", nil))
+	if mpdRec.Code != http.StatusOK || !strings.Contains(mpdRec.Body.String(), "<MPD") || !strings.Contains(mpdRec.Body.String(), "/video</BaseURL>") || !strings.Contains(mpdRec.Body.String(), "/audio</BaseURL>") {
+		t.Errorf("unexpected MPD response: HTTP %d body=%s", mpdRec.Code, mpdRec.Body.String())
+	}
+	// P1-5: Close() revokes active video grants.
+	dashSvc.Close()
+	afterClose := httptest.NewRecorder()
+	dashMux.ServeHTTP(afterClose, httptest.NewRequest(http.MethodGet, dashRes.GetStreamPath()+"/manifest.mpd", nil))
+	if afterClose.Code != http.StatusNotFound {
+		t.Errorf("grant after Close(): got HTTP %d, want 404", afterClose.Code)
+	}
+
+	// 4. P1-5: Extensionless HLS variant playlist detection, multi-URI rewrite, and cross-host header stripping.
+	hlsPlat := &stubMVPlatform{
+		caps: pluginv1.MusicPlatformCapabilities_builder{MusicVideo: proto.Bool(true)}.Build(),
+		videoStream: pluginv1.GetMusicVideoStreamResponse_builder{
+			StreamKind:  pluginv1.MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_HLS.Enum(),
+			Url:         proto.String(upstreamSrv.URL + "/master"),
+			ContentType: proto.String("application/vnd.apple.mpegurl"),
+			Headers: map[string]string{
+				"Cookie":        "secret=1",
+				"Authorization": "Bearer topsecret",
+			},
+		}.Build(),
+	}
+	hlsSvc := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
+		return []rpc.MusicDiscoverPlugin{{ID: "dev.mavio.music-hls", Name: "HLS", Platform: hlsPlat}}
+	}, st)
+	rpc.AllowLoopbackForTest(hlsSvc)
+	defer hlsSvc.Close()
+	hlsRes, err := hlsSvc.ResolveOnlineMusicVideo(uctx, musicv1.ResolveOnlineMusicVideoRequest_builder{
+		PluginId: proto.String("dev.mavio.music-hls"),
+		MvId:     proto.String("hls-extless"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("ResolveOnlineMusicVideo HLS: %v", err)
+	}
+	hlsMux := http.NewServeMux()
+	hlsMux.Handle("GET /music/video/{token}", hlsSvc.VideoHandler())
+	hlsMux.Handle("GET /music/video/{token}/{rest...}", hlsSvc.VideoHandler())
+
+	masterRec := httptest.NewRecorder()
+	hlsMux.ServeHTTP(masterRec, httptest.NewRequest(http.MethodGet, hlsRes.GetStreamPath(), nil))
+	masterBody := masterRec.Body.String()
+	if strings.Count(masterBody, "URI=\"/music/video/") < 2 {
+		t.Errorf("expected both URI attributes on single line to be rewritten, got:\n%s", masterBody)
+	}
+	var varURI string
+	for line := range strings.SplitSeq(masterBody, "\n") {
+		if strings.HasPrefix(line, rpc.MusicVideoPrefix) {
+			varURI = strings.TrimSpace(line)
+			break
+		}
+	}
+	varRec := httptest.NewRecorder()
+	hlsMux.ServeHTTP(varRec, httptest.NewRequest(http.MethodGet, varURI, nil))
+	if varRec.Code != http.StatusOK || !strings.Contains(varRec.Body.String(), "/hls?u=") {
+		t.Fatalf("extensionless variant playlist was not rewritten: HTTP %d body=%s", varRec.Code, varRec.Body.String())
+	}
+	var segURI string
+	for line := range strings.SplitSeq(varRec.Body.String(), "\n") {
+		if strings.HasPrefix(line, rpc.MusicVideoPrefix) {
+			segURI = strings.TrimSpace(line)
+			break
+		}
+	}
+	segRec := httptest.NewRecorder()
+	hlsMux.ServeHTTP(segRec, httptest.NewRequest(http.MethodGet, segURI, nil))
+	if segRec.Code != http.StatusOK || segRec.Body.String() != "CROSSSEG" {
+		t.Fatalf("cross-host segment fetch: HTTP %d body=%q", segRec.Code, segRec.Body.String())
+	}
+	if crossHostCookie != "" || crossHostAuth != "" {
+		t.Errorf("cross-host sensitive headers leaked: Cookie=%q Auth=%q", crossHostCookie, crossHostAuth)
+	}
 }

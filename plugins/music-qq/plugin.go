@@ -63,14 +63,20 @@ type config struct {
 	Cookie    string `json:"cookie"`
 }
 
+type qqCachedMVStream struct {
+	resp *pluginv1.GetMusicVideoStreamResponse
+	at   time.Time
+}
+
 type plugin struct {
-	mu         sync.RWMutex
-	cfg        config
-	httpClient *http.Client
-	qqLoginEP  string
-	qqGraphEP  string
-	wxOpenEP   string
-	wxLpEP     string
+	mu            sync.RWMutex
+	cfg           config
+	httpClient    *http.Client
+	qqLoginEP     string
+	qqGraphEP     string
+	wxOpenEP      string
+	wxLpEP        string
+	mvStreamCache map[string]qqCachedMVStream
 }
 
 func newPlugin() *plugin {
