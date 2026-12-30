@@ -209,8 +209,8 @@ export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () =
         </div>
       )}
 
-      <div className={`shrink-0 border-t border-border ${rail ? "flex justify-center py-2" : "p-1.5"}`}>
-        <UserButton compact={rail} />
+      <div className={`shrink-0 ${rail ? "flex justify-center py-2" : "p-1.5"}`}>
+        <UserButton compact={rail} musicServerId={musicServer?.id} />
       </div>
     </nav>
   );
@@ -384,21 +384,6 @@ function MusicSidebarBody({
             ))}
         </div>
       )}
-
-      <div className="mt-auto pt-3">
-        <Tip label={t("musicSettings.openSettings")} side="right" disabled={!rail}>
-          <Link
-            to="/settings/$section"
-            params={{ section: "music" }}
-            search={musicServer ? { server: musicServer.id } : {}}
-            aria-label={rail ? t("musicSettings.openSettings") : undefined}
-            className={itemClass(rail)}
-          >
-            <Icon name="settings" size={19} className="shrink-0 text-text-secondary" />
-            {!rail && <span className="truncate text-text-secondary">{t("musicSettings.openSettings")}</span>}
-          </Link>
-        </Tip>
-      </div>
 
       {creatingMavio && musicServer && (
         <Sheet title={t("music.createMavioPlaylist")} onClose={() => setCreatingMavio(false)}>

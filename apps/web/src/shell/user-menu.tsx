@@ -156,15 +156,18 @@ export function UserButton({
   compact = false,
   dots = false,
   placement = "above",
+  musicServerId,
 }: {
   compact?: boolean;
   dots?: boolean;
   placement?: "above" | "below";
+  musicServerId?: string;
 }) {
   const servers = useServersStore();
   const account = useAccount();
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const inMusic = pathname === "/music" || pathname.startsWith("/music/");
   useEffect(() => setOpen(false), [pathname]);
   const { tv } = usePrefs();
   const full = useFullScreen();
@@ -242,9 +245,22 @@ export function UserButton({
           </>
         )}
         <MenuSeparator />
-        <MenuLink start icon="settings" to="/settings" shortcut={keys ? shortcutLabel("settings") : undefined}>
-          {t("nav.settings")}
-        </MenuLink>
+        {inMusic ? (
+          <MenuLink
+            start
+            icon="settings"
+            to="/settings/$section"
+            params={{ section: "music" }}
+            search={musicServerId ? { server: musicServerId } : {}}
+            shortcut={keys ? shortcutLabel("settings") : undefined}
+          >
+            {t("nav.settings")}
+          </MenuLink>
+        ) : (
+          <MenuLink start icon="settings" to="/settings" shortcut={keys ? shortcutLabel("settings") : undefined}>
+            {t("nav.settings")}
+          </MenuLink>
+        )}
         <MenuItem icon={tv ? "sidebar" : "television"} shortcut={keys ? shortcutLabel("tvMode") : undefined} onClick={() => setPrefs({ tv: !tv })}>
           {tv ? t("menu.standardMode") : t("menu.tvMode")}
         </MenuItem>
