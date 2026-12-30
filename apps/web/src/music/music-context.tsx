@@ -823,6 +823,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
                     title: meta.track.title,
                     artist: meta.track.artist,
                     quality: qualityParam,
+                    durationMs: meta.track.durationMs,
                   },
                   { headers: { "X-Mavio-Lyrics-Only": "1" }, signal: ctrl.signal },
                 )

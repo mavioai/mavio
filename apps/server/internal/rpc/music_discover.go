@@ -19,6 +19,7 @@ import (
 	"connectrpc.com/connect/v2"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
@@ -1305,7 +1306,7 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 	// Fast hydration path: player already started audio and asynchronously
 	// awaits the in-flight/cached lyrics race without touching audio grants.
 	if lyricsOnly {
-		lyricsDone, getLyrics := s.startOrGetLyrics(ctx, pluginID, extID, title, artist)
+		lyricsDone, getLyrics := s.startOrGetLyrics(ctx, pluginID, extID, title, artist, durationMs)
 		select {
 		case <-lyricsDone:
 			return musicv1.ResolveOnlineTrackResponse_builder{
@@ -1345,7 +1346,7 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 		getLyrics  func() *libraryv1.GetLyricsResponse
 	)
 	if !isPrefetch {
-		lyricsDone, getLyrics = s.startOrGetLyrics(ctx, pluginID, extID, title, artist)
+		lyricsDone, getLyrics = s.startOrGetLyrics(ctx, pluginID, extID, title, artist, durationMs)
 	}
 
 	// Fast local-first routing: if a matching local/cloud track is owned and the
@@ -2147,7 +2148,7 @@ func parsePluginLyrics(resp *pluginv1.DownloadLyricsResponse) *libraryv1.GetLyri
 	return lyricsToProto(parsed)
 }
 
-func (s *MusicDiscoverService) startOrGetLyrics(ctx context.Context, pluginID, extID, title, artist string) (<-chan struct{}, func() *libraryv1.GetLyricsResponse) {
+func (s *MusicDiscoverService) startOrGetLyrics(ctx context.Context, pluginID, extID, title, artist string, durationMs int64) (<-chan struct{}, func() *libraryv1.GetLyricsResponse) {
 	key := pluginID + "\x00" + extID + "\x00" + strings.ToLower(title) + "\x00" + strings.ToLower(artist)
 	now := s.now()
 
@@ -2194,7 +2195,7 @@ func (s *MusicDiscoverService) startOrGetLyrics(ctx context.Context, pluginID, e
 			}
 			s.mu.Unlock()
 		}
-		res, score := s.resolveLyrics(bgCtx, pluginID, extID, title, artist, onUpgrade)
+		res, score := s.resolveLyrics(bgCtx, pluginID, extID, title, artist, durationMs, onUpgrade)
 		fl.resp = res
 		s.mu.Lock()
 		if res != nil && len(res.GetLines()) > 0 {
@@ -2299,7 +2300,66 @@ func splitArtistNames(raw string) []string {
 	return out
 }
 
-func pickLyricsCandidate(cands []*pluginv1.RemoteLyrics, wantTitle, wantArtist string) *pluginv1.RemoteLyrics {
+const crossPlatformLyricsMaxDurationDiffMs = 8_000
+
+func absDurationDiffMs(a, b int64) int64 {
+	if a >= b {
+		return a - b
+	}
+	return b - a
+}
+
+func lyricsDurationMismatched(wantDurationMs int64, cand *pluginv1.RemoteLyrics, parsed *libraryv1.GetLyricsResponse) bool {
+	if wantDurationMs <= 0 {
+		return false
+	}
+	if cand != nil && cand.GetDuration() != nil {
+		if candMs := cand.GetDuration().AsDuration().Milliseconds(); candMs > 0 {
+			if absDurationDiffMs(candMs, wantDurationMs) > crossPlatformLyricsMaxDurationDiffMs {
+				return true
+			}
+		}
+	}
+	if parsed != nil && parsed.GetSynced() {
+		var lastStartMs int64
+		for _, ln := range parsed.GetLines() {
+			if ln.GetStart() != nil {
+				if ms := ln.GetStart().AsDuration().Milliseconds(); ms > lastStartMs {
+					lastStartMs = ms
+				}
+			}
+		}
+		if lastStartMs > wantDurationMs+crossPlatformLyricsMaxDurationDiffMs {
+			return true
+		}
+	}
+	return false
+}
+
+func demoteToUnsyncedLyrics(resp *libraryv1.GetLyricsResponse) *libraryv1.GetLyricsResponse {
+	if resp == nil || len(resp.GetLines()) == 0 {
+		return resp
+	}
+	plain := make([]*libraryv1.LyricLine, 0, len(resp.GetLines()))
+	for _, ln := range resp.GetLines() {
+		b := libraryv1.LyricLine_builder{
+			Text: proto.String(ln.GetText()),
+		}
+		if tr := ln.GetTranslation(); tr != "" {
+			b.Translation = proto.String(tr)
+		}
+		if rom := ln.GetRomanization(); rom != "" {
+			b.Romanization = proto.String(rom)
+		}
+		plain = append(plain, b.Build())
+	}
+	return libraryv1.GetLyricsResponse_builder{
+		Synced: proto.Bool(false),
+		Lines:  plain,
+	}.Build()
+}
+
+func pickLyricsCandidate(cands []*pluginv1.RemoteLyrics, wantTitle, wantArtist string, wantDurationMs int64) *pluginv1.RemoteLyrics {
 	if len(cands) == 0 {
 		return nil
 	}
@@ -2338,6 +2398,19 @@ func pickLyricsCandidate(cands []*pluginv1.RemoteLyrics, wantTitle, wantArtist s
 			}
 			sc += matched * 15
 		}
+		if wantDurationMs > 0 && c.GetDuration() != nil {
+			if candMs := c.GetDuration().AsDuration().Milliseconds(); candMs > 0 {
+				diff := absDurationDiffMs(candMs, wantDurationMs)
+				switch {
+				case diff <= 3_000:
+					sc += 20
+				case diff <= 6_000:
+					sc += 10
+				case diff > crossPlatformLyricsMaxDurationDiffMs:
+					sc -= 40
+				}
+			}
+		}
 		if sc > bestScore {
 			bestScore = sc
 			bestIdx = i
@@ -2352,6 +2425,7 @@ func pickLyricsCandidate(cands []*pluginv1.RemoteLyrics, wantTitle, wantArtist s
 func (s *MusicDiscoverService) resolveLyrics(
 	ctx context.Context,
 	pluginID, extID, title, artist string,
+	durationMs int64,
 	onLateUpgrade func(*libraryv1.GetLyricsResponse, int),
 ) (*libraryv1.GetLyricsResponse, int) {
 	type candidate struct {
@@ -2425,14 +2499,18 @@ func (s *MusicDiscoverService) resolveLyrics(
 			}
 			fb := pl
 			tasks = append(tasks, func(tctx context.Context) candidate {
-				sr, err := fb.Lyrics.SearchLyrics(tctx, pluginv1.SearchLyricsRequest_builder{
+				reqBuilder := pluginv1.SearchLyricsRequest_builder{
 					Name:    proto.String(title),
 					Artists: artists,
-				}.Build())
+				}
+				if durationMs > 0 {
+					reqBuilder.Duration = durationpb.New(time.Duration(durationMs) * time.Millisecond)
+				}
+				sr, err := fb.Lyrics.SearchLyrics(tctx, reqBuilder.Build())
 				if err != nil || len(sr.GetLyrics()) == 0 {
 					return candidate{}
 				}
-				picked := pickLyricsCandidate(sr.GetLyrics(), title, artist)
+				picked := pickLyricsCandidate(sr.GetLyrics(), title, artist, durationMs)
 				if picked == nil {
 					return candidate{}
 				}
@@ -2443,6 +2521,9 @@ func (s *MusicDiscoverService) resolveLyrics(
 					return candidate{}
 				}
 				parsed := parsePluginLyrics(dl)
+				if lyricsDurationMismatched(durationMs, picked, parsed) {
+					parsed = demoteToUnsyncedLyrics(parsed)
+				}
 				return candidate{resp: parsed, score: scoreOnlineLyrics(parsed, false)}
 			})
 		}

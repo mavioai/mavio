@@ -20,9 +20,17 @@ import { OverlayScrollArea } from "./overlay-scroll.tsx";
 export function BorderlessLyricsPane({
   positionMs,
   onSeek,
+  offsetMs = 0,
+  chromeVisible = false,
+  onAdjustOffset,
+  onResetOffset,
 }: {
   positionMs: number;
   onSeek: (ms: number) => void;
+  offsetMs?: number;
+  chromeVisible?: boolean;
+  onAdjustOffset?: (deltaMs: number) => void;
+  onResetOffset?: () => void;
 }) {
   const { server, current, onlineMeta, resolving, lyricsLoading, playing, getLivePositionMs } = useMusicPlayer();
   const mp = usePrefs().music;
@@ -31,12 +39,20 @@ export function BorderlessLyricsPane({
   const scrollRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
   const suppressAutoScrollRef = useRef(0);
+  const offsetRef = useRef(offsetMs);
+  offsetRef.current = offsetMs;
   const [userScrolling, setUserScrolling] = useState(false);
   const scrollReleaseTimerRef = useRef<number | null>(null);
 
+  const effectivePosMs = Math.max(0, positionMs + offsetMs);
+  const getLiveLyricsPositionMs = useCallback(
+    () => Math.max(0, getLivePositionMs() + offsetRef.current),
+    [getLivePositionMs],
+  );
+
   const lyricsData = isOnline && current ? onlineMeta[current.id]?.lyrics : q.data;
   const lines = lyricsData?.lines ?? [];
-  const activeIdx = lyricsData?.synced ? lyricLineAt(lines, positionMs) : -1;
+  const activeIdx = lyricsData?.synced ? lyricLineAt(lines, effectivePosMs) : -1;
 
   const scrollToActive = useCallback((behavior: ScrollBehavior = "smooth") => {
     const container = scrollRef.current;
@@ -127,7 +143,7 @@ export function BorderlessLyricsPane({
                 onClick={() => {
                   if (startMs !== undefined) {
                     setUserScrolling(false);
-                    onSeek(startMs);
+                    onSeek(Math.max(0, startMs - offsetMs));
                   }
                 }}
                 className={`group block w-full origin-left rounded-xl px-2.5 py-2 text-left transition-[transform,opacity,background-color] duration-300 ease-out hover:bg-white/[0.05] ${
@@ -141,10 +157,10 @@ export function BorderlessLyricsPane({
                     <SmoothWordKaraoke
                       text={line.text}
                       cues={line.cues}
-                      positionMs={positionMs}
+                      positionMs={effectivePosMs}
                       lineStartMs={startMs ?? 0}
                       playing={playing}
-                      getLivePositionMs={getLivePositionMs}
+                      getLivePositionMs={getLiveLyricsPositionMs}
                     />
                   ) : (
                     line.text || "♪"
@@ -162,19 +178,58 @@ export function BorderlessLyricsPane({
         </div>
       </OverlayScrollArea>
 
-      {/* Snap-back pill when user scrolls manually away from the active line */}
-      {userScrolling && activeIdx >= 0 && (
-        <button
-          type="button"
-          onClick={() => {
-            setUserScrolling(false);
-            scrollToActive("smooth");
-          }}
-          className="absolute right-5 bottom-4 z-30 rounded-full border border-white/15 bg-black/55 px-3.5 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-xl transition hover:bg-black/75 hover:text-white"
-        >
-          回到当前歌词
-        </button>
-      )}
+      {/* Bottom-right floating controls: snap-back pill & synced lyrics timing offset */}
+      <div className="pointer-events-none absolute right-5 bottom-4 z-30 flex items-center gap-2">
+        {lyricsData.synced && onAdjustOffset && (
+          <div
+            data-testid="lyrics-offset-controls"
+            className={`pointer-events-auto flex items-center gap-0.5 rounded-full border border-white/15 bg-black/50 px-1.5 py-1 text-[11.5px] font-semibold text-white/80 shadow-lg backdrop-blur-xl transition-opacity duration-200 hover:opacity-100 ${
+              offsetMs !== 0 || chromeVisible ? "opacity-90" : "opacity-0"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => onAdjustOffset(-500)}
+              aria-label="Delay lyrics by 0.5s"
+              title="-0.5s"
+              className="rounded-full px-2 py-0.5 text-white/75 transition hover:bg-white/15 hover:text-white"
+            >
+              -0.5s
+            </button>
+            <button
+              type="button"
+              onClick={() => onResetOffset?.()}
+              disabled={offsetMs === 0}
+              aria-label="Reset lyrics offset"
+              title="Reset offset"
+              className="min-w-[44px] rounded-full px-1.5 py-0.5 text-center tabular-nums transition hover:bg-white/15 disabled:opacity-65 disabled:hover:bg-transparent"
+            >
+              {offsetMs === 0 ? "0.0s" : `${offsetMs > 0 ? "+" : ""}${(offsetMs / 1000).toFixed(1)}s`}
+            </button>
+            <button
+              type="button"
+              onClick={() => onAdjustOffset(500)}
+              aria-label="Advance lyrics by 0.5s"
+              title="+0.5s"
+              className="rounded-full px-2 py-0.5 text-white/75 transition hover:bg-white/15 hover:text-white"
+            >
+              +0.5s
+            </button>
+          </div>
+        )}
+        {userScrolling && activeIdx >= 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setUserScrolling(false);
+              scrollToActive("smooth");
+            }}
+            className="pointer-events-auto rounded-full border border-white/15 bg-black/55 px-3.5 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-xl transition hover:bg-black/75 hover:text-white"
+          >
+            回到当前歌词
+          </button>
+        )}
+      </div>
     </div>
   );
 }

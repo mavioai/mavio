@@ -469,6 +469,20 @@ func (p *plugin) SearchLyrics(ctx context.Context, req *pluginv1.SearchLyricsReq
 		smartHits, err = p.searchSmartbox(ctx, title)
 	}
 	if err == nil && len(smartHits) > 0 {
+		// When the caller specifies a target duration, enrich smartbox hits with
+		// song durations so cross-platform lyrics matching can detect MV/live
+		// version mismatches without losing smartbox's ranking quality.
+		var durByMID map[string]int
+		if req.GetDuration() != nil && req.GetDuration().AsDuration() > 0 {
+			if songs, serr := p.searchSongs(ctx, q, 5); serr == nil && len(songs) > 0 {
+				durByMID = make(map[string]int, len(songs))
+				for _, s := range songs {
+					if s.MID != "" && s.Interval > 0 {
+						durByMID[s.MID] = s.Interval
+					}
+				}
+			}
+		}
 		out := make([]*pluginv1.RemoteLyrics, 0, len(smartHits))
 		for i, s := range smartHits {
 			if strings.TrimSpace(s.MID) == "" {
@@ -483,13 +497,17 @@ func (p *plugin) SearchLyrics(ctx context.Context, req *pluginv1.SearchLyricsReq
 					}
 				}
 			}
-			out = append(out, pluginv1.RemoteLyrics_builder{
+			b := pluginv1.RemoteLyrics_builder{
 				Id:      proto.String(s.MID),
 				Name:    proto.String(s.Name),
 				Artists: arts,
 				Synced:  proto.Bool(true),
 				Score:   proto.Float64(max(0.5, 0.95-float64(i)*0.08)),
-			}.Build())
+			}
+			if sec := durByMID[s.MID]; sec > 0 {
+				b.Duration = durationpb.New(time.Duration(sec) * time.Second)
+			}
+			out = append(out, b.Build())
 		}
 		if len(out) > 0 {
 			return pluginv1.SearchLyricsResponse_builder{Lyrics: out}.Build(), nil

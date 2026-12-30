@@ -30,6 +30,7 @@ import { AmbientBackdrop, luminousAccent, mixRgb, rgbCss, useCoverTint } from ".
 import { CometScrubber, VolumePopoverButton } from "./comet-scrubber.tsx";
 import { MusicCommentsPane } from "./comments-pane.tsx";
 import { CoverWallPane } from "./cover-wall.tsx";
+import { useTrackLyricsOffset } from "./lyrics-offset.ts";
 import { BorderlessLyricsPane } from "./lyrics-pane.tsx";
 import { isOnlineTrackId, type NowPlayingPane, useMusicClock, useMusicPlayer } from "./music-context.tsx";
 import {
@@ -228,6 +229,9 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
     },
     menuOpen && sourcesOpen && !!current,
   );
+
+  const { offsetMs: lyricsOffsetMs, adjustOffset: adjustLyricsOffset, resetOffset: resetLyricsOffset } =
+    useTrackLyricsOffset(current?.id);
 
   // Close the sources sub-panel when the menu closes or the active track changes
   // so ListTrackSources never fires automatically in the background.
@@ -456,7 +460,7 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
         <div className="relative z-10 flex min-h-0 flex-1 flex-col">
           {activePane === "stage" ? (
             <StageLyricsView
-              positionMs={positionMs}
+              positionMs={Math.max(0, positionMs + lyricsOffsetMs)}
               accent={accent}
               stageStyle={mp.stageStyle}
               sparks={mp.stageSparks}
@@ -1001,7 +1005,16 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
 
           {/* Right Column: Borderless floating content directly on the ambient backdrop */}
           <div className="relative flex min-h-80 min-w-0 flex-1 flex-col overflow-hidden">
-            {activePane === "lyrics" && <BorderlessLyricsPane positionMs={positionMs} onSeek={seek} />}
+            {activePane === "lyrics" && (
+              <BorderlessLyricsPane
+                positionMs={positionMs}
+                onSeek={seek}
+                offsetMs={lyricsOffsetMs}
+                chromeVisible={chromeVisible}
+                onAdjustOffset={adjustLyricsOffset}
+                onResetOffset={resetLyricsOffset}
+              />
+            )}
 
             {activePane === "queue" && (
               <OverlayScrollArea

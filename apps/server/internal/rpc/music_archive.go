@@ -353,7 +353,7 @@ func (s *MusicDiscoverService) resolveArchiveStream(ctx context.Context, p music
 }
 
 func (s *MusicDiscoverService) lookupArchiveLyricsLRC(ctx context.Context, pluginID, extID, title, artist string) string {
-	done, get := s.startOrGetLyrics(ctx, pluginID, extID, title, artist)
+	done, get := s.startOrGetLyrics(ctx, pluginID, extID, title, artist, 0)
 	select {
 	case <-done:
 	case <-time.After(2 * time.Second):
