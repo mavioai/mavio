@@ -122,7 +122,7 @@ erDiagram
 * `ExtractTrickplay` 与 `ExtractChapterImages` 为视频生成缩略图拼图与各章节的图片；`AnalyzeLoudness` 测量音轨的响度。
 * `Providers`（`ProviderOrder`）按能力（元数据、图片、字幕、歌词、片段、集列表）以插件 ID 列出媒体库使用的提供者及其顺序：nil 列表按默认顺序使用所有提供者，空列表不使用任何提供者；列表中重复的提供者或空 ID 为 `ErrInvalid`。`DownloadLyrics` 让刷新为没有歌词文件的音轨从媒体库的歌词提供者下载歌词。
 * `VirtualEpisodes` 选择刷新以虚拟条目加入剧集的集（§4.8）：`Missing` 为已播出的集，`Unaired` 为今天及以后播出的集，`Specials` 还包括第 0 季的集；`Missing` 关闭时，`GraceDays`（不能为负）让虚拟集在播出后保留这么多天，等待文件到来。
-* `Hubs`（`LibraryHubs`）是媒体库在首页与其"推荐"标签页显示的推荐行（每行是一排条目，各是一个观看的理由），以 `HubKind` 列表按顺序给出；nil 列表沿用媒体库种类的默认值，空列表不显示任何推荐行。`LibraryKind.HubKinds` 列出媒体库提供的种类，即其标签页的默认顺序：电影提供继续观看、最近添加、最近上映、评分最高、未看的高分作品、因为你看过、因为你喜欢、同类型更多、主演、导演与重温；剧集相同，但以最近播出与开始观看代替最近上映与未看的高分作品，且没有导演；音乐视频、家庭视频与混合媒体库提供继续观看、最近添加、最近上映与评分最高；音乐、图书与照片提供最近添加与最近上映。首页默认显示电影的最近添加、因为你看过与未看的高分作品，剧集的最近添加与开始观看，以及其他媒体库的最近添加。媒体库不提供的种类、重复的种类，或首页推荐行中的继续观看（首页上它跨越所有媒体库），为 `ErrInvalid`。已可观看的请求与热门跨越所有媒体库（`HubKind.Global`），不属于任何媒体库。
+* `Hubs`（`LibraryHubs`）是媒体库在首页与其"推荐"标签页显示的推荐行（每行是一排条目，各是一个观看的理由），以 `HubKind` 列表按顺序给出；nil 列表沿用媒体库种类的默认值，空列表不显示任何推荐行。`LibraryKind.HubKinds` 列出媒体库提供的种类，即其标签页的默认顺序：电影提供继续观看、最近添加、最近上映、评分最高、未看的高分作品、因为你看过、因为你喜欢、同类型更多、主演、导演与重温；剧集相同，但以最近播出与开始观看代替最近上映与未看的高分作品，且没有导演；音乐视频、家庭视频与混合媒体库提供继续观看、最近添加、最近上映与评分最高；音乐、图书与照片提供最近添加与最近上映。首页默认显示电影的最近添加、因为你看过与未看的高分作品，剧集的最近添加与开始观看，以及其他媒体库的最近添加（客户端具备音乐 MV 视图能力后，音乐与音乐视频统一收口至音乐模式，不出现在影视首页、继续观看、影视 Hero 与 Apple TV Top Shelf 中；[音乐 §7.2](music.zh-CN.md#72-各端主应用中的独立音乐空间)）。媒体库不提供的种类、重复的种类，或首页推荐行中的继续观看（首页上它跨越所有媒体库），为 `ErrInvalid`。已可观看的请求与热门跨越所有媒体库（`HubKind.Global`），不属于任何媒体库。
 
 ### 4.2 条目
 所有种类共用一个 `Item` 类型，由 `Kind` 决定哪些字段有意义。这直接对应存储层的一张条目表，避免类型继承体系。
@@ -468,11 +468,13 @@ erDiagram
 
 ## 15. 音乐
 
-音乐在现有 `Item`、`MediaSource` 与 `User` 上扩展音乐属性（`Item` 上增加 `ReleaseType`、`CatalogNumber`、`RecordLabel`、`ISRC`、`Explicit`、`Palette` / `CoverPalette`、`PlaylistMode`、`SmartRules`；`MediaSource` 上增加 `CueStart`/`CueEnd`；`User` 上增加 `MusicLibraryScope`），并引入 6 个专用音乐实体与仓储端口（[音乐 §2](music.zh-CN.md)）：
+音乐涵盖音频曲库（`LibraryKind.Music`：`music_artist → music_album → track`）与音乐视频库（`LibraryKind.MusicVideos`：`music_video`），在现有 `Item`、`MediaSource` 与 `User` 上扩展音乐属性（`Item` 上增加 `ReleaseType`、`CatalogNumber`、`RecordLabel`、`ISRC`、`Explicit`、`Palette` / `CoverPalette`、`PlaylistMode`、`SmartRules`；`MediaSource` 上增加 `CueStart`/`CueEnd`；`User` 上增加 `MusicLibraryScope`），并引入专用音乐实体与仓储端口（[音乐 §2](music.zh-CN.md)）：
 
 * `AudioAnalysis`：按 `ItemID` 索引的单曲声学画像——ITU-R BS.1770-4 `LoudnessLUFS` 与 `TruePeakDBTP`、`FadeIn`/`FadeOut` 淡入淡出点、`BPM`/`BPMConfidence`、`MusicalKey`/`KeyConfidence`、`Energy`/`Danceability`/`Valence`/`Acousticness`、128 点 `WaveformPeaks`、声学指纹 `Fingerprint` 与可选神经嵌入 `Embedding`（`EmbeddingModel`）。
-* `UserLibraryEntry`：按用户隔离的个人音乐书架（“我的曲库”），绑定 `(UserID, ItemID)` 与 `Pinned`/`AddedAt`。
-* `PlayEvent`：不可变听歌流水，记录 `(UserID, ItemID, PlayedAt)`、`DurationPlayed`、`Completed` 与 `Source`，支撑统计、On Repeat 与 Scrobble。
-* `PlayQueue`：服务端持久化的跨设备播放队列，按 `(UserID, DeviceID)` 存储有序 `ItemIDs`、`CurrentIndex`、`Position`、`Shuffle` 与 `RepeatMode`（`off`、`all`、`one`）。
+* `TrackSourceMapping`：以五元组 `(UserScope, CanonicalKey, MediaType, PluginID, ExternalID)`（`MediaType` 为 `"audio" | "video"`）唯一索引的跨源持久化映射，将规范曲目（`ItemID`、`ISRC`、`MusicBrainzID` 或规范化键）绑定至本地/网盘 MV（`PluginID = "local"`、`ExternalID = "<mv_item_id>"`）及流媒体平台音频/MV 条目，支持按用户置顶与严格 `MediaType` 隔离。
+* `UserLibraryEntry`：按用户隔离的个人音乐书架（“我的曲库”），绑定 `(UserID, ItemID)`，覆盖 `music_artist`、`music_album`、`track` 与 `music_video`，含 `Pinned`/`AddedAt`。
+* `PlayEvent`：不可变听歌与 MV 播放流水，按 `(UserID, ItemID? / ExternalKey?, PlayedAt)` 记录 `ContentKind`（`track` / `mv` / `concert`）、`DurationPlayed`、`Completed` 与 `Source`，支撑统计、On Repeat 与 Scrobble（长篇 `concert` 排除出单曲 Scrobble 与声学品味聚类）。
+* `MixedPlaylistEntry`：跨源 Mavio 歌单条目，引用本地/网盘 `ItemID` 及/或流媒体曲目/MV（`MediaType`、`MvID`）。
+* `PlayQueue`：服务端持久化的跨设备混合播放队列，按 `(UserID, DeviceID)` 存储有序 `Entries`（`QueueEntry` 携带 `MediaType` 与可选 `MvID`）、`PlaybackMode`（`audio` / `mv`）、`CurrentIndex`、`Position`、`Shuffle` 与 `RepeatMode`（`off`、`all`、`one`）。
 * `FlowConfig`：按用户配置的轮换发现漫游（Flow），包含 `SeedKind`、`SeedValue`、`TargetCount`、`RotateEveryHours`、`DownloadBudgetMB`、`PlaylistID`、`Enabled`、`LastRotatedAt`、`NextRotateAt`。
 * `MusicTasteProfile`：按用户计算的声学口味画像（`TopGenres` 与多个 `TasteGroup` 听感分组，含 `MeanBPM`/`MeanEnergy`/`MeanValence` 与代表曲目 `TrackIDs`）。
