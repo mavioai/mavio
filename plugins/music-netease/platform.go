@@ -49,7 +49,7 @@ func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabil
 		Capabilities: pluginv1.MusicPlatformCapabilities_builder{
 			DailyPicks:      proto.Bool(true),
 			Browse:          proto.Bool(true),
-			SearchKinds:     []string{"tracks", "albums", "artists", "playlists"},
+			SearchKinds:     []string{"tracks", "albums", "artists", "playlists", "videos"},
 			Album:           proto.Bool(true),
 			Artist:          proto.Bool(true),
 			Playlist:        proto.Bool(true),
@@ -64,10 +64,11 @@ func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabil
 			PostComment:     proto.Bool(true),
 			LikeComment:     proto.Bool(true),
 			Stream:          proto.Bool(true),
+			MusicVideo:      proto.Bool(true),
 			RequestHeaders: []*pluginv1.MusicHeaderRule{
 				pluginv1.MusicHeaderRule_builder{
-					Hosts: []string{"*.music.126.net", "*.music.163.com", "music.163.com"},
-					Kinds: []string{"audio"},
+					Hosts: []string{"*.music.126.net", "*.vod.126.net", "*.music.163.com", "music.163.com"},
+					Kinds: []string{"audio", "video"},
 					Headers: map[string]string{
 						"Referer": "https://music.163.com/",
 					},
@@ -113,7 +114,7 @@ func neteaseSongToMusicTrack(s neteaseSong) *pluginv1.MusicTrack {
 	if s.Album.PublishTime > 0 {
 		year = int32(time.UnixMilli(s.Album.PublishTime).UTC().Year())
 	}
-	return pluginv1.MusicTrack_builder{
+	tb := pluginv1.MusicTrack_builder{
 		Id:          proto.String(strconv.FormatInt(s.ID, 10)),
 		Title:       proto.String(s.Name),
 		Artists:     artists,
@@ -122,7 +123,11 @@ func neteaseSongToMusicTrack(s neteaseSong) *pluginv1.MusicTrack {
 		CoverUrl:    proto.String(neteaseCoverTemplate(s.picURL())),
 		Year:        proto.Int32(year),
 		Unavailable: proto.Bool(s.isUnavailable()),
-	}.Build()
+	}
+	if mvid := s.mvID(); mvid != "" {
+		tb.MvId = proto.String(mvid)
+	}
+	return tb.Build()
 }
 
 func (p *plugin) fetchSongDetails(ctx context.Context, ids []int64, originals []neteaseSong) []neteaseSong {
@@ -953,6 +958,30 @@ func (p *plugin) SearchMusicPlatform(ctx context.Context, req *pluginv1.SearchMu
 			}
 		}
 	}
+	if kind == "all" || kind == "videos" {
+		lim := limit
+		if kind == "all" {
+			lim = 8
+		}
+		if raw := searchType(1004, lim); len(raw) > 0 {
+			var payload struct {
+				Result struct {
+					MVs     []neteaseMV `json:"mvs"`
+					MVCount int         `json:"mvCount"`
+				} `json:"result"`
+			}
+			if json.Unmarshal(raw, &payload) == nil {
+				for _, m := range payload.Result.MVs {
+					if v := neteaseMVToProto(m); v != nil {
+						resp.Videos = append(resp.Videos, v)
+					}
+				}
+				if kind == "videos" && len(payload.Result.MVs) > 0 && offset+len(payload.Result.MVs) < payload.Result.MVCount {
+					resp.HasMore = proto.Bool(true)
+				}
+			}
+		}
+	}
 	return resp.Build(), nil
 }
 
@@ -1098,6 +1127,7 @@ func (p *plugin) GetMusicArtist(ctx context.Context, req *pluginv1.GetMusicArtis
 		Artist: artist,
 		Tracks: tracks,
 		Albums: albums,
+		Videos: p.fetchArtistMVs(ctx, id, 16, 0),
 	}.Build(), nil
 }
 

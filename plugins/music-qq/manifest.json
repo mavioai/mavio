@@ -20,7 +20,8 @@
   "metadataKinds": [
     "MEDIA_KIND_MUSIC_ARTIST",
     "MEDIA_KIND_MUSIC_ALBUM",
-    "MEDIA_KIND_TRACK"
+    "MEDIA_KIND_TRACK",
+    "MEDIA_KIND_MUSIC_VIDEO"
   ],
   "externalIdKinds": [
     {
@@ -29,7 +30,8 @@
       "mediaKinds": [
         "MEDIA_KIND_MUSIC_ARTIST",
         "MEDIA_KIND_MUSIC_ALBUM",
-        "MEDIA_KIND_TRACK"
+        "MEDIA_KIND_TRACK",
+        "MEDIA_KIND_MUSIC_VIDEO"
       ],
       "urlTemplate": "https://y.qq.com/n/ryqq/songDetail/{id}"
     }
@@ -43,6 +45,9 @@
       "y.qq.com",
       "y.gtimg.cn",
       "*.stream.qqmusic.qq.com",
+      "*.tc.qq.com",
+      "*.vod2.myqcloud.com",
+      "ugcbsy.qq.com",
       "ssl.ptlogin2.qq.com",
       "xui.ptlogin2.qq.com",
       "ssl.ptlogin2.graph.qq.com",

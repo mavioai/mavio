@@ -34,7 +34,7 @@ func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabil
 		Capabilities: pluginv1.MusicPlatformCapabilities_builder{
 			DailyPicks:      proto.Bool(false),
 			Browse:          proto.Bool(true),
-			SearchKinds:     []string{"tracks", "albums", "artists", "playlists"},
+			SearchKinds:     []string{"tracks", "albums", "artists", "playlists", "videos"},
 			Album:           proto.Bool(true),
 			Artist:          proto.Bool(true),
 			Playlist:        proto.Bool(true),
@@ -49,10 +49,11 @@ func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabil
 			PostComment:     proto.Bool(false),
 			LikeComment:     proto.Bool(false),
 			Stream:          proto.Bool(true),
+			MusicVideo:      proto.Bool(true),
 			RequestHeaders: []*pluginv1.MusicHeaderRule{
 				pluginv1.MusicHeaderRule_builder{
 					Hosts:   []string{"*.googlevideo.com", "googlevideo.com"},
-					Kinds:   []string{"audio"},
+					Kinds:   []string{"audio", "video"},
 					Headers: map[string]string{"User-Agent": ytVisionUA},
 				}.Build(),
 			},
@@ -70,6 +71,7 @@ func ytItemToMusicTrack(it ytSearchItem) *pluginv1.MusicTrack {
 		Title:    proto.String(it.Title),
 		Artists:  arts,
 		CoverUrl: proto.String(it.Thumbnail),
+		MvId:     proto.String(it.VideoID),
 	}.Build()
 }
 
@@ -202,6 +204,7 @@ func (p *plugin) GetMusicBrowse(ctx context.Context, req *pluginv1.GetMusicBrows
 
 var ytSearchFilters = map[string]string{
 	"tracks":    "EgWKAQIIAWoMEA4QChADEAQQCRAF",
+	"videos":    "EgWKAQIQAWoMEA4QChADEAQQCRAF",
 	"albums":    "EgWKAQIYAWoMEA4QChADEAQQCRAF",
 	"artists":   "EgWKAQIgAWoMEA4QChADEAQQCRAF",
 	"playlists": "EgeKAQQoAEABagwQDhAKEAMQBBAJEAU=",
@@ -327,6 +330,17 @@ func (p *plugin) SearchMusicPlatform(ctx context.Context, req *pluginv1.SearchMu
 			}
 		}
 	}
+	if kind == "all" || kind == "videos" {
+		lim := limit
+		if kind == "all" {
+			lim = 8
+		}
+		if tracks, _, err := p.ytSearchKind(ctx, q, "videos", lim, lang); err == nil {
+			for _, tr := range tracks {
+				resp.Videos = append(resp.Videos, ytTrackToMusicVideo(tr))
+			}
+		}
+	}
 	// Search suggestions
 	if sug, err := p.callInnertube(ctx, "music/get_search_suggestions", map[string]any{"input": q}, ytClientWebRemix(lang)); err == nil {
 		for _, raw := range ytFindAll(sug, "searchSuggestionRenderer") {
@@ -424,17 +438,29 @@ func (p *plugin) GetMusicArtist(ctx context.Context, req *pluginv1.GetMusicArtis
 	sections := p.ytSectionsOf(ctx, ans)
 	var tracks []*pluginv1.MusicTrack
 	var albums []*pluginv1.MusicAlbumRef
+	var videos []*pluginv1.MusicVideoRef
 	for _, s := range sections {
+		lowTitle := strings.ToLower(s.GetTitle())
+		if strings.Contains(lowTitle, "video") || strings.Contains(lowTitle, "视频") || strings.Contains(lowTitle, "mv") {
+			for _, tr := range s.GetTracks() {
+				videos = append(videos, ytTrackToMusicVideo(tr))
+			}
+			continue
+		}
 		tracks = append(tracks, s.GetTracks()...)
 		albums = append(albums, s.GetAlbums()...)
 	}
 	if len(tracks) > 30 {
 		tracks = tracks[:30]
 	}
+	if len(videos) > 20 {
+		videos = videos[:20]
+	}
 	return pluginv1.GetMusicArtistResponse_builder{
 		Artist: artist,
 		Tracks: tracks,
 		Albums: albums,
+		Videos: videos,
 	}.Build(), nil
 }
 

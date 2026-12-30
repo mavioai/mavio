@@ -20,7 +20,8 @@
   "metadataKinds": [
     "MEDIA_KIND_MUSIC_ARTIST",
     "MEDIA_KIND_MUSIC_ALBUM",
-    "MEDIA_KIND_TRACK"
+    "MEDIA_KIND_TRACK",
+    "MEDIA_KIND_MUSIC_VIDEO"
   ],
   "externalIdKinds": [
     {
@@ -29,7 +30,8 @@
       "mediaKinds": [
         "MEDIA_KIND_MUSIC_ARTIST",
         "MEDIA_KIND_MUSIC_ALBUM",
-        "MEDIA_KIND_TRACK"
+        "MEDIA_KIND_TRACK",
+        "MEDIA_KIND_MUSIC_VIDEO"
       ],
       "urlTemplate": "https://music.163.com/#/song?id={id}"
     }
@@ -40,7 +42,8 @@
       "interface.music.163.com",
       "interface3.music.163.com",
       "interfacepc.music.163.com",
-      "*.music.126.net"
+      "*.music.126.net",
+      "*.vod.126.net"
     ]
   },
   "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"api_base\":{\"title\":\"API Base URL\",\"type\":\"string\",\"format\":\"uri\",\"default\":\"https://music.163.com\",\"description\":\"NetEase Cloud Music API base URL\"},\"cookie\":{\"title\":\"Default Cookie (MUSIC_U)\",\"type\":\"string\",\"description\":\"Optional fallback cookie when no per-user cookie is saved\"},\"preferred_quality\":{\"title\":\"Preferred Audio Quality\",\"type\":\"string\",\"enum\":[\"standard\",\"higher\",\"exhigh\",\"lossless\",\"hires\"],\"default\":\"exhigh\"}},\"additionalProperties\":false}",

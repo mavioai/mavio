@@ -423,6 +423,7 @@ func ytTrackFrom(id, name string, credits ytCredits, image string, unavailable b
 		DurationMs:  proto.Int64(credits.duration),
 		CoverUrl:    proto.String(image),
 		Unavailable: proto.Bool(unavailable),
+		MvId:        proto.String(id),
 	}.Build()
 }
 

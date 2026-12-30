@@ -177,12 +177,24 @@ type neteaseSong struct {
 		Name   string `json:"name"`
 		PicURL string `json:"picUrl"`
 	} `json:"al"`
-	Fee       int `json:"fee"`
+	Fee       int   `json:"fee"`
+	MV        int64 `json:"mv"`
+	MVID      int64 `json:"mvid"`
 	Privilege *struct {
 		ID int64 `json:"id"`
 		ST int   `json:"st"`
 		PL int   `json:"pl"`
 	} `json:"privilege,omitempty"`
+}
+
+func (s neteaseSong) mvID() string {
+	if s.MV > 0 {
+		return strconv.FormatInt(s.MV, 10)
+	}
+	if s.MVID > 0 {
+		return strconv.FormatInt(s.MVID, 10)
+	}
+	return ""
 }
 
 func (s neteaseSong) isUnavailable() bool {

@@ -46,7 +46,7 @@ func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabil
 		Capabilities: pluginv1.MusicPlatformCapabilities_builder{
 			DailyPicks:      proto.Bool(true),
 			Browse:          proto.Bool(true),
-			SearchKinds:     []string{"tracks", "albums", "artists", "playlists"},
+			SearchKinds:     []string{"tracks", "albums", "artists", "playlists", "videos"},
 			Album:           proto.Bool(true),
 			Artist:          proto.Bool(true),
 			Playlist:        proto.Bool(true),
@@ -61,10 +61,19 @@ func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabil
 			PostComment:     proto.Bool(true),
 			LikeComment:     proto.Bool(true),
 			Stream:          proto.Bool(true),
+			MusicVideo:      proto.Bool(true),
 			RequestHeaders: []*pluginv1.MusicHeaderRule{
 				pluginv1.MusicHeaderRule_builder{
-					Hosts: []string{"*.stream.qqmusic.qq.com", "stream.qqmusic.qq.com", "*.tc.qq.com", "*.y.qq.com", "y.qq.com"},
-					Kinds: []string{"audio"},
+					Hosts: []string{
+						"*.stream.qqmusic.qq.com",
+						"stream.qqmusic.qq.com",
+						"*.tc.qq.com",
+						"*.vod2.myqcloud.com",
+						"ugcbsy.qq.com",
+						"*.y.qq.com",
+						"y.qq.com",
+					},
+					Kinds: []string{"audio", "video"},
 					Headers: map[string]string{
 						"Referer":    "https://y.qq.com/",
 						"User-Agent": "Mozilla/5.0",
@@ -96,7 +105,7 @@ func qqToMusicTrack(s qqSong) *pluginv1.MusicTrack {
 			ImageUrl: proto.String(cov),
 		}.Build()
 	}
-	return pluginv1.MusicTrack_builder{
+	tb := pluginv1.MusicTrack_builder{
 		Id:         proto.String(s.MID),
 		Title:      proto.String(s.displayName()),
 		Artists:    artists,
@@ -104,7 +113,11 @@ func qqToMusicTrack(s qqSong) *pluginv1.MusicTrack {
 		DurationMs: proto.Int64(int64(s.Interval) * 1000),
 		CoverUrl:   proto.String(cov),
 		Year:       proto.Int32(int32(parseYear(s.TimePub))),
-	}.Build()
+	}
+	if vid := s.mvVID(); vid != "" {
+		tb.MvId = proto.String(vid)
+	}
+	return tb.Build()
 }
 
 func qqHTTPS(u string) string {
@@ -985,11 +998,14 @@ func (p *plugin) SearchMusicPlatform(ctx context.Context, req *pluginv1.SearchMu
 		addReq("playlists", 3, limit)
 	case "artists":
 		addReq("artists", 9, limit)
+	case "videos":
+		addReq("mvs", 4, limit)
 	default:
 		addReq("songs", 0, min(limit, 15))
 		addReq("albums", 2, 8)
 		addReq("artists", 9, 6)
 		addReq("playlists", 3, 8)
+		addReq("mvs", 4, 8)
 	}
 
 	raw, err := p.postMusicuAuthed(ctx, body)
@@ -1056,6 +1072,15 @@ func (p *plugin) SearchMusicPlatform(ctx context.Context, req *pluginv1.SearchMu
 				} `json:"body"`
 			} `json:"data"`
 		} `json:"playlists"`
+		MVs struct {
+			Data struct {
+				Body struct {
+					MV struct {
+						List []qqMVItem `json:"list"`
+					} `json:"mv"`
+				} `json:"body"`
+			} `json:"data"`
+		} `json:"mvs"`
 	}
 	_ = json.Unmarshal(raw, &payload)
 
@@ -1116,6 +1141,11 @@ func (p *plugin) SearchMusicPlatform(ctx context.Context, req *pluginv1.SearchMu
 			TrackCount:  proto.Int32(pl.SongCount),
 			PlayCount:   proto.Int64(pl.ListenCount),
 		}.Build())
+	}
+	for _, m := range payload.MVs.Data.Body.MV.List {
+		if v := qqToMusicVideo(m); v != nil {
+			resp.Videos = append(resp.Videos, v)
+		}
 	}
 	if len(resp.Tracks) == 0 && (kind == "all" || kind == "tracks") {
 		// Desktop search occasionally rejects anonymous requests (code 2001); fall back to public web search.
@@ -1369,6 +1399,7 @@ func (p *plugin) GetMusicArtist(ctx context.Context, req *pluginv1.GetMusicArtis
 		Artist: artist,
 		Tracks: tracks,
 		Albums: albums,
+		Videos: p.fetchArtistMVs(ctx, mid, 16, 0),
 	}.Build(), nil
 }
 

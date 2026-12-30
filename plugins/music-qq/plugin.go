@@ -146,6 +146,18 @@ type qqSong struct {
 		MID  string `json:"mid"`
 		Name string `json:"name"`
 	} `json:"album"`
+	MV struct {
+		ID  int64  `json:"id"`
+		VID string `json:"vid"`
+	} `json:"mv"`
+	Vid string `json:"vid"`
+}
+
+func (s qqSong) mvVID() string {
+	if s.MV.VID != "" {
+		return s.MV.VID
+	}
+	return s.Vid
 }
 
 func (s qqSong) displayName() string {
