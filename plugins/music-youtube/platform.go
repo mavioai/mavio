@@ -78,13 +78,21 @@ func ytItemToMusicTrack(it ytSearchItem) *pluginv1.MusicTrack {
 func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeRequest) (*pluginv1.GetMusicHomeResponse, error) {
 	zh := strings.HasPrefix(strings.ToLower(req.GetLanguage()), "zh")
 	prof := ytClientWebRemix(req.GetLanguage())
+	started := time.Now()
 
 	var sections []*pluginv1.MusicSection
-	if ans, err := p.callInnertube(ctx, "browse", map[string]any{"browseId": "FEmusic_home"}, prof); err == nil {
+	page1Ctx, cancel1 := context.WithTimeout(ctx, 5*time.Second)
+	ans, err := p.callInnertube(page1Ctx, "browse", map[string]any{"browseId": "FEmusic_home"}, prof)
+	cancel1()
+	if err == nil {
 		sections = append(sections, p.ytSectionsOf(ctx, ans)...)
 		tok := ytNextToken(ytFindOne(ans, "sectionListRenderer"))
-		for i := 0; tok != "" && i < 2; i++ {
-			more, merr := p.callInnertube(ctx, "browse", map[string]any{"continuation": tok}, prof)
+		// Bound continuation fetches so slow proxy responses never eat the RPC
+		// deadline and drop already-loaded home shelves + stations/explore links.
+		for i := 0; tok != "" && i < 2 && time.Since(started) < 4*time.Second; i++ {
+			contCtx, cancelCont := context.WithTimeout(ctx, 2500*time.Millisecond)
+			more, merr := p.callInnertube(contCtx, "browse", map[string]any{"continuation": tok}, prof)
+			cancelCont()
 			if merr != nil {
 				break
 			}
@@ -93,8 +101,11 @@ func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeReq
 		}
 	}
 
-	if len(sections) == 0 {
-		if items, err := p.innertubeSearch(ctx, "top music hits"); err == nil && len(items) > 0 {
+	if len(sections) == 0 && time.Since(started) < 6*time.Second {
+		searchCtx, cancelSearch := context.WithTimeout(ctx, 3*time.Second)
+		items, serr := p.innertubeSearch(searchCtx, "top music hits")
+		cancelSearch()
+		if serr == nil && len(items) > 0 {
 			tracks := make([]*pluginv1.MusicTrack, 0, min(len(items), 15))
 			for i, it := range items {
 				if i >= 15 {

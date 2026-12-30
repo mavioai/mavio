@@ -1625,9 +1625,15 @@ func (s *MusicStatsService) RetryUnscrobbled(ctx context.Context) int {
 	// Filter retries to users who have linked an active scrobble credential so
 	// unlinked family members' plays never starve linked users' retry window.
 	var filterUsers []core.ID
-	if creds, cerr := s.store.PluginAccounts().ListByPlugin(ctx, "dev.mavio.music-discover"); cerr == nil {
-		hasShared := false
-		seen := map[core.ID]bool{}
+	hasShared := false
+	seen := map[core.ID]bool{}
+	queriedOK := false
+	for _, scrobblePlugin := range []string{"dev.mavio.music-listenbrainz", "dev.mavio.music-lastfm"} {
+		creds, cerr := s.store.PluginAccounts().ListByPlugin(ctx, scrobblePlugin)
+		if cerr != nil {
+			continue
+		}
+		queriedOK = true
 		for _, c := range creds {
 			if c.Status != core.PluginAccountConnected && c.Status != core.PluginAccountExpiring {
 				continue
@@ -1641,6 +1647,11 @@ func (s *MusicStatsService) RetryUnscrobbled(ctx context.Context) int {
 				filterUsers = append(filterUsers, c.UserID)
 			}
 		}
+		if hasShared {
+			break
+		}
+	}
+	if queriedOK {
 		if !hasShared && len(filterUsers) == 0 {
 			return 0
 		}

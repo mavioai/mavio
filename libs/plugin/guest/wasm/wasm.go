@@ -16,6 +16,7 @@ import (
 	"io"
 	"net/http"
 	"sync"
+	"time"
 	"unsafe"
 
 	"github.com/mavioai/mavio/libs/plugin/guest"
@@ -122,6 +123,17 @@ func hostRead(handle, p uint32)
 type fetchTransport struct{}
 
 func (fetchTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	if err := req.Context().Err(); err != nil {
+		return nil, err
+	}
+	var timeoutMs int64
+	if dl, ok := req.Context().Deadline(); ok {
+		rem := time.Until(dl).Milliseconds()
+		if rem <= 0 {
+			return nil, context.DeadlineExceeded
+		}
+		timeoutMs = rem
+	}
 	var body []byte
 	if req.Body != nil {
 		b, err := io.ReadAll(req.Body)
@@ -131,7 +143,13 @@ func (fetchTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 		}
 		body = b
 	}
-	in, err := json.Marshal(abi.FetchRequest{Method: req.Method, URL: req.URL.String(), Header: req.Header, Body: body})
+	in, err := json.Marshal(abi.FetchRequest{
+		Method:    req.Method,
+		URL:       req.URL.String(),
+		Header:    req.Header,
+		Body:      body,
+		TimeoutMs: timeoutMs,
+	})
 	if err != nil {
 		return nil, err
 	}

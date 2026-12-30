@@ -1,4 +1,4 @@
-module github.com/mavioai/mavio/plugins/music-discover
+module github.com/mavioai/mavio/plugins/music-apple
 
 go 1.27.5
 

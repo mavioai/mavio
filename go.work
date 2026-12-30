@@ -30,10 +30,13 @@ use (
 	./plugins/download-clients
 	./plugins/indexers
 	./plugins/lyrics
-	./plugins/music-discover
+	./plugins/music-apple
+	./plugins/music-lastfm
+	./plugins/music-listenbrainz
 	./plugins/music-netease
 	./plugins/music-qq
 	./plugins/music-sources
+	./plugins/music-spotify
 	./plugins/music-youtube
 	./plugins/speech
 	./plugins/subsonic

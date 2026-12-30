@@ -332,7 +332,7 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 		Catalogs: func() []string { return set.Get().PluginCatalogs }, Containers: deps, Env: users.env, Track: cfg.track("plugin"),
 		ResolveAccountCredentials: accountLink.ResolveCredentials,
 		OnEventsDelivered: func(ctx context.Context, pluginID string, events []core.Activity) {
-			if pluginID != "dev.mavio.music-discover" {
+			if pluginID != "dev.mavio.music-listenbrainz" && pluginID != "dev.mavio.music-lastfm" {
 				return
 			}
 			var ids []core.ID

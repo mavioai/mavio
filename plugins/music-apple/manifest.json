@@ -1,0 +1,23 @@
+{
+  "id": "dev.mavio.music-apple",
+  "name": "Apple Music",
+  "version": "0.1.0",
+  "description": "Apple Music & iTunes charts, new albums, songs, and artist catalog discovery (playback routes seamlessly to your local library or streaming sources).",
+  "author": "Mavio",
+  "homepage": "https://github.com/mavioai/mavio",
+  "license": "GPL-3.0-only",
+  "runtime": "RUNTIME_WASM",
+  "category": "CATEGORY_MUSIC",
+  "capabilities": [
+    "CAPABILITY_DISCOVERY_PROVIDER",
+    "CAPABILITY_MUSIC_PLATFORM"
+  ],
+  "permissions": {
+    "httpHosts": [
+      "rss.marketingtools.apple.com",
+      "itunes.apple.com"
+    ]
+  },
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"region\":{\"title\":\"Storefront Region\",\"type\":\"string\",\"default\":\"us\",\"description\":\"Two-letter country code for Apple Music / iTunes charts and search (e.g. us, cn, jp, gb, tw, hk)\"}},\"additionalProperties\":false}",
+  "apiVersion": "1.0"
+}

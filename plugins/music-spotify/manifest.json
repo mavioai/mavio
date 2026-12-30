@@ -1,0 +1,24 @@
+{
+  "id": "dev.mavio.music-spotify",
+  "name": "Spotify",
+  "version": "0.1.0",
+  "description": "Spotify playlists, personal library, new releases, and catalog discovery via Web API (playback routes seamlessly to your local library or streaming sources).",
+  "author": "Mavio",
+  "homepage": "https://github.com/mavioai/mavio",
+  "license": "GPL-3.0-only",
+  "runtime": "RUNTIME_WASM",
+  "category": "CATEGORY_MUSIC",
+  "capabilities": [
+    "CAPABILITY_DISCOVERY_PROVIDER",
+    "CAPABILITY_MUSIC_PLATFORM",
+    "CAPABILITY_ACCOUNT_LINK"
+  ],
+  "permissions": {
+    "httpHosts": [
+      "accounts.spotify.com",
+      "api.spotify.com"
+    ]
+  },
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"client_id\":{\"title\":\"Spotify Client ID\",\"type\":\"string\",\"description\":\"Client ID from your Spotify Developer Dashboard app (required for OAuth sign-in and catalog browsing)\"},\"client_secret\":{\"title\":\"Spotify Client Secret (Optional)\",\"type\":\"string\",\"format\":\"password\",\"description\":\"Optional client secret enabling anonymous public catalog browsing via Client Credentials\"},\"redirect_uri\":{\"title\":\"OAuth Redirect URI\",\"type\":\"string\",\"default\":\"http://127.0.0.1:8686/spotify/callback\",\"description\":\"Redirect URI registered in your Spotify Developer app settings\"},\"market\":{\"title\":\"Market Region\",\"type\":\"string\",\"default\":\"US\",\"description\":\"Two-letter ISO country code for catalog queries (e.g. US, JP, GB, TW, HK)\"}},\"additionalProperties\":false}",
+  "apiVersion": "1.0"
+}

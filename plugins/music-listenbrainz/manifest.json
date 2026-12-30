@@ -1,0 +1,25 @@
+{
+  "id": "dev.mavio.music-listenbrainz",
+  "name": "ListenBrainz",
+  "version": "0.1.0",
+  "description": "ListenBrainz fresh releases discovery, import lists, and per-user scrobbling.",
+  "author": "Mavio",
+  "homepage": "https://github.com/mavioai/mavio",
+  "license": "GPL-3.0-only",
+  "runtime": "RUNTIME_WASM",
+  "category": "CATEGORY_MUSIC",
+  "capabilities": [
+    "CAPABILITY_DISCOVERY_PROVIDER",
+    "CAPABILITY_LIST_PROVIDER",
+    "CAPABILITY_EVENT_CONSUMER",
+    "CAPABILITY_ACCOUNT_LINK"
+  ],
+  "permissions": {
+    "httpHosts": [
+      "api.listenbrainz.org"
+    ],
+    "events": ["playback.completed"]
+  },
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"listenbrainz_token\":{\"title\":\"ListenBrainz User Token\",\"type\":\"string\",\"description\":\"Optional default token for scrobbling when no per-user account is linked\"},\"listenbrainz_user\":{\"title\":\"ListenBrainz Username\",\"type\":\"string\",\"description\":\"Optional username for personal Weekly Exploration and playlists\"}},\"additionalProperties\":false}",
+  "apiVersion": "1.0"
+}

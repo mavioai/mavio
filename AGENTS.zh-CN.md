@@ -56,7 +56,10 @@ plugins/speech/       基于 Pipego（内嵌 Rust WASM Silero VAD 与 SmartTurn 
 plugins/solvers/      质询求解器，以容器依赖运行 FlareSolverr：Go 子进程插件（P31 起）
 plugins/scraper-jav/  跨站点的 JAV 元数据、列表与发现，提供 JAV 能力：Go 子进程插件（P34 起）
 plugins/lyrics/       多源逐字/同步歌词（LRCLIB）：WASM 插件（P38 起）
-plugins/music-discover/  全球音乐发现、榜单、新发行与 Scrobble（Apple Music RSS、ListenBrainz、Last.fm）：WASM 插件（P39 起）
+plugins/music-apple/       Apple Music / iTunes 榜单、新碟与曲库发现（跨源播放路由）：WASM 插件（P39 起）
+plugins/music-spotify/     Spotify Web API 歌单、个人曲库、新碟与曲库发现（跨源播放路由）：WASM 插件（P39 起）
+plugins/music-listenbrainz/  ListenBrainz 新发行、导入榜单与按用户 Scrobble：WASM 插件（P39 起）
+plugins/music-lastfm/      Last.fm 热门艺人榜、OAuth 绑定与按用户 Scrobble：WASM 插件（P39 起）
 plugins/music-netease/   网易云音乐元数据、榜单、歌单、逐字歌词与用户级 Cookie 登录：WASM 插件（P39 起）
 plugins/music-qq/        QQ 音乐元数据、榜单、歌单、逐字歌词与用户级 Cookie 登录：WASM 插件（P39 起）
 plugins/music-youtube/   YouTube Music 纯 Go InnerTube 发现与音频直出，以及可选的 yt-dlp / bgutil-pot 容器依赖：Go 子进程插件（P39 起）

@@ -1,0 +1,21 @@
+{
+  "ListenBrainz": "ListenBrainz",
+  "ListenBrainz fresh releases discovery, import lists, and per-user scrobbling.": "ListenBrainz 全球新发行发现、导入榜单与按用户听歌记录同步（Scrobble）。",
+  "ListenBrainz User Token": "ListenBrainz 用户令牌",
+  "Optional default token for scrobbling when no per-user account is linked": "未绑定个人账号时的可选默认听歌记录同步令牌",
+  "ListenBrainz Username": "ListenBrainz 用户名",
+  "Optional username for personal Weekly Exploration and playlists": "用于个人每周探索与歌单的可选用户名",
+  "ListenBrainz Fresh Releases": "ListenBrainz 最新发行",
+  "Recent notable album releases from ListenBrainz": "来自 ListenBrainz 的近期热门新专辑发行",
+  "Link your ListenBrainz User Token for personal scrobbling and recommendations.": "绑定 ListenBrainz 用户令牌以同步个人听歌记录与推荐。",
+  "User Token": "用户令牌",
+  "Paste your ListenBrainz User Token (verified live)": "粘贴你的 ListenBrainz 用户令牌（实时验证）",
+  "Open your ListenBrainz settings page to copy your User Token, then paste it below.": "打开 ListenBrainz 设置页面复制你的 User Token，然后粘贴到下方。",
+  "Mavio validates the token live and automatically detects your ListenBrainz username.": "Mavio 会实时校验令牌并自动识别你的 ListenBrainz 用户名。",
+  "User token cannot be empty": "用户令牌不能为空",
+  "ListenBrainz rejected this token — check that you copied the full User Token": "ListenBrainz 拒绝了该令牌，请确认已复制完整的 User Token",
+  "Scrobbler": "听歌记录",
+  "Not linked": "未绑定",
+  "Token verified": "令牌有效",
+  "ListenBrainz token is invalid or revoked": "ListenBrainz 令牌无效或已被撤销"
+}

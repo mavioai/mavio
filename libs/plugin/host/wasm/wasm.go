@@ -453,7 +453,13 @@ func (p *Plugin) fetch(ctx context.Context, in []byte) abi.FetchResponse {
 		p.log.WarnContext(ctx, "plugin request denied", "host", u.Host)
 		return abi.FetchResponse{Error: "host " + u.Host + " is not in the plugin's permissions"}
 	}
-	hreq, err := http.NewRequestWithContext(context.WithValue(ctx, fetchingKey{}, p.manifest.GetId()), method, u.String(), bytes.NewReader(req.Body))
+	fetchCtx := context.WithValue(ctx, fetchingKey{}, p.manifest.GetId())
+	if req.TimeoutMs > 0 {
+		var cancel context.CancelFunc
+		fetchCtx, cancel = context.WithTimeout(fetchCtx, time.Duration(req.TimeoutMs)*time.Millisecond)
+		defer cancel()
+	}
+	hreq, err := http.NewRequestWithContext(fetchCtx, method, u.String(), bytes.NewReader(req.Body))
 	if err != nil {
 		return abi.FetchResponse{Error: err.Error()}
 	}

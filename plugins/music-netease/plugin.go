@@ -134,7 +134,17 @@ func (p *plugin) apiBase() string {
 }
 
 func (p *plugin) doGet(ctx context.Context, endpoint string) ([]byte, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, p.apiBase()+endpoint, nil)
+	reqCtx := ctx
+	if _, hasDeadline := ctx.Deadline(); !hasDeadline {
+		var cancel context.CancelFunc
+		reqCtx, cancel = context.WithTimeout(ctx, 3500*time.Millisecond)
+		defer cancel()
+	} else if d, ok := ctx.Deadline(); ok && time.Until(d) > 3500*time.Millisecond {
+		var cancel context.CancelFunc
+		reqCtx, cancel = context.WithTimeout(ctx, 3500*time.Millisecond)
+		defer cancel()
+	}
+	req, err := http.NewRequestWithContext(reqCtx, http.MethodGet, p.apiBase()+endpoint, nil)
 	if err != nil {
 		return nil, err
 	}

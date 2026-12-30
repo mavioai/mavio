@@ -189,10 +189,11 @@ func readHeader(b []byte) (http.Header, []byte, error) {
 
 // FetchRequest is the JSON argument of the http_fetch host function.
 type FetchRequest struct {
-	Method string      `json:"method"`
-	URL    string      `json:"url"`
-	Header http.Header `json:"header,omitempty"`
-	Body   []byte      `json:"body,omitempty"`
+	Method    string      `json:"method"`
+	URL       string      `json:"url"`
+	Header    http.Header `json:"header,omitempty"`
+	Body      []byte      `json:"body,omitempty"`
+	TimeoutMs int64       `json:"timeout_ms,omitempty"`
 }
 
 // FetchResponse is the JSON result of the http_fetch host function. Error is

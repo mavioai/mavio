@@ -160,6 +160,7 @@ type MusicDiscoverService struct {
 	activeUserSeq     map[string]uint64             // userKey -> seq that registered activeUserGrant
 	prefetchUserSeq   map[string]uint64             // userKey -> seq that registered prefetchUserGrant
 	caps              map[string]cachedPluginCaps
+	homeCache         map[string]cachedMusicHome
 	tints             map[string]coverRGB
 	lyricsCache       map[string]cachedOnlineLyrics
 	lyricsFlight      map[string]*lyricsFlightEntry
@@ -199,6 +200,7 @@ func NewMusicDiscoverService(plugins func() []MusicDiscoverPlugin, store ...core
 		activeUserSeq:     make(map[string]uint64),
 		prefetchUserSeq:   make(map[string]uint64),
 		caps:              make(map[string]cachedPluginCaps),
+		homeCache:         make(map[string]cachedMusicHome),
 		videoGrants:       make(map[string]*musicVideoGrant),
 		deviceVideoGrants: make(map[string][]string),
 		ffmpegPath:        "ffmpeg",
@@ -534,8 +536,24 @@ func (s *MusicDiscoverService) SearchOnlineMusic(ctx context.Context, req *music
 // GetOnlineMusicHome aggregates structured Discover sections (daily picks,
 // recommended playlists, new albums, radio stations) across ready music
 // platform plugins.
+type cachedMusicHome struct {
+	sections  []*musicv1.OnlineMusicSection
+	fetchedAt time.Time
+}
+
+const musicHomeCacheTTL = 5 * time.Minute
+
+func cloneMusicSections(in []*musicv1.OnlineMusicSection) []*musicv1.OnlineMusicSection {
+	out := make([]*musicv1.OnlineMusicSection, len(in))
+	for i, s := range in {
+		out[i] = proto.CloneOf(s)
+	}
+	return out
+}
+
 func (s *MusicDiscoverService) GetOnlineMusicHome(ctx context.Context, req *musicv1.GetOnlineMusicHomeRequest) (*musicv1.GetOnlineMusicHomeResponse, error) {
-	if _, err := principal(ctx); err != nil {
+	pr, err := principal(ctx)
+	if err != nil {
 		return nil, err
 	}
 	pls := s.allPlugins()
@@ -545,11 +563,11 @@ func (s *MusicDiscoverService) GetOnlineMusicHome(ctx context.Context, req *musi
 	var activePlugins []MusicDiscoverPlugin
 	var targets []MusicDiscoverPlugin
 	for _, pl := range pls {
-		if pl.Platform == nil && pl.Discovery == nil {
+		if pl.Platform == nil {
 			continue
 		}
 		activePlugins = append(activePlugins, pl)
-		if pl.Platform != nil && (filterPlugin == "" || filterPlugin == pl.ID) {
+		if filterPlugin == "" || filterPlugin == pl.ID {
 			targets = append(targets, pl)
 		}
 	}
@@ -600,11 +618,21 @@ func (s *MusicDiscoverService) GetOnlineMusicHome(ctx context.Context, req *musi
 	}
 
 	perPlugin := make([][]*musicv1.OnlineMusicSection, len(targets))
+	userCacheScope := pr.User.ID.String()
 	var g errgroup.Group
 	g.SetLimit(6)
 	for i, pl := range targets {
 		g.Go(func() error {
-			pctx, cancel := context.WithTimeout(ctx, 6*time.Second)
+			cacheKey := userCacheScope + "|" + pl.ID + "|" + lang
+			s.mu.Lock()
+			if hit, ok := s.homeCache[cacheKey]; ok && s.now().Sub(hit.fetchedAt) < musicHomeCacheTTL {
+				s.mu.Unlock()
+				perPlugin[i] = cloneMusicSections(hit.sections)
+				return nil
+			}
+			s.mu.Unlock()
+
+			pctx, cancel := context.WithTimeout(ctx, 12*time.Second)
 			defer cancel()
 			resp, err := pl.Platform.GetMusicHome(pctx, pluginv1.GetMusicHomeRequest_builder{
 				Language: proto.String(lang),
@@ -618,6 +646,20 @@ func (s *MusicDiscoverService) GetOnlineMusicHome(ctx context.Context, req *musi
 			var secs []*musicv1.OnlineMusicSection
 			for _, sec := range resp.GetSections() {
 				secs = append(secs, convertMusicSection(pl.ID, plName, extKey, sec))
+			}
+			if len(secs) > 0 {
+				s.mu.Lock()
+				if s.homeCache == nil {
+					s.homeCache = make(map[string]cachedMusicHome)
+				}
+				if len(s.homeCache) >= 256 {
+					clear(s.homeCache)
+				}
+				s.homeCache[cacheKey] = cachedMusicHome{
+					sections:  cloneMusicSections(secs),
+					fetchedAt: s.now(),
+				}
+				s.mu.Unlock()
 			}
 			perPlugin[i] = secs
 			return nil
@@ -1650,9 +1692,12 @@ func (s *MusicDiscoverService) resolveStreamURL(
 		}
 	}
 
-	// 1. Prefer the owning plugin's quality-aware GetMusicStream if available.
+	// 1. Prefer the owning plugin's quality-aware GetMusicStream if available
+	// and not explicitly marked stream=false (e.g. Apple Music / Spotify catalog-only plugins).
 	if pl, ok := s.findPlugin(pluginID); ok {
-		if pl.Platform != nil && extID != "" {
+		caps := s.pluginCaps(ctx, pl)
+		canStream := caps == nil || !caps.HasStream() || caps.GetStream()
+		if pl.Platform != nil && extID != "" && canStream {
 			pctx, cancel := context.WithTimeout(ctx, musicStreamResolveTimeout)
 			if refresh {
 				var ci *connect.CallInfo
@@ -1713,9 +1758,9 @@ func (s *MusicDiscoverService) resolveStreamURL(
 		}
 	}
 
-	// 2. Cross-platform rescue: search sibling music platforms in parallel so one
-	// slow/unreachable platform never stalls fast siblings, then attempt stream
-	// resolution in descending match-score order.
+	// 2. Cross-platform rescue: search sibling streaming platforms in parallel
+	// and start playing as soon as all reply OR 600ms after a strong match
+	// (score >= 80) arrives, so one slow/unreachable sibling never stalls playback.
 	searchQuery := strings.TrimSpace(strings.Join(nonEmptyStrings(title, artist), " "))
 	if searchQuery == "" {
 		return "", "", "", 0, nil, "", ""
@@ -1729,19 +1774,28 @@ func (s *MusicDiscoverService) resolveStreamURL(
 		score   int
 		viaPlat bool
 	}
-	var (
-		mu    sync.Mutex
-		cands []rescueCand
-		rg    errgroup.Group
-	)
-	rg.SetLimit(6)
+	var targets []MusicDiscoverPlugin
 	for _, pl := range pls {
 		if pl.ID == pluginID || (pl.MediaSources == nil && pl.Platform == nil) {
 			continue
 		}
-		rg.Go(func() error {
+		if pl.Platform != nil && pl.MediaSources == nil {
+			if caps := s.pluginCaps(ctx, pl); caps != nil && caps.HasStream() && !caps.GetStream() {
+				continue
+			}
+		}
+		targets = append(targets, pl)
+	}
+	type rescueResult struct {
+		cand rescueCand
+		ok   bool
+	}
+	resCh := make(chan rescueResult, len(targets))
+	rescueCtx, rescueCancel := context.WithTimeout(ctx, 4*time.Second)
+	for _, pl := range targets {
+		go func(pl MusicDiscoverPlugin) {
 			if pl.Platform != nil {
-				pctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+				pctx, cancel := context.WithTimeout(rescueCtx, 3500*time.Millisecond)
 				sr, err := pl.Platform.SearchMusicPlatform(pctx, pluginv1.SearchMusicPlatformRequest_builder{
 					Query: proto.String(searchQuery),
 					Kind:  proto.String("tracks"),
@@ -1750,15 +1804,15 @@ func (s *MusicDiscoverService) resolveStreamURL(
 				cancel()
 				if err == nil && len(sr.GetTracks()) > 0 {
 					if best, sc := pickBestPlatformTrackScored(sr.GetTracks(), title, artist, durationMs); best != nil && best.GetId() != "" {
-						mu.Lock()
-						cands = append(cands, rescueCand{pl: pl, trackID: best.GetId(), score: sc, viaPlat: true})
-						mu.Unlock()
-						return nil
+						resCh <- rescueResult{cand: rescueCand{pl: pl, trackID: best.GetId(), score: sc, viaPlat: true}, ok: true}
+						return
 					}
 				}
+				resCh <- rescueResult{}
+				return
 			}
 			if pl.Discovery != nil && pl.MediaSources != nil {
-				pctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+				pctx, cancel := context.WithTimeout(rescueCtx, 3500*time.Millisecond)
 				sr, err := pl.Discovery.SearchTitles(pctx, pluginv1.SearchTitlesRequest_builder{
 					Query: proto.String(searchQuery),
 					Page:  proto.Int32(1),
@@ -1795,16 +1849,38 @@ func (s *MusicDiscoverService) resolveStreamURL(
 						}
 					}
 					if bestTitle != nil {
-						mu.Lock()
-						cands = append(cands, rescueCand{pl: pl, title: bestTitle.GetName(), extIDs: bestTitle.GetExternalIds(), score: bestScore})
-						mu.Unlock()
+						resCh <- rescueResult{cand: rescueCand{pl: pl, title: bestTitle.GetName(), extIDs: bestTitle.GetExternalIds(), score: bestScore}, ok: true}
+						return
 					}
 				}
 			}
-			return nil
-		})
+			resCh <- rescueResult{}
+		}(pl)
 	}
-	_ = rg.Wait()
+	var cands []rescueCand
+	var graceTimer *time.Timer
+	var graceC <-chan time.Time
+	for range len(targets) {
+		select {
+		case r := <-resCh:
+			if r.ok {
+				cands = append(cands, r.cand)
+				if r.cand.score >= 80 && graceTimer == nil {
+					graceTimer = time.NewTimer(600 * time.Millisecond)
+					graceC = graceTimer.C
+				}
+			}
+		case <-graceC:
+			goto doneRescueSearch
+		case <-rescueCtx.Done():
+			goto doneRescueSearch
+		}
+	}
+doneRescueSearch:
+	if graceTimer != nil {
+		graceTimer.Stop()
+	}
+	rescueCancel()
 	slices.SortStableFunc(cands, func(a, b rescueCand) int { return b.score - a.score })
 	for _, c := range cands {
 		if c.viaPlat {
@@ -3155,8 +3231,14 @@ func defaultExtKeyForPlugin(pluginID string) string {
 		return "netease"
 	case "dev.mavio.music-youtube":
 		return "youtube"
-	case "dev.mavio.music-discover":
+	case "dev.mavio.music-apple":
 		return "apple_music"
+	case "dev.mavio.music-spotify":
+		return "spotify"
+	case "dev.mavio.music-listenbrainz":
+		return "musicbrainz"
+	case "dev.mavio.music-lastfm":
+		return "lastfm"
 	default:
 		return pluginID
 	}
@@ -3491,8 +3573,14 @@ func localizedMusicPluginName(id, fallback, lang string) string {
 		return "网易云音乐"
 	case "dev.mavio.music-youtube":
 		return "YouTube Music"
-	case "dev.mavio.music-discover":
-		return "全球音乐发现"
+	case "dev.mavio.music-apple":
+		return "Apple Music"
+	case "dev.mavio.music-spotify":
+		return "Spotify"
+	case "dev.mavio.music-listenbrainz":
+		return "ListenBrainz"
+	case "dev.mavio.music-lastfm":
+		return "Last.fm"
 	default:
 		return fallback
 	}
@@ -3521,6 +3609,10 @@ func localizedMusicCatalogName(catalogID, fallback, lang string) string {
 		return "Apple Music 热门歌曲"
 	case "apple_top_albums":
 		return "Apple Music 热门专辑"
+	case "spotify_new_releases":
+		return "Spotify 新发行专辑"
+	case "spotify_top_tracks":
+		return "Spotify 个人热曲"
 	case "lb_fresh_releases":
 		return "ListenBrainz 新发行"
 	case "lastfm_top_artists":

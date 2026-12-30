@@ -192,7 +192,7 @@ func (p *plugin) fetchSongDetails(ctx context.Context, ids []int64, originals []
 }
 
 func (p *plugin) doGetFast(ctx context.Context, endpoint string) ([]byte, error) {
-	fctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	fctx, cancel := context.WithTimeout(ctx, 2500*time.Millisecond)
 	defer cancel()
 	return p.doGet(fctx, endpoint)
 }
@@ -809,9 +809,12 @@ func (p *plugin) SearchMusicPlatform(ctx context.Context, req *pluginv1.SearchMu
 		if offset > 0 {
 			params.Set("offset", strconv.Itoa(offset))
 		}
-		raw, err := p.doGet(ctx, "/api/cloudsearch/pc?"+params.Encode())
+		raw, err := p.doGetFast(ctx, "/api/cloudsearch/pc?"+params.Encode())
 		if err != nil {
-			raw, err = p.doGet(ctx, "/api/search/get/web?"+params.Encode())
+			if ctx.Err() != nil || strings.Contains(err.Error(), "deadline exceeded") {
+				return nil
+			}
+			raw, err = p.doGetFast(ctx, "/api/search/get/web?"+params.Encode())
 			if err != nil {
 				return nil
 			}
