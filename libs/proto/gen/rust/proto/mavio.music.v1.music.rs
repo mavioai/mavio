@@ -6697,6 +6697,10 @@ pub struct RecordPlayEventRequest {
     pub completed: ::core::option::Option<bool>,
     /// Field 4: `source`
     pub source: ::core::option::Option<::buffa::alloc::string::String>,
+    /// "track" (default), "mv", or "concert".
+    ///
+    /// Field 5: `content_kind`
+    pub content_kind: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -6707,6 +6711,7 @@ impl ::core::fmt::Debug for RecordPlayEventRequest {
             .field("duration_played", &self.duration_played)
             .field("completed", &self.completed)
             .field("source", &self.source)
+            .field("content_kind", &self.content_kind)
             .finish()
     }
 }
@@ -6743,6 +6748,16 @@ impl RecordPlayEventRequest {
         value: impl Into<::buffa::alloc::string::String>,
     ) -> Self {
         self.source = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::content_kind`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_content_kind(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.content_kind = Some(value.into());
         self
     }
 }
@@ -6783,6 +6798,9 @@ impl ::buffa::Message for RecordPlayEventRequest {
         if let Some(ref v) = self.source {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.content_kind {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -6809,6 +6827,9 @@ impl ::buffa::Message for RecordPlayEventRequest {
         }
         if let Some(ref v) = self.source {
             ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.content_kind {
+            ::buffa::types::put_string_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -6863,6 +6884,18 @@ impl ::buffa::Message for RecordPlayEventRequest {
                     buf,
                 )?;
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .content_kind
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -6875,6 +6908,7 @@ impl ::buffa::Message for RecordPlayEventRequest {
         self.duration_played = ::buffa::MessageField::none();
         self.completed = ::core::option::Option::None;
         self.source = ::core::option::Option::None;
+        self.content_kind = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -7018,6 +7052,10 @@ pub struct RecordOnlinePlayEventRequest {
     pub completed: ::core::option::Option<bool>,
     /// Field 4: `source`
     pub source: ::core::option::Option<::buffa::alloc::string::String>,
+    /// "track" (default), "mv", or "concert".
+    ///
+    /// Field 5: `content_kind`
+    pub content_kind: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -7028,6 +7066,7 @@ impl ::core::fmt::Debug for RecordOnlinePlayEventRequest {
             .field("duration_played", &self.duration_played)
             .field("completed", &self.completed)
             .field("source", &self.source)
+            .field("content_kind", &self.content_kind)
             .finish()
     }
 }
@@ -7054,6 +7093,16 @@ impl RecordOnlinePlayEventRequest {
         value: impl Into<::buffa::alloc::string::String>,
     ) -> Self {
         self.source = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::content_kind`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_content_kind(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.content_kind = Some(value.into());
         self
     }
 }
@@ -7099,6 +7148,9 @@ impl ::buffa::Message for RecordOnlinePlayEventRequest {
         if let Some(ref v) = self.source {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.content_kind {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -7130,6 +7182,9 @@ impl ::buffa::Message for RecordOnlinePlayEventRequest {
         }
         if let Some(ref v) = self.source {
             ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.content_kind {
+            ::buffa::types::put_string_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -7185,6 +7240,18 @@ impl ::buffa::Message for RecordOnlinePlayEventRequest {
                     buf,
                 )?;
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .content_kind
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -7197,6 +7264,7 @@ impl ::buffa::Message for RecordOnlinePlayEventRequest {
         self.duration_played = ::buffa::MessageField::none();
         self.completed = ::core::option::Option::None;
         self.source = ::core::option::Option::None;
+        self.content_kind = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -9772,6 +9840,18 @@ pub struct OnlineMusicTrack {
     pub quality_hint: ::core::option::Option<::buffa::alloc::string::String>,
     /// Field 17: `unavailable`
     pub unavailable: ::core::option::Option<bool>,
+    /// Optional platform MV identifier (e.g. QQ vid, NetEase mvid, YouTube videoId).
+    ///
+    /// Field 18: `mv_id`
+    pub mv_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// True when this entry is itself a video/MV cut rather than a studio audio track.
+    ///
+    /// Field 19: `is_video`
+    pub is_video: ::core::option::Option<bool>,
+    /// Non-empty when an authorized local/cloud KindMusicVideo matches this track.
+    ///
+    /// Field 20: `local_mv_item_id`
+    pub local_mv_item_id: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -9795,6 +9875,9 @@ impl ::core::fmt::Debug for OnlineMusicTrack {
             .field("local_item_id", &self.local_item_id)
             .field("quality_hint", &self.quality_hint)
             .field("unavailable", &self.unavailable)
+            .field("mv_id", &self.mv_id)
+            .field("is_video", &self.is_video)
+            .field("local_mv_item_id", &self.local_mv_item_id)
             .finish()
     }
 }
@@ -9964,6 +10047,33 @@ impl OnlineMusicTrack {
         self.unavailable = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::mv_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_mv_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.mv_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::is_video`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_is_video(mut self, value: bool) -> Self {
+        self.is_video = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::local_mv_item_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_local_mv_item_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.local_mv_item_id = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(OnlineMusicTrack);
 impl ::buffa::MessageName for OnlineMusicTrack {
@@ -10036,6 +10146,15 @@ impl ::buffa::Message for OnlineMusicTrack {
         if self.unavailable.is_some() {
             size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.mv_id {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if self.is_video.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if let Some(ref v) = self.local_mv_item_id {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -10096,6 +10215,15 @@ impl ::buffa::Message for OnlineMusicTrack {
         }
         if let Some(v) = self.unavailable {
             ::buffa::types::put_bool_field(17u32, v, buf);
+        }
+        if let Some(ref v) = self.mv_id {
+            ::buffa::types::put_string_field(18u32, v, buf);
+        }
+        if let Some(v) = self.is_video {
+            ::buffa::types::put_bool_field(19u32, v, buf);
+        }
+        if let Some(ref v) = self.local_mv_item_id {
+            ::buffa::types::put_string_field(20u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -10294,6 +10422,37 @@ impl ::buffa::Message for OnlineMusicTrack {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            18u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.mv_id.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            19u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.is_video = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
+            20u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .local_mv_item_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -10319,6 +10478,9 @@ impl ::buffa::Message for OnlineMusicTrack {
         self.local_item_id = ::core::option::Option::None;
         self.quality_hint = ::core::option::Option::None;
         self.unavailable = ::core::option::Option::None;
+        self.mv_id = ::core::option::Option::None;
+        self.is_video = ::core::option::Option::None;
+        self.local_mv_item_id = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -12025,6 +12187,8 @@ pub struct OnlineMusicPlatform {
     pub supports_artist: ::core::option::Option<bool>,
     /// Field 20: `supports_playlist`
     pub supports_playlist: ::core::option::Option<bool>,
+    /// Field 21: `supports_music_video`
+    pub supports_music_video: ::core::option::Option<bool>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -12051,6 +12215,7 @@ impl ::core::fmt::Debug for OnlineMusicPlatform {
             .field("supports_album", &self.supports_album)
             .field("supports_artist", &self.supports_artist)
             .field("supports_playlist", &self.supports_playlist)
+            .field("supports_music_video", &self.supports_music_video)
             .finish()
     }
 }
@@ -12201,6 +12366,13 @@ impl OnlineMusicPlatform {
         self.supports_playlist = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::supports_music_video`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_supports_music_video(mut self, value: bool) -> Self {
+        self.supports_music_video = Some(value);
+        self
+    }
 }
 ::buffa::impl_default_instance!(OnlineMusicPlatform);
 impl ::buffa::MessageName for OnlineMusicPlatform {
@@ -12282,6 +12454,9 @@ impl ::buffa::Message for OnlineMusicPlatform {
         if self.supports_playlist.is_some() {
             size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if self.supports_music_video.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -12351,6 +12526,9 @@ impl ::buffa::Message for OnlineMusicPlatform {
         }
         if let Some(v) = self.supports_playlist {
             ::buffa::types::put_bool_field(20u32, v, buf);
+        }
+        if let Some(v) = self.supports_music_video {
+            ::buffa::types::put_bool_field(21u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -12551,6 +12729,15 @@ impl ::buffa::Message for OnlineMusicPlatform {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            21u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.supports_music_video = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -12579,11 +12766,523 @@ impl ::buffa::Message for OnlineMusicPlatform {
         self.supports_album = ::core::option::Option::None;
         self.supports_artist = ::core::option::Option::None;
         self.supports_playlist = ::core::option::Option::None;
+        self.supports_music_video = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
 impl ::buffa::ExtensionSet for OnlineMusicPlatform {
     const PROTO_FQN: &'static str = "mavio.music.v1.OnlineMusicPlatform";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
+pub struct OnlineMusicVideo {
+    /// Field 1: `plugin_id`
+    pub plugin_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 2: `plugin_name`
+    pub plugin_name: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 3: `mv_id`
+    pub mv_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 4: `title`
+    pub title: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 5: `artist`
+    pub artist: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 6: `artist_id`
+    pub artist_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 7: `cover_url`
+    pub cover_url: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 8: `duration_ms`
+    pub duration_ms: ::core::option::Option<i64>,
+    /// Field 9: `resolution_label`
+    pub resolution_label: ::core::option::Option<::buffa::alloc::string::String>,
+    /// "mv", "live", or "concert".
+    ///
+    /// Field 10: `video_kind`
+    pub video_kind: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Non-empty when an authorized local/cloud KindMusicVideo backs this entry.
+    ///
+    /// Field 11: `local_item_id`
+    pub local_item_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 12: `track_id`
+    pub track_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 13: `year`
+    pub year: ::core::option::Option<i32>,
+    /// Field 14: `play_count`
+    pub play_count: ::core::option::Option<i64>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for OnlineMusicVideo {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("OnlineMusicVideo")
+            .field("plugin_id", &self.plugin_id)
+            .field("plugin_name", &self.plugin_name)
+            .field("mv_id", &self.mv_id)
+            .field("title", &self.title)
+            .field("artist", &self.artist)
+            .field("artist_id", &self.artist_id)
+            .field("cover_url", &self.cover_url)
+            .field("duration_ms", &self.duration_ms)
+            .field("resolution_label", &self.resolution_label)
+            .field("video_kind", &self.video_kind)
+            .field("local_item_id", &self.local_item_id)
+            .field("track_id", &self.track_id)
+            .field("year", &self.year)
+            .field("play_count", &self.play_count)
+            .finish()
+    }
+}
+impl OnlineMusicVideo {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.OnlineMusicVideo";
+}
+impl OnlineMusicVideo {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::plugin_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_plugin_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.plugin_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::plugin_name`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_plugin_name(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.plugin_name = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::mv_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_mv_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.mv_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::title`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_title(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.title = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::artist`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_artist(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.artist = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::artist_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_artist_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.artist_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::cover_url`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_cover_url(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.cover_url = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::duration_ms`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_duration_ms(mut self, value: i64) -> Self {
+        self.duration_ms = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::resolution_label`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_resolution_label(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.resolution_label = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::video_kind`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_video_kind(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.video_kind = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::local_item_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_local_item_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.local_item_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::track_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_track_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.track_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::year`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_year(mut self, value: i32) -> Self {
+        self.year = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::play_count`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_play_count(mut self, value: i64) -> Self {
+        self.play_count = Some(value);
+        self
+    }
+}
+::buffa::impl_default_instance!(OnlineMusicVideo);
+impl ::buffa::MessageName for OnlineMusicVideo {
+    const PACKAGE: &'static str = "mavio.music.v1";
+    const NAME: &'static str = "OnlineMusicVideo";
+    const FULL_NAME: &'static str = "mavio.music.v1.OnlineMusicVideo";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.OnlineMusicVideo";
+}
+impl ::buffa::Message for OnlineMusicVideo {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.plugin_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.plugin_name {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.mv_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.title {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.artist {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.artist_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.cover_url {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.duration_ms {
+            size += 1u64 + ::buffa::types::int64_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.resolution_label {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.video_kind {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.local_item_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.track_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.year {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.play_count {
+            size += 1u64 + ::buffa::types::int64_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.plugin_id {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.plugin_name {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.mv_id {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(ref v) = self.title {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.artist {
+            ::buffa::types::put_string_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.artist_id {
+            ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        if let Some(ref v) = self.cover_url {
+            ::buffa::types::put_string_field(7u32, v, buf);
+        }
+        if let Some(v) = self.duration_ms {
+            ::buffa::types::put_int64_field(8u32, v, buf);
+        }
+        if let Some(ref v) = self.resolution_label {
+            ::buffa::types::put_string_field(9u32, v, buf);
+        }
+        if let Some(ref v) = self.video_kind {
+            ::buffa::types::put_string_field(10u32, v, buf);
+        }
+        if let Some(ref v) = self.local_item_id {
+            ::buffa::types::put_string_field(11u32, v, buf);
+        }
+        if let Some(ref v) = self.track_id {
+            ::buffa::types::put_string_field(12u32, v, buf);
+        }
+        if let Some(v) = self.year {
+            ::buffa::types::put_int32_field(13u32, v, buf);
+        }
+        if let Some(v) = self.play_count {
+            ::buffa::types::put_int64_field(14u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .plugin_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .plugin_name
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.mv_id.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.title.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.artist.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .artist_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .cover_url
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.duration_ms = ::core::option::Option::Some(
+                    ::buffa::types::decode_int64(buf)?,
+                );
+            }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .resolution_label
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            10u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .video_kind
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            11u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .local_item_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            12u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .track_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            13u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.year = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            14u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.play_count = ::core::option::Option::Some(
+                    ::buffa::types::decode_int64(buf)?,
+                );
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.plugin_id = ::core::option::Option::None;
+        self.plugin_name = ::core::option::Option::None;
+        self.mv_id = ::core::option::Option::None;
+        self.title = ::core::option::Option::None;
+        self.artist = ::core::option::Option::None;
+        self.artist_id = ::core::option::Option::None;
+        self.cover_url = ::core::option::Option::None;
+        self.duration_ms = ::core::option::Option::None;
+        self.resolution_label = ::core::option::Option::None;
+        self.video_kind = ::core::option::Option::None;
+        self.local_item_id = ::core::option::Option::None;
+        self.track_id = ::core::option::Option::None;
+        self.year = ::core::option::Option::None;
+        self.play_count = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for OnlineMusicVideo {
+    const PROTO_FQN: &'static str = "mavio.music.v1.OnlineMusicVideo";
     fn unknown_fields(&self) -> &::buffa::UnknownFields {
         &self.__buffa_unknown_fields
     }
@@ -14241,7 +14940,7 @@ pub struct OnlineMusicSection {
     pub title: ::core::option::Option<::buffa::alloc::string::String>,
     /// Field 5: `subtitle`
     pub subtitle: ::core::option::Option<::buffa::alloc::string::String>,
-    /// "daily_picks", "playlists", "albums", "charts", "stations", "artists", "tracks", or "links".
+    /// "daily_picks", "playlists", "albums", "charts", "stations", "artists", "tracks", "music_videos", or "links".
     ///
     /// Field 6: `kind`
     pub kind: ::core::option::Option<::buffa::alloc::string::String>,
@@ -14261,6 +14960,8 @@ pub struct OnlineMusicSection {
     pub links: ::buffa::alloc::vec::Vec<OnlineMusicLink>,
     /// Field 14: `empty_message`
     pub empty_message: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 15: `videos`
+    pub videos: ::buffa::alloc::vec::Vec<OnlineMusicVideo>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -14281,6 +14982,7 @@ impl ::core::fmt::Debug for OnlineMusicSection {
             .field("more_page", &self.more_page)
             .field("links", &self.links)
             .field("empty_message", &self.empty_message)
+            .field("videos", &self.videos)
             .finish()
     }
 }
@@ -14462,6 +15164,14 @@ impl ::buffa::Message for OnlineMusicSection {
         if let Some(ref v) = self.empty_message {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        for v in &self.videos {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -14543,6 +15253,14 @@ impl ::buffa::Message for OnlineMusicSection {
         }
         if let Some(ref v) = self.empty_message {
             ::buffa::types::put_string_field(14u32, v, buf);
+        }
+        for v in &self.videos {
+            ::buffa::types::put_len_delimited_header(
+                15u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -14719,6 +15437,18 @@ impl ::buffa::Message for OnlineMusicSection {
                     buf,
                 )?;
             }
+            15u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.videos.push(elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -14741,6 +15471,7 @@ impl ::buffa::Message for OnlineMusicSection {
         self.more_page = ::core::option::Option::None;
         self.links.clear();
         self.empty_message = ::core::option::Option::None;
+        self.videos.clear();
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -15752,6 +16483,8 @@ pub struct SearchOnlineMusicRichResponse {
     pub suggestions: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
     /// Field 6: `has_more`
     pub has_more: ::core::option::Option<bool>,
+    /// Field 7: `videos`
+    pub videos: ::buffa::alloc::vec::Vec<OnlineMusicVideo>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -15764,6 +16497,7 @@ impl ::core::fmt::Debug for SearchOnlineMusicRichResponse {
             .field("playlists", &self.playlists)
             .field("suggestions", &self.suggestions)
             .field("has_more", &self.has_more)
+            .field("videos", &self.videos)
             .finish()
     }
 }
@@ -15841,6 +16575,14 @@ impl ::buffa::Message for SearchOnlineMusicRichResponse {
         if self.has_more.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        for v in &self.videos {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -15888,6 +16630,14 @@ impl ::buffa::Message for SearchOnlineMusicRichResponse {
         }
         if let Some(v) = self.has_more {
             ::buffa::types::put_bool_field(6u32, v, buf);
+        }
+        for v in &self.videos {
+            ::buffa::types::put_len_delimited_header(
+                7u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -15970,6 +16720,18 @@ impl ::buffa::Message for SearchOnlineMusicRichResponse {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.videos.push(elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -15984,6 +16746,7 @@ impl ::buffa::Message for SearchOnlineMusicRichResponse {
         self.playlists.clear();
         self.suggestions.clear();
         self.has_more = ::core::option::Option::None;
+        self.videos.clear();
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -16512,6 +17275,8 @@ pub struct GetOnlineArtistResponse {
     pub tracks: ::buffa::alloc::vec::Vec<OnlineMusicTrack>,
     /// Field 3: `albums`
     pub albums: ::buffa::alloc::vec::Vec<OnlineMusicAlbum>,
+    /// Field 4: `videos`
+    pub videos: ::buffa::alloc::vec::Vec<OnlineMusicVideo>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -16521,6 +17286,7 @@ impl ::core::fmt::Debug for GetOnlineArtistResponse {
             .field("artist", &self.artist)
             .field("tracks", &self.tracks)
             .field("albums", &self.albums)
+            .field("videos", &self.videos)
             .finish()
     }
 }
@@ -16575,6 +17341,14 @@ impl ::buffa::Message for GetOnlineArtistResponse {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        for v in &self.videos {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -16604,6 +17378,14 @@ impl ::buffa::Message for GetOnlineArtistResponse {
         for v in &self.albums {
             ::buffa::types::put_len_delimited_header(
                 3u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        for v in &self.videos {
+            ::buffa::types::put_len_delimited_header(
+                4u32,
                 u64::from(__cache.consume_next()),
                 buf,
             );
@@ -16657,6 +17439,18 @@ impl ::buffa::Message for GetOnlineArtistResponse {
                 ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
                 self.albums.push(elem);
             }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.videos.push(elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -16668,6 +17462,7 @@ impl ::buffa::Message for GetOnlineArtistResponse {
         self.artist = ::buffa::MessageField::none();
         self.tracks.clear();
         self.albums.clear();
+        self.videos.clear();
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -20571,6 +21366,10 @@ pub struct TrackSourceOption {
     pub album_id: ::core::option::Option<::buffa::alloc::string::String>,
     /// Field 18: `pinned`
     pub pinned: ::core::option::Option<bool>,
+    /// "audio" (default) or "video".
+    ///
+    /// Field 19: `media_type`
+    pub media_type: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -20595,6 +21394,7 @@ impl ::core::fmt::Debug for TrackSourceOption {
             .field("artist_id", &self.artist_id)
             .field("album_id", &self.album_id)
             .field("pinned", &self.pinned)
+            .field("media_type", &self.media_type)
             .finish()
     }
 }
@@ -20771,6 +21571,16 @@ impl TrackSourceOption {
         self.pinned = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::media_type`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_media_type(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.media_type = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(TrackSourceOption);
 impl ::buffa::MessageName for TrackSourceOption {
@@ -20846,6 +21656,9 @@ impl ::buffa::Message for TrackSourceOption {
         if self.pinned.is_some() {
             size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.media_type {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -20909,6 +21722,9 @@ impl ::buffa::Message for TrackSourceOption {
         }
         if let Some(v) = self.pinned {
             ::buffa::types::put_bool_field(18u32, v, buf);
+        }
+        if let Some(ref v) = self.media_type {
+            ::buffa::types::put_string_field(19u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -21116,6 +21932,18 @@ impl ::buffa::Message for TrackSourceOption {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            19u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .media_type
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -21142,6 +21970,7 @@ impl ::buffa::Message for TrackSourceOption {
         self.artist_id = ::core::option::Option::None;
         self.album_id = ::core::option::Option::None;
         self.pinned = ::core::option::Option::None;
+        self.media_type = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -21172,6 +22001,10 @@ pub struct ListTrackSourcesRequest {
     pub duration_ms: ::core::option::Option<i64>,
     /// Field 8: `quality`
     pub quality: ::core::option::Option<::buffa::alloc::string::String>,
+    /// "audio" (default) or "video".
+    ///
+    /// Field 9: `media_type`
+    pub media_type: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -21186,6 +22019,7 @@ impl ::core::fmt::Debug for ListTrackSourcesRequest {
             .field("album", &self.album)
             .field("duration_ms", &self.duration_ms)
             .field("quality", &self.quality)
+            .field("media_type", &self.media_type)
             .finish()
     }
 }
@@ -21274,6 +22108,16 @@ impl ListTrackSourcesRequest {
         self.quality = Some(value.into());
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::media_type`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_media_type(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.media_type = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(ListTrackSourcesRequest);
 impl ::buffa::MessageName for ListTrackSourcesRequest {
@@ -21319,6 +22163,9 @@ impl ::buffa::Message for ListTrackSourcesRequest {
         if let Some(ref v) = self.quality {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.media_type {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -21352,6 +22199,9 @@ impl ::buffa::Message for ListTrackSourcesRequest {
         }
         if let Some(ref v) = self.quality {
             ::buffa::types::put_string_field(8u32, v, buf);
+        }
+        if let Some(ref v) = self.media_type {
+            ::buffa::types::put_string_field(9u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -21449,6 +22299,18 @@ impl ::buffa::Message for ListTrackSourcesRequest {
                     buf,
                 )?;
             }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .media_type
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -21465,6 +22327,7 @@ impl ::buffa::Message for ListTrackSourcesRequest {
         self.album = ::core::option::Option::None;
         self.duration_ms = ::core::option::Option::None;
         self.quality = ::core::option::Option::None;
+        self.media_type = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -22040,6 +22903,12 @@ pub struct MixedPlaylistEntry {
         ::buffa_types::google::protobuf::Timestamp,
         ::buffa::Inline<::buffa_types::google::protobuf::Timestamp>,
     >,
+    /// "audio" (default) or "video".
+    ///
+    /// Field 7: `media_type`
+    pub media_type: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 8: `mv_id`
+    pub mv_id: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -22052,6 +22921,8 @@ impl ::core::fmt::Debug for MixedPlaylistEntry {
             .field("item", &self.item)
             .field("online_track", &self.online_track)
             .field("added_at", &self.added_at)
+            .field("media_type", &self.media_type)
+            .field("mv_id", &self.mv_id)
             .finish()
     }
 }
@@ -22082,6 +22953,26 @@ impl MixedPlaylistEntry {
     ///Sets [`Self::is_local`] to `Some(value)`, consuming and returning `self`.
     pub fn with_is_local(mut self, value: bool) -> Self {
         self.is_local = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::media_type`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_media_type(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.media_type = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::mv_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_mv_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.mv_id = Some(value.into());
         self
     }
 }
@@ -22138,6 +23029,12 @@ impl ::buffa::Message for MixedPlaylistEntry {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(ref v) = self.media_type {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.mv_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -22180,6 +23077,12 @@ impl ::buffa::Message for MixedPlaylistEntry {
                 buf,
             );
             self.added_at.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.media_type {
+            ::buffa::types::put_string_field(7u32, v, buf);
+        }
+        if let Some(ref v) = self.mv_id {
+            ::buffa::types::put_string_field(8u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -22255,6 +23158,28 @@ impl ::buffa::Message for MixedPlaylistEntry {
                     ctx,
                 )?;
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .media_type
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.mv_id.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -22269,6 +23194,8 @@ impl ::buffa::Message for MixedPlaylistEntry {
         self.item = ::buffa::MessageField::none();
         self.online_track = ::buffa::MessageField::none();
         self.added_at = ::buffa::MessageField::none();
+        self.media_type = ::core::option::Option::None;
+        self.mv_id = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -22290,6 +23217,12 @@ pub struct MixedPlaylistEntryInput {
         OnlineMusicTrack,
         ::buffa::Inline<OnlineMusicTrack>,
     >,
+    /// "audio" (default) or "video".
+    ///
+    /// Field 3: `media_type`
+    pub media_type: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 4: `mv_id`
+    pub mv_id: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -22298,6 +23231,8 @@ impl ::core::fmt::Debug for MixedPlaylistEntryInput {
         f.debug_struct("MixedPlaylistEntryInput")
             .field("item_id", &self.item_id)
             .field("online_track", &self.online_track)
+            .field("media_type", &self.media_type)
+            .field("mv_id", &self.mv_id)
             .finish()
     }
 }
@@ -22317,6 +23252,26 @@ impl MixedPlaylistEntryInput {
         value: impl Into<::buffa::alloc::string::String>,
     ) -> Self {
         self.item_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::media_type`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_media_type(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.media_type = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::mv_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_mv_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.mv_id = Some(value.into());
         self
     }
 }
@@ -22351,6 +23306,12 @@ impl ::buffa::Message for MixedPlaylistEntryInput {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(ref v) = self.media_type {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.mv_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -22371,6 +23332,12 @@ impl ::buffa::Message for MixedPlaylistEntryInput {
                 buf,
             );
             self.online_track.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.media_type {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(ref v) = self.mv_id {
+            ::buffa::types::put_string_field(4u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -22406,6 +23373,28 @@ impl ::buffa::Message for MixedPlaylistEntryInput {
                     ctx,
                 )?;
             }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .media_type
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.mv_id.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -22416,6 +23405,8 @@ impl ::buffa::Message for MixedPlaylistEntryInput {
     fn clear(&mut self) {
         self.item_id = ::core::option::Option::None;
         self.online_track = ::buffa::MessageField::none();
+        self.media_type = ::core::option::Option::None;
+        self.mv_id = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -24042,6 +25033,10 @@ pub struct MixedPlayQueue {
         ::buffa_types::google::protobuf::Timestamp,
         ::buffa::Inline<::buffa_types::google::protobuf::Timestamp>,
     >,
+    /// "audio" (default) or "mv".
+    ///
+    /// Field 9: `playback_mode`
+    pub playback_mode: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -24056,6 +25051,7 @@ impl ::core::fmt::Debug for MixedPlayQueue {
             .field("shuffle", &self.shuffle)
             .field("repeat_mode", &self.repeat_mode)
             .field("updated_at", &self.updated_at)
+            .field("playback_mode", &self.playback_mode)
             .finish()
     }
 }
@@ -24106,6 +25102,16 @@ impl MixedPlayQueue {
         value: impl Into<::buffa::alloc::string::String>,
     ) -> Self {
         self.repeat_mode = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::playback_mode`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_playback_mode(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.playback_mode = Some(value.into());
         self
     }
 }
@@ -24168,6 +25174,9 @@ impl ::buffa::Message for MixedPlayQueue {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(ref v) = self.playback_mode {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -24216,6 +25225,9 @@ impl ::buffa::Message for MixedPlayQueue {
                 buf,
             );
             self.updated_at.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.playback_mode {
+            ::buffa::types::put_string_field(9u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -24316,6 +25328,18 @@ impl ::buffa::Message for MixedPlayQueue {
                     ctx,
                 )?;
             }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .playback_mode
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -24332,6 +25356,7 @@ impl ::buffa::Message for MixedPlayQueue {
         self.shuffle = ::core::option::Option::None;
         self.repeat_mode = ::core::option::Option::None;
         self.updated_at = ::buffa::MessageField::none();
+        self.playback_mode = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -24586,6 +25611,10 @@ pub struct SaveMixedPlayQueueRequest {
     pub shuffle: ::core::option::Option<bool>,
     /// Field 6: `repeat_mode`
     pub repeat_mode: ::core::option::Option<::buffa::alloc::string::String>,
+    /// "audio" (default) or "mv".
+    ///
+    /// Field 7: `playback_mode`
+    pub playback_mode: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -24598,6 +25627,7 @@ impl ::core::fmt::Debug for SaveMixedPlayQueueRequest {
             .field("position", &self.position)
             .field("shuffle", &self.shuffle)
             .field("repeat_mode", &self.repeat_mode)
+            .field("playback_mode", &self.playback_mode)
             .finish()
     }
 }
@@ -24641,6 +25671,16 @@ impl SaveMixedPlayQueueRequest {
         value: impl Into<::buffa::alloc::string::String>,
     ) -> Self {
         self.repeat_mode = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::playback_mode`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_playback_mode(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.playback_mode = Some(value.into());
         self
     }
 }
@@ -24692,6 +25732,9 @@ impl ::buffa::Message for SaveMixedPlayQueueRequest {
         if let Some(ref v) = self.repeat_mode {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.playback_mode {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -24729,6 +25772,9 @@ impl ::buffa::Message for SaveMixedPlayQueueRequest {
         }
         if let Some(ref v) = self.repeat_mode {
             ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        if let Some(ref v) = self.playback_mode {
+            ::buffa::types::put_string_field(7u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -24808,6 +25854,18 @@ impl ::buffa::Message for SaveMixedPlayQueueRequest {
                     buf,
                 )?;
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .playback_mode
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -24822,6 +25880,7 @@ impl ::buffa::Message for SaveMixedPlayQueueRequest {
         self.position = ::buffa::MessageField::none();
         self.shuffle = ::core::option::Option::None;
         self.repeat_mode = ::core::option::Option::None;
+        self.playback_mode = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -25870,6 +26929,10 @@ pub struct TrackSourceMapping {
         ::buffa_types::google::protobuf::Timestamp,
         ::buffa::Inline<::buffa_types::google::protobuf::Timestamp>,
     >,
+    /// "audio" (default) or "video".
+    ///
+    /// Field 17: `media_type`
+    pub media_type: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -25892,6 +26955,7 @@ impl ::core::fmt::Debug for TrackSourceMapping {
             .field("confidence", &self.confidence)
             .field("pinned", &self.pinned)
             .field("updated_at", &self.updated_at)
+            .field("media_type", &self.media_type)
             .finish()
     }
 }
@@ -26041,6 +27105,16 @@ impl TrackSourceMapping {
         self.pinned = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::media_type`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_media_type(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.media_type = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(TrackSourceMapping);
 impl ::buffa::MessageName for TrackSourceMapping {
@@ -26115,6 +27189,9 @@ impl ::buffa::Message for TrackSourceMapping {
                 += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(ref v) = self.media_type {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -26177,6 +27254,9 @@ impl ::buffa::Message for TrackSourceMapping {
                 buf,
             );
             self.updated_at.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.media_type {
+            ::buffa::types::put_string_field(17u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -26361,6 +27441,18 @@ impl ::buffa::Message for TrackSourceMapping {
                     ctx,
                 )?;
             }
+            17u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .media_type
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -26385,6 +27477,7 @@ impl ::buffa::Message for TrackSourceMapping {
         self.confidence = ::core::option::Option::None;
         self.pinned = ::core::option::Option::None;
         self.updated_at = ::buffa::MessageField::none();
+        self.media_type = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -26425,6 +27518,10 @@ pub struct BindTrackSourceRequest {
     pub duration_ms: ::core::option::Option<i64>,
     /// Field 13: `pinned`
     pub pinned: ::core::option::Option<bool>,
+    /// "audio" (default) or "video".
+    ///
+    /// Field 14: `media_type`
+    pub media_type: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -26444,6 +27541,7 @@ impl ::core::fmt::Debug for BindTrackSourceRequest {
             .field("cover_url", &self.cover_url)
             .field("duration_ms", &self.duration_ms)
             .field("pinned", &self.pinned)
+            .field("media_type", &self.media_type)
             .finish()
     }
 }
@@ -26579,6 +27677,16 @@ impl BindTrackSourceRequest {
         self.pinned = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::media_type`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_media_type(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.media_type = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(BindTrackSourceRequest);
 impl ::buffa::MessageName for BindTrackSourceRequest {
@@ -26639,6 +27747,9 @@ impl ::buffa::Message for BindTrackSourceRequest {
         if self.pinned.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.media_type {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -26687,6 +27798,9 @@ impl ::buffa::Message for BindTrackSourceRequest {
         }
         if let Some(v) = self.pinned {
             ::buffa::types::put_bool_field(13u32, v, buf);
+        }
+        if let Some(ref v) = self.media_type {
+            ::buffa::types::put_string_field(14u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -26841,6 +27955,18 @@ impl ::buffa::Message for BindTrackSourceRequest {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            14u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .media_type
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -26862,6 +27988,7 @@ impl ::buffa::Message for BindTrackSourceRequest {
         self.cover_url = ::core::option::Option::None;
         self.duration_ms = ::core::option::Option::None;
         self.pinned = ::core::option::Option::None;
+        self.media_type = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -26999,6 +28126,10 @@ pub struct ListTrackSourceMappingsRequest {
     pub plugin_id: ::core::option::Option<::buffa::alloc::string::String>,
     /// Field 4: `external_id`
     pub external_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Optional filter: "audio" or "video". Empty returns both.
+    ///
+    /// Field 5: `media_type`
+    pub media_type: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -27009,6 +28140,7 @@ impl ::core::fmt::Debug for ListTrackSourceMappingsRequest {
             .field("canonical_key", &self.canonical_key)
             .field("plugin_id", &self.plugin_id)
             .field("external_id", &self.external_id)
+            .field("media_type", &self.media_type)
             .finish()
     }
 }
@@ -27060,6 +28192,16 @@ impl ListTrackSourceMappingsRequest {
         self.external_id = Some(value.into());
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::media_type`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_media_type(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.media_type = Some(value.into());
+        self
+    }
 }
 ::buffa::impl_default_instance!(ListTrackSourceMappingsRequest);
 impl ::buffa::MessageName for ListTrackSourceMappingsRequest {
@@ -27093,6 +28235,9 @@ impl ::buffa::Message for ListTrackSourceMappingsRequest {
         if let Some(ref v) = self.external_id {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        if let Some(ref v) = self.media_type {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -27114,6 +28259,9 @@ impl ::buffa::Message for ListTrackSourceMappingsRequest {
         }
         if let Some(ref v) = self.external_id {
             ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.media_type {
+            ::buffa::types::put_string_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -27174,6 +28322,18 @@ impl ::buffa::Message for ListTrackSourceMappingsRequest {
                     buf,
                 )?;
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .media_type
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -27186,6 +28346,7 @@ impl ::buffa::Message for ListTrackSourceMappingsRequest {
         self.canonical_key = ::core::option::Option::None;
         self.plugin_id = ::core::option::Option::None;
         self.external_id = ::core::option::Option::None;
+        self.media_type = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -27730,6 +28891,12 @@ pub struct JamQueueEntry {
         super::super::library::v1::Item,
         ::buffa::Inline<super::super::library::v1::Item>,
     >,
+    /// "audio" (default) or "video".
+    ///
+    /// Field 8: `media_type`
+    pub media_type: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 9: `mv_id`
+    pub mv_id: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -27743,6 +28910,8 @@ impl ::core::fmt::Debug for JamQueueEntry {
             .field("online_track", &self.online_track)
             .field("added_at", &self.added_at)
             .field("item", &self.item)
+            .field("media_type", &self.media_type)
+            .field("mv_id", &self.mv_id)
             .finish()
     }
 }
@@ -27789,6 +28958,26 @@ impl JamQueueEntry {
         value: impl Into<::buffa::alloc::string::String>,
     ) -> Self {
         self.item_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::media_type`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_media_type(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.media_type = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::mv_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_mv_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.mv_id = Some(value.into());
         self
     }
 }
@@ -27848,6 +29037,12 @@ impl ::buffa::Message for JamQueueEntry {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(ref v) = self.media_type {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.mv_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -27893,6 +29088,12 @@ impl ::buffa::Message for JamQueueEntry {
                 buf,
             );
             self.item.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.media_type {
+            ::buffa::types::put_string_field(8u32, v, buf);
+        }
+        if let Some(ref v) = self.mv_id {
+            ::buffa::types::put_string_field(9u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -27984,6 +29185,28 @@ impl ::buffa::Message for JamQueueEntry {
                     ctx,
                 )?;
             }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .media_type
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.mv_id.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -27999,6 +29222,8 @@ impl ::buffa::Message for JamQueueEntry {
         self.online_track = ::buffa::MessageField::none();
         self.added_at = ::buffa::MessageField::none();
         self.item = ::buffa::MessageField::none();
+        self.media_type = ::core::option::Option::None;
+        self.mv_id = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -30289,6 +31514,1424 @@ impl ::buffa::Message for RemoveJamQueueTrackResponse {
 }
 impl ::buffa::ExtensionSet for RemoveJamQueueTrackResponse {
     const PROTO_FQN: &'static str = "mavio.music.v1.RemoveJamQueueTrackResponse";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
+pub struct OnlineMusicVideoQuality {
+    /// Field 1: `height`
+    pub height: ::core::option::Option<i32>,
+    /// Field 2: `label`
+    pub label: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 3: `codec`
+    pub codec: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 4: `bitrate_kbps`
+    pub bitrate_kbps: ::core::option::Option<i32>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for OnlineMusicVideoQuality {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("OnlineMusicVideoQuality")
+            .field("height", &self.height)
+            .field("label", &self.label)
+            .field("codec", &self.codec)
+            .field("bitrate_kbps", &self.bitrate_kbps)
+            .finish()
+    }
+}
+impl OnlineMusicVideoQuality {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.OnlineMusicVideoQuality";
+}
+impl OnlineMusicVideoQuality {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::height`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_height(mut self, value: i32) -> Self {
+        self.height = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::label`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_label(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.label = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::codec`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_codec(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.codec = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::bitrate_kbps`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_bitrate_kbps(mut self, value: i32) -> Self {
+        self.bitrate_kbps = Some(value);
+        self
+    }
+}
+::buffa::impl_default_instance!(OnlineMusicVideoQuality);
+impl ::buffa::MessageName for OnlineMusicVideoQuality {
+    const PACKAGE: &'static str = "mavio.music.v1";
+    const NAME: &'static str = "OnlineMusicVideoQuality";
+    const FULL_NAME: &'static str = "mavio.music.v1.OnlineMusicVideoQuality";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.OnlineMusicVideoQuality";
+}
+impl ::buffa::Message for OnlineMusicVideoQuality {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(v) = self.height {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.label {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.codec {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.bitrate_kbps {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(v) = self.height {
+            ::buffa::types::put_int32_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.label {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.codec {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(v) = self.bitrate_kbps {
+            ::buffa::types::put_int32_field(4u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.height = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.label.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.codec.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.bitrate_kbps = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.height = ::core::option::Option::None;
+        self.label = ::core::option::Option::None;
+        self.codec = ::core::option::Option::None;
+        self.bitrate_kbps = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for OnlineMusicVideoQuality {
+    const PROTO_FQN: &'static str = "mavio.music.v1.OnlineMusicVideoQuality";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
+pub struct ListOnlineMusicVideosRequest {
+    /// Field 1: `plugin_id`
+    pub plugin_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 2: `artist_id`
+    pub artist_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 3: `track_id`
+    pub track_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 4: `title`
+    pub title: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 5: `artist`
+    pub artist: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Optional browse bucket: "featured", "new", "charts", or "live".
+    ///
+    /// Field 6: `browse_kind`
+    pub browse_kind: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 7: `offset`
+    pub offset: ::core::option::Option<i32>,
+    /// Field 8: `limit`
+    pub limit: ::core::option::Option<i32>,
+    /// Field 9: `language`
+    pub language: ::core::option::Option<::buffa::alloc::string::String>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for ListOnlineMusicVideosRequest {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("ListOnlineMusicVideosRequest")
+            .field("plugin_id", &self.plugin_id)
+            .field("artist_id", &self.artist_id)
+            .field("track_id", &self.track_id)
+            .field("title", &self.title)
+            .field("artist", &self.artist)
+            .field("browse_kind", &self.browse_kind)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .field("language", &self.language)
+            .finish()
+    }
+}
+impl ListOnlineMusicVideosRequest {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.ListOnlineMusicVideosRequest";
+}
+impl ListOnlineMusicVideosRequest {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::plugin_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_plugin_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.plugin_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::artist_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_artist_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.artist_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::track_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_track_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.track_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::title`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_title(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.title = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::artist`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_artist(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.artist = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::browse_kind`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_browse_kind(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.browse_kind = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::offset`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_offset(mut self, value: i32) -> Self {
+        self.offset = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::limit`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_limit(mut self, value: i32) -> Self {
+        self.limit = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::language`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_language(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.language = Some(value.into());
+        self
+    }
+}
+::buffa::impl_default_instance!(ListOnlineMusicVideosRequest);
+impl ::buffa::MessageName for ListOnlineMusicVideosRequest {
+    const PACKAGE: &'static str = "mavio.music.v1";
+    const NAME: &'static str = "ListOnlineMusicVideosRequest";
+    const FULL_NAME: &'static str = "mavio.music.v1.ListOnlineMusicVideosRequest";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.ListOnlineMusicVideosRequest";
+}
+impl ::buffa::Message for ListOnlineMusicVideosRequest {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.plugin_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.artist_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.track_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.title {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.artist {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.browse_kind {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.offset {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.limit {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.language {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.plugin_id {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.artist_id {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.track_id {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(ref v) = self.title {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.artist {
+            ::buffa::types::put_string_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.browse_kind {
+            ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        if let Some(v) = self.offset {
+            ::buffa::types::put_int32_field(7u32, v, buf);
+        }
+        if let Some(v) = self.limit {
+            ::buffa::types::put_int32_field(8u32, v, buf);
+        }
+        if let Some(ref v) = self.language {
+            ::buffa::types::put_string_field(9u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .plugin_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .artist_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .track_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.title.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.artist.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .browse_kind
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.offset = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.limit = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .language
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.plugin_id = ::core::option::Option::None;
+        self.artist_id = ::core::option::Option::None;
+        self.track_id = ::core::option::Option::None;
+        self.title = ::core::option::Option::None;
+        self.artist = ::core::option::Option::None;
+        self.browse_kind = ::core::option::Option::None;
+        self.offset = ::core::option::Option::None;
+        self.limit = ::core::option::Option::None;
+        self.language = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for ListOnlineMusicVideosRequest {
+    const PROTO_FQN: &'static str = "mavio.music.v1.ListOnlineMusicVideosRequest";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
+pub struct ListOnlineMusicVideosResponse {
+    /// Field 1: `videos`
+    pub videos: ::buffa::alloc::vec::Vec<OnlineMusicVideo>,
+    /// Field 2: `has_more`
+    pub has_more: ::core::option::Option<bool>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for ListOnlineMusicVideosResponse {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("ListOnlineMusicVideosResponse")
+            .field("videos", &self.videos)
+            .field("has_more", &self.has_more)
+            .finish()
+    }
+}
+impl ListOnlineMusicVideosResponse {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.ListOnlineMusicVideosResponse";
+}
+impl ListOnlineMusicVideosResponse {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::has_more`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_has_more(mut self, value: bool) -> Self {
+        self.has_more = Some(value);
+        self
+    }
+}
+::buffa::impl_default_instance!(ListOnlineMusicVideosResponse);
+impl ::buffa::MessageName for ListOnlineMusicVideosResponse {
+    const PACKAGE: &'static str = "mavio.music.v1";
+    const NAME: &'static str = "ListOnlineMusicVideosResponse";
+    const FULL_NAME: &'static str = "mavio.music.v1.ListOnlineMusicVideosResponse";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.ListOnlineMusicVideosResponse";
+}
+impl ::buffa::Message for ListOnlineMusicVideosResponse {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        for v in &self.videos {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.has_more.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        for v in &self.videos {
+            ::buffa::types::put_len_delimited_header(
+                1u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        if let Some(v) = self.has_more {
+            ::buffa::types::put_bool_field(2u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.videos.push(elem);
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.has_more = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.videos.clear();
+        self.has_more = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for ListOnlineMusicVideosResponse {
+    const PROTO_FQN: &'static str = "mavio.music.v1.ListOnlineMusicVideosResponse";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
+pub struct ResolveOnlineMusicVideoRequest {
+    /// Field 1: `plugin_id`
+    pub plugin_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 2: `mv_id`
+    pub mv_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 3: `track_id`
+    pub track_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 4: `local_track_id`
+    pub local_track_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 5: `title`
+    pub title: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 6: `artist`
+    pub artist: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 7: `max_height`
+    pub max_height: ::core::option::Option<i32>,
+    /// When true (e.g. CarPlay / Android Auto), resolves an audio-only stream or
+    /// linked studio audio instead of video.
+    ///
+    /// Field 8: `prefer_audio_only`
+    pub prefer_audio_only: ::core::option::Option<bool>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for ResolveOnlineMusicVideoRequest {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("ResolveOnlineMusicVideoRequest")
+            .field("plugin_id", &self.plugin_id)
+            .field("mv_id", &self.mv_id)
+            .field("track_id", &self.track_id)
+            .field("local_track_id", &self.local_track_id)
+            .field("title", &self.title)
+            .field("artist", &self.artist)
+            .field("max_height", &self.max_height)
+            .field("prefer_audio_only", &self.prefer_audio_only)
+            .finish()
+    }
+}
+impl ResolveOnlineMusicVideoRequest {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.ResolveOnlineMusicVideoRequest";
+}
+impl ResolveOnlineMusicVideoRequest {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::plugin_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_plugin_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.plugin_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::mv_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_mv_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.mv_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::track_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_track_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.track_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::local_track_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_local_track_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.local_track_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::title`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_title(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.title = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::artist`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_artist(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.artist = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::max_height`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_max_height(mut self, value: i32) -> Self {
+        self.max_height = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::prefer_audio_only`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_prefer_audio_only(mut self, value: bool) -> Self {
+        self.prefer_audio_only = Some(value);
+        self
+    }
+}
+::buffa::impl_default_instance!(ResolveOnlineMusicVideoRequest);
+impl ::buffa::MessageName for ResolveOnlineMusicVideoRequest {
+    const PACKAGE: &'static str = "mavio.music.v1";
+    const NAME: &'static str = "ResolveOnlineMusicVideoRequest";
+    const FULL_NAME: &'static str = "mavio.music.v1.ResolveOnlineMusicVideoRequest";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.ResolveOnlineMusicVideoRequest";
+}
+impl ::buffa::Message for ResolveOnlineMusicVideoRequest {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.plugin_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.mv_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.track_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.local_track_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.title {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.artist {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.max_height {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if self.prefer_audio_only.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.plugin_id {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.mv_id {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.track_id {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(ref v) = self.local_track_id {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.title {
+            ::buffa::types::put_string_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.artist {
+            ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        if let Some(v) = self.max_height {
+            ::buffa::types::put_int32_field(7u32, v, buf);
+        }
+        if let Some(v) = self.prefer_audio_only {
+            ::buffa::types::put_bool_field(8u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .plugin_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.mv_id.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .track_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .local_track_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.title.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self.artist.get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.max_height = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.prefer_audio_only = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.plugin_id = ::core::option::Option::None;
+        self.mv_id = ::core::option::Option::None;
+        self.track_id = ::core::option::Option::None;
+        self.local_track_id = ::core::option::Option::None;
+        self.title = ::core::option::Option::None;
+        self.artist = ::core::option::Option::None;
+        self.max_height = ::core::option::Option::None;
+        self.prefer_audio_only = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for ResolveOnlineMusicVideoRequest {
+    const PROTO_FQN: &'static str = "mavio.music.v1.ResolveOnlineMusicVideoRequest";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+#[derive(Clone, PartialEq, Default)]
+pub struct ResolveOnlineMusicVideoResponse {
+    /// Non-empty when an authorized local/cloud KindMusicVideo (or studio track
+    /// when prefer_audio_only is true) matched and can play via PlaybackService.
+    ///
+    /// Field 1: `local_item_id`
+    pub local_item_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Server-relative HTTP path (/music/video/\<grant\>, /music/video/\<grant\>/index.m3u8,
+    /// or /music/stream/\<grant\> when prefer_audio_only).
+    ///
+    /// Field 2: `stream_path`
+    pub stream_path: ::core::option::Option<::buffa::alloc::string::String>,
+    /// "progressive", "hls", "dash_separate", or "audio_only".
+    ///
+    /// Field 3: `stream_kind`
+    pub stream_kind: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 4: `content_type`
+    pub content_type: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 5: `height`
+    pub height: ::core::option::Option<i32>,
+    /// Field 6: `resolution_label`
+    pub resolution_label: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 7: `duration_ms`
+    pub duration_ms: ::core::option::Option<i64>,
+    /// Field 8: `source_name`
+    pub source_name: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 9: `qualities`
+    pub qualities: ::buffa::alloc::vec::Vec<OnlineMusicVideoQuality>,
+    /// Secondary audio stream path when stream_kind is "dash_separate".
+    ///
+    /// Field 10: `audio_stream_path`
+    pub audio_stream_path: ::core::option::Option<::buffa::alloc::string::String>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for ResolveOnlineMusicVideoResponse {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("ResolveOnlineMusicVideoResponse")
+            .field("local_item_id", &self.local_item_id)
+            .field("stream_path", &self.stream_path)
+            .field("stream_kind", &self.stream_kind)
+            .field("content_type", &self.content_type)
+            .field("height", &self.height)
+            .field("resolution_label", &self.resolution_label)
+            .field("duration_ms", &self.duration_ms)
+            .field("source_name", &self.source_name)
+            .field("qualities", &self.qualities)
+            .field("audio_stream_path", &self.audio_stream_path)
+            .finish()
+    }
+}
+impl ResolveOnlineMusicVideoResponse {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.ResolveOnlineMusicVideoResponse";
+}
+impl ResolveOnlineMusicVideoResponse {
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::local_item_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_local_item_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.local_item_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::stream_path`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_stream_path(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.stream_path = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::stream_kind`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_stream_kind(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.stream_kind = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::content_type`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_content_type(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.content_type = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::height`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_height(mut self, value: i32) -> Self {
+        self.height = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::resolution_label`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_resolution_label(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.resolution_label = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::duration_ms`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_duration_ms(mut self, value: i64) -> Self {
+        self.duration_ms = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::source_name`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_source_name(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.source_name = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::audio_stream_path`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_audio_stream_path(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.audio_stream_path = Some(value.into());
+        self
+    }
+}
+::buffa::impl_default_instance!(ResolveOnlineMusicVideoResponse);
+impl ::buffa::MessageName for ResolveOnlineMusicVideoResponse {
+    const PACKAGE: &'static str = "mavio.music.v1";
+    const NAME: &'static str = "ResolveOnlineMusicVideoResponse";
+    const FULL_NAME: &'static str = "mavio.music.v1.ResolveOnlineMusicVideoResponse";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.ResolveOnlineMusicVideoResponse";
+}
+impl ::buffa::Message for ResolveOnlineMusicVideoResponse {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.local_item_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.stream_path {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.stream_kind {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.content_type {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.height {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.resolution_label {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.duration_ms {
+            size += 1u64 + ::buffa::types::int64_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.source_name {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        for v in &self.qualities {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if let Some(ref v) = self.audio_stream_path {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.local_item_id {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.stream_path {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.stream_kind {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(ref v) = self.content_type {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(v) = self.height {
+            ::buffa::types::put_int32_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.resolution_label {
+            ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        if let Some(v) = self.duration_ms {
+            ::buffa::types::put_int64_field(7u32, v, buf);
+        }
+        if let Some(ref v) = self.source_name {
+            ::buffa::types::put_string_field(8u32, v, buf);
+        }
+        for v in &self.qualities {
+            ::buffa::types::put_len_delimited_header(
+                9u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.audio_stream_path {
+            ::buffa::types::put_string_field(10u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .local_item_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .stream_path
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .stream_kind
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .content_type
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.height = ::core::option::Option::Some(
+                    ::buffa::types::decode_int32(buf)?,
+                );
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .resolution_label
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.duration_ms = ::core::option::Option::Some(
+                    ::buffa::types::decode_int64(buf)?,
+                );
+            }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .source_name
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.qualities.push(elem);
+            }
+            10u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .audio_stream_path
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.local_item_id = ::core::option::Option::None;
+        self.stream_path = ::core::option::Option::None;
+        self.stream_kind = ::core::option::Option::None;
+        self.content_type = ::core::option::Option::None;
+        self.height = ::core::option::Option::None;
+        self.resolution_label = ::core::option::Option::None;
+        self.duration_ms = ::core::option::Option::None;
+        self.source_name = ::core::option::Option::None;
+        self.qualities.clear();
+        self.audio_stream_path = ::core::option::Option::None;
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for ResolveOnlineMusicVideoResponse {
+    const PROTO_FQN: &'static str = "mavio.music.v1.ResolveOnlineMusicVideoResponse";
     fn unknown_fields(&self) -> &::buffa::UnknownFields {
         &self.__buffa_unknown_fields
     }

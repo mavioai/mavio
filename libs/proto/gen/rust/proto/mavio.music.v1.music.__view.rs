@@ -11614,6 +11614,10 @@ pub struct RecordPlayEventRequestView<'a> {
     pub completed: ::core::option::Option<bool>,
     /// Field 4: `source`
     pub source: ::core::option::Option<&'a str>,
+    /// "track" (default), "mv", or "concert".
+    ///
+    /// Field 5: `content_kind`
+    pub content_kind: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for RecordPlayEventRequestView<'a> {
@@ -11688,6 +11692,13 @@ impl<'a> ::buffa::MessageView<'a> for RecordPlayEventRequestView<'a> {
                 )?;
                 view.source = Some(::buffa::types::borrow_str(&mut cur)?);
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.content_kind = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -11728,6 +11739,7 @@ impl<'a> ::buffa::MessageView<'a> for RecordPlayEventRequestView<'a> {
             },
             completed: self.completed,
             source: self.source.map(|s| s.to_string()),
+            content_kind: self.content_kind.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -11754,6 +11766,9 @@ impl<'a> ::buffa::ViewEncode<'a> for RecordPlayEventRequestView<'a> {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
         if let Some(ref v) = self.source {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.content_kind {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -11783,6 +11798,9 @@ impl<'a> ::buffa::ViewEncode<'a> for RecordPlayEventRequestView<'a> {
         }
         if let Some(ref v) = self.source {
             ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.content_kind {
+            ::buffa::types::put_string_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -11902,6 +11920,13 @@ impl RecordPlayEventRequestOwnedView {
     #[must_use]
     pub fn source(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().source
+    }
+    /// "track" (default), "mv", or "concert".
+    ///
+    /// Field 5: `content_kind`
+    #[must_use]
+    pub fn content_kind(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().content_kind
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<RecordPlayEventRequestView<'static>>>
@@ -12163,6 +12188,10 @@ pub struct RecordOnlinePlayEventRequestView<'a> {
     pub completed: ::core::option::Option<bool>,
     /// Field 4: `source`
     pub source: ::core::option::Option<&'a str>,
+    /// "track" (default), "mv", or "concert".
+    ///
+    /// Field 5: `content_kind`
+    pub content_kind: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for RecordOnlinePlayEventRequestView<'a> {
@@ -12251,6 +12280,13 @@ impl<'a> ::buffa::MessageView<'a> for RecordOnlinePlayEventRequestView<'a> {
                 )?;
                 view.source = Some(::buffa::types::borrow_str(&mut cur)?);
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.content_kind = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -12299,6 +12335,7 @@ impl<'a> ::buffa::MessageView<'a> for RecordOnlinePlayEventRequestView<'a> {
             },
             completed: self.completed,
             source: self.source.map(|s| s.to_string()),
+            content_kind: self.content_kind.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -12330,6 +12367,9 @@ impl<'a> ::buffa::ViewEncode<'a> for RecordOnlinePlayEventRequestView<'a> {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
         if let Some(ref v) = self.source {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.content_kind {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -12364,6 +12404,9 @@ impl<'a> ::buffa::ViewEncode<'a> for RecordOnlinePlayEventRequestView<'a> {
         }
         if let Some(ref v) = self.source {
             ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.content_kind {
+            ::buffa::types::put_string_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -12487,6 +12530,13 @@ impl RecordOnlinePlayEventRequestOwnedView {
     #[must_use]
     pub fn source(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().source
+    }
+    /// "track" (default), "mv", or "concert".
+    ///
+    /// Field 5: `content_kind`
+    #[must_use]
+    pub fn content_kind(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().content_kind
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<RecordOnlinePlayEventRequestView<'static>>>
@@ -16989,6 +17039,18 @@ pub struct OnlineMusicTrackView<'a> {
     pub quality_hint: ::core::option::Option<&'a str>,
     /// Field 17: `unavailable`
     pub unavailable: ::core::option::Option<bool>,
+    /// Optional platform MV identifier (e.g. QQ vid, NetEase mvid, YouTube videoId).
+    ///
+    /// Field 18: `mv_id`
+    pub mv_id: ::core::option::Option<&'a str>,
+    /// True when this entry is itself a video/MV cut rather than a studio audio track.
+    ///
+    /// Field 19: `is_video`
+    pub is_video: ::core::option::Option<bool>,
+    /// Non-empty when an authorized local/cloud KindMusicVideo matches this track.
+    ///
+    /// Field 20: `local_mv_item_id`
+    pub local_mv_item_id: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for OnlineMusicTrackView<'a> {
@@ -17140,6 +17202,27 @@ impl<'a> ::buffa::MessageView<'a> for OnlineMusicTrackView<'a> {
                 )?;
                 view.unavailable = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            18u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.mv_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            19u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.is_video = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
+            20u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.local_mv_item_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -17179,6 +17262,9 @@ impl<'a> ::buffa::MessageView<'a> for OnlineMusicTrackView<'a> {
             local_item_id: self.local_item_id.map(|s| s.to_string()),
             quality_hint: self.quality_hint.map(|s| s.to_string()),
             unavailable: self.unavailable,
+            mv_id: self.mv_id.map(|s| s.to_string()),
+            is_video: self.is_video,
+            local_mv_item_id: self.local_mv_item_id.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -17241,6 +17327,15 @@ impl<'a> ::buffa::ViewEncode<'a> for OnlineMusicTrackView<'a> {
         if self.unavailable.is_some() {
             size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.mv_id {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if self.is_video.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if let Some(ref v) = self.local_mv_item_id {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -17302,6 +17397,15 @@ impl<'a> ::buffa::ViewEncode<'a> for OnlineMusicTrackView<'a> {
         }
         if let Some(v) = self.unavailable {
             ::buffa::types::put_bool_field(17u32, v, buf);
+        }
+        if let Some(ref v) = self.mv_id {
+            ::buffa::types::put_string_field(18u32, v, buf);
+        }
+        if let Some(v) = self.is_video {
+            ::buffa::types::put_bool_field(19u32, v, buf);
+        }
+        if let Some(ref v) = self.local_mv_item_id {
+            ::buffa::types::put_string_field(20u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -17484,6 +17588,27 @@ impl OnlineMusicTrackOwnedView {
     #[must_use]
     pub fn unavailable(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().unavailable
+    }
+    /// Optional platform MV identifier (e.g. QQ vid, NetEase mvid, YouTube videoId).
+    ///
+    /// Field 18: `mv_id`
+    #[must_use]
+    pub fn mv_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().mv_id
+    }
+    /// True when this entry is itself a video/MV cut rather than a studio audio track.
+    ///
+    /// Field 19: `is_video`
+    #[must_use]
+    pub fn is_video(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().is_video
+    }
+    /// Non-empty when an authorized local/cloud KindMusicVideo matches this track.
+    ///
+    /// Field 20: `local_mv_item_id`
+    #[must_use]
+    pub fn local_mv_item_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().local_mv_item_id
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<OnlineMusicTrackView<'static>>>
@@ -20052,6 +20177,8 @@ pub struct OnlineMusicPlatformView<'a> {
     pub supports_artist: ::core::option::Option<bool>,
     /// Field 20: `supports_playlist`
     pub supports_playlist: ::core::option::Option<bool>,
+    /// Field 21: `supports_music_video`
+    pub supports_music_video: ::core::option::Option<bool>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for OnlineMusicPlatformView<'a> {
@@ -20229,6 +20356,13 @@ impl<'a> ::buffa::MessageView<'a> for OnlineMusicPlatformView<'a> {
                 )?;
                 view.supports_playlist = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            21u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.supports_music_video = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
             15u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -20288,6 +20422,7 @@ impl<'a> ::buffa::MessageView<'a> for OnlineMusicPlatformView<'a> {
             supports_album: self.supports_album,
             supports_artist: self.supports_artist,
             supports_playlist: self.supports_playlist,
+            supports_music_video: self.supports_music_video,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -20357,6 +20492,9 @@ impl<'a> ::buffa::ViewEncode<'a> for OnlineMusicPlatformView<'a> {
             size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
         if self.supports_playlist.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if self.supports_music_video.is_some() {
             size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -20429,6 +20567,9 @@ impl<'a> ::buffa::ViewEncode<'a> for OnlineMusicPlatformView<'a> {
         }
         if let Some(v) = self.supports_playlist {
             ::buffa::types::put_bool_field(20u32, v, buf);
+        }
+        if let Some(v) = self.supports_music_video {
+            ::buffa::types::put_bool_field(21u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -20625,6 +20766,11 @@ impl OnlineMusicPlatformOwnedView {
     pub fn supports_playlist(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().supports_playlist
     }
+    /// Field 21: `supports_music_video`
+    #[must_use]
+    pub fn supports_music_video(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().supports_music_video
+    }
 }
 impl ::core::convert::From<::buffa::OwnedView<OnlineMusicPlatformView<'static>>>
 for OnlineMusicPlatformOwnedView {
@@ -20647,6 +20793,502 @@ for OnlineMusicPlatformOwnedView {
 impl ::buffa::HasMessageView for super::super::OnlineMusicPlatform {
     type View<'a> = OnlineMusicPlatformView<'a>;
     type ViewHandle = OnlineMusicPlatformOwnedView;
+}
+#[derive(Clone, Debug, Default)]
+pub struct OnlineMusicVideoView<'a> {
+    /// Field 1: `plugin_id`
+    pub plugin_id: ::core::option::Option<&'a str>,
+    /// Field 2: `plugin_name`
+    pub plugin_name: ::core::option::Option<&'a str>,
+    /// Field 3: `mv_id`
+    pub mv_id: ::core::option::Option<&'a str>,
+    /// Field 4: `title`
+    pub title: ::core::option::Option<&'a str>,
+    /// Field 5: `artist`
+    pub artist: ::core::option::Option<&'a str>,
+    /// Field 6: `artist_id`
+    pub artist_id: ::core::option::Option<&'a str>,
+    /// Field 7: `cover_url`
+    pub cover_url: ::core::option::Option<&'a str>,
+    /// Field 8: `duration_ms`
+    pub duration_ms: ::core::option::Option<i64>,
+    /// Field 9: `resolution_label`
+    pub resolution_label: ::core::option::Option<&'a str>,
+    /// "mv", "live", or "concert".
+    ///
+    /// Field 10: `video_kind`
+    pub video_kind: ::core::option::Option<&'a str>,
+    /// Non-empty when an authorized local/cloud KindMusicVideo backs this entry.
+    ///
+    /// Field 11: `local_item_id`
+    pub local_item_id: ::core::option::Option<&'a str>,
+    /// Field 12: `track_id`
+    pub track_id: ::core::option::Option<&'a str>,
+    /// Field 13: `year`
+    pub year: ::core::option::Option<i32>,
+    /// Field 14: `play_count`
+    pub play_count: ::core::option::Option<i64>,
+    pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+}
+impl<'a> ::buffa::MessageView<'a> for OnlineMusicVideoView<'a> {
+    type Owned = super::super::OnlineMusicVideo;
+    fn decode_view(buf: &'a [u8]) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        let __limit = ::core::cell::Cell::new(::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT);
+        let __elem = ::core::cell::Cell::new(::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT);
+        <Self as ::buffa::MessageView>::decode_view_ctx(
+            buf,
+            ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                .with_element_memory(&__elem),
+        )
+    }
+    fn decode_view_with_ctx(
+        buf: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+    }
+    #[inline]
+    fn merge_view_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        cur: &'a [u8],
+        before_tag: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+        let _ = ctx;
+        #[allow(unused_variables)]
+        let view = self;
+        let mut cur = cur;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.plugin_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.plugin_name = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.mv_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.title = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.artist = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.artist_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.cover_url = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.duration_ms = Some(::buffa::types::decode_int64(&mut cur)?);
+            }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.resolution_label = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            10u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.video_kind = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            11u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.local_item_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            12u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.track_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            13u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.year = Some(::buffa::types::decode_int32(&mut cur)?);
+            }
+            14u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.play_count = Some(::buffa::types::decode_int64(&mut cur)?);
+            }
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                let span_len = before_tag.len() - cur.len();
+                view.__buffa_unknown_fields.push_record(before_tag, span_len, ctx)?;
+            }
+        }
+        ::core::result::Result::Ok(cur)
+    }
+    fn to_owned_message(
+        &self,
+    ) -> ::core::result::Result<super::super::OnlineMusicVideo, ::buffa::DecodeError> {
+        self.to_owned_from_source(None)
+    }
+    #[allow(clippy::useless_conversion, clippy::needless_update)]
+    fn to_owned_from_source(
+        &self,
+        __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+    ) -> ::core::result::Result<super::super::OnlineMusicVideo, ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::alloc::string::ToString as _;
+        let _ = __buffa_src;
+        ::core::result::Result::Ok(super::super::OnlineMusicVideo {
+            plugin_id: self.plugin_id.map(|s| s.to_string()),
+            plugin_name: self.plugin_name.map(|s| s.to_string()),
+            mv_id: self.mv_id.map(|s| s.to_string()),
+            title: self.title.map(|s| s.to_string()),
+            artist: self.artist.map(|s| s.to_string()),
+            artist_id: self.artist_id.map(|s| s.to_string()),
+            cover_url: self.cover_url.map(|s| s.to_string()),
+            duration_ms: self.duration_ms,
+            resolution_label: self.resolution_label.map(|s| s.to_string()),
+            video_kind: self.video_kind.map(|s| s.to_string()),
+            local_item_id: self.local_item_id.map(|s| s.to_string()),
+            track_id: self.track_id.map(|s| s.to_string()),
+            year: self.year,
+            play_count: self.play_count,
+            __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
+            ..::core::default::Default::default()
+        })
+    }
+}
+impl<'a> ::buffa::ViewEncode<'a> for OnlineMusicVideoView<'a> {
+    #[allow(clippy::needless_borrow, clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.plugin_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.plugin_name {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.mv_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.title {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.artist {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.artist_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.cover_url {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.duration_ms {
+            size += 1u64 + ::buffa::types::int64_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.resolution_label {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.video_kind {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.local_item_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.track_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.year {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.play_count {
+            size += 1u64 + ::buffa::types::int64_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    #[allow(clippy::needless_borrow)]
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.plugin_id {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.plugin_name {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.mv_id {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(ref v) = self.title {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.artist {
+            ::buffa::types::put_string_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.artist_id {
+            ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        if let Some(ref v) = self.cover_url {
+            ::buffa::types::put_string_field(7u32, v, buf);
+        }
+        if let Some(v) = self.duration_ms {
+            ::buffa::types::put_int64_field(8u32, v, buf);
+        }
+        if let Some(ref v) = self.resolution_label {
+            ::buffa::types::put_string_field(9u32, v, buf);
+        }
+        if let Some(ref v) = self.video_kind {
+            ::buffa::types::put_string_field(10u32, v, buf);
+        }
+        if let Some(ref v) = self.local_item_id {
+            ::buffa::types::put_string_field(11u32, v, buf);
+        }
+        if let Some(ref v) = self.track_id {
+            ::buffa::types::put_string_field(12u32, v, buf);
+        }
+        if let Some(v) = self.year {
+            ::buffa::types::put_int32_field(13u32, v, buf);
+        }
+        if let Some(v) = self.play_count {
+            ::buffa::types::put_int64_field(14u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+}
+impl<'a> ::buffa::MessageName for OnlineMusicVideoView<'a> {
+    const PACKAGE: &'static str = "mavio.music.v1";
+    const NAME: &'static str = "OnlineMusicVideo";
+    const FULL_NAME: &'static str = "mavio.music.v1.OnlineMusicVideo";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.OnlineMusicVideo";
+}
+::buffa::impl_default_view_instance!(OnlineMusicVideoView);
+::buffa::impl_view_reborrow!(OnlineMusicVideoView);
+/** Self-contained, `'static` owned view of a `OnlineMusicVideo` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`OnlineMusicVideoView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`OnlineMusicVideoView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+#[derive(Clone, Debug)]
+pub struct OnlineMusicVideoOwnedView(::buffa::OwnedView<OnlineMusicVideoView<'static>>);
+impl OnlineMusicVideoOwnedView {
+    /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+    ///
+    /// The view borrows directly from the buffer's data; the buffer is
+    /// retained inside the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+    /// protobuf data.
+    pub fn decode(
+        bytes: ::buffa::bytes::Bytes,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            OnlineMusicVideoOwnedView(::buffa::OwnedView::decode(bytes)?),
+        )
+    }
+    /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+    /// max message size).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+    /// exceeds the configured limits.
+    pub fn decode_with_options(
+        bytes: ::buffa::bytes::Bytes,
+        opts: &::buffa::DecodeOptions,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            OnlineMusicVideoOwnedView(
+                ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+            ),
+        )
+    }
+    /// Build from an owned message via an encode → decode round-trip.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+    /// message's encoded size exceeds the 2 GiB protobuf limit, or
+    /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+    /// somehow invalid (should not happen for well-formed messages).
+    pub fn from_owned(
+        msg: &super::super::OnlineMusicVideo,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            OnlineMusicVideoOwnedView(::buffa::OwnedView::from_owned(msg)?),
+        )
+    }
+    /// Borrow the full [`OnlineMusicVideoView`] with its lifetime tied to `&self`.
+    #[must_use]
+    pub fn view(&self) -> &OnlineMusicVideoView<'_> {
+        self.0.reborrow()
+    }
+    /// Convert to the owned message type.
+    ///
+    /// Infallible: this type's constructors wire-decode their
+    /// buffer, and a view produced by wire decoding always
+    /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+    /// whose contract also governs handles converted from a raw
+    /// [`::buffa::OwnedView`].
+    #[must_use]
+    pub fn to_owned_message(&self) -> super::super::OnlineMusicVideo {
+        self.0.to_owned_message()
+    }
+    /// The underlying bytes buffer.
+    #[must_use]
+    pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+        self.0.bytes()
+    }
+    /// Consume the handle, returning the underlying bytes buffer.
+    #[must_use]
+    pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+        self.0.into_bytes()
+    }
+    /// Field 1: `plugin_id`
+    #[must_use]
+    pub fn plugin_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().plugin_id
+    }
+    /// Field 2: `plugin_name`
+    #[must_use]
+    pub fn plugin_name(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().plugin_name
+    }
+    /// Field 3: `mv_id`
+    #[must_use]
+    pub fn mv_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().mv_id
+    }
+    /// Field 4: `title`
+    #[must_use]
+    pub fn title(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().title
+    }
+    /// Field 5: `artist`
+    #[must_use]
+    pub fn artist(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().artist
+    }
+    /// Field 6: `artist_id`
+    #[must_use]
+    pub fn artist_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().artist_id
+    }
+    /// Field 7: `cover_url`
+    #[must_use]
+    pub fn cover_url(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().cover_url
+    }
+    /// Field 8: `duration_ms`
+    #[must_use]
+    pub fn duration_ms(&self) -> ::core::option::Option<i64> {
+        self.0.reborrow().duration_ms
+    }
+    /// Field 9: `resolution_label`
+    #[must_use]
+    pub fn resolution_label(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().resolution_label
+    }
+    /// "mv", "live", or "concert".
+    ///
+    /// Field 10: `video_kind`
+    #[must_use]
+    pub fn video_kind(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().video_kind
+    }
+    /// Non-empty when an authorized local/cloud KindMusicVideo backs this entry.
+    ///
+    /// Field 11: `local_item_id`
+    #[must_use]
+    pub fn local_item_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().local_item_id
+    }
+    /// Field 12: `track_id`
+    #[must_use]
+    pub fn track_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().track_id
+    }
+    /// Field 13: `year`
+    #[must_use]
+    pub fn year(&self) -> ::core::option::Option<i32> {
+        self.0.reborrow().year
+    }
+    /// Field 14: `play_count`
+    #[must_use]
+    pub fn play_count(&self) -> ::core::option::Option<i64> {
+        self.0.reborrow().play_count
+    }
+}
+impl ::core::convert::From<::buffa::OwnedView<OnlineMusicVideoView<'static>>>
+for OnlineMusicVideoOwnedView {
+    fn from(inner: ::buffa::OwnedView<OnlineMusicVideoView<'static>>) -> Self {
+        OnlineMusicVideoOwnedView(inner)
+    }
+}
+impl ::core::convert::From<OnlineMusicVideoOwnedView>
+for ::buffa::OwnedView<OnlineMusicVideoView<'static>> {
+    fn from(wrapper: OnlineMusicVideoOwnedView) -> Self {
+        wrapper.0
+    }
+}
+impl ::core::convert::AsRef<::buffa::OwnedView<OnlineMusicVideoView<'static>>>
+for OnlineMusicVideoOwnedView {
+    fn as_ref(&self) -> &::buffa::OwnedView<OnlineMusicVideoView<'static>> {
+        &self.0
+    }
+}
+impl ::buffa::HasMessageView for super::super::OnlineMusicVideo {
+    type View<'a> = OnlineMusicVideoView<'a>;
+    type ViewHandle = OnlineMusicVideoOwnedView;
 }
 #[derive(Clone, Debug, Default)]
 pub struct OnlineMusicArtistView<'a> {
@@ -22503,7 +23145,7 @@ pub struct OnlineMusicSectionView<'a> {
     pub title: ::core::option::Option<&'a str>,
     /// Field 5: `subtitle`
     pub subtitle: ::core::option::Option<&'a str>,
-    /// "daily_picks", "playlists", "albums", "charts", "stations", "artists", "tracks", or "links".
+    /// "daily_picks", "playlists", "albums", "charts", "stations", "artists", "tracks", "music_videos", or "links".
     ///
     /// Field 6: `kind`
     pub kind: ::core::option::Option<&'a str>,
@@ -22541,6 +23183,11 @@ pub struct OnlineMusicSectionView<'a> {
     >,
     /// Field 14: `empty_message`
     pub empty_message: ::core::option::Option<&'a str>,
+    /// Field 15: `videos`
+    pub videos: ::buffa::RepeatedView<
+        'a,
+        super::super::__buffa::view::OnlineMusicVideoView<'a>,
+    >,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for OnlineMusicSectionView<'a> {
@@ -22749,6 +23396,26 @@ impl<'a> ::buffa::MessageView<'a> for OnlineMusicSectionView<'a> {
                         )?,
                     );
             }
+            15u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                ctx.register_element_memory(
+                    ::core::mem::size_of::<
+                        super::super::__buffa::view::OnlineMusicVideoView,
+                    >(),
+                )?;
+                view.videos
+                    .push(
+                        <super::super::__buffa::view::OnlineMusicVideoView as ::buffa::MessageView>::decode_view_ctx(
+                            sub,
+                            __sub_ctx,
+                        )?,
+                    );
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -22809,6 +23476,11 @@ impl<'a> ::buffa::MessageView<'a> for OnlineMusicSectionView<'a> {
                 .map(|v| v.to_owned_from_source(__buffa_src))
                 .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
             empty_message: self.empty_message.map(|s| s.to_string()),
+            videos: self
+                .videos
+                .iter()
+                .map(|v| v.to_owned_from_source(__buffa_src))
+                .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -22892,6 +23564,14 @@ impl<'a> ::buffa::ViewEncode<'a> for OnlineMusicSectionView<'a> {
         if let Some(ref v) = self.empty_message {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        for v in &self.videos {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -22974,6 +23654,14 @@ impl<'a> ::buffa::ViewEncode<'a> for OnlineMusicSectionView<'a> {
         }
         if let Some(ref v) = self.empty_message {
             ::buffa::types::put_string_field(14u32, v, buf);
+        }
+        for v in &self.videos {
+            ::buffa::types::put_len_delimited_header(
+                15u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -23095,7 +23783,7 @@ impl OnlineMusicSectionOwnedView {
     pub fn subtitle(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().subtitle
     }
-    /// "daily_picks", "playlists", "albums", "charts", "stations", "artists", "tracks", or "links".
+    /// "daily_picks", "playlists", "albums", "charts", "stations", "artists", "tracks", "music_videos", or "links".
     ///
     /// Field 6: `kind`
     #[must_use]
@@ -23171,6 +23859,16 @@ impl OnlineMusicSectionOwnedView {
     #[must_use]
     pub fn empty_message(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().empty_message
+    }
+    /// Field 15: `videos`
+    #[must_use]
+    pub fn videos(
+        &self,
+    ) -> &::buffa::RepeatedView<
+        '_,
+        super::super::__buffa::view::OnlineMusicVideoView<'_>,
+    > {
+        &self.0.reborrow().videos
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<OnlineMusicSectionView<'static>>>
@@ -24574,6 +25272,11 @@ pub struct SearchOnlineMusicRichResponseView<'a> {
     pub suggestions: ::buffa::RepeatedView<'a, &'a str>,
     /// Field 6: `has_more`
     pub has_more: ::core::option::Option<bool>,
+    /// Field 7: `videos`
+    pub videos: ::buffa::RepeatedView<
+        'a,
+        super::super::__buffa::view::OnlineMusicVideoView<'a>,
+    >,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for SearchOnlineMusicRichResponseView<'a> {
@@ -24704,6 +25407,26 @@ impl<'a> ::buffa::MessageView<'a> for SearchOnlineMusicRichResponseView<'a> {
                 )?;
                 view.suggestions.push(__elem);
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                ctx.register_element_memory(
+                    ::core::mem::size_of::<
+                        super::super::__buffa::view::OnlineMusicVideoView,
+                    >(),
+                )?;
+                view.videos
+                    .push(
+                        <super::super::__buffa::view::OnlineMusicVideoView as ::buffa::MessageView>::decode_view_ctx(
+                            sub,
+                            __sub_ctx,
+                        )?,
+                    );
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -24754,6 +25477,11 @@ impl<'a> ::buffa::MessageView<'a> for SearchOnlineMusicRichResponseView<'a> {
                 .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
             suggestions: self.suggestions.iter().map(|s| s.to_string()).collect(),
             has_more: self.has_more,
+            videos: self
+                .videos
+                .iter()
+                .map(|v| v.to_owned_from_source(__buffa_src))
+                .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -24803,6 +25531,14 @@ impl<'a> ::buffa::ViewEncode<'a> for SearchOnlineMusicRichResponseView<'a> {
         if self.has_more.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        for v in &self.videos {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -24851,6 +25587,14 @@ impl<'a> ::buffa::ViewEncode<'a> for SearchOnlineMusicRichResponseView<'a> {
         }
         if let Some(v) = self.has_more {
             ::buffa::types::put_bool_field(6u32, v, buf);
+        }
+        for v in &self.videos {
+            ::buffa::types::put_len_delimited_header(
+                7u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -24996,6 +25740,16 @@ impl SearchOnlineMusicRichResponseOwnedView {
     #[must_use]
     pub fn has_more(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().has_more
+    }
+    /// Field 7: `videos`
+    #[must_use]
+    pub fn videos(
+        &self,
+    ) -> &::buffa::RepeatedView<
+        '_,
+        super::super::__buffa::view::OnlineMusicVideoView<'_>,
+    > {
+        &self.0.reborrow().videos
     }
 }
 impl ::core::convert::From<
@@ -25887,6 +26641,11 @@ pub struct GetOnlineArtistResponseView<'a> {
         'a,
         super::super::__buffa::view::OnlineMusicAlbumView<'a>,
     >,
+    /// Field 4: `videos`
+    pub videos: ::buffa::RepeatedView<
+        'a,
+        super::super::__buffa::view::OnlineMusicVideoView<'a>,
+    >,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for GetOnlineArtistResponseView<'a> {
@@ -25980,6 +26739,26 @@ impl<'a> ::buffa::MessageView<'a> for GetOnlineArtistResponseView<'a> {
                         )?,
                     );
             }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                ctx.register_element_memory(
+                    ::core::mem::size_of::<
+                        super::super::__buffa::view::OnlineMusicVideoView,
+                    >(),
+                )?;
+                view.videos
+                    .push(
+                        <super::super::__buffa::view::OnlineMusicVideoView as ::buffa::MessageView>::decode_view_ctx(
+                            sub,
+                            __sub_ctx,
+                        )?,
+                    );
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -26027,6 +26806,11 @@ impl<'a> ::buffa::MessageView<'a> for GetOnlineArtistResponseView<'a> {
                 .iter()
                 .map(|v| v.to_owned_from_source(__buffa_src))
                 .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
+            videos: self
+                .videos
+                .iter()
+                .map(|v| v.to_owned_from_source(__buffa_src))
+                .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -26055,6 +26839,14 @@ impl<'a> ::buffa::ViewEncode<'a> for GetOnlineArtistResponseView<'a> {
                     + inner_size as u64;
         }
         for v in &self.albums {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        for v in &self.videos {
             let __slot = __cache.reserve();
             let inner_size = v.compute_size(__cache);
             __cache.set(__slot, inner_size);
@@ -26092,6 +26884,14 @@ impl<'a> ::buffa::ViewEncode<'a> for GetOnlineArtistResponseView<'a> {
         for v in &self.albums {
             ::buffa::types::put_len_delimited_header(
                 3u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        for v in &self.videos {
+            ::buffa::types::put_len_delimited_header(
+                4u32,
                 u64::from(__cache.consume_next()),
                 buf,
             );
@@ -26220,6 +27020,16 @@ impl GetOnlineArtistResponseOwnedView {
         super::super::__buffa::view::OnlineMusicAlbumView<'_>,
     > {
         &self.0.reborrow().albums
+    }
+    /// Field 4: `videos`
+    #[must_use]
+    pub fn videos(
+        &self,
+    ) -> &::buffa::RepeatedView<
+        '_,
+        super::super::__buffa::view::OnlineMusicVideoView<'_>,
+    > {
+        &self.0.reborrow().videos
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<GetOnlineArtistResponseView<'static>>>
@@ -32669,6 +33479,10 @@ pub struct TrackSourceOptionView<'a> {
     pub album_id: ::core::option::Option<&'a str>,
     /// Field 18: `pinned`
     pub pinned: ::core::option::Option<bool>,
+    /// "audio" (default) or "video".
+    ///
+    /// Field 19: `media_type`
+    pub media_type: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for TrackSourceOptionView<'a> {
@@ -32827,6 +33641,13 @@ impl<'a> ::buffa::MessageView<'a> for TrackSourceOptionView<'a> {
                 )?;
                 view.pinned = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            19u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.media_type = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -32867,6 +33688,7 @@ impl<'a> ::buffa::MessageView<'a> for TrackSourceOptionView<'a> {
             artist_id: self.artist_id.map(|s| s.to_string()),
             album_id: self.album_id.map(|s| s.to_string()),
             pinned: self.pinned,
+            media_type: self.media_type.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -32932,6 +33754,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TrackSourceOptionView<'a> {
         if self.pinned.is_some() {
             size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.media_type {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -32996,6 +33821,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TrackSourceOptionView<'a> {
         }
         if let Some(v) = self.pinned {
             ::buffa::types::put_bool_field(18u32, v, buf);
+        }
+        if let Some(ref v) = self.media_type {
+            ::buffa::types::put_string_field(19u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -33184,6 +34012,13 @@ impl TrackSourceOptionOwnedView {
     pub fn pinned(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().pinned
     }
+    /// "audio" (default) or "video".
+    ///
+    /// Field 19: `media_type`
+    #[must_use]
+    pub fn media_type(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().media_type
+    }
 }
 impl ::core::convert::From<::buffa::OwnedView<TrackSourceOptionView<'static>>>
 for TrackSourceOptionOwnedView {
@@ -33225,6 +34060,10 @@ pub struct ListTrackSourcesRequestView<'a> {
     pub duration_ms: ::core::option::Option<i64>,
     /// Field 8: `quality`
     pub quality: ::core::option::Option<&'a str>,
+    /// "audio" (default) or "video".
+    ///
+    /// Field 9: `media_type`
+    pub media_type: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for ListTrackSourcesRequestView<'a> {
@@ -33313,6 +34152,13 @@ impl<'a> ::buffa::MessageView<'a> for ListTrackSourcesRequestView<'a> {
                 )?;
                 view.quality = Some(::buffa::types::borrow_str(&mut cur)?);
             }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.media_type = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -33349,6 +34195,7 @@ impl<'a> ::buffa::MessageView<'a> for ListTrackSourcesRequestView<'a> {
             album: self.album.map(|s| s.to_string()),
             duration_ms: self.duration_ms,
             quality: self.quality.map(|s| s.to_string()),
+            media_type: self.media_type.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -33382,6 +34229,9 @@ impl<'a> ::buffa::ViewEncode<'a> for ListTrackSourcesRequestView<'a> {
             size += 1u64 + ::buffa::types::int64_encoded_len(v) as u64;
         }
         if let Some(ref v) = self.quality {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.media_type {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -33418,6 +34268,9 @@ impl<'a> ::buffa::ViewEncode<'a> for ListTrackSourcesRequestView<'a> {
         }
         if let Some(ref v) = self.quality {
             ::buffa::types::put_string_field(8u32, v, buf);
+        }
+        if let Some(ref v) = self.media_type {
+            ::buffa::types::put_string_field(9u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -33553,6 +34406,13 @@ impl ListTrackSourcesRequestOwnedView {
     #[must_use]
     pub fn quality(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().quality
+    }
+    /// "audio" (default) or "video".
+    ///
+    /// Field 9: `media_type`
+    #[must_use]
+    pub fn media_type(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().media_type
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<ListTrackSourcesRequestView<'static>>>
@@ -34491,6 +35351,12 @@ pub struct MixedPlaylistEntryView<'a> {
     pub added_at: ::buffa::MessageFieldView<
         ::buffa_types::google::protobuf::__buffa::view::TimestampView<'a>,
     >,
+    /// "audio" (default) or "video".
+    ///
+    /// Field 7: `media_type`
+    pub media_type: ::core::option::Option<&'a str>,
+    /// Field 8: `mv_id`
+    pub mv_id: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for MixedPlaylistEntryView<'a> {
@@ -34607,6 +35473,20 @@ impl<'a> ::buffa::MessageView<'a> for MixedPlaylistEntryView<'a> {
                     }
                 }
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.media_type = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.mv_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -34659,6 +35539,8 @@ impl<'a> ::buffa::MessageView<'a> for MixedPlaylistEntryView<'a> {
                 }
                 None => ::buffa::MessageField::none(),
             },
+            media_type: self.media_type.map(|s| s.to_string()),
+            mv_id: self.mv_id.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -34703,6 +35585,12 @@ impl<'a> ::buffa::ViewEncode<'a> for MixedPlaylistEntryView<'a> {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(ref v) = self.media_type {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.mv_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -34746,6 +35634,12 @@ impl<'a> ::buffa::ViewEncode<'a> for MixedPlaylistEntryView<'a> {
                 buf,
             );
             self.added_at.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.media_type {
+            ::buffa::types::put_string_field(7u32, v, buf);
+        }
+        if let Some(ref v) = self.mv_id {
+            ::buffa::types::put_string_field(8u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -34884,6 +35778,18 @@ impl MixedPlaylistEntryOwnedView {
     > {
         &self.0.reborrow().added_at
     }
+    /// "audio" (default) or "video".
+    ///
+    /// Field 7: `media_type`
+    #[must_use]
+    pub fn media_type(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().media_type
+    }
+    /// Field 8: `mv_id`
+    #[must_use]
+    pub fn mv_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().mv_id
+    }
 }
 impl ::core::convert::From<::buffa::OwnedView<MixedPlaylistEntryView<'static>>>
 for MixedPlaylistEntryOwnedView {
@@ -34915,6 +35821,12 @@ pub struct MixedPlaylistEntryInputView<'a> {
     pub online_track: ::buffa::MessageFieldView<
         super::super::__buffa::view::OnlineMusicTrackView<'a>,
     >,
+    /// "audio" (default) or "video".
+    ///
+    /// Field 3: `media_type`
+    pub media_type: ::core::option::Option<&'a str>,
+    /// Field 4: `mv_id`
+    pub mv_id: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for MixedPlaylistEntryInputView<'a> {
@@ -34975,6 +35887,20 @@ impl<'a> ::buffa::MessageView<'a> for MixedPlaylistEntryInputView<'a> {
                     }
                 }
             }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.media_type = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.mv_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -35013,6 +35939,8 @@ impl<'a> ::buffa::MessageView<'a> for MixedPlaylistEntryInputView<'a> {
                 }
                 None => ::buffa::MessageField::none(),
             },
+            media_type: self.media_type.map(|s| s.to_string()),
+            mv_id: self.mv_id.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -35035,6 +35963,12 @@ impl<'a> ::buffa::ViewEncode<'a> for MixedPlaylistEntryInputView<'a> {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(ref v) = self.media_type {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.mv_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -35056,6 +35990,12 @@ impl<'a> ::buffa::ViewEncode<'a> for MixedPlaylistEntryInputView<'a> {
                 buf,
             );
             self.online_track.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.media_type {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(ref v) = self.mv_id {
+            ::buffa::types::put_string_field(4u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -35165,6 +36105,18 @@ impl MixedPlaylistEntryInputOwnedView {
         super::super::__buffa::view::OnlineMusicTrackView<'_>,
     > {
         &self.0.reborrow().online_track
+    }
+    /// "audio" (default) or "video".
+    ///
+    /// Field 3: `media_type`
+    #[must_use]
+    pub fn media_type(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().media_type
+    }
+    /// Field 4: `mv_id`
+    #[must_use]
+    pub fn mv_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().mv_id
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<MixedPlaylistEntryInputView<'static>>>
@@ -38524,6 +39476,10 @@ pub struct MixedPlayQueueView<'a> {
     pub updated_at: ::buffa::MessageFieldView<
         ::buffa_types::google::protobuf::__buffa::view::TimestampView<'a>,
     >,
+    /// "audio" (default) or "mv".
+    ///
+    /// Field 9: `playback_mode`
+    pub playback_mode: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for MixedPlayQueueView<'a> {
@@ -38633,6 +39589,13 @@ impl<'a> ::buffa::MessageView<'a> for MixedPlayQueueView<'a> {
                     }
                 }
             }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.playback_mode = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             3u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -38703,6 +39666,7 @@ impl<'a> ::buffa::MessageView<'a> for MixedPlayQueueView<'a> {
                 }
                 None => ::buffa::MessageField::none(),
             },
+            playback_mode: self.playback_mode.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -38753,6 +39717,9 @@ impl<'a> ::buffa::ViewEncode<'a> for MixedPlayQueueView<'a> {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(ref v) = self.playback_mode {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -38802,6 +39769,9 @@ impl<'a> ::buffa::ViewEncode<'a> for MixedPlayQueueView<'a> {
                 buf,
             );
             self.updated_at.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.playback_mode {
+            ::buffa::types::put_string_field(9u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -38950,6 +39920,13 @@ impl MixedPlayQueueOwnedView {
         ::buffa_types::google::protobuf::__buffa::view::TimestampView<'_>,
     > {
         &self.0.reborrow().updated_at
+    }
+    /// "audio" (default) or "mv".
+    ///
+    /// Field 9: `playback_mode`
+    #[must_use]
+    pub fn playback_mode(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().playback_mode
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<MixedPlayQueueView<'static>>>
@@ -39477,6 +40454,10 @@ pub struct SaveMixedPlayQueueRequestView<'a> {
     pub shuffle: ::core::option::Option<bool>,
     /// Field 6: `repeat_mode`
     pub repeat_mode: ::core::option::Option<&'a str>,
+    /// "audio" (default) or "mv".
+    ///
+    /// Field 7: `playback_mode`
+    pub playback_mode: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for SaveMixedPlayQueueRequestView<'a> {
@@ -39558,6 +40539,13 @@ impl<'a> ::buffa::MessageView<'a> for SaveMixedPlayQueueRequestView<'a> {
                 )?;
                 view.repeat_mode = Some(::buffa::types::borrow_str(&mut cur)?);
             }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.playback_mode = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             2u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -39624,6 +40612,7 @@ impl<'a> ::buffa::MessageView<'a> for SaveMixedPlayQueueRequestView<'a> {
             },
             shuffle: self.shuffle,
             repeat_mode: self.repeat_mode.map(|s| s.to_string()),
+            playback_mode: self.playback_mode.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -39661,6 +40650,9 @@ impl<'a> ::buffa::ViewEncode<'a> for SaveMixedPlayQueueRequestView<'a> {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
         if let Some(ref v) = self.repeat_mode {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.playback_mode {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -39701,6 +40693,9 @@ impl<'a> ::buffa::ViewEncode<'a> for SaveMixedPlayQueueRequestView<'a> {
         }
         if let Some(ref v) = self.repeat_mode {
             ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        if let Some(ref v) = self.playback_mode {
+            ::buffa::types::put_string_field(7u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -39835,6 +40830,13 @@ impl SaveMixedPlayQueueRequestOwnedView {
     #[must_use]
     pub fn repeat_mode(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().repeat_mode
+    }
+    /// "audio" (default) or "mv".
+    ///
+    /// Field 7: `playback_mode`
+    #[must_use]
+    pub fn playback_mode(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().playback_mode
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<SaveMixedPlayQueueRequestView<'static>>>
@@ -41648,6 +42650,10 @@ pub struct TrackSourceMappingView<'a> {
     pub updated_at: ::buffa::MessageFieldView<
         ::buffa_types::google::protobuf::__buffa::view::TimestampView<'a>,
     >,
+    /// "audio" (default) or "video".
+    ///
+    /// Field 17: `media_type`
+    pub media_type: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for TrackSourceMappingView<'a> {
@@ -41806,6 +42812,13 @@ impl<'a> ::buffa::MessageView<'a> for TrackSourceMappingView<'a> {
                     }
                 }
             }
+            17u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.media_type = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -41852,6 +42865,7 @@ impl<'a> ::buffa::MessageView<'a> for TrackSourceMappingView<'a> {
                 }
                 None => ::buffa::MessageField::none(),
             },
+            media_type: self.media_type.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -41916,6 +42930,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TrackSourceMappingView<'a> {
                 += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(ref v) = self.media_type {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -41979,6 +42996,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TrackSourceMappingView<'a> {
                 buf,
             );
             self.updated_at.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.media_type {
+            ::buffa::types::put_string_field(17u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -42159,6 +43179,13 @@ impl TrackSourceMappingOwnedView {
     > {
         &self.0.reborrow().updated_at
     }
+    /// "audio" (default) or "video".
+    ///
+    /// Field 17: `media_type`
+    #[must_use]
+    pub fn media_type(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().media_type
+    }
 }
 impl ::core::convert::From<::buffa::OwnedView<TrackSourceMappingView<'static>>>
 for TrackSourceMappingOwnedView {
@@ -42210,6 +43237,10 @@ pub struct BindTrackSourceRequestView<'a> {
     pub duration_ms: ::core::option::Option<i64>,
     /// Field 13: `pinned`
     pub pinned: ::core::option::Option<bool>,
+    /// "audio" (default) or "video".
+    ///
+    /// Field 14: `media_type`
+    pub media_type: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for BindTrackSourceRequestView<'a> {
@@ -42333,6 +43364,13 @@ impl<'a> ::buffa::MessageView<'a> for BindTrackSourceRequestView<'a> {
                 )?;
                 view.pinned = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            14u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.media_type = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -42374,6 +43412,7 @@ impl<'a> ::buffa::MessageView<'a> for BindTrackSourceRequestView<'a> {
             cover_url: self.cover_url.map(|s| s.to_string()),
             duration_ms: self.duration_ms,
             pinned: self.pinned,
+            media_type: self.media_type.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -42424,6 +43463,9 @@ impl<'a> ::buffa::ViewEncode<'a> for BindTrackSourceRequestView<'a> {
         if self.pinned.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if let Some(ref v) = self.media_type {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -42473,6 +43515,9 @@ impl<'a> ::buffa::ViewEncode<'a> for BindTrackSourceRequestView<'a> {
         }
         if let Some(v) = self.pinned {
             ::buffa::types::put_bool_field(13u32, v, buf);
+        }
+        if let Some(ref v) = self.media_type {
+            ::buffa::types::put_string_field(14u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -42633,6 +43678,13 @@ impl BindTrackSourceRequestOwnedView {
     #[must_use]
     pub fn pinned(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().pinned
+    }
+    /// "audio" (default) or "video".
+    ///
+    /// Field 14: `media_type`
+    #[must_use]
+    pub fn media_type(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().media_type
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<BindTrackSourceRequestView<'static>>>
@@ -42928,6 +43980,10 @@ pub struct ListTrackSourceMappingsRequestView<'a> {
     pub plugin_id: ::core::option::Option<&'a str>,
     /// Field 4: `external_id`
     pub external_id: ::core::option::Option<&'a str>,
+    /// Optional filter: "audio" or "video". Empty returns both.
+    ///
+    /// Field 5: `media_type`
+    pub media_type: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for ListTrackSourceMappingsRequestView<'a> {
@@ -42988,6 +44044,13 @@ impl<'a> ::buffa::MessageView<'a> for ListTrackSourceMappingsRequestView<'a> {
                 )?;
                 view.external_id = Some(::buffa::types::borrow_str(&mut cur)?);
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.media_type = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -43020,6 +44083,7 @@ impl<'a> ::buffa::MessageView<'a> for ListTrackSourceMappingsRequestView<'a> {
             canonical_key: self.canonical_key.map(|s| s.to_string()),
             plugin_id: self.plugin_id.map(|s| s.to_string()),
             external_id: self.external_id.map(|s| s.to_string()),
+            media_type: self.media_type.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -43041,6 +44105,9 @@ impl<'a> ::buffa::ViewEncode<'a> for ListTrackSourceMappingsRequestView<'a> {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         if let Some(ref v) = self.external_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.media_type {
             size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -43065,6 +44132,9 @@ impl<'a> ::buffa::ViewEncode<'a> for ListTrackSourceMappingsRequestView<'a> {
         }
         if let Some(ref v) = self.external_id {
             ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.media_type {
+            ::buffa::types::put_string_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -43180,6 +44250,13 @@ impl ListTrackSourceMappingsRequestOwnedView {
     #[must_use]
     pub fn external_id(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().external_id
+    }
+    /// Optional filter: "audio" or "video". Empty returns both.
+    ///
+    /// Field 5: `media_type`
+    #[must_use]
+    pub fn media_type(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().media_type
     }
 }
 impl ::core::convert::From<
@@ -44256,6 +45333,12 @@ pub struct JamQueueEntryView<'a> {
     pub item: ::buffa::MessageFieldView<
         super::super::super::super::library::v1::__buffa::view::ItemView<'a>,
     >,
+    /// "audio" (default) or "video".
+    ///
+    /// Field 8: `media_type`
+    pub media_type: ::core::option::Option<&'a str>,
+    /// Field 9: `mv_id`
+    pub mv_id: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for JamQueueEntryView<'a> {
@@ -44379,6 +45462,20 @@ impl<'a> ::buffa::MessageView<'a> for JamQueueEntryView<'a> {
                     }
                 }
             }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.media_type = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.mv_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -44432,6 +45529,8 @@ impl<'a> ::buffa::MessageView<'a> for JamQueueEntryView<'a> {
                 }
                 None => ::buffa::MessageField::none(),
             },
+            media_type: self.media_type.map(|s| s.to_string()),
+            mv_id: self.mv_id.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -44479,6 +45578,12 @@ impl<'a> ::buffa::ViewEncode<'a> for JamQueueEntryView<'a> {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if let Some(ref v) = self.media_type {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.mv_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -44525,6 +45630,12 @@ impl<'a> ::buffa::ViewEncode<'a> for JamQueueEntryView<'a> {
                 buf,
             );
             self.item.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.media_type {
+            ::buffa::types::put_string_field(8u32, v, buf);
+        }
+        if let Some(ref v) = self.mv_id {
+            ::buffa::types::put_string_field(9u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -44663,6 +45774,18 @@ impl JamQueueEntryOwnedView {
         super::super::super::super::library::v1::__buffa::view::ItemView<'_>,
     > {
         &self.0.reborrow().item
+    }
+    /// "audio" (default) or "video".
+    ///
+    /// Field 8: `media_type`
+    #[must_use]
+    pub fn media_type(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().media_type
+    }
+    /// Field 9: `mv_id`
+    #[must_use]
+    pub fn mv_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().mv_id
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<JamQueueEntryView<'static>>>
@@ -49166,4 +50289,1828 @@ for RemoveJamQueueTrackResponseOwnedView {
 impl ::buffa::HasMessageView for super::super::RemoveJamQueueTrackResponse {
     type View<'a> = RemoveJamQueueTrackResponseView<'a>;
     type ViewHandle = RemoveJamQueueTrackResponseOwnedView;
+}
+#[derive(Clone, Debug, Default)]
+pub struct OnlineMusicVideoQualityView<'a> {
+    /// Field 1: `height`
+    pub height: ::core::option::Option<i32>,
+    /// Field 2: `label`
+    pub label: ::core::option::Option<&'a str>,
+    /// Field 3: `codec`
+    pub codec: ::core::option::Option<&'a str>,
+    /// Field 4: `bitrate_kbps`
+    pub bitrate_kbps: ::core::option::Option<i32>,
+    pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+}
+impl<'a> ::buffa::MessageView<'a> for OnlineMusicVideoQualityView<'a> {
+    type Owned = super::super::OnlineMusicVideoQuality;
+    fn decode_view(buf: &'a [u8]) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        let __limit = ::core::cell::Cell::new(::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT);
+        let __elem = ::core::cell::Cell::new(::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT);
+        <Self as ::buffa::MessageView>::decode_view_ctx(
+            buf,
+            ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                .with_element_memory(&__elem),
+        )
+    }
+    fn decode_view_with_ctx(
+        buf: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+    }
+    #[inline]
+    fn merge_view_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        cur: &'a [u8],
+        before_tag: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+        let _ = ctx;
+        #[allow(unused_variables)]
+        let view = self;
+        let mut cur = cur;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.height = Some(::buffa::types::decode_int32(&mut cur)?);
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.label = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.codec = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.bitrate_kbps = Some(::buffa::types::decode_int32(&mut cur)?);
+            }
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                let span_len = before_tag.len() - cur.len();
+                view.__buffa_unknown_fields.push_record(before_tag, span_len, ctx)?;
+            }
+        }
+        ::core::result::Result::Ok(cur)
+    }
+    fn to_owned_message(
+        &self,
+    ) -> ::core::result::Result<
+        super::super::OnlineMusicVideoQuality,
+        ::buffa::DecodeError,
+    > {
+        self.to_owned_from_source(None)
+    }
+    #[allow(clippy::useless_conversion, clippy::needless_update)]
+    fn to_owned_from_source(
+        &self,
+        __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+    ) -> ::core::result::Result<
+        super::super::OnlineMusicVideoQuality,
+        ::buffa::DecodeError,
+    > {
+        #[allow(unused_imports)]
+        use ::buffa::alloc::string::ToString as _;
+        let _ = __buffa_src;
+        ::core::result::Result::Ok(super::super::OnlineMusicVideoQuality {
+            height: self.height,
+            label: self.label.map(|s| s.to_string()),
+            codec: self.codec.map(|s| s.to_string()),
+            bitrate_kbps: self.bitrate_kbps,
+            __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
+            ..::core::default::Default::default()
+        })
+    }
+}
+impl<'a> ::buffa::ViewEncode<'a> for OnlineMusicVideoQualityView<'a> {
+    #[allow(clippy::needless_borrow, clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(v) = self.height {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.label {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.codec {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.bitrate_kbps {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    #[allow(clippy::needless_borrow)]
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(v) = self.height {
+            ::buffa::types::put_int32_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.label {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.codec {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(v) = self.bitrate_kbps {
+            ::buffa::types::put_int32_field(4u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+}
+impl<'a> ::buffa::MessageName for OnlineMusicVideoQualityView<'a> {
+    const PACKAGE: &'static str = "mavio.music.v1";
+    const NAME: &'static str = "OnlineMusicVideoQuality";
+    const FULL_NAME: &'static str = "mavio.music.v1.OnlineMusicVideoQuality";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.OnlineMusicVideoQuality";
+}
+::buffa::impl_default_view_instance!(OnlineMusicVideoQualityView);
+::buffa::impl_view_reborrow!(OnlineMusicVideoQualityView);
+/** Self-contained, `'static` owned view of a `OnlineMusicVideoQuality` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`OnlineMusicVideoQualityView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`OnlineMusicVideoQualityView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+#[derive(Clone, Debug)]
+pub struct OnlineMusicVideoQualityOwnedView(
+    ::buffa::OwnedView<OnlineMusicVideoQualityView<'static>>,
+);
+impl OnlineMusicVideoQualityOwnedView {
+    /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+    ///
+    /// The view borrows directly from the buffer's data; the buffer is
+    /// retained inside the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+    /// protobuf data.
+    pub fn decode(
+        bytes: ::buffa::bytes::Bytes,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            OnlineMusicVideoQualityOwnedView(::buffa::OwnedView::decode(bytes)?),
+        )
+    }
+    /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+    /// max message size).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+    /// exceeds the configured limits.
+    pub fn decode_with_options(
+        bytes: ::buffa::bytes::Bytes,
+        opts: &::buffa::DecodeOptions,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            OnlineMusicVideoQualityOwnedView(
+                ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+            ),
+        )
+    }
+    /// Build from an owned message via an encode → decode round-trip.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+    /// message's encoded size exceeds the 2 GiB protobuf limit, or
+    /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+    /// somehow invalid (should not happen for well-formed messages).
+    pub fn from_owned(
+        msg: &super::super::OnlineMusicVideoQuality,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            OnlineMusicVideoQualityOwnedView(::buffa::OwnedView::from_owned(msg)?),
+        )
+    }
+    /// Borrow the full [`OnlineMusicVideoQualityView`] with its lifetime tied to `&self`.
+    #[must_use]
+    pub fn view(&self) -> &OnlineMusicVideoQualityView<'_> {
+        self.0.reborrow()
+    }
+    /// Convert to the owned message type.
+    ///
+    /// Infallible: this type's constructors wire-decode their
+    /// buffer, and a view produced by wire decoding always
+    /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+    /// whose contract also governs handles converted from a raw
+    /// [`::buffa::OwnedView`].
+    #[must_use]
+    pub fn to_owned_message(&self) -> super::super::OnlineMusicVideoQuality {
+        self.0.to_owned_message()
+    }
+    /// The underlying bytes buffer.
+    #[must_use]
+    pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+        self.0.bytes()
+    }
+    /// Consume the handle, returning the underlying bytes buffer.
+    #[must_use]
+    pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+        self.0.into_bytes()
+    }
+    /// Field 1: `height`
+    #[must_use]
+    pub fn height(&self) -> ::core::option::Option<i32> {
+        self.0.reborrow().height
+    }
+    /// Field 2: `label`
+    #[must_use]
+    pub fn label(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().label
+    }
+    /// Field 3: `codec`
+    #[must_use]
+    pub fn codec(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().codec
+    }
+    /// Field 4: `bitrate_kbps`
+    #[must_use]
+    pub fn bitrate_kbps(&self) -> ::core::option::Option<i32> {
+        self.0.reborrow().bitrate_kbps
+    }
+}
+impl ::core::convert::From<::buffa::OwnedView<OnlineMusicVideoQualityView<'static>>>
+for OnlineMusicVideoQualityOwnedView {
+    fn from(inner: ::buffa::OwnedView<OnlineMusicVideoQualityView<'static>>) -> Self {
+        OnlineMusicVideoQualityOwnedView(inner)
+    }
+}
+impl ::core::convert::From<OnlineMusicVideoQualityOwnedView>
+for ::buffa::OwnedView<OnlineMusicVideoQualityView<'static>> {
+    fn from(wrapper: OnlineMusicVideoQualityOwnedView) -> Self {
+        wrapper.0
+    }
+}
+impl ::core::convert::AsRef<::buffa::OwnedView<OnlineMusicVideoQualityView<'static>>>
+for OnlineMusicVideoQualityOwnedView {
+    fn as_ref(&self) -> &::buffa::OwnedView<OnlineMusicVideoQualityView<'static>> {
+        &self.0
+    }
+}
+impl ::buffa::HasMessageView for super::super::OnlineMusicVideoQuality {
+    type View<'a> = OnlineMusicVideoQualityView<'a>;
+    type ViewHandle = OnlineMusicVideoQualityOwnedView;
+}
+#[derive(Clone, Debug, Default)]
+pub struct ListOnlineMusicVideosRequestView<'a> {
+    /// Field 1: `plugin_id`
+    pub plugin_id: ::core::option::Option<&'a str>,
+    /// Field 2: `artist_id`
+    pub artist_id: ::core::option::Option<&'a str>,
+    /// Field 3: `track_id`
+    pub track_id: ::core::option::Option<&'a str>,
+    /// Field 4: `title`
+    pub title: ::core::option::Option<&'a str>,
+    /// Field 5: `artist`
+    pub artist: ::core::option::Option<&'a str>,
+    /// Optional browse bucket: "featured", "new", "charts", or "live".
+    ///
+    /// Field 6: `browse_kind`
+    pub browse_kind: ::core::option::Option<&'a str>,
+    /// Field 7: `offset`
+    pub offset: ::core::option::Option<i32>,
+    /// Field 8: `limit`
+    pub limit: ::core::option::Option<i32>,
+    /// Field 9: `language`
+    pub language: ::core::option::Option<&'a str>,
+    pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+}
+impl<'a> ::buffa::MessageView<'a> for ListOnlineMusicVideosRequestView<'a> {
+    type Owned = super::super::ListOnlineMusicVideosRequest;
+    fn decode_view(buf: &'a [u8]) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        let __limit = ::core::cell::Cell::new(::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT);
+        let __elem = ::core::cell::Cell::new(::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT);
+        <Self as ::buffa::MessageView>::decode_view_ctx(
+            buf,
+            ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                .with_element_memory(&__elem),
+        )
+    }
+    fn decode_view_with_ctx(
+        buf: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+    }
+    #[inline]
+    fn merge_view_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        cur: &'a [u8],
+        before_tag: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+        let _ = ctx;
+        #[allow(unused_variables)]
+        let view = self;
+        let mut cur = cur;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.plugin_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.artist_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.track_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.title = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.artist = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.browse_kind = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.offset = Some(::buffa::types::decode_int32(&mut cur)?);
+            }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.limit = Some(::buffa::types::decode_int32(&mut cur)?);
+            }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.language = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                let span_len = before_tag.len() - cur.len();
+                view.__buffa_unknown_fields.push_record(before_tag, span_len, ctx)?;
+            }
+        }
+        ::core::result::Result::Ok(cur)
+    }
+    fn to_owned_message(
+        &self,
+    ) -> ::core::result::Result<
+        super::super::ListOnlineMusicVideosRequest,
+        ::buffa::DecodeError,
+    > {
+        self.to_owned_from_source(None)
+    }
+    #[allow(clippy::useless_conversion, clippy::needless_update)]
+    fn to_owned_from_source(
+        &self,
+        __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+    ) -> ::core::result::Result<
+        super::super::ListOnlineMusicVideosRequest,
+        ::buffa::DecodeError,
+    > {
+        #[allow(unused_imports)]
+        use ::buffa::alloc::string::ToString as _;
+        let _ = __buffa_src;
+        ::core::result::Result::Ok(super::super::ListOnlineMusicVideosRequest {
+            plugin_id: self.plugin_id.map(|s| s.to_string()),
+            artist_id: self.artist_id.map(|s| s.to_string()),
+            track_id: self.track_id.map(|s| s.to_string()),
+            title: self.title.map(|s| s.to_string()),
+            artist: self.artist.map(|s| s.to_string()),
+            browse_kind: self.browse_kind.map(|s| s.to_string()),
+            offset: self.offset,
+            limit: self.limit,
+            language: self.language.map(|s| s.to_string()),
+            __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
+            ..::core::default::Default::default()
+        })
+    }
+}
+impl<'a> ::buffa::ViewEncode<'a> for ListOnlineMusicVideosRequestView<'a> {
+    #[allow(clippy::needless_borrow, clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.plugin_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.artist_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.track_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.title {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.artist {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.browse_kind {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.offset {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.limit {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.language {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    #[allow(clippy::needless_borrow)]
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.plugin_id {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.artist_id {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.track_id {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(ref v) = self.title {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.artist {
+            ::buffa::types::put_string_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.browse_kind {
+            ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        if let Some(v) = self.offset {
+            ::buffa::types::put_int32_field(7u32, v, buf);
+        }
+        if let Some(v) = self.limit {
+            ::buffa::types::put_int32_field(8u32, v, buf);
+        }
+        if let Some(ref v) = self.language {
+            ::buffa::types::put_string_field(9u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+}
+impl<'a> ::buffa::MessageName for ListOnlineMusicVideosRequestView<'a> {
+    const PACKAGE: &'static str = "mavio.music.v1";
+    const NAME: &'static str = "ListOnlineMusicVideosRequest";
+    const FULL_NAME: &'static str = "mavio.music.v1.ListOnlineMusicVideosRequest";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.ListOnlineMusicVideosRequest";
+}
+::buffa::impl_default_view_instance!(ListOnlineMusicVideosRequestView);
+::buffa::impl_view_reborrow!(ListOnlineMusicVideosRequestView);
+/** Self-contained, `'static` owned view of a `ListOnlineMusicVideosRequest` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`ListOnlineMusicVideosRequestView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`ListOnlineMusicVideosRequestView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+#[derive(Clone, Debug)]
+pub struct ListOnlineMusicVideosRequestOwnedView(
+    ::buffa::OwnedView<ListOnlineMusicVideosRequestView<'static>>,
+);
+impl ListOnlineMusicVideosRequestOwnedView {
+    /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+    ///
+    /// The view borrows directly from the buffer's data; the buffer is
+    /// retained inside the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+    /// protobuf data.
+    pub fn decode(
+        bytes: ::buffa::bytes::Bytes,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            ListOnlineMusicVideosRequestOwnedView(::buffa::OwnedView::decode(bytes)?),
+        )
+    }
+    /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+    /// max message size).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+    /// exceeds the configured limits.
+    pub fn decode_with_options(
+        bytes: ::buffa::bytes::Bytes,
+        opts: &::buffa::DecodeOptions,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            ListOnlineMusicVideosRequestOwnedView(
+                ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+            ),
+        )
+    }
+    /// Build from an owned message via an encode → decode round-trip.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+    /// message's encoded size exceeds the 2 GiB protobuf limit, or
+    /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+    /// somehow invalid (should not happen for well-formed messages).
+    pub fn from_owned(
+        msg: &super::super::ListOnlineMusicVideosRequest,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            ListOnlineMusicVideosRequestOwnedView(::buffa::OwnedView::from_owned(msg)?),
+        )
+    }
+    /// Borrow the full [`ListOnlineMusicVideosRequestView`] with its lifetime tied to `&self`.
+    #[must_use]
+    pub fn view(&self) -> &ListOnlineMusicVideosRequestView<'_> {
+        self.0.reborrow()
+    }
+    /// Convert to the owned message type.
+    ///
+    /// Infallible: this type's constructors wire-decode their
+    /// buffer, and a view produced by wire decoding always
+    /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+    /// whose contract also governs handles converted from a raw
+    /// [`::buffa::OwnedView`].
+    #[must_use]
+    pub fn to_owned_message(&self) -> super::super::ListOnlineMusicVideosRequest {
+        self.0.to_owned_message()
+    }
+    /// The underlying bytes buffer.
+    #[must_use]
+    pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+        self.0.bytes()
+    }
+    /// Consume the handle, returning the underlying bytes buffer.
+    #[must_use]
+    pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+        self.0.into_bytes()
+    }
+    /// Field 1: `plugin_id`
+    #[must_use]
+    pub fn plugin_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().plugin_id
+    }
+    /// Field 2: `artist_id`
+    #[must_use]
+    pub fn artist_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().artist_id
+    }
+    /// Field 3: `track_id`
+    #[must_use]
+    pub fn track_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().track_id
+    }
+    /// Field 4: `title`
+    #[must_use]
+    pub fn title(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().title
+    }
+    /// Field 5: `artist`
+    #[must_use]
+    pub fn artist(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().artist
+    }
+    /// Optional browse bucket: "featured", "new", "charts", or "live".
+    ///
+    /// Field 6: `browse_kind`
+    #[must_use]
+    pub fn browse_kind(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().browse_kind
+    }
+    /// Field 7: `offset`
+    #[must_use]
+    pub fn offset(&self) -> ::core::option::Option<i32> {
+        self.0.reborrow().offset
+    }
+    /// Field 8: `limit`
+    #[must_use]
+    pub fn limit(&self) -> ::core::option::Option<i32> {
+        self.0.reborrow().limit
+    }
+    /// Field 9: `language`
+    #[must_use]
+    pub fn language(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().language
+    }
+}
+impl ::core::convert::From<::buffa::OwnedView<ListOnlineMusicVideosRequestView<'static>>>
+for ListOnlineMusicVideosRequestOwnedView {
+    fn from(
+        inner: ::buffa::OwnedView<ListOnlineMusicVideosRequestView<'static>>,
+    ) -> Self {
+        ListOnlineMusicVideosRequestOwnedView(inner)
+    }
+}
+impl ::core::convert::From<ListOnlineMusicVideosRequestOwnedView>
+for ::buffa::OwnedView<ListOnlineMusicVideosRequestView<'static>> {
+    fn from(wrapper: ListOnlineMusicVideosRequestOwnedView) -> Self {
+        wrapper.0
+    }
+}
+impl ::core::convert::AsRef<
+    ::buffa::OwnedView<ListOnlineMusicVideosRequestView<'static>>,
+> for ListOnlineMusicVideosRequestOwnedView {
+    fn as_ref(&self) -> &::buffa::OwnedView<ListOnlineMusicVideosRequestView<'static>> {
+        &self.0
+    }
+}
+impl ::buffa::HasMessageView for super::super::ListOnlineMusicVideosRequest {
+    type View<'a> = ListOnlineMusicVideosRequestView<'a>;
+    type ViewHandle = ListOnlineMusicVideosRequestOwnedView;
+}
+#[derive(Clone, Debug, Default)]
+pub struct ListOnlineMusicVideosResponseView<'a> {
+    /// Field 1: `videos`
+    pub videos: ::buffa::RepeatedView<
+        'a,
+        super::super::__buffa::view::OnlineMusicVideoView<'a>,
+    >,
+    /// Field 2: `has_more`
+    pub has_more: ::core::option::Option<bool>,
+    pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+}
+impl<'a> ::buffa::MessageView<'a> for ListOnlineMusicVideosResponseView<'a> {
+    type Owned = super::super::ListOnlineMusicVideosResponse;
+    fn decode_view(buf: &'a [u8]) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        let __limit = ::core::cell::Cell::new(::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT);
+        let __elem = ::core::cell::Cell::new(::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT);
+        <Self as ::buffa::MessageView>::decode_view_ctx(
+            buf,
+            ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                .with_element_memory(&__elem),
+        )
+    }
+    fn decode_view_with_ctx(
+        buf: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+    }
+    #[inline]
+    fn merge_view_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        cur: &'a [u8],
+        before_tag: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+        let _ = ctx;
+        #[allow(unused_variables)]
+        let view = self;
+        let mut cur = cur;
+        match tag.field_number() {
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.has_more = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                ctx.register_element_memory(
+                    ::core::mem::size_of::<
+                        super::super::__buffa::view::OnlineMusicVideoView,
+                    >(),
+                )?;
+                view.videos
+                    .push(
+                        <super::super::__buffa::view::OnlineMusicVideoView as ::buffa::MessageView>::decode_view_ctx(
+                            sub,
+                            __sub_ctx,
+                        )?,
+                    );
+            }
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                let span_len = before_tag.len() - cur.len();
+                view.__buffa_unknown_fields.push_record(before_tag, span_len, ctx)?;
+            }
+        }
+        ::core::result::Result::Ok(cur)
+    }
+    fn to_owned_message(
+        &self,
+    ) -> ::core::result::Result<
+        super::super::ListOnlineMusicVideosResponse,
+        ::buffa::DecodeError,
+    > {
+        self.to_owned_from_source(None)
+    }
+    #[allow(clippy::useless_conversion, clippy::needless_update)]
+    fn to_owned_from_source(
+        &self,
+        __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+    ) -> ::core::result::Result<
+        super::super::ListOnlineMusicVideosResponse,
+        ::buffa::DecodeError,
+    > {
+        #[allow(unused_imports)]
+        use ::buffa::alloc::string::ToString as _;
+        let _ = __buffa_src;
+        ::core::result::Result::Ok(super::super::ListOnlineMusicVideosResponse {
+            videos: self
+                .videos
+                .iter()
+                .map(|v| v.to_owned_from_source(__buffa_src))
+                .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
+            has_more: self.has_more,
+            __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
+            ..::core::default::Default::default()
+        })
+    }
+}
+impl<'a> ::buffa::ViewEncode<'a> for ListOnlineMusicVideosResponseView<'a> {
+    #[allow(clippy::needless_borrow, clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        for v in &self.videos {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.has_more.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    #[allow(clippy::needless_borrow)]
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        for v in &self.videos {
+            ::buffa::types::put_len_delimited_header(
+                1u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        if let Some(v) = self.has_more {
+            ::buffa::types::put_bool_field(2u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+}
+impl<'a> ::buffa::MessageName for ListOnlineMusicVideosResponseView<'a> {
+    const PACKAGE: &'static str = "mavio.music.v1";
+    const NAME: &'static str = "ListOnlineMusicVideosResponse";
+    const FULL_NAME: &'static str = "mavio.music.v1.ListOnlineMusicVideosResponse";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.ListOnlineMusicVideosResponse";
+}
+::buffa::impl_default_view_instance!(ListOnlineMusicVideosResponseView);
+::buffa::impl_view_reborrow!(ListOnlineMusicVideosResponseView);
+/** Self-contained, `'static` owned view of a `ListOnlineMusicVideosResponse` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`ListOnlineMusicVideosResponseView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`ListOnlineMusicVideosResponseView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+#[derive(Clone, Debug)]
+pub struct ListOnlineMusicVideosResponseOwnedView(
+    ::buffa::OwnedView<ListOnlineMusicVideosResponseView<'static>>,
+);
+impl ListOnlineMusicVideosResponseOwnedView {
+    /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+    ///
+    /// The view borrows directly from the buffer's data; the buffer is
+    /// retained inside the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+    /// protobuf data.
+    pub fn decode(
+        bytes: ::buffa::bytes::Bytes,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            ListOnlineMusicVideosResponseOwnedView(::buffa::OwnedView::decode(bytes)?),
+        )
+    }
+    /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+    /// max message size).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+    /// exceeds the configured limits.
+    pub fn decode_with_options(
+        bytes: ::buffa::bytes::Bytes,
+        opts: &::buffa::DecodeOptions,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            ListOnlineMusicVideosResponseOwnedView(
+                ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+            ),
+        )
+    }
+    /// Build from an owned message via an encode → decode round-trip.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+    /// message's encoded size exceeds the 2 GiB protobuf limit, or
+    /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+    /// somehow invalid (should not happen for well-formed messages).
+    pub fn from_owned(
+        msg: &super::super::ListOnlineMusicVideosResponse,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            ListOnlineMusicVideosResponseOwnedView(::buffa::OwnedView::from_owned(msg)?),
+        )
+    }
+    /// Borrow the full [`ListOnlineMusicVideosResponseView`] with its lifetime tied to `&self`.
+    #[must_use]
+    pub fn view(&self) -> &ListOnlineMusicVideosResponseView<'_> {
+        self.0.reborrow()
+    }
+    /// Convert to the owned message type.
+    ///
+    /// Infallible: this type's constructors wire-decode their
+    /// buffer, and a view produced by wire decoding always
+    /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+    /// whose contract also governs handles converted from a raw
+    /// [`::buffa::OwnedView`].
+    #[must_use]
+    pub fn to_owned_message(&self) -> super::super::ListOnlineMusicVideosResponse {
+        self.0.to_owned_message()
+    }
+    /// The underlying bytes buffer.
+    #[must_use]
+    pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+        self.0.bytes()
+    }
+    /// Consume the handle, returning the underlying bytes buffer.
+    #[must_use]
+    pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+        self.0.into_bytes()
+    }
+    /// Field 1: `videos`
+    #[must_use]
+    pub fn videos(
+        &self,
+    ) -> &::buffa::RepeatedView<
+        '_,
+        super::super::__buffa::view::OnlineMusicVideoView<'_>,
+    > {
+        &self.0.reborrow().videos
+    }
+    /// Field 2: `has_more`
+    #[must_use]
+    pub fn has_more(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().has_more
+    }
+}
+impl ::core::convert::From<
+    ::buffa::OwnedView<ListOnlineMusicVideosResponseView<'static>>,
+> for ListOnlineMusicVideosResponseOwnedView {
+    fn from(
+        inner: ::buffa::OwnedView<ListOnlineMusicVideosResponseView<'static>>,
+    ) -> Self {
+        ListOnlineMusicVideosResponseOwnedView(inner)
+    }
+}
+impl ::core::convert::From<ListOnlineMusicVideosResponseOwnedView>
+for ::buffa::OwnedView<ListOnlineMusicVideosResponseView<'static>> {
+    fn from(wrapper: ListOnlineMusicVideosResponseOwnedView) -> Self {
+        wrapper.0
+    }
+}
+impl ::core::convert::AsRef<
+    ::buffa::OwnedView<ListOnlineMusicVideosResponseView<'static>>,
+> for ListOnlineMusicVideosResponseOwnedView {
+    fn as_ref(&self) -> &::buffa::OwnedView<ListOnlineMusicVideosResponseView<'static>> {
+        &self.0
+    }
+}
+impl ::buffa::HasMessageView for super::super::ListOnlineMusicVideosResponse {
+    type View<'a> = ListOnlineMusicVideosResponseView<'a>;
+    type ViewHandle = ListOnlineMusicVideosResponseOwnedView;
+}
+#[derive(Clone, Debug, Default)]
+pub struct ResolveOnlineMusicVideoRequestView<'a> {
+    /// Field 1: `plugin_id`
+    pub plugin_id: ::core::option::Option<&'a str>,
+    /// Field 2: `mv_id`
+    pub mv_id: ::core::option::Option<&'a str>,
+    /// Field 3: `track_id`
+    pub track_id: ::core::option::Option<&'a str>,
+    /// Field 4: `local_track_id`
+    pub local_track_id: ::core::option::Option<&'a str>,
+    /// Field 5: `title`
+    pub title: ::core::option::Option<&'a str>,
+    /// Field 6: `artist`
+    pub artist: ::core::option::Option<&'a str>,
+    /// Field 7: `max_height`
+    pub max_height: ::core::option::Option<i32>,
+    /// When true (e.g. CarPlay / Android Auto), resolves an audio-only stream or
+    /// linked studio audio instead of video.
+    ///
+    /// Field 8: `prefer_audio_only`
+    pub prefer_audio_only: ::core::option::Option<bool>,
+    pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+}
+impl<'a> ::buffa::MessageView<'a> for ResolveOnlineMusicVideoRequestView<'a> {
+    type Owned = super::super::ResolveOnlineMusicVideoRequest;
+    fn decode_view(buf: &'a [u8]) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        let __limit = ::core::cell::Cell::new(::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT);
+        let __elem = ::core::cell::Cell::new(::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT);
+        <Self as ::buffa::MessageView>::decode_view_ctx(
+            buf,
+            ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                .with_element_memory(&__elem),
+        )
+    }
+    fn decode_view_with_ctx(
+        buf: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+    }
+    #[inline]
+    fn merge_view_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        cur: &'a [u8],
+        before_tag: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+        let _ = ctx;
+        #[allow(unused_variables)]
+        let view = self;
+        let mut cur = cur;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.plugin_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.mv_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.track_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.local_track_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.title = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.artist = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.max_height = Some(::buffa::types::decode_int32(&mut cur)?);
+            }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.prefer_audio_only = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                let span_len = before_tag.len() - cur.len();
+                view.__buffa_unknown_fields.push_record(before_tag, span_len, ctx)?;
+            }
+        }
+        ::core::result::Result::Ok(cur)
+    }
+    fn to_owned_message(
+        &self,
+    ) -> ::core::result::Result<
+        super::super::ResolveOnlineMusicVideoRequest,
+        ::buffa::DecodeError,
+    > {
+        self.to_owned_from_source(None)
+    }
+    #[allow(clippy::useless_conversion, clippy::needless_update)]
+    fn to_owned_from_source(
+        &self,
+        __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+    ) -> ::core::result::Result<
+        super::super::ResolveOnlineMusicVideoRequest,
+        ::buffa::DecodeError,
+    > {
+        #[allow(unused_imports)]
+        use ::buffa::alloc::string::ToString as _;
+        let _ = __buffa_src;
+        ::core::result::Result::Ok(super::super::ResolveOnlineMusicVideoRequest {
+            plugin_id: self.plugin_id.map(|s| s.to_string()),
+            mv_id: self.mv_id.map(|s| s.to_string()),
+            track_id: self.track_id.map(|s| s.to_string()),
+            local_track_id: self.local_track_id.map(|s| s.to_string()),
+            title: self.title.map(|s| s.to_string()),
+            artist: self.artist.map(|s| s.to_string()),
+            max_height: self.max_height,
+            prefer_audio_only: self.prefer_audio_only,
+            __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
+            ..::core::default::Default::default()
+        })
+    }
+}
+impl<'a> ::buffa::ViewEncode<'a> for ResolveOnlineMusicVideoRequestView<'a> {
+    #[allow(clippy::needless_borrow, clippy::let_and_return)]
+    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.plugin_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.mv_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.track_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.local_track_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.title {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.artist {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.max_height {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if self.prefer_audio_only.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    #[allow(clippy::needless_borrow)]
+    fn write_to(
+        &self,
+        _cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.plugin_id {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.mv_id {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.track_id {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(ref v) = self.local_track_id {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(ref v) = self.title {
+            ::buffa::types::put_string_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.artist {
+            ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        if let Some(v) = self.max_height {
+            ::buffa::types::put_int32_field(7u32, v, buf);
+        }
+        if let Some(v) = self.prefer_audio_only {
+            ::buffa::types::put_bool_field(8u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+}
+impl<'a> ::buffa::MessageName for ResolveOnlineMusicVideoRequestView<'a> {
+    const PACKAGE: &'static str = "mavio.music.v1";
+    const NAME: &'static str = "ResolveOnlineMusicVideoRequest";
+    const FULL_NAME: &'static str = "mavio.music.v1.ResolveOnlineMusicVideoRequest";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.ResolveOnlineMusicVideoRequest";
+}
+::buffa::impl_default_view_instance!(ResolveOnlineMusicVideoRequestView);
+::buffa::impl_view_reborrow!(ResolveOnlineMusicVideoRequestView);
+/** Self-contained, `'static` owned view of a `ResolveOnlineMusicVideoRequest` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`ResolveOnlineMusicVideoRequestView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`ResolveOnlineMusicVideoRequestView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+#[derive(Clone, Debug)]
+pub struct ResolveOnlineMusicVideoRequestOwnedView(
+    ::buffa::OwnedView<ResolveOnlineMusicVideoRequestView<'static>>,
+);
+impl ResolveOnlineMusicVideoRequestOwnedView {
+    /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+    ///
+    /// The view borrows directly from the buffer's data; the buffer is
+    /// retained inside the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+    /// protobuf data.
+    pub fn decode(
+        bytes: ::buffa::bytes::Bytes,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            ResolveOnlineMusicVideoRequestOwnedView(::buffa::OwnedView::decode(bytes)?),
+        )
+    }
+    /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+    /// max message size).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+    /// exceeds the configured limits.
+    pub fn decode_with_options(
+        bytes: ::buffa::bytes::Bytes,
+        opts: &::buffa::DecodeOptions,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            ResolveOnlineMusicVideoRequestOwnedView(
+                ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+            ),
+        )
+    }
+    /// Build from an owned message via an encode → decode round-trip.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+    /// message's encoded size exceeds the 2 GiB protobuf limit, or
+    /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+    /// somehow invalid (should not happen for well-formed messages).
+    pub fn from_owned(
+        msg: &super::super::ResolveOnlineMusicVideoRequest,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            ResolveOnlineMusicVideoRequestOwnedView(::buffa::OwnedView::from_owned(msg)?),
+        )
+    }
+    /// Borrow the full [`ResolveOnlineMusicVideoRequestView`] with its lifetime tied to `&self`.
+    #[must_use]
+    pub fn view(&self) -> &ResolveOnlineMusicVideoRequestView<'_> {
+        self.0.reborrow()
+    }
+    /// Convert to the owned message type.
+    ///
+    /// Infallible: this type's constructors wire-decode their
+    /// buffer, and a view produced by wire decoding always
+    /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+    /// whose contract also governs handles converted from a raw
+    /// [`::buffa::OwnedView`].
+    #[must_use]
+    pub fn to_owned_message(&self) -> super::super::ResolveOnlineMusicVideoRequest {
+        self.0.to_owned_message()
+    }
+    /// The underlying bytes buffer.
+    #[must_use]
+    pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+        self.0.bytes()
+    }
+    /// Consume the handle, returning the underlying bytes buffer.
+    #[must_use]
+    pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+        self.0.into_bytes()
+    }
+    /// Field 1: `plugin_id`
+    #[must_use]
+    pub fn plugin_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().plugin_id
+    }
+    /// Field 2: `mv_id`
+    #[must_use]
+    pub fn mv_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().mv_id
+    }
+    /// Field 3: `track_id`
+    #[must_use]
+    pub fn track_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().track_id
+    }
+    /// Field 4: `local_track_id`
+    #[must_use]
+    pub fn local_track_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().local_track_id
+    }
+    /// Field 5: `title`
+    #[must_use]
+    pub fn title(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().title
+    }
+    /// Field 6: `artist`
+    #[must_use]
+    pub fn artist(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().artist
+    }
+    /// Field 7: `max_height`
+    #[must_use]
+    pub fn max_height(&self) -> ::core::option::Option<i32> {
+        self.0.reborrow().max_height
+    }
+    /// When true (e.g. CarPlay / Android Auto), resolves an audio-only stream or
+    /// linked studio audio instead of video.
+    ///
+    /// Field 8: `prefer_audio_only`
+    #[must_use]
+    pub fn prefer_audio_only(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().prefer_audio_only
+    }
+}
+impl ::core::convert::From<
+    ::buffa::OwnedView<ResolveOnlineMusicVideoRequestView<'static>>,
+> for ResolveOnlineMusicVideoRequestOwnedView {
+    fn from(
+        inner: ::buffa::OwnedView<ResolveOnlineMusicVideoRequestView<'static>>,
+    ) -> Self {
+        ResolveOnlineMusicVideoRequestOwnedView(inner)
+    }
+}
+impl ::core::convert::From<ResolveOnlineMusicVideoRequestOwnedView>
+for ::buffa::OwnedView<ResolveOnlineMusicVideoRequestView<'static>> {
+    fn from(wrapper: ResolveOnlineMusicVideoRequestOwnedView) -> Self {
+        wrapper.0
+    }
+}
+impl ::core::convert::AsRef<
+    ::buffa::OwnedView<ResolveOnlineMusicVideoRequestView<'static>>,
+> for ResolveOnlineMusicVideoRequestOwnedView {
+    fn as_ref(
+        &self,
+    ) -> &::buffa::OwnedView<ResolveOnlineMusicVideoRequestView<'static>> {
+        &self.0
+    }
+}
+impl ::buffa::HasMessageView for super::super::ResolveOnlineMusicVideoRequest {
+    type View<'a> = ResolveOnlineMusicVideoRequestView<'a>;
+    type ViewHandle = ResolveOnlineMusicVideoRequestOwnedView;
+}
+#[derive(Clone, Debug, Default)]
+pub struct ResolveOnlineMusicVideoResponseView<'a> {
+    /// Non-empty when an authorized local/cloud KindMusicVideo (or studio track
+    /// when prefer_audio_only is true) matched and can play via PlaybackService.
+    ///
+    /// Field 1: `local_item_id`
+    pub local_item_id: ::core::option::Option<&'a str>,
+    /// Server-relative HTTP path (/music/video/\<grant\>, /music/video/\<grant\>/index.m3u8,
+    /// or /music/stream/\<grant\> when prefer_audio_only).
+    ///
+    /// Field 2: `stream_path`
+    pub stream_path: ::core::option::Option<&'a str>,
+    /// "progressive", "hls", "dash_separate", or "audio_only".
+    ///
+    /// Field 3: `stream_kind`
+    pub stream_kind: ::core::option::Option<&'a str>,
+    /// Field 4: `content_type`
+    pub content_type: ::core::option::Option<&'a str>,
+    /// Field 5: `height`
+    pub height: ::core::option::Option<i32>,
+    /// Field 6: `resolution_label`
+    pub resolution_label: ::core::option::Option<&'a str>,
+    /// Field 7: `duration_ms`
+    pub duration_ms: ::core::option::Option<i64>,
+    /// Field 8: `source_name`
+    pub source_name: ::core::option::Option<&'a str>,
+    /// Field 9: `qualities`
+    pub qualities: ::buffa::RepeatedView<
+        'a,
+        super::super::__buffa::view::OnlineMusicVideoQualityView<'a>,
+    >,
+    /// Secondary audio stream path when stream_kind is "dash_separate".
+    ///
+    /// Field 10: `audio_stream_path`
+    pub audio_stream_path: ::core::option::Option<&'a str>,
+    pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
+}
+impl<'a> ::buffa::MessageView<'a> for ResolveOnlineMusicVideoResponseView<'a> {
+    type Owned = super::super::ResolveOnlineMusicVideoResponse;
+    fn decode_view(buf: &'a [u8]) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        let __limit = ::core::cell::Cell::new(::buffa::DEFAULT_UNKNOWN_FIELD_LIMIT);
+        let __elem = ::core::cell::Cell::new(::buffa::DEFAULT_ELEMENT_MEMORY_LIMIT);
+        <Self as ::buffa::MessageView>::decode_view_ctx(
+            buf,
+            ::buffa::DecodeContext::new(::buffa::RECURSION_LIMIT, &__limit)
+                .with_element_memory(&__elem),
+        )
+    }
+    fn decode_view_with_ctx(
+        buf: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        <Self as ::buffa::MessageView>::decode_view_ctx(buf, ctx)
+    }
+    #[inline]
+    fn merge_view_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        cur: &'a [u8],
+        before_tag: &'a [u8],
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<&'a [u8], ::buffa::DecodeError> {
+        let _ = ctx;
+        #[allow(unused_variables)]
+        let view = self;
+        let mut cur = cur;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.local_item_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.stream_path = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.stream_kind = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.content_type = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.height = Some(::buffa::types::decode_int32(&mut cur)?);
+            }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.resolution_label = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            7u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.duration_ms = Some(::buffa::types::decode_int64(&mut cur)?);
+            }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.source_name = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            10u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.audio_stream_path = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            9u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                ctx.register_element_memory(
+                    ::core::mem::size_of::<
+                        super::super::__buffa::view::OnlineMusicVideoQualityView,
+                    >(),
+                )?;
+                view.qualities
+                    .push(
+                        <super::super::__buffa::view::OnlineMusicVideoQualityView as ::buffa::MessageView>::decode_view_ctx(
+                            sub,
+                            __sub_ctx,
+                        )?,
+                    );
+            }
+            _ => {
+                ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
+                let span_len = before_tag.len() - cur.len();
+                view.__buffa_unknown_fields.push_record(before_tag, span_len, ctx)?;
+            }
+        }
+        ::core::result::Result::Ok(cur)
+    }
+    fn to_owned_message(
+        &self,
+    ) -> ::core::result::Result<
+        super::super::ResolveOnlineMusicVideoResponse,
+        ::buffa::DecodeError,
+    > {
+        self.to_owned_from_source(None)
+    }
+    #[allow(clippy::useless_conversion, clippy::needless_update)]
+    fn to_owned_from_source(
+        &self,
+        __buffa_src: ::core::option::Option<&::buffa::bytes::Bytes>,
+    ) -> ::core::result::Result<
+        super::super::ResolveOnlineMusicVideoResponse,
+        ::buffa::DecodeError,
+    > {
+        #[allow(unused_imports)]
+        use ::buffa::alloc::string::ToString as _;
+        let _ = __buffa_src;
+        ::core::result::Result::Ok(super::super::ResolveOnlineMusicVideoResponse {
+            local_item_id: self.local_item_id.map(|s| s.to_string()),
+            stream_path: self.stream_path.map(|s| s.to_string()),
+            stream_kind: self.stream_kind.map(|s| s.to_string()),
+            content_type: self.content_type.map(|s| s.to_string()),
+            height: self.height,
+            resolution_label: self.resolution_label.map(|s| s.to_string()),
+            duration_ms: self.duration_ms,
+            source_name: self.source_name.map(|s| s.to_string()),
+            qualities: self
+                .qualities
+                .iter()
+                .map(|v| v.to_owned_from_source(__buffa_src))
+                .collect::<::core::result::Result<_, ::buffa::DecodeError>>()?,
+            audio_stream_path: self.audio_stream_path.map(|s| s.to_string()),
+            __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
+            ..::core::default::Default::default()
+        })
+    }
+}
+impl<'a> ::buffa::ViewEncode<'a> for ResolveOnlineMusicVideoResponseView<'a> {
+    #[allow(clippy::needless_borrow, clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if let Some(ref v) = self.local_item_id {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.stream_path {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.stream_kind {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.content_type {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.height {
+            size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.resolution_label {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(v) = self.duration_ms {
+            size += 1u64 + ::buffa::types::int64_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.source_name {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        for v in &self.qualities {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if let Some(ref v) = self.audio_stream_path {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    #[allow(clippy::needless_borrow)]
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if let Some(ref v) = self.local_item_id {
+            ::buffa::types::put_string_field(1u32, v, buf);
+        }
+        if let Some(ref v) = self.stream_path {
+            ::buffa::types::put_string_field(2u32, v, buf);
+        }
+        if let Some(ref v) = self.stream_kind {
+            ::buffa::types::put_string_field(3u32, v, buf);
+        }
+        if let Some(ref v) = self.content_type {
+            ::buffa::types::put_string_field(4u32, v, buf);
+        }
+        if let Some(v) = self.height {
+            ::buffa::types::put_int32_field(5u32, v, buf);
+        }
+        if let Some(ref v) = self.resolution_label {
+            ::buffa::types::put_string_field(6u32, v, buf);
+        }
+        if let Some(v) = self.duration_ms {
+            ::buffa::types::put_int64_field(7u32, v, buf);
+        }
+        if let Some(ref v) = self.source_name {
+            ::buffa::types::put_string_field(8u32, v, buf);
+        }
+        for v in &self.qualities {
+            ::buffa::types::put_len_delimited_header(
+                9u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        if let Some(ref v) = self.audio_stream_path {
+            ::buffa::types::put_string_field(10u32, v, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+}
+impl<'a> ::buffa::MessageName for ResolveOnlineMusicVideoResponseView<'a> {
+    const PACKAGE: &'static str = "mavio.music.v1";
+    const NAME: &'static str = "ResolveOnlineMusicVideoResponse";
+    const FULL_NAME: &'static str = "mavio.music.v1.ResolveOnlineMusicVideoResponse";
+    const TYPE_URL: &'static str = "type.googleapis.com/mavio.music.v1.ResolveOnlineMusicVideoResponse";
+}
+::buffa::impl_default_view_instance!(ResolveOnlineMusicVideoResponseView);
+::buffa::impl_view_reborrow!(ResolveOnlineMusicVideoResponseView);
+/** Self-contained, `'static` owned view of a `ResolveOnlineMusicVideoResponse` message.
+
+ Wraps [`::buffa::OwnedView`]`<`[`ResolveOnlineMusicVideoResponseView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
+
+ Field accessors return borrows tied to `&self`. Use [`Self::view`] to get the full [`ResolveOnlineMusicVideoResponseView`] when you need struct patterns, iteration helpers, or to pass the view to lifetime-parameterised code.*/
+#[derive(Clone, Debug)]
+pub struct ResolveOnlineMusicVideoResponseOwnedView(
+    ::buffa::OwnedView<ResolveOnlineMusicVideoResponseView<'static>>,
+);
+impl ResolveOnlineMusicVideoResponseOwnedView {
+    /// Decode an owned view from a [`::buffa::bytes::Bytes`] buffer.
+    ///
+    /// The view borrows directly from the buffer's data; the buffer is
+    /// retained inside the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer contains invalid
+    /// protobuf data.
+    pub fn decode(
+        bytes: ::buffa::bytes::Bytes,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            ResolveOnlineMusicVideoResponseOwnedView(::buffa::OwnedView::decode(bytes)?),
+        )
+    }
+    /// Decode with custom [`::buffa::DecodeOptions`] (recursion limit,
+    /// max message size).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError`] if the buffer is invalid or
+    /// exceeds the configured limits.
+    pub fn decode_with_options(
+        bytes: ::buffa::bytes::Bytes,
+        opts: &::buffa::DecodeOptions,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            ResolveOnlineMusicVideoResponseOwnedView(
+                ::buffa::OwnedView::decode_with_options(bytes, opts)?,
+            ),
+        )
+    }
+    /// Build from an owned message via an encode → decode round-trip.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`::buffa::DecodeError::MessageTooLarge`] if the
+    /// message's encoded size exceeds the 2 GiB protobuf limit, or
+    /// another [`::buffa::DecodeError`] if the re-encoded bytes are
+    /// somehow invalid (should not happen for well-formed messages).
+    pub fn from_owned(
+        msg: &super::super::ResolveOnlineMusicVideoResponse,
+    ) -> ::core::result::Result<Self, ::buffa::DecodeError> {
+        ::core::result::Result::Ok(
+            ResolveOnlineMusicVideoResponseOwnedView(
+                ::buffa::OwnedView::from_owned(msg)?,
+            ),
+        )
+    }
+    /// Borrow the full [`ResolveOnlineMusicVideoResponseView`] with its lifetime tied to `&self`.
+    #[must_use]
+    pub fn view(&self) -> &ResolveOnlineMusicVideoResponseView<'_> {
+        self.0.reborrow()
+    }
+    /// Convert to the owned message type.
+    ///
+    /// Infallible: this type's constructors wire-decode their
+    /// buffer, and a view produced by wire decoding always
+    /// converts. Delegates to [`::buffa::OwnedView::to_owned_message`],
+    /// whose contract also governs handles converted from a raw
+    /// [`::buffa::OwnedView`].
+    #[must_use]
+    pub fn to_owned_message(&self) -> super::super::ResolveOnlineMusicVideoResponse {
+        self.0.to_owned_message()
+    }
+    /// The underlying bytes buffer.
+    #[must_use]
+    pub fn bytes(&self) -> &::buffa::bytes::Bytes {
+        self.0.bytes()
+    }
+    /// Consume the handle, returning the underlying bytes buffer.
+    #[must_use]
+    pub fn into_bytes(self) -> ::buffa::bytes::Bytes {
+        self.0.into_bytes()
+    }
+    /// Non-empty when an authorized local/cloud KindMusicVideo (or studio track
+    /// when prefer_audio_only is true) matched and can play via PlaybackService.
+    ///
+    /// Field 1: `local_item_id`
+    #[must_use]
+    pub fn local_item_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().local_item_id
+    }
+    /// Server-relative HTTP path (/music/video/\<grant\>, /music/video/\<grant\>/index.m3u8,
+    /// or /music/stream/\<grant\> when prefer_audio_only).
+    ///
+    /// Field 2: `stream_path`
+    #[must_use]
+    pub fn stream_path(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().stream_path
+    }
+    /// "progressive", "hls", "dash_separate", or "audio_only".
+    ///
+    /// Field 3: `stream_kind`
+    #[must_use]
+    pub fn stream_kind(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().stream_kind
+    }
+    /// Field 4: `content_type`
+    #[must_use]
+    pub fn content_type(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().content_type
+    }
+    /// Field 5: `height`
+    #[must_use]
+    pub fn height(&self) -> ::core::option::Option<i32> {
+        self.0.reborrow().height
+    }
+    /// Field 6: `resolution_label`
+    #[must_use]
+    pub fn resolution_label(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().resolution_label
+    }
+    /// Field 7: `duration_ms`
+    #[must_use]
+    pub fn duration_ms(&self) -> ::core::option::Option<i64> {
+        self.0.reborrow().duration_ms
+    }
+    /// Field 8: `source_name`
+    #[must_use]
+    pub fn source_name(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().source_name
+    }
+    /// Field 9: `qualities`
+    #[must_use]
+    pub fn qualities(
+        &self,
+    ) -> &::buffa::RepeatedView<
+        '_,
+        super::super::__buffa::view::OnlineMusicVideoQualityView<'_>,
+    > {
+        &self.0.reborrow().qualities
+    }
+    /// Secondary audio stream path when stream_kind is "dash_separate".
+    ///
+    /// Field 10: `audio_stream_path`
+    #[must_use]
+    pub fn audio_stream_path(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().audio_stream_path
+    }
+}
+impl ::core::convert::From<
+    ::buffa::OwnedView<ResolveOnlineMusicVideoResponseView<'static>>,
+> for ResolveOnlineMusicVideoResponseOwnedView {
+    fn from(
+        inner: ::buffa::OwnedView<ResolveOnlineMusicVideoResponseView<'static>>,
+    ) -> Self {
+        ResolveOnlineMusicVideoResponseOwnedView(inner)
+    }
+}
+impl ::core::convert::From<ResolveOnlineMusicVideoResponseOwnedView>
+for ::buffa::OwnedView<ResolveOnlineMusicVideoResponseView<'static>> {
+    fn from(wrapper: ResolveOnlineMusicVideoResponseOwnedView) -> Self {
+        wrapper.0
+    }
+}
+impl ::core::convert::AsRef<
+    ::buffa::OwnedView<ResolveOnlineMusicVideoResponseView<'static>>,
+> for ResolveOnlineMusicVideoResponseOwnedView {
+    fn as_ref(
+        &self,
+    ) -> &::buffa::OwnedView<ResolveOnlineMusicVideoResponseView<'static>> {
+        &self.0
+    }
+}
+impl ::buffa::HasMessageView for super::super::ResolveOnlineMusicVideoResponse {
+    type View<'a> = ResolveOnlineMusicVideoResponseView<'a>;
+    type ViewHandle = ResolveOnlineMusicVideoResponseOwnedView;
 }

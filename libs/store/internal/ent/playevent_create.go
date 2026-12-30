@@ -143,6 +143,20 @@ func (_c *PlayEventCreate) SetNillableSource(v *string) *PlayEventCreate {
 	return _c
 }
 
+// SetContentKind sets the "content_kind" field.
+func (_c *PlayEventCreate) SetContentKind(v string) *PlayEventCreate {
+	_c.mutation.SetContentKind(v)
+	return _c
+}
+
+// SetNillableContentKind sets the "content_kind" field if the given value is not nil.
+func (_c *PlayEventCreate) SetNillableContentKind(v *string) *PlayEventCreate {
+	if v != nil {
+		_c.SetContentKind(*v)
+	}
+	return _c
+}
+
 // SetScrobbled sets the "scrobbled" field.
 func (_c *PlayEventCreate) SetScrobbled(v bool) *PlayEventCreate {
 	_c.mutation.SetScrobbled(v)
@@ -389,6 +403,10 @@ func (_c *PlayEventCreate) defaults() {
 		v := playevent.DefaultSource
 		_c.mutation.SetSource(v)
 	}
+	if _, ok := _c.mutation.ContentKind(); !ok {
+		v := playevent.DefaultContentKind
+		_c.mutation.SetContentKind(v)
+	}
 	if _, ok := _c.mutation.Scrobbled(); !ok {
 		v := playevent.DefaultScrobbled
 		_c.mutation.SetScrobbled(v)
@@ -465,6 +483,9 @@ func (_c *PlayEventCreate) check() error {
 	}
 	if _, ok := _c.mutation.Source(); !ok {
 		return &ValidationError{Name: "source", err: errors.New(`ent: missing required field "PlayEvent.source"`)}
+	}
+	if _, ok := _c.mutation.ContentKind(); !ok {
+		return &ValidationError{Name: "content_kind", err: errors.New(`ent: missing required field "PlayEvent.content_kind"`)}
 	}
 	if _, ok := _c.mutation.Scrobbled(); !ok {
 		return &ValidationError{Name: "scrobbled", err: errors.New(`ent: missing required field "PlayEvent.scrobbled"`)}
@@ -572,6 +593,10 @@ func (_c *PlayEventCreate) createSpec() (*PlayEvent, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Source(); ok {
 		_spec.SetField(playevent.FieldSource, field.TypeString, value)
 		_node.Source = value
+	}
+	if value, ok := _c.mutation.ContentKind(); ok {
+		_spec.SetField(playevent.FieldContentKind, field.TypeString, value)
+		_node.ContentKind = value
 	}
 	if value, ok := _c.mutation.Scrobbled(); ok {
 		_spec.SetField(playevent.FieldScrobbled, field.TypeBool, value)
@@ -819,6 +844,18 @@ func (u *PlayEventUpsert) SetSource(v string) *PlayEventUpsert {
 // UpdateSource sets the "source" field to the value that was provided on create.
 func (u *PlayEventUpsert) UpdateSource() *PlayEventUpsert {
 	u.SetExcluded(playevent.FieldSource)
+	return u
+}
+
+// SetContentKind sets the "content_kind" field.
+func (u *PlayEventUpsert) SetContentKind(v string) *PlayEventUpsert {
+	u.Set(playevent.FieldContentKind, v)
+	return u
+}
+
+// UpdateContentKind sets the "content_kind" field to the value that was provided on create.
+func (u *PlayEventUpsert) UpdateContentKind() *PlayEventUpsert {
+	u.SetExcluded(playevent.FieldContentKind)
 	return u
 }
 
@@ -1165,6 +1202,20 @@ func (u *PlayEventUpsertOne) SetSource(v string) *PlayEventUpsertOne {
 func (u *PlayEventUpsertOne) UpdateSource() *PlayEventUpsertOne {
 	return u.Update(func(s *PlayEventUpsert) {
 		s.UpdateSource()
+	})
+}
+
+// SetContentKind sets the "content_kind" field.
+func (u *PlayEventUpsertOne) SetContentKind(v string) *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetContentKind(v)
+	})
+}
+
+// UpdateContentKind sets the "content_kind" field to the value that was provided on create.
+func (u *PlayEventUpsertOne) UpdateContentKind() *PlayEventUpsertOne {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateContentKind()
 	})
 }
 
@@ -1702,6 +1753,20 @@ func (u *PlayEventUpsertBulk) SetSource(v string) *PlayEventUpsertBulk {
 func (u *PlayEventUpsertBulk) UpdateSource() *PlayEventUpsertBulk {
 	return u.Update(func(s *PlayEventUpsert) {
 		s.UpdateSource()
+	})
+}
+
+// SetContentKind sets the "content_kind" field.
+func (u *PlayEventUpsertBulk) SetContentKind(v string) *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.SetContentKind(v)
+	})
+}
+
+// UpdateContentKind sets the "content_kind" field to the value that was provided on create.
+func (u *PlayEventUpsertBulk) UpdateContentKind() *PlayEventUpsertBulk {
+	return u.Update(func(s *PlayEventUpsert) {
+		s.UpdateContentKind()
 	})
 }
 

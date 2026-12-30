@@ -43,6 +43,10 @@ const (
 	FieldCoverURL = "cover_url"
 	// FieldDurationMs holds the string denoting the duration_ms field in the database.
 	FieldDurationMs = "duration_ms"
+	// FieldMediaType holds the string denoting the media_type field in the database.
+	FieldMediaType = "media_type"
+	// FieldMvID holds the string denoting the mv_id field in the database.
+	FieldMvID = "mv_id"
 	// FieldAddedAt holds the string denoting the added_at field in the database.
 	FieldAddedAt = "added_at"
 	// EdgePlaylist holds the string denoting the playlist edge name in mutations.
@@ -75,6 +79,8 @@ var Columns = []string{
 	FieldAlbumID,
 	FieldCoverURL,
 	FieldDurationMs,
+	FieldMediaType,
+	FieldMvID,
 	FieldAddedAt,
 }
 
@@ -113,6 +119,10 @@ var (
 	DefaultCoverURL string
 	// DefaultDurationMs holds the default value on creation for the "duration_ms" field.
 	DefaultDurationMs int64
+	// DefaultMediaType holds the default value on creation for the "media_type" field.
+	DefaultMediaType string
+	// DefaultMvID holds the default value on creation for the "mv_id" field.
+	DefaultMvID string
 	// DefaultAddedAt holds the default value on creation for the "added_at" field.
 	DefaultAddedAt func() time.Time
 	// DefaultID holds the default value on creation for the "id" field.
@@ -195,6 +205,16 @@ func ByCoverURL(opts ...sql.OrderTermOption) OrderOption {
 // ByDurationMs orders the results by the duration_ms field.
 func ByDurationMs(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDurationMs, opts...).ToFunc()
+}
+
+// ByMediaType orders the results by the media_type field.
+func ByMediaType(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMediaType, opts...).ToFunc()
+}
+
+// ByMvID orders the results by the mv_id field.
+func ByMvID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMvID, opts...).ToFunc()
 }
 
 // ByAddedAt orders the results by the added_at field.

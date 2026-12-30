@@ -22,6 +22,8 @@ type TrackSourceMapping struct {
 	UserScope string `json:"user_scope,omitempty"`
 	// CanonicalKey holds the value of the "canonical_key" field.
 	CanonicalKey string `json:"canonical_key,omitempty"`
+	// MediaType holds the value of the "media_type" field.
+	MediaType string `json:"media_type,omitempty"`
 	// ItemID holds the value of the "item_id" field.
 	ItemID *core.ID `json:"item_id,omitempty"`
 	// Isrc holds the value of the "isrc" field.
@@ -68,7 +70,7 @@ func (*TrackSourceMapping) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullFloat64)
 		case tracksourcemapping.FieldDurationMs:
 			values[i] = new(sql.NullInt64)
-		case tracksourcemapping.FieldUserScope, tracksourcemapping.FieldCanonicalKey, tracksourcemapping.FieldIsrc, tracksourcemapping.FieldMusicbrainzID, tracksourcemapping.FieldPluginID, tracksourcemapping.FieldExternalIDKey, tracksourcemapping.FieldExternalID, tracksourcemapping.FieldTitle, tracksourcemapping.FieldArtist, tracksourcemapping.FieldAlbum, tracksourcemapping.FieldCoverURL:
+		case tracksourcemapping.FieldUserScope, tracksourcemapping.FieldCanonicalKey, tracksourcemapping.FieldMediaType, tracksourcemapping.FieldIsrc, tracksourcemapping.FieldMusicbrainzID, tracksourcemapping.FieldPluginID, tracksourcemapping.FieldExternalIDKey, tracksourcemapping.FieldExternalID, tracksourcemapping.FieldTitle, tracksourcemapping.FieldArtist, tracksourcemapping.FieldAlbum, tracksourcemapping.FieldCoverURL:
 			values[i] = new(sql.NullString)
 		case tracksourcemapping.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -104,6 +106,12 @@ func (_m *TrackSourceMapping) assignValues(columns []string, values []any) error
 				return fmt.Errorf("unexpected type %T for field canonical_key", values[i])
 			} else if value.Valid {
 				_m.CanonicalKey = value.String
+			}
+		case tracksourcemapping.FieldMediaType:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field media_type", values[i])
+			} else if value.Valid {
+				_m.MediaType = value.String
 			}
 		case tracksourcemapping.FieldItemID:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
@@ -231,6 +239,9 @@ func (_m *TrackSourceMapping) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("canonical_key=")
 	builder.WriteString(_m.CanonicalKey)
+	builder.WriteString(", ")
+	builder.WriteString("media_type=")
+	builder.WriteString(_m.MediaType)
 	builder.WriteString(", ")
 	if v := _m.ItemID; v != nil {
 		builder.WriteString("item_id=")

@@ -103,6 +103,11 @@ func Source(v string) predicate.PlayEvent {
 	return predicate.PlayEvent(sql.FieldEQ(FieldSource, v))
 }
 
+// ContentKind applies equality check predicate on the "content_kind" field. It's identical to ContentKindEQ.
+func ContentKind(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldContentKind, v))
+}
+
 // Scrobbled applies equality check predicate on the "scrobbled" field. It's identical to ScrobbledEQ.
 func Scrobbled(v bool) predicate.PlayEvent {
 	return predicate.PlayEvent(sql.FieldEQ(FieldScrobbled, v))
@@ -569,6 +574,71 @@ func SourceEqualFold(v string) predicate.PlayEvent {
 // SourceContainsFold applies the ContainsFold predicate on the "source" field.
 func SourceContainsFold(v string) predicate.PlayEvent {
 	return predicate.PlayEvent(sql.FieldContainsFold(FieldSource, v))
+}
+
+// ContentKindEQ applies the EQ predicate on the "content_kind" field.
+func ContentKindEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEQ(FieldContentKind, v))
+}
+
+// ContentKindNEQ applies the NEQ predicate on the "content_kind" field.
+func ContentKindNEQ(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNEQ(FieldContentKind, v))
+}
+
+// ContentKindIn applies the In predicate on the "content_kind" field.
+func ContentKindIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldIn(FieldContentKind, vs...))
+}
+
+// ContentKindNotIn applies the NotIn predicate on the "content_kind" field.
+func ContentKindNotIn(vs ...string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldNotIn(FieldContentKind, vs...))
+}
+
+// ContentKindGT applies the GT predicate on the "content_kind" field.
+func ContentKindGT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGT(FieldContentKind, v))
+}
+
+// ContentKindGTE applies the GTE predicate on the "content_kind" field.
+func ContentKindGTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldGTE(FieldContentKind, v))
+}
+
+// ContentKindLT applies the LT predicate on the "content_kind" field.
+func ContentKindLT(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLT(FieldContentKind, v))
+}
+
+// ContentKindLTE applies the LTE predicate on the "content_kind" field.
+func ContentKindLTE(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldLTE(FieldContentKind, v))
+}
+
+// ContentKindContains applies the Contains predicate on the "content_kind" field.
+func ContentKindContains(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContains(FieldContentKind, v))
+}
+
+// ContentKindHasPrefix applies the HasPrefix predicate on the "content_kind" field.
+func ContentKindHasPrefix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasPrefix(FieldContentKind, v))
+}
+
+// ContentKindHasSuffix applies the HasSuffix predicate on the "content_kind" field.
+func ContentKindHasSuffix(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldHasSuffix(FieldContentKind, v))
+}
+
+// ContentKindEqualFold applies the EqualFold predicate on the "content_kind" field.
+func ContentKindEqualFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldEqualFold(FieldContentKind, v))
+}
+
+// ContentKindContainsFold applies the ContainsFold predicate on the "content_kind" field.
+func ContentKindContainsFold(v string) predicate.PlayEvent {
+	return predicate.PlayEvent(sql.FieldContainsFold(FieldContentKind, v))
 }
 
 // ScrobbledEQ applies the EQ predicate on the "scrobbled" field.

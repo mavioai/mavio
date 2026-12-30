@@ -92,6 +92,12 @@ class MusicDiscoverService(Protocol):
     async def delete_track_source_mapping(self, request: mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def list_online_music_videos(self, request: mavio_dot_music_dot_v1_dot_music__pb2.ListOnlineMusicVideosRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.ListOnlineMusicVideosResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def resolve_online_music_video(self, request: mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineMusicVideoRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineMusicVideoResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
 
 class MusicDiscoverServiceASGIApplication(ConnectASGIApplication[MusicDiscoverService]):
     def __init__(self, service: MusicDiscoverService | AsyncGenerator[MusicDiscoverService], *, interceptors: Iterable[Interceptor]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
@@ -347,6 +353,26 @@ class MusicDiscoverServiceASGIApplication(ConnectASGIApplication[MusicDiscoverSe
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=svc.delete_track_source_mapping,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/ListOnlineMusicVideos": Endpoint.unary(
+                    method=MethodInfo(
+                        name="ListOnlineMusicVideos",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.ListOnlineMusicVideosRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.ListOnlineMusicVideosResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.list_online_music_videos,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/ResolveOnlineMusicVideo": Endpoint.unary(
+                    method=MethodInfo(
+                        name="ResolveOnlineMusicVideo",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineMusicVideoRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineMusicVideoResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.resolve_online_music_video,
                 ),
             },
             interceptors=interceptors,
@@ -885,6 +911,48 @@ class MusicDiscoverServiceClient(ConnectClient):
                 service_name="mavio.music.v1.MusicDiscoverService",
                 input=mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingRequest,
                 output=mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def list_online_music_videos(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.ListOnlineMusicVideosRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.ListOnlineMusicVideosResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListOnlineMusicVideos",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.ListOnlineMusicVideosRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.ListOnlineMusicVideosResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def resolve_online_music_video(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineMusicVideoRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineMusicVideoResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ResolveOnlineMusicVideo",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineMusicVideoRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineMusicVideoResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,
@@ -2377,6 +2445,10 @@ class MusicDiscoverServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def delete_track_source_mapping(self, request: mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def list_online_music_videos(self, request: mavio_dot_music_dot_v1_dot_music__pb2.ListOnlineMusicVideosRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.ListOnlineMusicVideosResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def resolve_online_music_video(self, request: mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineMusicVideoRequest, ctx: RequestContext) -> mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineMusicVideoResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
 
 class MusicDiscoverServiceWSGIApplication(ConnectWSGIApplication):
@@ -2632,6 +2704,26 @@ class MusicDiscoverServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=service.delete_track_source_mapping,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/ListOnlineMusicVideos": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="ListOnlineMusicVideos",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.ListOnlineMusicVideosRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.ListOnlineMusicVideosResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.list_online_music_videos,
+                ),
+                "/mavio.music.v1.MusicDiscoverService/ResolveOnlineMusicVideo": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="ResolveOnlineMusicVideo",
+                        service_name="mavio.music.v1.MusicDiscoverService",
+                        input=mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineMusicVideoRequest,
+                        output=mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineMusicVideoResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.resolve_online_music_video,
                 ),
             },
             interceptors=interceptors,
@@ -3170,6 +3262,48 @@ class MusicDiscoverServiceClientSync(ConnectClientSync):
                 service_name="mavio.music.v1.MusicDiscoverService",
                 input=mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingRequest,
                 output=mavio_dot_music_dot_v1_dot_music__pb2.DeleteTrackSourceMappingResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def list_online_music_videos(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.ListOnlineMusicVideosRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.ListOnlineMusicVideosResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListOnlineMusicVideos",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.ListOnlineMusicVideosRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.ListOnlineMusicVideosResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def resolve_online_music_video(
+        self,
+        request: mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineMusicVideoRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineMusicVideoResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ResolveOnlineMusicVideo",
+                service_name="mavio.music.v1.MusicDiscoverService",
+                input=mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineMusicVideoRequest,
+                output=mavio_dot_music_dot_v1_dot_music__pb2.ResolveOnlineMusicVideoResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,

@@ -1,10 +1,22 @@
 from google.protobuf.internal import containers as _containers
+from google.protobuf.internal import enum_type_wrapper as _enum_type_wrapper
 from google.protobuf import descriptor as _descriptor
 from google.protobuf import message as _message
 from collections.abc import Iterable as _Iterable, Mapping as _Mapping
 from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 
 DESCRIPTOR: _descriptor.FileDescriptor
+
+class MusicVideoStreamKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    MUSIC_VIDEO_STREAM_KIND_UNSPECIFIED: _ClassVar[MusicVideoStreamKind]
+    MUSIC_VIDEO_STREAM_KIND_PROGRESSIVE: _ClassVar[MusicVideoStreamKind]
+    MUSIC_VIDEO_STREAM_KIND_HLS: _ClassVar[MusicVideoStreamKind]
+    MUSIC_VIDEO_STREAM_KIND_DASH_SEPARATE: _ClassVar[MusicVideoStreamKind]
+MUSIC_VIDEO_STREAM_KIND_UNSPECIFIED: MusicVideoStreamKind
+MUSIC_VIDEO_STREAM_KIND_PROGRESSIVE: MusicVideoStreamKind
+MUSIC_VIDEO_STREAM_KIND_HLS: MusicVideoStreamKind
+MUSIC_VIDEO_STREAM_KIND_DASH_SEPARATE: MusicVideoStreamKind
 
 class MusicHeaderRule(_message.Message):
     __slots__ = ("hosts", "kinds", "headers")
@@ -24,7 +36,7 @@ class MusicHeaderRule(_message.Message):
     def __init__(self, hosts: _Optional[_Iterable[str]] = ..., kinds: _Optional[_Iterable[str]] = ..., headers: _Optional[_Mapping[str, str]] = ...) -> None: ...
 
 class MusicPlatformCapabilities(_message.Message):
-    __slots__ = ("daily_picks", "browse", "search_kinds", "album", "artist", "playlist", "user_library", "stations", "comments", "like_track", "save_album", "follow_artist", "save_playlist", "manage_playlists", "post_comment", "like_comment", "stream", "request_headers")
+    __slots__ = ("daily_picks", "browse", "search_kinds", "album", "artist", "playlist", "user_library", "stations", "comments", "like_track", "save_album", "follow_artist", "save_playlist", "manage_playlists", "post_comment", "like_comment", "stream", "request_headers", "music_video")
     DAILY_PICKS_FIELD_NUMBER: _ClassVar[int]
     BROWSE_FIELD_NUMBER: _ClassVar[int]
     SEARCH_KINDS_FIELD_NUMBER: _ClassVar[int]
@@ -43,6 +55,7 @@ class MusicPlatformCapabilities(_message.Message):
     LIKE_COMMENT_FIELD_NUMBER: _ClassVar[int]
     STREAM_FIELD_NUMBER: _ClassVar[int]
     REQUEST_HEADERS_FIELD_NUMBER: _ClassVar[int]
+    MUSIC_VIDEO_FIELD_NUMBER: _ClassVar[int]
     daily_picks: bool
     browse: bool
     search_kinds: _containers.RepeatedScalarFieldContainer[str]
@@ -61,7 +74,8 @@ class MusicPlatformCapabilities(_message.Message):
     like_comment: bool
     stream: bool
     request_headers: _containers.RepeatedCompositeFieldContainer[MusicHeaderRule]
-    def __init__(self, daily_picks: _Optional[bool] = ..., browse: _Optional[bool] = ..., search_kinds: _Optional[_Iterable[str]] = ..., album: _Optional[bool] = ..., artist: _Optional[bool] = ..., playlist: _Optional[bool] = ..., user_library: _Optional[bool] = ..., stations: _Optional[bool] = ..., comments: _Optional[bool] = ..., like_track: _Optional[bool] = ..., save_album: _Optional[bool] = ..., follow_artist: _Optional[bool] = ..., save_playlist: _Optional[bool] = ..., manage_playlists: _Optional[bool] = ..., post_comment: _Optional[bool] = ..., like_comment: _Optional[bool] = ..., stream: _Optional[bool] = ..., request_headers: _Optional[_Iterable[_Union[MusicHeaderRule, _Mapping]]] = ...) -> None: ...
+    music_video: bool
+    def __init__(self, daily_picks: _Optional[bool] = ..., browse: _Optional[bool] = ..., search_kinds: _Optional[_Iterable[str]] = ..., album: _Optional[bool] = ..., artist: _Optional[bool] = ..., playlist: _Optional[bool] = ..., user_library: _Optional[bool] = ..., stations: _Optional[bool] = ..., comments: _Optional[bool] = ..., like_track: _Optional[bool] = ..., save_album: _Optional[bool] = ..., follow_artist: _Optional[bool] = ..., save_playlist: _Optional[bool] = ..., manage_playlists: _Optional[bool] = ..., post_comment: _Optional[bool] = ..., like_comment: _Optional[bool] = ..., stream: _Optional[bool] = ..., request_headers: _Optional[_Iterable[_Union[MusicHeaderRule, _Mapping]]] = ..., music_video: _Optional[bool] = ...) -> None: ...
 
 class MusicLink(_message.Message):
     __slots__ = ("title", "subtitle", "image_url", "page")
@@ -110,7 +124,7 @@ class MusicAlbumRef(_message.Message):
     def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., image_url: _Optional[str] = ..., artists: _Optional[_Iterable[_Union[MusicArtistRef, _Mapping]]] = ..., released: _Optional[str] = ..., saved: _Optional[bool] = ..., description: _Optional[str] = ..., track_count: _Optional[int] = ...) -> None: ...
 
 class MusicTrack(_message.Message):
-    __slots__ = ("id", "title", "artists", "album", "duration_ms", "cover_url", "year", "unavailable", "quality_hint", "liked")
+    __slots__ = ("id", "title", "artists", "album", "duration_ms", "cover_url", "year", "unavailable", "quality_hint", "liked", "mv_id", "is_video")
     ID_FIELD_NUMBER: _ClassVar[int]
     TITLE_FIELD_NUMBER: _ClassVar[int]
     ARTISTS_FIELD_NUMBER: _ClassVar[int]
@@ -121,6 +135,8 @@ class MusicTrack(_message.Message):
     UNAVAILABLE_FIELD_NUMBER: _ClassVar[int]
     QUALITY_HINT_FIELD_NUMBER: _ClassVar[int]
     LIKED_FIELD_NUMBER: _ClassVar[int]
+    MV_ID_FIELD_NUMBER: _ClassVar[int]
+    IS_VIDEO_FIELD_NUMBER: _ClassVar[int]
     id: str
     title: str
     artists: _containers.RepeatedCompositeFieldContainer[MusicArtistRef]
@@ -131,7 +147,33 @@ class MusicTrack(_message.Message):
     unavailable: bool
     quality_hint: str
     liked: bool
-    def __init__(self, id: _Optional[str] = ..., title: _Optional[str] = ..., artists: _Optional[_Iterable[_Union[MusicArtistRef, _Mapping]]] = ..., album: _Optional[_Union[MusicAlbumRef, _Mapping]] = ..., duration_ms: _Optional[int] = ..., cover_url: _Optional[str] = ..., year: _Optional[int] = ..., unavailable: _Optional[bool] = ..., quality_hint: _Optional[str] = ..., liked: _Optional[bool] = ...) -> None: ...
+    mv_id: str
+    is_video: bool
+    def __init__(self, id: _Optional[str] = ..., title: _Optional[str] = ..., artists: _Optional[_Iterable[_Union[MusicArtistRef, _Mapping]]] = ..., album: _Optional[_Union[MusicAlbumRef, _Mapping]] = ..., duration_ms: _Optional[int] = ..., cover_url: _Optional[str] = ..., year: _Optional[int] = ..., unavailable: _Optional[bool] = ..., quality_hint: _Optional[str] = ..., liked: _Optional[bool] = ..., mv_id: _Optional[str] = ..., is_video: _Optional[bool] = ...) -> None: ...
+
+class MusicVideoRef(_message.Message):
+    __slots__ = ("id", "title", "artists", "cover_url", "duration_ms", "resolution_label", "kind", "track_id", "year", "play_count")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    TITLE_FIELD_NUMBER: _ClassVar[int]
+    ARTISTS_FIELD_NUMBER: _ClassVar[int]
+    COVER_URL_FIELD_NUMBER: _ClassVar[int]
+    DURATION_MS_FIELD_NUMBER: _ClassVar[int]
+    RESOLUTION_LABEL_FIELD_NUMBER: _ClassVar[int]
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    TRACK_ID_FIELD_NUMBER: _ClassVar[int]
+    YEAR_FIELD_NUMBER: _ClassVar[int]
+    PLAY_COUNT_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    title: str
+    artists: _containers.RepeatedCompositeFieldContainer[MusicArtistRef]
+    cover_url: str
+    duration_ms: int
+    resolution_label: str
+    kind: str
+    track_id: str
+    year: int
+    play_count: int
+    def __init__(self, id: _Optional[str] = ..., title: _Optional[str] = ..., artists: _Optional[_Iterable[_Union[MusicArtistRef, _Mapping]]] = ..., cover_url: _Optional[str] = ..., duration_ms: _Optional[int] = ..., resolution_label: _Optional[str] = ..., kind: _Optional[str] = ..., track_id: _Optional[str] = ..., year: _Optional[int] = ..., play_count: _Optional[int] = ...) -> None: ...
 
 class MusicPlaylistRef(_message.Message):
     __slots__ = ("id", "name", "image_url", "description", "owner", "track_count", "play_count", "mine", "saved", "fixed")
@@ -170,7 +212,7 @@ class MusicStationRef(_message.Message):
     def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., description: _Optional[str] = ..., image_url: _Optional[str] = ...) -> None: ...
 
 class MusicSection(_message.Message):
-    __slots__ = ("id", "title", "subtitle", "kind", "tracks", "albums", "artists", "playlists", "stations", "more_page", "links", "empty_message")
+    __slots__ = ("id", "title", "subtitle", "kind", "tracks", "albums", "artists", "playlists", "stations", "more_page", "links", "empty_message", "videos")
     ID_FIELD_NUMBER: _ClassVar[int]
     TITLE_FIELD_NUMBER: _ClassVar[int]
     SUBTITLE_FIELD_NUMBER: _ClassVar[int]
@@ -183,6 +225,7 @@ class MusicSection(_message.Message):
     MORE_PAGE_FIELD_NUMBER: _ClassVar[int]
     LINKS_FIELD_NUMBER: _ClassVar[int]
     EMPTY_MESSAGE_FIELD_NUMBER: _ClassVar[int]
+    VIDEOS_FIELD_NUMBER: _ClassVar[int]
     id: str
     title: str
     subtitle: str
@@ -195,7 +238,8 @@ class MusicSection(_message.Message):
     more_page: str
     links: _containers.RepeatedCompositeFieldContainer[MusicLink]
     empty_message: str
-    def __init__(self, id: _Optional[str] = ..., title: _Optional[str] = ..., subtitle: _Optional[str] = ..., kind: _Optional[str] = ..., tracks: _Optional[_Iterable[_Union[MusicTrack, _Mapping]]] = ..., albums: _Optional[_Iterable[_Union[MusicAlbumRef, _Mapping]]] = ..., artists: _Optional[_Iterable[_Union[MusicArtistRef, _Mapping]]] = ..., playlists: _Optional[_Iterable[_Union[MusicPlaylistRef, _Mapping]]] = ..., stations: _Optional[_Iterable[_Union[MusicStationRef, _Mapping]]] = ..., more_page: _Optional[str] = ..., links: _Optional[_Iterable[_Union[MusicLink, _Mapping]]] = ..., empty_message: _Optional[str] = ...) -> None: ...
+    videos: _containers.RepeatedCompositeFieldContainer[MusicVideoRef]
+    def __init__(self, id: _Optional[str] = ..., title: _Optional[str] = ..., subtitle: _Optional[str] = ..., kind: _Optional[str] = ..., tracks: _Optional[_Iterable[_Union[MusicTrack, _Mapping]]] = ..., albums: _Optional[_Iterable[_Union[MusicAlbumRef, _Mapping]]] = ..., artists: _Optional[_Iterable[_Union[MusicArtistRef, _Mapping]]] = ..., playlists: _Optional[_Iterable[_Union[MusicPlaylistRef, _Mapping]]] = ..., stations: _Optional[_Iterable[_Union[MusicStationRef, _Mapping]]] = ..., more_page: _Optional[str] = ..., links: _Optional[_Iterable[_Union[MusicLink, _Mapping]]] = ..., empty_message: _Optional[str] = ..., videos: _Optional[_Iterable[_Union[MusicVideoRef, _Mapping]]] = ...) -> None: ...
 
 class MusicComment(_message.Message):
     __slots__ = ("id", "author", "avatar_url", "text", "time_ms", "likes", "liked", "hot", "section", "location", "cursor")
@@ -282,20 +326,22 @@ class SearchMusicPlatformRequest(_message.Message):
     def __init__(self, query: _Optional[str] = ..., kind: _Optional[str] = ..., offset: _Optional[int] = ..., limit: _Optional[int] = ..., language: _Optional[str] = ...) -> None: ...
 
 class SearchMusicPlatformResponse(_message.Message):
-    __slots__ = ("tracks", "albums", "artists", "playlists", "suggestions", "has_more")
+    __slots__ = ("tracks", "albums", "artists", "playlists", "suggestions", "has_more", "videos")
     TRACKS_FIELD_NUMBER: _ClassVar[int]
     ALBUMS_FIELD_NUMBER: _ClassVar[int]
     ARTISTS_FIELD_NUMBER: _ClassVar[int]
     PLAYLISTS_FIELD_NUMBER: _ClassVar[int]
     SUGGESTIONS_FIELD_NUMBER: _ClassVar[int]
     HAS_MORE_FIELD_NUMBER: _ClassVar[int]
+    VIDEOS_FIELD_NUMBER: _ClassVar[int]
     tracks: _containers.RepeatedCompositeFieldContainer[MusicTrack]
     albums: _containers.RepeatedCompositeFieldContainer[MusicAlbumRef]
     artists: _containers.RepeatedCompositeFieldContainer[MusicArtistRef]
     playlists: _containers.RepeatedCompositeFieldContainer[MusicPlaylistRef]
     suggestions: _containers.RepeatedScalarFieldContainer[str]
     has_more: bool
-    def __init__(self, tracks: _Optional[_Iterable[_Union[MusicTrack, _Mapping]]] = ..., albums: _Optional[_Iterable[_Union[MusicAlbumRef, _Mapping]]] = ..., artists: _Optional[_Iterable[_Union[MusicArtistRef, _Mapping]]] = ..., playlists: _Optional[_Iterable[_Union[MusicPlaylistRef, _Mapping]]] = ..., suggestions: _Optional[_Iterable[str]] = ..., has_more: _Optional[bool] = ...) -> None: ...
+    videos: _containers.RepeatedCompositeFieldContainer[MusicVideoRef]
+    def __init__(self, tracks: _Optional[_Iterable[_Union[MusicTrack, _Mapping]]] = ..., albums: _Optional[_Iterable[_Union[MusicAlbumRef, _Mapping]]] = ..., artists: _Optional[_Iterable[_Union[MusicArtistRef, _Mapping]]] = ..., playlists: _Optional[_Iterable[_Union[MusicPlaylistRef, _Mapping]]] = ..., suggestions: _Optional[_Iterable[str]] = ..., has_more: _Optional[bool] = ..., videos: _Optional[_Iterable[_Union[MusicVideoRef, _Mapping]]] = ...) -> None: ...
 
 class GetMusicAlbumRequest(_message.Message):
     __slots__ = ("album_id", "language")
@@ -322,14 +368,16 @@ class GetMusicArtistRequest(_message.Message):
     def __init__(self, artist_id: _Optional[str] = ..., language: _Optional[str] = ...) -> None: ...
 
 class GetMusicArtistResponse(_message.Message):
-    __slots__ = ("artist", "tracks", "albums")
+    __slots__ = ("artist", "tracks", "albums", "videos")
     ARTIST_FIELD_NUMBER: _ClassVar[int]
     TRACKS_FIELD_NUMBER: _ClassVar[int]
     ALBUMS_FIELD_NUMBER: _ClassVar[int]
+    VIDEOS_FIELD_NUMBER: _ClassVar[int]
     artist: MusicArtistRef
     tracks: _containers.RepeatedCompositeFieldContainer[MusicTrack]
     albums: _containers.RepeatedCompositeFieldContainer[MusicAlbumRef]
-    def __init__(self, artist: _Optional[_Union[MusicArtistRef, _Mapping]] = ..., tracks: _Optional[_Iterable[_Union[MusicTrack, _Mapping]]] = ..., albums: _Optional[_Iterable[_Union[MusicAlbumRef, _Mapping]]] = ...) -> None: ...
+    videos: _containers.RepeatedCompositeFieldContainer[MusicVideoRef]
+    def __init__(self, artist: _Optional[_Union[MusicArtistRef, _Mapping]] = ..., tracks: _Optional[_Iterable[_Union[MusicTrack, _Mapping]]] = ..., albums: _Optional[_Iterable[_Union[MusicAlbumRef, _Mapping]]] = ..., videos: _Optional[_Iterable[_Union[MusicVideoRef, _Mapping]]] = ...) -> None: ...
 
 class GetMusicPlaylistRequest(_message.Message):
     __slots__ = ("playlist_id", "language")
@@ -536,3 +584,86 @@ class GetMusicStreamResponse(_message.Message):
     source_name: str
     headers: _containers.ScalarMap[str, str]
     def __init__(self, url: _Optional[str] = ..., format: _Optional[str] = ..., quality: _Optional[str] = ..., bitrate_kbps: _Optional[int] = ..., source_name: _Optional[str] = ..., headers: _Optional[_Mapping[str, str]] = ...) -> None: ...
+
+class MusicVideoQualityOption(_message.Message):
+    __slots__ = ("height", "label", "codec", "bitrate_kbps")
+    HEIGHT_FIELD_NUMBER: _ClassVar[int]
+    LABEL_FIELD_NUMBER: _ClassVar[int]
+    CODEC_FIELD_NUMBER: _ClassVar[int]
+    BITRATE_KBPS_FIELD_NUMBER: _ClassVar[int]
+    height: int
+    label: str
+    codec: str
+    bitrate_kbps: int
+    def __init__(self, height: _Optional[int] = ..., label: _Optional[str] = ..., codec: _Optional[str] = ..., bitrate_kbps: _Optional[int] = ...) -> None: ...
+
+class GetMusicVideosRequest(_message.Message):
+    __slots__ = ("artist_id", "track_id", "browse_kind", "query", "offset", "limit", "language")
+    ARTIST_ID_FIELD_NUMBER: _ClassVar[int]
+    TRACK_ID_FIELD_NUMBER: _ClassVar[int]
+    BROWSE_KIND_FIELD_NUMBER: _ClassVar[int]
+    QUERY_FIELD_NUMBER: _ClassVar[int]
+    OFFSET_FIELD_NUMBER: _ClassVar[int]
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    LANGUAGE_FIELD_NUMBER: _ClassVar[int]
+    artist_id: str
+    track_id: str
+    browse_kind: str
+    query: str
+    offset: int
+    limit: int
+    language: str
+    def __init__(self, artist_id: _Optional[str] = ..., track_id: _Optional[str] = ..., browse_kind: _Optional[str] = ..., query: _Optional[str] = ..., offset: _Optional[int] = ..., limit: _Optional[int] = ..., language: _Optional[str] = ...) -> None: ...
+
+class GetMusicVideosResponse(_message.Message):
+    __slots__ = ("videos", "has_more")
+    VIDEOS_FIELD_NUMBER: _ClassVar[int]
+    HAS_MORE_FIELD_NUMBER: _ClassVar[int]
+    videos: _containers.RepeatedCompositeFieldContainer[MusicVideoRef]
+    has_more: bool
+    def __init__(self, videos: _Optional[_Iterable[_Union[MusicVideoRef, _Mapping]]] = ..., has_more: _Optional[bool] = ...) -> None: ...
+
+class GetMusicVideoStreamRequest(_message.Message):
+    __slots__ = ("mv_id", "max_height")
+    MV_ID_FIELD_NUMBER: _ClassVar[int]
+    MAX_HEIGHT_FIELD_NUMBER: _ClassVar[int]
+    mv_id: str
+    max_height: int
+    def __init__(self, mv_id: _Optional[str] = ..., max_height: _Optional[int] = ...) -> None: ...
+
+class GetMusicVideoStreamResponse(_message.Message):
+    __slots__ = ("stream_kind", "url", "audio_url", "content_type", "audio_content_type", "video_codec", "audio_codec", "height", "resolution_label", "duration_ms", "expires_at_unix", "headers", "qualities")
+    class HeadersEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: str
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
+    STREAM_KIND_FIELD_NUMBER: _ClassVar[int]
+    URL_FIELD_NUMBER: _ClassVar[int]
+    AUDIO_URL_FIELD_NUMBER: _ClassVar[int]
+    CONTENT_TYPE_FIELD_NUMBER: _ClassVar[int]
+    AUDIO_CONTENT_TYPE_FIELD_NUMBER: _ClassVar[int]
+    VIDEO_CODEC_FIELD_NUMBER: _ClassVar[int]
+    AUDIO_CODEC_FIELD_NUMBER: _ClassVar[int]
+    HEIGHT_FIELD_NUMBER: _ClassVar[int]
+    RESOLUTION_LABEL_FIELD_NUMBER: _ClassVar[int]
+    DURATION_MS_FIELD_NUMBER: _ClassVar[int]
+    EXPIRES_AT_UNIX_FIELD_NUMBER: _ClassVar[int]
+    HEADERS_FIELD_NUMBER: _ClassVar[int]
+    QUALITIES_FIELD_NUMBER: _ClassVar[int]
+    stream_kind: MusicVideoStreamKind
+    url: str
+    audio_url: str
+    content_type: str
+    audio_content_type: str
+    video_codec: str
+    audio_codec: str
+    height: int
+    resolution_label: str
+    duration_ms: int
+    expires_at_unix: int
+    headers: _containers.ScalarMap[str, str]
+    qualities: _containers.RepeatedCompositeFieldContainer[MusicVideoQualityOption]
+    def __init__(self, stream_kind: _Optional[_Union[MusicVideoStreamKind, str]] = ..., url: _Optional[str] = ..., audio_url: _Optional[str] = ..., content_type: _Optional[str] = ..., audio_content_type: _Optional[str] = ..., video_codec: _Optional[str] = ..., audio_codec: _Optional[str] = ..., height: _Optional[int] = ..., resolution_label: _Optional[str] = ..., duration_ms: _Optional[int] = ..., expires_at_unix: _Optional[int] = ..., headers: _Optional[_Mapping[str, str]] = ..., qualities: _Optional[_Iterable[_Union[MusicVideoQualityOption, _Mapping]]] = ...) -> None: ...

@@ -40885,6 +40885,8 @@ type MixedPlaylistEntryMutation struct {
 	cover_url       *string
 	duration_ms     *int64
 	addduration_ms  *int64
+	media_type      *string
+	mv_id           *string
 	added_at        *time.Time
 	clearedFields   map[string]struct{}
 	playlist        *core.ID
@@ -41555,6 +41557,78 @@ func (m *MixedPlaylistEntryMutation) ResetDurationMs() {
 	m.addduration_ms = nil
 }
 
+// SetMediaType sets the "media_type" field.
+func (m *MixedPlaylistEntryMutation) SetMediaType(s string) {
+	m.media_type = &s
+}
+
+// MediaType returns the value of the "media_type" field in the mutation.
+func (m *MixedPlaylistEntryMutation) MediaType() (r string, exists bool) {
+	v := m.media_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMediaType returns the old "media_type" field's value of the MixedPlaylistEntry entity.
+// If the MixedPlaylistEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MixedPlaylistEntryMutation) OldMediaType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMediaType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMediaType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMediaType: %w", err)
+	}
+	return oldValue.MediaType, nil
+}
+
+// ResetMediaType resets all changes to the "media_type" field.
+func (m *MixedPlaylistEntryMutation) ResetMediaType() {
+	m.media_type = nil
+}
+
+// SetMvID sets the "mv_id" field.
+func (m *MixedPlaylistEntryMutation) SetMvID(s string) {
+	m.mv_id = &s
+}
+
+// MvID returns the value of the "mv_id" field in the mutation.
+func (m *MixedPlaylistEntryMutation) MvID() (r string, exists bool) {
+	v := m.mv_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMvID returns the old "mv_id" field's value of the MixedPlaylistEntry entity.
+// If the MixedPlaylistEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MixedPlaylistEntryMutation) OldMvID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMvID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMvID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMvID: %w", err)
+	}
+	return oldValue.MvID, nil
+}
+
+// ResetMvID resets all changes to the "mv_id" field.
+func (m *MixedPlaylistEntryMutation) ResetMvID() {
+	m.mv_id = nil
+}
+
 // SetAddedAt sets the "added_at" field.
 func (m *MixedPlaylistEntryMutation) SetAddedAt(t time.Time) {
 	m.added_at = &t
@@ -41652,7 +41726,7 @@ func (m *MixedPlaylistEntryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MixedPlaylistEntryMutation) Fields() []string {
-	fields := make([]string, 0, 15)
+	fields := make([]string, 0, 17)
 	if m.playlist != nil {
 		fields = append(fields, mixedplaylistentry.FieldPlaylistID)
 	}
@@ -41695,6 +41769,12 @@ func (m *MixedPlaylistEntryMutation) Fields() []string {
 	if m.duration_ms != nil {
 		fields = append(fields, mixedplaylistentry.FieldDurationMs)
 	}
+	if m.media_type != nil {
+		fields = append(fields, mixedplaylistentry.FieldMediaType)
+	}
+	if m.mv_id != nil {
+		fields = append(fields, mixedplaylistentry.FieldMvID)
+	}
 	if m.added_at != nil {
 		fields = append(fields, mixedplaylistentry.FieldAddedAt)
 	}
@@ -41734,6 +41814,10 @@ func (m *MixedPlaylistEntryMutation) Field(name string) (ent.Value, bool) {
 		return m.CoverURL()
 	case mixedplaylistentry.FieldDurationMs:
 		return m.DurationMs()
+	case mixedplaylistentry.FieldMediaType:
+		return m.MediaType()
+	case mixedplaylistentry.FieldMvID:
+		return m.MvID()
 	case mixedplaylistentry.FieldAddedAt:
 		return m.AddedAt()
 	}
@@ -41773,6 +41857,10 @@ func (m *MixedPlaylistEntryMutation) OldField(ctx context.Context, name string) 
 		return m.OldCoverURL(ctx)
 	case mixedplaylistentry.FieldDurationMs:
 		return m.OldDurationMs(ctx)
+	case mixedplaylistentry.FieldMediaType:
+		return m.OldMediaType(ctx)
+	case mixedplaylistentry.FieldMvID:
+		return m.OldMvID(ctx)
 	case mixedplaylistentry.FieldAddedAt:
 		return m.OldAddedAt(ctx)
 	}
@@ -41881,6 +41969,20 @@ func (m *MixedPlaylistEntryMutation) SetField(name string, value ent.Value) erro
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDurationMs(v)
+		return nil
+	case mixedplaylistentry.FieldMediaType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMediaType(v)
+		return nil
+	case mixedplaylistentry.FieldMvID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMvID(v)
 		return nil
 	case mixedplaylistentry.FieldAddedAt:
 		v, ok := value.(time.Time)
@@ -42015,6 +42117,12 @@ func (m *MixedPlaylistEntryMutation) ResetField(name string) error {
 		return nil
 	case mixedplaylistentry.FieldDurationMs:
 		m.ResetDurationMs()
+		return nil
+	case mixedplaylistentry.FieldMediaType:
+		m.ResetMediaType()
+		return nil
+	case mixedplaylistentry.FieldMvID:
+		m.ResetMvID()
 		return nil
 	case mixedplaylistentry.FieldAddedAt:
 		m.ResetAddedAt()
@@ -45429,6 +45537,7 @@ type PlayEventMutation struct {
 	addtrack_duration  *time.Duration
 	completed          *bool
 	source             *string
+	content_kind       *string
 	scrobbled          *bool
 	imported           *bool
 	external_key       *string
@@ -45943,6 +46052,42 @@ func (m *PlayEventMutation) ResetSource() {
 	m.source = nil
 }
 
+// SetContentKind sets the "content_kind" field.
+func (m *PlayEventMutation) SetContentKind(s string) {
+	m.content_kind = &s
+}
+
+// ContentKind returns the value of the "content_kind" field in the mutation.
+func (m *PlayEventMutation) ContentKind() (r string, exists bool) {
+	v := m.content_kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldContentKind returns the old "content_kind" field's value of the PlayEvent entity.
+// If the PlayEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayEventMutation) OldContentKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContentKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContentKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContentKind: %w", err)
+	}
+	return oldValue.ContentKind, nil
+}
+
+// ResetContentKind resets all changes to the "content_kind" field.
+func (m *PlayEventMutation) ResetContentKind() {
+	m.content_kind = nil
+}
+
 // SetScrobbled sets the "scrobbled" field.
 func (m *PlayEventMutation) SetScrobbled(b bool) {
 	m.scrobbled = &b
@@ -46436,7 +46581,7 @@ func (m *PlayEventMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PlayEventMutation) Fields() []string {
-	fields := make([]string, 0, 21)
+	fields := make([]string, 0, 22)
 	if m.user != nil {
 		fields = append(fields, playevent.FieldUserID)
 	}
@@ -46463,6 +46608,9 @@ func (m *PlayEventMutation) Fields() []string {
 	}
 	if m.source != nil {
 		fields = append(fields, playevent.FieldSource)
+	}
+	if m.content_kind != nil {
+		fields = append(fields, playevent.FieldContentKind)
 	}
 	if m.scrobbled != nil {
 		fields = append(fields, playevent.FieldScrobbled)
@@ -46526,6 +46674,8 @@ func (m *PlayEventMutation) Field(name string) (ent.Value, bool) {
 		return m.Completed()
 	case playevent.FieldSource:
 		return m.Source()
+	case playevent.FieldContentKind:
+		return m.ContentKind()
 	case playevent.FieldScrobbled:
 		return m.Scrobbled()
 	case playevent.FieldImported:
@@ -46577,6 +46727,8 @@ func (m *PlayEventMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldCompleted(ctx)
 	case playevent.FieldSource:
 		return m.OldSource(ctx)
+	case playevent.FieldContentKind:
+		return m.OldContentKind(ctx)
 	case playevent.FieldScrobbled:
 		return m.OldScrobbled(ctx)
 	case playevent.FieldImported:
@@ -46672,6 +46824,13 @@ func (m *PlayEventMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSource(v)
+		return nil
+	case playevent.FieldContentKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContentKind(v)
 		return nil
 	case playevent.FieldScrobbled:
 		v, ok := value.(bool)
@@ -46875,6 +47034,9 @@ func (m *PlayEventMutation) ResetField(name string) error {
 	case playevent.FieldSource:
 		m.ResetSource()
 		return nil
+	case playevent.FieldContentKind:
+		m.ResetContentKind()
+		return nil
 	case playevent.FieldScrobbled:
 		m.ResetScrobbled()
 		return nil
@@ -47000,6 +47162,7 @@ type PlayQueueMutation struct {
 	appenditem_ids   []core.ID
 	entries          *[]core.QueueEntry
 	appendentries    []core.QueueEntry
+	playback_mode    *string
 	current_index    *int
 	addcurrent_index *int
 	position         *time.Duration
@@ -47321,6 +47484,42 @@ func (m *PlayQueueMutation) ResetEntries() {
 	delete(m.clearedFields, playqueue.FieldEntries)
 }
 
+// SetPlaybackMode sets the "playback_mode" field.
+func (m *PlayQueueMutation) SetPlaybackMode(s string) {
+	m.playback_mode = &s
+}
+
+// PlaybackMode returns the value of the "playback_mode" field in the mutation.
+func (m *PlayQueueMutation) PlaybackMode() (r string, exists bool) {
+	v := m.playback_mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlaybackMode returns the old "playback_mode" field's value of the PlayQueue entity.
+// If the PlayQueue object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlayQueueMutation) OldPlaybackMode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlaybackMode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlaybackMode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlaybackMode: %w", err)
+	}
+	return oldValue.PlaybackMode, nil
+}
+
+// ResetPlaybackMode resets all changes to the "playback_mode" field.
+func (m *PlayQueueMutation) ResetPlaybackMode() {
+	m.playback_mode = nil
+}
+
 // SetCurrentIndex sets the "current_index" field.
 func (m *PlayQueueMutation) SetCurrentIndex(i int) {
 	m.current_index = &i
@@ -47602,7 +47801,7 @@ func (m *PlayQueueMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PlayQueueMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.user != nil {
 		fields = append(fields, playqueue.FieldUserID)
 	}
@@ -47614,6 +47813,9 @@ func (m *PlayQueueMutation) Fields() []string {
 	}
 	if m.entries != nil {
 		fields = append(fields, playqueue.FieldEntries)
+	}
+	if m.playback_mode != nil {
+		fields = append(fields, playqueue.FieldPlaybackMode)
 	}
 	if m.current_index != nil {
 		fields = append(fields, playqueue.FieldCurrentIndex)
@@ -47646,6 +47848,8 @@ func (m *PlayQueueMutation) Field(name string) (ent.Value, bool) {
 		return m.ItemIds()
 	case playqueue.FieldEntries:
 		return m.Entries()
+	case playqueue.FieldPlaybackMode:
+		return m.PlaybackMode()
 	case playqueue.FieldCurrentIndex:
 		return m.CurrentIndex()
 	case playqueue.FieldPosition:
@@ -47673,6 +47877,8 @@ func (m *PlayQueueMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldItemIds(ctx)
 	case playqueue.FieldEntries:
 		return m.OldEntries(ctx)
+	case playqueue.FieldPlaybackMode:
+		return m.OldPlaybackMode(ctx)
 	case playqueue.FieldCurrentIndex:
 		return m.OldCurrentIndex(ctx)
 	case playqueue.FieldPosition:
@@ -47719,6 +47925,13 @@ func (m *PlayQueueMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEntries(v)
+		return nil
+	case playqueue.FieldPlaybackMode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlaybackMode(v)
 		return nil
 	case playqueue.FieldCurrentIndex:
 		v, ok := value.(int)
@@ -47857,6 +48070,9 @@ func (m *PlayQueueMutation) ResetField(name string) error {
 		return nil
 	case playqueue.FieldEntries:
 		m.ResetEntries()
+		return nil
+	case playqueue.FieldPlaybackMode:
+		m.ResetPlaybackMode()
 		return nil
 	case playqueue.FieldCurrentIndex:
 		m.ResetCurrentIndex()
@@ -63643,6 +63859,7 @@ type TrackSourceMappingMutation struct {
 	id              *core.ID
 	user_scope      *string
 	canonical_key   *string
+	media_type      *string
 	item_id         *core.ID
 	isrc            *string
 	musicbrainz_id  *string
@@ -63839,6 +64056,42 @@ func (m *TrackSourceMappingMutation) OldCanonicalKey(ctx context.Context) (v str
 // ResetCanonicalKey resets all changes to the "canonical_key" field.
 func (m *TrackSourceMappingMutation) ResetCanonicalKey() {
 	m.canonical_key = nil
+}
+
+// SetMediaType sets the "media_type" field.
+func (m *TrackSourceMappingMutation) SetMediaType(s string) {
+	m.media_type = &s
+}
+
+// MediaType returns the value of the "media_type" field in the mutation.
+func (m *TrackSourceMappingMutation) MediaType() (r string, exists bool) {
+	v := m.media_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMediaType returns the old "media_type" field's value of the TrackSourceMapping entity.
+// If the TrackSourceMapping object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrackSourceMappingMutation) OldMediaType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMediaType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMediaType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMediaType: %w", err)
+	}
+	return oldValue.MediaType, nil
+}
+
+// ResetMediaType resets all changes to the "media_type" field.
+func (m *TrackSourceMappingMutation) ResetMediaType() {
+	m.media_type = nil
 }
 
 // SetItemID sets the "item_id" field.
@@ -64432,12 +64685,15 @@ func (m *TrackSourceMappingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TrackSourceMappingMutation) Fields() []string {
-	fields := make([]string, 0, 16)
+	fields := make([]string, 0, 17)
 	if m.user_scope != nil {
 		fields = append(fields, tracksourcemapping.FieldUserScope)
 	}
 	if m.canonical_key != nil {
 		fields = append(fields, tracksourcemapping.FieldCanonicalKey)
+	}
+	if m.media_type != nil {
+		fields = append(fields, tracksourcemapping.FieldMediaType)
 	}
 	if m.item_id != nil {
 		fields = append(fields, tracksourcemapping.FieldItemID)
@@ -64493,6 +64749,8 @@ func (m *TrackSourceMappingMutation) Field(name string) (ent.Value, bool) {
 		return m.UserScope()
 	case tracksourcemapping.FieldCanonicalKey:
 		return m.CanonicalKey()
+	case tracksourcemapping.FieldMediaType:
+		return m.MediaType()
 	case tracksourcemapping.FieldItemID:
 		return m.ItemID()
 	case tracksourcemapping.FieldIsrc:
@@ -64534,6 +64792,8 @@ func (m *TrackSourceMappingMutation) OldField(ctx context.Context, name string) 
 		return m.OldUserScope(ctx)
 	case tracksourcemapping.FieldCanonicalKey:
 		return m.OldCanonicalKey(ctx)
+	case tracksourcemapping.FieldMediaType:
+		return m.OldMediaType(ctx)
 	case tracksourcemapping.FieldItemID:
 		return m.OldItemID(ctx)
 	case tracksourcemapping.FieldIsrc:
@@ -64584,6 +64844,13 @@ func (m *TrackSourceMappingMutation) SetField(name string, value ent.Value) erro
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCanonicalKey(v)
+		return nil
+	case tracksourcemapping.FieldMediaType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMediaType(v)
 		return nil
 	case tracksourcemapping.FieldItemID:
 		v, ok := value.(core.ID)
@@ -64773,6 +65040,9 @@ func (m *TrackSourceMappingMutation) ResetField(name string) error {
 		return nil
 	case tracksourcemapping.FieldCanonicalKey:
 		m.ResetCanonicalKey()
+		return nil
+	case tracksourcemapping.FieldMediaType:
+		m.ResetMediaType()
 		return nil
 	case tracksourcemapping.FieldItemID:
 		m.ResetItemID()

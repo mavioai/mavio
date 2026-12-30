@@ -213,6 +213,34 @@ func (_c *MixedPlaylistEntryCreate) SetNillableDurationMs(v *int64) *MixedPlayli
 	return _c
 }
 
+// SetMediaType sets the "media_type" field.
+func (_c *MixedPlaylistEntryCreate) SetMediaType(v string) *MixedPlaylistEntryCreate {
+	_c.mutation.SetMediaType(v)
+	return _c
+}
+
+// SetNillableMediaType sets the "media_type" field if the given value is not nil.
+func (_c *MixedPlaylistEntryCreate) SetNillableMediaType(v *string) *MixedPlaylistEntryCreate {
+	if v != nil {
+		_c.SetMediaType(*v)
+	}
+	return _c
+}
+
+// SetMvID sets the "mv_id" field.
+func (_c *MixedPlaylistEntryCreate) SetMvID(v string) *MixedPlaylistEntryCreate {
+	_c.mutation.SetMvID(v)
+	return _c
+}
+
+// SetNillableMvID sets the "mv_id" field if the given value is not nil.
+func (_c *MixedPlaylistEntryCreate) SetNillableMvID(v *string) *MixedPlaylistEntryCreate {
+	if v != nil {
+		_c.SetMvID(*v)
+	}
+	return _c
+}
+
 // SetAddedAt sets the "added_at" field.
 func (_c *MixedPlaylistEntryCreate) SetAddedAt(v time.Time) *MixedPlaylistEntryCreate {
 	_c.mutation.SetAddedAt(v)
@@ -329,6 +357,14 @@ func (_c *MixedPlaylistEntryCreate) defaults() {
 		v := mixedplaylistentry.DefaultDurationMs
 		_c.mutation.SetDurationMs(v)
 	}
+	if _, ok := _c.mutation.MediaType(); !ok {
+		v := mixedplaylistentry.DefaultMediaType
+		_c.mutation.SetMediaType(v)
+	}
+	if _, ok := _c.mutation.MvID(); !ok {
+		v := mixedplaylistentry.DefaultMvID
+		_c.mutation.SetMvID(v)
+	}
 	if _, ok := _c.mutation.AddedAt(); !ok {
 		v := mixedplaylistentry.DefaultAddedAt()
 		_c.mutation.SetAddedAt(v)
@@ -379,6 +415,12 @@ func (_c *MixedPlaylistEntryCreate) check() error {
 	}
 	if _, ok := _c.mutation.DurationMs(); !ok {
 		return &ValidationError{Name: "duration_ms", err: errors.New(`ent: missing required field "MixedPlaylistEntry.duration_ms"`)}
+	}
+	if _, ok := _c.mutation.MediaType(); !ok {
+		return &ValidationError{Name: "media_type", err: errors.New(`ent: missing required field "MixedPlaylistEntry.media_type"`)}
+	}
+	if _, ok := _c.mutation.MvID(); !ok {
+		return &ValidationError{Name: "mv_id", err: errors.New(`ent: missing required field "MixedPlaylistEntry.mv_id"`)}
 	}
 	if _, ok := _c.mutation.AddedAt(); !ok {
 		return &ValidationError{Name: "added_at", err: errors.New(`ent: missing required field "MixedPlaylistEntry.added_at"`)}
@@ -473,6 +515,14 @@ func (_c *MixedPlaylistEntryCreate) createSpec() (*MixedPlaylistEntry, *sqlgraph
 	if value, ok := _c.mutation.DurationMs(); ok {
 		_spec.SetField(mixedplaylistentry.FieldDurationMs, field.TypeInt64, value)
 		_node.DurationMs = value
+	}
+	if value, ok := _c.mutation.MediaType(); ok {
+		_spec.SetField(mixedplaylistentry.FieldMediaType, field.TypeString, value)
+		_node.MediaType = value
+	}
+	if value, ok := _c.mutation.MvID(); ok {
+		_spec.SetField(mixedplaylistentry.FieldMvID, field.TypeString, value)
+		_node.MvID = value
 	}
 	if value, ok := _c.mutation.AddedAt(); ok {
 		_spec.SetField(mixedplaylistentry.FieldAddedAt, field.TypeTime, value)
@@ -730,6 +780,30 @@ func (u *MixedPlaylistEntryUpsert) UpdateDurationMs() *MixedPlaylistEntryUpsert 
 // AddDurationMs adds v to the "duration_ms" field.
 func (u *MixedPlaylistEntryUpsert) AddDurationMs(v int64) *MixedPlaylistEntryUpsert {
 	u.Add(mixedplaylistentry.FieldDurationMs, v)
+	return u
+}
+
+// SetMediaType sets the "media_type" field.
+func (u *MixedPlaylistEntryUpsert) SetMediaType(v string) *MixedPlaylistEntryUpsert {
+	u.Set(mixedplaylistentry.FieldMediaType, v)
+	return u
+}
+
+// UpdateMediaType sets the "media_type" field to the value that was provided on create.
+func (u *MixedPlaylistEntryUpsert) UpdateMediaType() *MixedPlaylistEntryUpsert {
+	u.SetExcluded(mixedplaylistentry.FieldMediaType)
+	return u
+}
+
+// SetMvID sets the "mv_id" field.
+func (u *MixedPlaylistEntryUpsert) SetMvID(v string) *MixedPlaylistEntryUpsert {
+	u.Set(mixedplaylistentry.FieldMvID, v)
+	return u
+}
+
+// UpdateMvID sets the "mv_id" field to the value that was provided on create.
+func (u *MixedPlaylistEntryUpsert) UpdateMvID() *MixedPlaylistEntryUpsert {
+	u.SetExcluded(mixedplaylistentry.FieldMvID)
 	return u
 }
 
@@ -1007,6 +1081,34 @@ func (u *MixedPlaylistEntryUpsertOne) AddDurationMs(v int64) *MixedPlaylistEntry
 func (u *MixedPlaylistEntryUpsertOne) UpdateDurationMs() *MixedPlaylistEntryUpsertOne {
 	return u.Update(func(s *MixedPlaylistEntryUpsert) {
 		s.UpdateDurationMs()
+	})
+}
+
+// SetMediaType sets the "media_type" field.
+func (u *MixedPlaylistEntryUpsertOne) SetMediaType(v string) *MixedPlaylistEntryUpsertOne {
+	return u.Update(func(s *MixedPlaylistEntryUpsert) {
+		s.SetMediaType(v)
+	})
+}
+
+// UpdateMediaType sets the "media_type" field to the value that was provided on create.
+func (u *MixedPlaylistEntryUpsertOne) UpdateMediaType() *MixedPlaylistEntryUpsertOne {
+	return u.Update(func(s *MixedPlaylistEntryUpsert) {
+		s.UpdateMediaType()
+	})
+}
+
+// SetMvID sets the "mv_id" field.
+func (u *MixedPlaylistEntryUpsertOne) SetMvID(v string) *MixedPlaylistEntryUpsertOne {
+	return u.Update(func(s *MixedPlaylistEntryUpsert) {
+		s.SetMvID(v)
+	})
+}
+
+// UpdateMvID sets the "mv_id" field to the value that was provided on create.
+func (u *MixedPlaylistEntryUpsertOne) UpdateMvID() *MixedPlaylistEntryUpsertOne {
+	return u.Update(func(s *MixedPlaylistEntryUpsert) {
+		s.UpdateMvID()
 	})
 }
 
@@ -1453,6 +1555,34 @@ func (u *MixedPlaylistEntryUpsertBulk) AddDurationMs(v int64) *MixedPlaylistEntr
 func (u *MixedPlaylistEntryUpsertBulk) UpdateDurationMs() *MixedPlaylistEntryUpsertBulk {
 	return u.Update(func(s *MixedPlaylistEntryUpsert) {
 		s.UpdateDurationMs()
+	})
+}
+
+// SetMediaType sets the "media_type" field.
+func (u *MixedPlaylistEntryUpsertBulk) SetMediaType(v string) *MixedPlaylistEntryUpsertBulk {
+	return u.Update(func(s *MixedPlaylistEntryUpsert) {
+		s.SetMediaType(v)
+	})
+}
+
+// UpdateMediaType sets the "media_type" field to the value that was provided on create.
+func (u *MixedPlaylistEntryUpsertBulk) UpdateMediaType() *MixedPlaylistEntryUpsertBulk {
+	return u.Update(func(s *MixedPlaylistEntryUpsert) {
+		s.UpdateMediaType()
+	})
+}
+
+// SetMvID sets the "mv_id" field.
+func (u *MixedPlaylistEntryUpsertBulk) SetMvID(v string) *MixedPlaylistEntryUpsertBulk {
+	return u.Update(func(s *MixedPlaylistEntryUpsert) {
+		s.SetMvID(v)
+	})
+}
+
+// UpdateMvID sets the "mv_id" field to the value that was provided on create.
+func (u *MixedPlaylistEntryUpsertBulk) UpdateMvID() *MixedPlaylistEntryUpsertBulk {
+	return u.Update(func(s *MixedPlaylistEntryUpsert) {
+		s.UpdateMvID()
 	})
 }
 

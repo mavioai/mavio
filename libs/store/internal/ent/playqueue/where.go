@@ -66,6 +66,11 @@ func DeviceID(v string) predicate.PlayQueue {
 	return predicate.PlayQueue(sql.FieldEQ(FieldDeviceID, v))
 }
 
+// PlaybackMode applies equality check predicate on the "playback_mode" field. It's identical to PlaybackModeEQ.
+func PlaybackMode(v string) predicate.PlayQueue {
+	return predicate.PlayQueue(sql.FieldEQ(FieldPlaybackMode, v))
+}
+
 // CurrentIndex applies equality check predicate on the "current_index" field. It's identical to CurrentIndexEQ.
 func CurrentIndex(v int) predicate.PlayQueue {
 	return predicate.PlayQueue(sql.FieldEQ(FieldCurrentIndex, v))
@@ -195,6 +200,71 @@ func EntriesIsNil() predicate.PlayQueue {
 // EntriesNotNil applies the NotNil predicate on the "entries" field.
 func EntriesNotNil() predicate.PlayQueue {
 	return predicate.PlayQueue(sql.FieldNotNull(FieldEntries))
+}
+
+// PlaybackModeEQ applies the EQ predicate on the "playback_mode" field.
+func PlaybackModeEQ(v string) predicate.PlayQueue {
+	return predicate.PlayQueue(sql.FieldEQ(FieldPlaybackMode, v))
+}
+
+// PlaybackModeNEQ applies the NEQ predicate on the "playback_mode" field.
+func PlaybackModeNEQ(v string) predicate.PlayQueue {
+	return predicate.PlayQueue(sql.FieldNEQ(FieldPlaybackMode, v))
+}
+
+// PlaybackModeIn applies the In predicate on the "playback_mode" field.
+func PlaybackModeIn(vs ...string) predicate.PlayQueue {
+	return predicate.PlayQueue(sql.FieldIn(FieldPlaybackMode, vs...))
+}
+
+// PlaybackModeNotIn applies the NotIn predicate on the "playback_mode" field.
+func PlaybackModeNotIn(vs ...string) predicate.PlayQueue {
+	return predicate.PlayQueue(sql.FieldNotIn(FieldPlaybackMode, vs...))
+}
+
+// PlaybackModeGT applies the GT predicate on the "playback_mode" field.
+func PlaybackModeGT(v string) predicate.PlayQueue {
+	return predicate.PlayQueue(sql.FieldGT(FieldPlaybackMode, v))
+}
+
+// PlaybackModeGTE applies the GTE predicate on the "playback_mode" field.
+func PlaybackModeGTE(v string) predicate.PlayQueue {
+	return predicate.PlayQueue(sql.FieldGTE(FieldPlaybackMode, v))
+}
+
+// PlaybackModeLT applies the LT predicate on the "playback_mode" field.
+func PlaybackModeLT(v string) predicate.PlayQueue {
+	return predicate.PlayQueue(sql.FieldLT(FieldPlaybackMode, v))
+}
+
+// PlaybackModeLTE applies the LTE predicate on the "playback_mode" field.
+func PlaybackModeLTE(v string) predicate.PlayQueue {
+	return predicate.PlayQueue(sql.FieldLTE(FieldPlaybackMode, v))
+}
+
+// PlaybackModeContains applies the Contains predicate on the "playback_mode" field.
+func PlaybackModeContains(v string) predicate.PlayQueue {
+	return predicate.PlayQueue(sql.FieldContains(FieldPlaybackMode, v))
+}
+
+// PlaybackModeHasPrefix applies the HasPrefix predicate on the "playback_mode" field.
+func PlaybackModeHasPrefix(v string) predicate.PlayQueue {
+	return predicate.PlayQueue(sql.FieldHasPrefix(FieldPlaybackMode, v))
+}
+
+// PlaybackModeHasSuffix applies the HasSuffix predicate on the "playback_mode" field.
+func PlaybackModeHasSuffix(v string) predicate.PlayQueue {
+	return predicate.PlayQueue(sql.FieldHasSuffix(FieldPlaybackMode, v))
+}
+
+// PlaybackModeEqualFold applies the EqualFold predicate on the "playback_mode" field.
+func PlaybackModeEqualFold(v string) predicate.PlayQueue {
+	return predicate.PlayQueue(sql.FieldEqualFold(FieldPlaybackMode, v))
+}
+
+// PlaybackModeContainsFold applies the ContainsFold predicate on the "playback_mode" field.
+func PlaybackModeContainsFold(v string) predicate.PlayQueue {
+	return predicate.PlayQueue(sql.FieldContainsFold(FieldPlaybackMode, v))
 }
 
 // CurrentIndexEQ applies the EQ predicate on the "current_index" field.

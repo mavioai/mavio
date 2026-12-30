@@ -25,13 +25,14 @@ const (
 )
 
 type ListHubsRequest struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_LibraryId   *string                `protobuf:"bytes,1,opt,name=library_id,json=libraryId"`
-	xxx_hidden_ItemLimit   int32                  `protobuf:"varint,2,opt,name=item_limit,json=itemLimit"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                         protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_LibraryId          *string                `protobuf:"bytes,1,opt,name=library_id,json=libraryId"`
+	xxx_hidden_ItemLimit          int32                  `protobuf:"varint,2,opt,name=item_limit,json=itemLimit"`
+	xxx_hidden_ExcludeMusicVideos bool                   `protobuf:"varint,3,opt,name=exclude_music_videos,json=excludeMusicVideos"`
+	XXX_raceDetectHookData        protoimpl.RaceDetectHookData
+	XXX_presence                  [1]uint32
+	unknownFields                 protoimpl.UnknownFields
+	sizeCache                     protoimpl.SizeCache
 }
 
 func (x *ListHubsRequest) Reset() {
@@ -76,14 +77,26 @@ func (x *ListHubsRequest) GetItemLimit() int32 {
 	return 0
 }
 
+func (x *ListHubsRequest) GetExcludeMusicVideos() bool {
+	if x != nil {
+		return x.xxx_hidden_ExcludeMusicVideos
+	}
+	return false
+}
+
 func (x *ListHubsRequest) SetLibraryId(v string) {
 	x.xxx_hidden_LibraryId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
 }
 
 func (x *ListHubsRequest) SetItemLimit(v int32) {
 	x.xxx_hidden_ItemLimit = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *ListHubsRequest) SetExcludeMusicVideos(v bool) {
+	x.xxx_hidden_ExcludeMusicVideos = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
 }
 
 func (x *ListHubsRequest) HasLibraryId() bool {
@@ -100,6 +113,13 @@ func (x *ListHubsRequest) HasItemLimit() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
 }
 
+func (x *ListHubsRequest) HasExcludeMusicVideos() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
 func (x *ListHubsRequest) ClearLibraryId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_LibraryId = nil
@@ -110,6 +130,11 @@ func (x *ListHubsRequest) ClearItemLimit() {
 	x.xxx_hidden_ItemLimit = 0
 }
 
+func (x *ListHubsRequest) ClearExcludeMusicVideos() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_ExcludeMusicVideos = false
+}
+
 type ListHubsRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -117,6 +142,10 @@ type ListHubsRequest_builder struct {
 	LibraryId *string
 	// The items listed of each hub; unset for 20.
 	ItemLimit *int32
+	// When true, excludes LibraryKind.MUSIC and LibraryKind.MUSIC_VIDEOS (and
+	// KindMusicVideo from global Continue Watching) because the client renders
+	// Music and Music Videos inside its dedicated Music mode.
+	ExcludeMusicVideos *bool
 }
 
 func (b0 ListHubsRequest_builder) Build() *ListHubsRequest {
@@ -124,12 +153,16 @@ func (b0 ListHubsRequest_builder) Build() *ListHubsRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.LibraryId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
 		x.xxx_hidden_LibraryId = b.LibraryId
 	}
 	if b.ItemLimit != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
 		x.xxx_hidden_ItemLimit = *b.ItemLimit
+	}
+	if b.ExcludeMusicVideos != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_ExcludeMusicVideos = *b.ExcludeMusicVideos
 	}
 	return m0
 }
@@ -194,14 +227,15 @@ func (b0 ListHubsResponse_builder) Build() *ListHubsResponse {
 }
 
 type GetHubRequest struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Id          *string                `protobuf:"bytes,1,opt,name=id"`
-	xxx_hidden_Limit       int32                  `protobuf:"varint,2,opt,name=limit"`
-	xxx_hidden_Offset      int32                  `protobuf:"varint,3,opt,name=offset"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                         protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id                 *string                `protobuf:"bytes,1,opt,name=id"`
+	xxx_hidden_Limit              int32                  `protobuf:"varint,2,opt,name=limit"`
+	xxx_hidden_Offset             int32                  `protobuf:"varint,3,opt,name=offset"`
+	xxx_hidden_ExcludeMusicVideos bool                   `protobuf:"varint,4,opt,name=exclude_music_videos,json=excludeMusicVideos"`
+	XXX_raceDetectHookData        protoimpl.RaceDetectHookData
+	XXX_presence                  [1]uint32
+	unknownFields                 protoimpl.UnknownFields
+	sizeCache                     protoimpl.SizeCache
 }
 
 func (x *GetHubRequest) Reset() {
@@ -253,19 +287,31 @@ func (x *GetHubRequest) GetOffset() int32 {
 	return 0
 }
 
+func (x *GetHubRequest) GetExcludeMusicVideos() bool {
+	if x != nil {
+		return x.xxx_hidden_ExcludeMusicVideos
+	}
+	return false
+}
+
 func (x *GetHubRequest) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
 }
 
 func (x *GetHubRequest) SetLimit(v int32) {
 	x.xxx_hidden_Limit = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
 }
 
 func (x *GetHubRequest) SetOffset(v int32) {
 	x.xxx_hidden_Offset = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *GetHubRequest) SetExcludeMusicVideos(v bool) {
+	x.xxx_hidden_ExcludeMusicVideos = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
 }
 
 func (x *GetHubRequest) HasId() bool {
@@ -289,6 +335,13 @@ func (x *GetHubRequest) HasOffset() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
 }
 
+func (x *GetHubRequest) HasExcludeMusicVideos() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
 func (x *GetHubRequest) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -304,6 +357,11 @@ func (x *GetHubRequest) ClearOffset() {
 	x.xxx_hidden_Offset = 0
 }
 
+func (x *GetHubRequest) ClearExcludeMusicVideos() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_ExcludeMusicVideos = false
+}
+
 type GetHubRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -312,6 +370,8 @@ type GetHubRequest_builder struct {
 	// Unset for 20.
 	Limit  *int32
 	Offset *int32
+	// When true, excludes KindMusicVideo from global Continue Watching.
+	ExcludeMusicVideos *bool
 }
 
 func (b0 GetHubRequest_builder) Build() *GetHubRequest {
@@ -319,16 +379,20 @@ func (b0 GetHubRequest_builder) Build() *GetHubRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Limit != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
 		x.xxx_hidden_Limit = *b.Limit
 	}
 	if b.Offset != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
 		x.xxx_hidden_Offset = *b.Offset
+	}
+	if b.ExcludeMusicVideos != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_ExcludeMusicVideos = *b.ExcludeMusicVideos
 	}
 	return m0
 }
@@ -1074,20 +1138,22 @@ var File_mavio_hub_v1_hub_proto protoreflect.FileDescriptor
 
 const file_mavio_hub_v1_hub_proto_rawDesc = "" +
 	"\n" +
-	"\x16mavio/hub/v1/hub.proto\x12\fmavio.hub.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a#mavio/acquisition/v1/discover.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1emavio/library/v1/library.proto\"d\n" +
+	"\x16mavio/hub/v1/hub.proto\x12\fmavio.hub.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a#mavio/acquisition/v1/discover.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1emavio/library/v1/library.proto\"\x96\x01\n" +
 	"\x0fListHubsRequest\x12'\n" +
 	"\n" +
 	"library_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\tlibraryId\x12(\n" +
 	"\n" +
-	"item_limit\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x182(\x00R\titemLimit\"9\n" +
+	"item_limit\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x182(\x00R\titemLimit\x120\n" +
+	"\x14exclude_music_videos\x18\x03 \x01(\bR\x12excludeMusicVideos\"9\n" +
 	"\x10ListHubsResponse\x12%\n" +
-	"\x04hubs\x18\x01 \x03(\v2\x11.mavio.hub.v1.HubR\x04hubs\"s\n" +
+	"\x04hubs\x18\x01 \x03(\v2\x11.mavio.hub.v1.HubR\x04hubs\"\xa5\x01\n" +
 	"\rGetHubRequest\x12\x1d\n" +
 	"\x02id\x18\x01 \x01(\tB\r\xbaH\n" +
 	"\xc8\x01\x01r\x05\x10\x01\x18\x80\x01R\x02id\x12\x1f\n" +
 	"\x05limit\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\x05limit\x12\"\n" +
 	"\x06offset\x18\x03 \x01(\x05B\n" +
-	"\xbaH\a\x1a\x05\x18\x90N(\x00R\x06offset\"5\n" +
+	"\xbaH\a\x1a\x05\x18\x90N(\x00R\x06offset\x120\n" +
+	"\x14exclude_music_videos\x18\x04 \x01(\bR\x12excludeMusicVideos\"5\n" +
 	"\x0eGetHubResponse\x12#\n" +
 	"\x03hub\x18\x01 \x01(\v2\x11.mavio.hub.v1.HubR\x03hub\"\xbd\x02\n" +
 	"\x03Hub\x12\x0e\n" +

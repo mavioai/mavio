@@ -1428,6 +1428,8 @@ var (
 		{Name: "album_id", Type: field.TypeString, Default: ""},
 		{Name: "cover_url", Type: field.TypeString, Default: ""},
 		{Name: "duration_ms", Type: field.TypeInt64, Default: 0},
+		{Name: "media_type", Type: field.TypeString, Default: "audio"},
+		{Name: "mv_id", Type: field.TypeString, Default: ""},
 		{Name: "added_at", Type: field.TypeTime},
 		{Name: "playlist_id", Type: field.TypeUUID},
 	}
@@ -1439,7 +1441,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "music_playlist_entries_items_mixed_entries",
-				Columns:    []*schema.Column{MusicPlaylistEntriesColumns[15]},
+				Columns:    []*schema.Column{MusicPlaylistEntriesColumns[17]},
 				RefColumns: []*schema.Column{ItemsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -1448,7 +1450,7 @@ var (
 			{
 				Name:    "mixedplaylistentry_playlist_id_position",
 				Unique:  false,
-				Columns: []*schema.Column{MusicPlaylistEntriesColumns[15], MusicPlaylistEntriesColumns[1]},
+				Columns: []*schema.Column{MusicPlaylistEntriesColumns[17], MusicPlaylistEntriesColumns[1]},
 			},
 		},
 	}
@@ -1582,6 +1584,7 @@ var (
 		{Name: "track_duration", Type: field.TypeInt64, Default: 0},
 		{Name: "completed", Type: field.TypeBool, Default: false},
 		{Name: "source", Type: field.TypeString, Default: "library"},
+		{Name: "content_kind", Type: field.TypeString, Default: "track"},
 		{Name: "scrobbled", Type: field.TypeBool, Default: false},
 		{Name: "imported", Type: field.TypeBool, Default: false},
 		{Name: "external_key", Type: field.TypeString, Default: ""},
@@ -1604,7 +1607,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "play_events_users_play_events",
-				Columns:    []*schema.Column{PlayEventsColumns[21]},
+				Columns:    []*schema.Column{PlayEventsColumns[22]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -1613,22 +1616,22 @@ var (
 			{
 				Name:    "playevent_user_id_played_at",
 				Unique:  false,
-				Columns: []*schema.Column{PlayEventsColumns[21], PlayEventsColumns[4]},
+				Columns: []*schema.Column{PlayEventsColumns[22], PlayEventsColumns[4]},
 			},
 			{
 				Name:    "playevent_user_id_item_id_played_at",
 				Unique:  false,
-				Columns: []*schema.Column{PlayEventsColumns[21], PlayEventsColumns[1], PlayEventsColumns[4]},
+				Columns: []*schema.Column{PlayEventsColumns[22], PlayEventsColumns[1], PlayEventsColumns[4]},
 			},
 			{
 				Name:    "playevent_user_id_external_key_played_at",
 				Unique:  false,
-				Columns: []*schema.Column{PlayEventsColumns[21], PlayEventsColumns[11], PlayEventsColumns[4]},
+				Columns: []*schema.Column{PlayEventsColumns[22], PlayEventsColumns[12], PlayEventsColumns[4]},
 			},
 			{
 				Name:    "playevent_completed_scrobbled_played_at",
 				Unique:  false,
-				Columns: []*schema.Column{PlayEventsColumns[7], PlayEventsColumns[9], PlayEventsColumns[4]},
+				Columns: []*schema.Column{PlayEventsColumns[7], PlayEventsColumns[10], PlayEventsColumns[4]},
 			},
 		},
 	}
@@ -1638,6 +1641,7 @@ var (
 		{Name: "device_id", Type: field.TypeString, Default: ""},
 		{Name: "item_ids", Type: field.TypeJSON, Nullable: true},
 		{Name: "entries", Type: field.TypeJSON, Nullable: true},
+		{Name: "playback_mode", Type: field.TypeString, Default: "audio"},
 		{Name: "current_index", Type: field.TypeInt, Default: 0},
 		{Name: "position", Type: field.TypeInt64, Default: 0},
 		{Name: "shuffle", Type: field.TypeBool, Default: false},
@@ -1653,7 +1657,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "play_queues_users_play_queues",
-				Columns:    []*schema.Column{PlayQueuesColumns[9]},
+				Columns:    []*schema.Column{PlayQueuesColumns[10]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -1662,12 +1666,12 @@ var (
 			{
 				Name:    "playqueue_user_id_device_id",
 				Unique:  true,
-				Columns: []*schema.Column{PlayQueuesColumns[9], PlayQueuesColumns[1]},
+				Columns: []*schema.Column{PlayQueuesColumns[10], PlayQueuesColumns[1]},
 			},
 			{
 				Name:    "playqueue_user_id_updated_at",
 				Unique:  false,
-				Columns: []*schema.Column{PlayQueuesColumns[9], PlayQueuesColumns[8]},
+				Columns: []*schema.Column{PlayQueuesColumns[10], PlayQueuesColumns[9]},
 			},
 		},
 	}
@@ -2237,6 +2241,7 @@ var (
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "user_scope", Type: field.TypeString, Default: ""},
 		{Name: "canonical_key", Type: field.TypeString, Default: ""},
+		{Name: "media_type", Type: field.TypeString, Default: "audio"},
 		{Name: "item_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "isrc", Type: field.TypeString, Default: ""},
 		{Name: "musicbrainz_id", Type: field.TypeString, Default: ""},
@@ -2259,24 +2264,24 @@ var (
 		PrimaryKey: []*schema.Column{TrackSourceMappingsColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "tracksourcemapping_user_scope_canonical_key_plugin_id_external_id",
+				Name:    "tracksourcemapping_user_scope_canonical_key_media_type_plugin_id_external_id",
 				Unique:  true,
-				Columns: []*schema.Column{TrackSourceMappingsColumns[1], TrackSourceMappingsColumns[2], TrackSourceMappingsColumns[6], TrackSourceMappingsColumns[8]},
+				Columns: []*schema.Column{TrackSourceMappingsColumns[1], TrackSourceMappingsColumns[2], TrackSourceMappingsColumns[3], TrackSourceMappingsColumns[7], TrackSourceMappingsColumns[9]},
 			},
 			{
 				Name:    "tracksourcemapping_item_id",
 				Unique:  false,
-				Columns: []*schema.Column{TrackSourceMappingsColumns[3]},
+				Columns: []*schema.Column{TrackSourceMappingsColumns[4]},
 			},
 			{
 				Name:    "tracksourcemapping_plugin_id_external_id",
 				Unique:  false,
-				Columns: []*schema.Column{TrackSourceMappingsColumns[6], TrackSourceMappingsColumns[8]},
+				Columns: []*schema.Column{TrackSourceMappingsColumns[7], TrackSourceMappingsColumns[9]},
 			},
 			{
 				Name:    "tracksourcemapping_isrc",
 				Unique:  false,
-				Columns: []*schema.Column{TrackSourceMappingsColumns[4]},
+				Columns: []*schema.Column{TrackSourceMappingsColumns[5]},
 			},
 		},
 	}

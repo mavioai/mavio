@@ -183,6 +183,20 @@ func (_u *PlayEventUpdate) SetNillableSource(v *string) *PlayEventUpdate {
 	return _u
 }
 
+// SetContentKind sets the "content_kind" field.
+func (_u *PlayEventUpdate) SetContentKind(v string) *PlayEventUpdate {
+	_u.mutation.SetContentKind(v)
+	return _u
+}
+
+// SetNillableContentKind sets the "content_kind" field if the given value is not nil.
+func (_u *PlayEventUpdate) SetNillableContentKind(v *string) *PlayEventUpdate {
+	if v != nil {
+		_u.SetContentKind(*v)
+	}
+	return _u
+}
+
 // SetScrobbled sets the "scrobbled" field.
 func (_u *PlayEventUpdate) SetScrobbled(v bool) *PlayEventUpdate {
 	_u.mutation.SetScrobbled(v)
@@ -456,6 +470,9 @@ func (_u *PlayEventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(playevent.FieldSource, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.ContentKind(); ok {
+		_spec.SetField(playevent.FieldContentKind, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Scrobbled(); ok {
 		_spec.SetField(playevent.FieldScrobbled, field.TypeBool, value)
 	}
@@ -691,6 +708,20 @@ func (_u *PlayEventUpdateOne) SetSource(v string) *PlayEventUpdateOne {
 func (_u *PlayEventUpdateOne) SetNillableSource(v *string) *PlayEventUpdateOne {
 	if v != nil {
 		_u.SetSource(*v)
+	}
+	return _u
+}
+
+// SetContentKind sets the "content_kind" field.
+func (_u *PlayEventUpdateOne) SetContentKind(v string) *PlayEventUpdateOne {
+	_u.mutation.SetContentKind(v)
+	return _u
+}
+
+// SetNillableContentKind sets the "content_kind" field if the given value is not nil.
+func (_u *PlayEventUpdateOne) SetNillableContentKind(v *string) *PlayEventUpdateOne {
+	if v != nil {
+		_u.SetContentKind(*v)
 	}
 	return _u
 }
@@ -997,6 +1028,9 @@ func (_u *PlayEventUpdateOne) sqlSave(ctx context.Context) (_node *PlayEvent, er
 	}
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(playevent.FieldSource, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ContentKind(); ok {
+		_spec.SetField(playevent.FieldContentKind, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Scrobbled(); ok {
 		_spec.SetField(playevent.FieldScrobbled, field.TypeBool, value)

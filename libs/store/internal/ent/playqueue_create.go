@@ -57,6 +57,20 @@ func (_c *PlayQueueCreate) SetEntries(v []core.QueueEntry) *PlayQueueCreate {
 	return _c
 }
 
+// SetPlaybackMode sets the "playback_mode" field.
+func (_c *PlayQueueCreate) SetPlaybackMode(v string) *PlayQueueCreate {
+	_c.mutation.SetPlaybackMode(v)
+	return _c
+}
+
+// SetNillablePlaybackMode sets the "playback_mode" field if the given value is not nil.
+func (_c *PlayQueueCreate) SetNillablePlaybackMode(v *string) *PlayQueueCreate {
+	if v != nil {
+		_c.SetPlaybackMode(*v)
+	}
+	return _c
+}
+
 // SetCurrentIndex sets the "current_index" field.
 func (_c *PlayQueueCreate) SetCurrentIndex(v int) *PlayQueueCreate {
 	_c.mutation.SetCurrentIndex(v)
@@ -185,6 +199,10 @@ func (_c *PlayQueueCreate) defaults() {
 		v := playqueue.DefaultDeviceID
 		_c.mutation.SetDeviceID(v)
 	}
+	if _, ok := _c.mutation.PlaybackMode(); !ok {
+		v := playqueue.DefaultPlaybackMode
+		_c.mutation.SetPlaybackMode(v)
+	}
 	if _, ok := _c.mutation.CurrentIndex(); !ok {
 		v := playqueue.DefaultCurrentIndex
 		_c.mutation.SetCurrentIndex(v)
@@ -218,6 +236,9 @@ func (_c *PlayQueueCreate) check() error {
 	}
 	if _, ok := _c.mutation.DeviceID(); !ok {
 		return &ValidationError{Name: "device_id", err: errors.New(`ent: missing required field "PlayQueue.device_id"`)}
+	}
+	if _, ok := _c.mutation.PlaybackMode(); !ok {
+		return &ValidationError{Name: "playback_mode", err: errors.New(`ent: missing required field "PlayQueue.playback_mode"`)}
 	}
 	if _, ok := _c.mutation.CurrentIndex(); !ok {
 		return &ValidationError{Name: "current_index", err: errors.New(`ent: missing required field "PlayQueue.current_index"`)}
@@ -284,6 +305,10 @@ func (_c *PlayQueueCreate) createSpec() (*PlayQueue, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Entries(); ok {
 		_spec.SetField(playqueue.FieldEntries, field.TypeJSON, value)
 		_node.Entries = value
+	}
+	if value, ok := _c.mutation.PlaybackMode(); ok {
+		_spec.SetField(playqueue.FieldPlaybackMode, field.TypeString, value)
+		_node.PlaybackMode = value
 	}
 	if value, ok := _c.mutation.CurrentIndex(); ok {
 		_spec.SetField(playqueue.FieldCurrentIndex, field.TypeInt, value)
@@ -431,6 +456,18 @@ func (u *PlayQueueUpsert) UpdateEntries() *PlayQueueUpsert {
 // ClearEntries clears the value of the "entries" field.
 func (u *PlayQueueUpsert) ClearEntries() *PlayQueueUpsert {
 	u.SetNull(playqueue.FieldEntries)
+	return u
+}
+
+// SetPlaybackMode sets the "playback_mode" field.
+func (u *PlayQueueUpsert) SetPlaybackMode(v string) *PlayQueueUpsert {
+	u.Set(playqueue.FieldPlaybackMode, v)
+	return u
+}
+
+// UpdatePlaybackMode sets the "playback_mode" field to the value that was provided on create.
+func (u *PlayQueueUpsert) UpdatePlaybackMode() *PlayQueueUpsert {
+	u.SetExcluded(playqueue.FieldPlaybackMode)
 	return u
 }
 
@@ -621,6 +658,20 @@ func (u *PlayQueueUpsertOne) UpdateEntries() *PlayQueueUpsertOne {
 func (u *PlayQueueUpsertOne) ClearEntries() *PlayQueueUpsertOne {
 	return u.Update(func(s *PlayQueueUpsert) {
 		s.ClearEntries()
+	})
+}
+
+// SetPlaybackMode sets the "playback_mode" field.
+func (u *PlayQueueUpsertOne) SetPlaybackMode(v string) *PlayQueueUpsertOne {
+	return u.Update(func(s *PlayQueueUpsert) {
+		s.SetPlaybackMode(v)
+	})
+}
+
+// UpdatePlaybackMode sets the "playback_mode" field to the value that was provided on create.
+func (u *PlayQueueUpsertOne) UpdatePlaybackMode() *PlayQueueUpsertOne {
+	return u.Update(func(s *PlayQueueUpsert) {
+		s.UpdatePlaybackMode()
 	})
 }
 
@@ -990,6 +1041,20 @@ func (u *PlayQueueUpsertBulk) UpdateEntries() *PlayQueueUpsertBulk {
 func (u *PlayQueueUpsertBulk) ClearEntries() *PlayQueueUpsertBulk {
 	return u.Update(func(s *PlayQueueUpsert) {
 		s.ClearEntries()
+	})
+}
+
+// SetPlaybackMode sets the "playback_mode" field.
+func (u *PlayQueueUpsertBulk) SetPlaybackMode(v string) *PlayQueueUpsertBulk {
+	return u.Update(func(s *PlayQueueUpsert) {
+		s.SetPlaybackMode(v)
+	})
+}
+
+// UpdatePlaybackMode sets the "playback_mode" field to the value that was provided on create.
+func (u *PlayQueueUpsertBulk) UpdatePlaybackMode() *PlayQueueUpsertBulk {
+	return u.Update(func(s *PlayQueueUpsert) {
+		s.UpdatePlaybackMode()
 	})
 }
 

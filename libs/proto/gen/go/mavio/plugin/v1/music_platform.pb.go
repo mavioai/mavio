@@ -20,6 +20,53 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type MusicVideoStreamKind int32
+
+const (
+	MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_UNSPECIFIED   MusicVideoStreamKind = 0
+	MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_PROGRESSIVE   MusicVideoStreamKind = 1
+	MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_HLS           MusicVideoStreamKind = 2
+	MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_DASH_SEPARATE MusicVideoStreamKind = 3
+)
+
+// Enum value maps for MusicVideoStreamKind.
+var (
+	MusicVideoStreamKind_name = map[int32]string{
+		0: "MUSIC_VIDEO_STREAM_KIND_UNSPECIFIED",
+		1: "MUSIC_VIDEO_STREAM_KIND_PROGRESSIVE",
+		2: "MUSIC_VIDEO_STREAM_KIND_HLS",
+		3: "MUSIC_VIDEO_STREAM_KIND_DASH_SEPARATE",
+	}
+	MusicVideoStreamKind_value = map[string]int32{
+		"MUSIC_VIDEO_STREAM_KIND_UNSPECIFIED":   0,
+		"MUSIC_VIDEO_STREAM_KIND_PROGRESSIVE":   1,
+		"MUSIC_VIDEO_STREAM_KIND_HLS":           2,
+		"MUSIC_VIDEO_STREAM_KIND_DASH_SEPARATE": 3,
+	}
+)
+
+func (x MusicVideoStreamKind) Enum() *MusicVideoStreamKind {
+	p := new(MusicVideoStreamKind)
+	*p = x
+	return p
+}
+
+func (x MusicVideoStreamKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (MusicVideoStreamKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_mavio_plugin_v1_music_platform_proto_enumTypes[0].Descriptor()
+}
+
+func (MusicVideoStreamKind) Type() protoreflect.EnumType {
+	return &file_mavio_plugin_v1_music_platform_proto_enumTypes[0]
+}
+
+func (x MusicVideoStreamKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 type MusicHeaderRule struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Hosts   []string               `protobuf:"bytes,1,rep,name=hosts"`
@@ -92,7 +139,7 @@ type MusicHeaderRule_builder struct {
 
 	// Exact hostnames or wildcard suffixes ("*.stream.qqmusic.qq.com").
 	Hosts []string
-	// Resource kinds this rule applies to ("audio", "image"). Empty means all.
+	// Resource kinds this rule applies to ("audio", "video", "image"). Empty means all.
 	Kinds   []string
 	Headers map[string]string
 }
@@ -127,6 +174,7 @@ type MusicPlatformCapabilities struct {
 	xxx_hidden_LikeComment     bool                   `protobuf:"varint,16,opt,name=like_comment,json=likeComment"`
 	xxx_hidden_Stream          bool                   `protobuf:"varint,17,opt,name=stream"`
 	xxx_hidden_RequestHeaders  *[]*MusicHeaderRule    `protobuf:"bytes,18,rep,name=request_headers,json=requestHeaders"`
+	xxx_hidden_MusicVideo      bool                   `protobuf:"varint,19,opt,name=music_video,json=musicVideo"`
 	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
 	XXX_presence               [1]uint32
 	unknownFields              protoimpl.UnknownFields
@@ -286,14 +334,21 @@ func (x *MusicPlatformCapabilities) GetRequestHeaders() []*MusicHeaderRule {
 	return nil
 }
 
+func (x *MusicPlatformCapabilities) GetMusicVideo() bool {
+	if x != nil {
+		return x.xxx_hidden_MusicVideo
+	}
+	return false
+}
+
 func (x *MusicPlatformCapabilities) SetDailyPicks(v bool) {
 	x.xxx_hidden_DailyPicks = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 19)
 }
 
 func (x *MusicPlatformCapabilities) SetBrowse(v bool) {
 	x.xxx_hidden_Browse = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 19)
 }
 
 func (x *MusicPlatformCapabilities) SetSearchKinds(v []string) {
@@ -302,76 +357,81 @@ func (x *MusicPlatformCapabilities) SetSearchKinds(v []string) {
 
 func (x *MusicPlatformCapabilities) SetAlbum(v bool) {
 	x.xxx_hidden_Album = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 19)
 }
 
 func (x *MusicPlatformCapabilities) SetArtist(v bool) {
 	x.xxx_hidden_Artist = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 19)
 }
 
 func (x *MusicPlatformCapabilities) SetPlaylist(v bool) {
 	x.xxx_hidden_Playlist = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 19)
 }
 
 func (x *MusicPlatformCapabilities) SetUserLibrary(v bool) {
 	x.xxx_hidden_UserLibrary = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 19)
 }
 
 func (x *MusicPlatformCapabilities) SetStations(v bool) {
 	x.xxx_hidden_Stations = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 19)
 }
 
 func (x *MusicPlatformCapabilities) SetComments(v bool) {
 	x.xxx_hidden_Comments = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 19)
 }
 
 func (x *MusicPlatformCapabilities) SetLikeTrack(v bool) {
 	x.xxx_hidden_LikeTrack = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 19)
 }
 
 func (x *MusicPlatformCapabilities) SetSaveAlbum(v bool) {
 	x.xxx_hidden_SaveAlbum = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 19)
 }
 
 func (x *MusicPlatformCapabilities) SetFollowArtist(v bool) {
 	x.xxx_hidden_FollowArtist = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 19)
 }
 
 func (x *MusicPlatformCapabilities) SetSavePlaylist(v bool) {
 	x.xxx_hidden_SavePlaylist = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 19)
 }
 
 func (x *MusicPlatformCapabilities) SetManagePlaylists(v bool) {
 	x.xxx_hidden_ManagePlaylists = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 19)
 }
 
 func (x *MusicPlatformCapabilities) SetPostComment(v bool) {
 	x.xxx_hidden_PostComment = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 19)
 }
 
 func (x *MusicPlatformCapabilities) SetLikeComment(v bool) {
 	x.xxx_hidden_LikeComment = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 19)
 }
 
 func (x *MusicPlatformCapabilities) SetStream(v bool) {
 	x.xxx_hidden_Stream = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 18)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 19)
 }
 
 func (x *MusicPlatformCapabilities) SetRequestHeaders(v []*MusicHeaderRule) {
 	x.xxx_hidden_RequestHeaders = &v
+}
+
+func (x *MusicPlatformCapabilities) SetMusicVideo(v bool) {
+	x.xxx_hidden_MusicVideo = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 19)
 }
 
 func (x *MusicPlatformCapabilities) HasDailyPicks() bool {
@@ -486,6 +546,13 @@ func (x *MusicPlatformCapabilities) HasStream() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 16)
 }
 
+func (x *MusicPlatformCapabilities) HasMusicVideo() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 18)
+}
+
 func (x *MusicPlatformCapabilities) ClearDailyPicks() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_DailyPicks = false
@@ -566,12 +633,17 @@ func (x *MusicPlatformCapabilities) ClearStream() {
 	x.xxx_hidden_Stream = false
 }
 
+func (x *MusicPlatformCapabilities) ClearMusicVideo() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 18)
+	x.xxx_hidden_MusicVideo = false
+}
+
 type MusicPlatformCapabilities_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	DailyPicks *bool
 	Browse     *bool
-	// Supported search kinds: "tracks", "albums", "artists", "playlists".
+	// Supported search kinds: "tracks", "albums", "artists", "playlists", "videos".
 	SearchKinds     []string
 	Album           *bool
 	Artist          *bool
@@ -588,6 +660,7 @@ type MusicPlatformCapabilities_builder struct {
 	LikeComment     *bool
 	Stream          *bool
 	RequestHeaders  []*MusicHeaderRule
+	MusicVideo      *bool
 }
 
 func (b0 MusicPlatformCapabilities_builder) Build() *MusicPlatformCapabilities {
@@ -595,71 +668,75 @@ func (b0 MusicPlatformCapabilities_builder) Build() *MusicPlatformCapabilities {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.DailyPicks != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 19)
 		x.xxx_hidden_DailyPicks = *b.DailyPicks
 	}
 	if b.Browse != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 19)
 		x.xxx_hidden_Browse = *b.Browse
 	}
 	x.xxx_hidden_SearchKinds = b.SearchKinds
 	if b.Album != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 19)
 		x.xxx_hidden_Album = *b.Album
 	}
 	if b.Artist != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 19)
 		x.xxx_hidden_Artist = *b.Artist
 	}
 	if b.Playlist != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 19)
 		x.xxx_hidden_Playlist = *b.Playlist
 	}
 	if b.UserLibrary != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 19)
 		x.xxx_hidden_UserLibrary = *b.UserLibrary
 	}
 	if b.Stations != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 19)
 		x.xxx_hidden_Stations = *b.Stations
 	}
 	if b.Comments != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 19)
 		x.xxx_hidden_Comments = *b.Comments
 	}
 	if b.LikeTrack != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 19)
 		x.xxx_hidden_LikeTrack = *b.LikeTrack
 	}
 	if b.SaveAlbum != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 19)
 		x.xxx_hidden_SaveAlbum = *b.SaveAlbum
 	}
 	if b.FollowArtist != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 19)
 		x.xxx_hidden_FollowArtist = *b.FollowArtist
 	}
 	if b.SavePlaylist != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 19)
 		x.xxx_hidden_SavePlaylist = *b.SavePlaylist
 	}
 	if b.ManagePlaylists != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 19)
 		x.xxx_hidden_ManagePlaylists = *b.ManagePlaylists
 	}
 	if b.PostComment != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 19)
 		x.xxx_hidden_PostComment = *b.PostComment
 	}
 	if b.LikeComment != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 19)
 		x.xxx_hidden_LikeComment = *b.LikeComment
 	}
 	if b.Stream != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 18)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 19)
 		x.xxx_hidden_Stream = *b.Stream
 	}
 	x.xxx_hidden_RequestHeaders = &b.RequestHeaders
+	if b.MusicVideo != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 19)
+		x.xxx_hidden_MusicVideo = *b.MusicVideo
+	}
 	return m0
 }
 
@@ -1345,6 +1422,8 @@ type MusicTrack struct {
 	xxx_hidden_Unavailable bool                   `protobuf:"varint,8,opt,name=unavailable"`
 	xxx_hidden_QualityHint *string                `protobuf:"bytes,9,opt,name=quality_hint,json=qualityHint"`
 	xxx_hidden_Liked       bool                   `protobuf:"varint,10,opt,name=liked"`
+	xxx_hidden_MvId        *string                `protobuf:"bytes,11,opt,name=mv_id,json=mvId"`
+	xxx_hidden_IsVideo     bool                   `protobuf:"varint,12,opt,name=is_video,json=isVideo"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -1460,14 +1539,31 @@ func (x *MusicTrack) GetLiked() bool {
 	return false
 }
 
+func (x *MusicTrack) GetMvId() string {
+	if x != nil {
+		if x.xxx_hidden_MvId != nil {
+			return *x.xxx_hidden_MvId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *MusicTrack) GetIsVideo() bool {
+	if x != nil {
+		return x.xxx_hidden_IsVideo
+	}
+	return false
+}
+
 func (x *MusicTrack) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 12)
 }
 
 func (x *MusicTrack) SetTitle(v string) {
 	x.xxx_hidden_Title = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 12)
 }
 
 func (x *MusicTrack) SetArtists(v []*MusicArtistRef) {
@@ -1480,32 +1576,42 @@ func (x *MusicTrack) SetAlbum(v *MusicAlbumRef) {
 
 func (x *MusicTrack) SetDurationMs(v int64) {
 	x.xxx_hidden_DurationMs = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 12)
 }
 
 func (x *MusicTrack) SetCoverUrl(v string) {
 	x.xxx_hidden_CoverUrl = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 12)
 }
 
 func (x *MusicTrack) SetYear(v int32) {
 	x.xxx_hidden_Year = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 12)
 }
 
 func (x *MusicTrack) SetUnavailable(v bool) {
 	x.xxx_hidden_Unavailable = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 12)
 }
 
 func (x *MusicTrack) SetQualityHint(v string) {
 	x.xxx_hidden_QualityHint = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 12)
 }
 
 func (x *MusicTrack) SetLiked(v bool) {
 	x.xxx_hidden_Liked = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 10)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 12)
+}
+
+func (x *MusicTrack) SetMvId(v string) {
+	x.xxx_hidden_MvId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 12)
+}
+
+func (x *MusicTrack) SetIsVideo(v bool) {
+	x.xxx_hidden_IsVideo = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 12)
 }
 
 func (x *MusicTrack) HasId() bool {
@@ -1571,6 +1677,20 @@ func (x *MusicTrack) HasLiked() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
 }
 
+func (x *MusicTrack) HasMvId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
+}
+
+func (x *MusicTrack) HasIsVideo() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
+}
+
 func (x *MusicTrack) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -1615,6 +1735,16 @@ func (x *MusicTrack) ClearLiked() {
 	x.xxx_hidden_Liked = false
 }
 
+func (x *MusicTrack) ClearMvId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
+	x.xxx_hidden_MvId = nil
+}
+
+func (x *MusicTrack) ClearIsVideo() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
+	x.xxx_hidden_IsVideo = false
+}
+
 type MusicTrack_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -1628,10 +1758,369 @@ type MusicTrack_builder struct {
 	Unavailable *bool
 	QualityHint *string
 	Liked       *bool
+	// Optional platform MV identifier (e.g. QQ Music vid, NetEase mvid, YouTube videoId).
+	MvId *string
+	// True when this entry is itself a video/MV cut rather than a studio audio track.
+	IsVideo *bool
 }
 
 func (b0 MusicTrack_builder) Build() *MusicTrack {
 	m0 := &MusicTrack{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Id != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 12)
+		x.xxx_hidden_Id = b.Id
+	}
+	if b.Title != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 12)
+		x.xxx_hidden_Title = b.Title
+	}
+	x.xxx_hidden_Artists = &b.Artists
+	x.xxx_hidden_Album = b.Album
+	if b.DurationMs != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 12)
+		x.xxx_hidden_DurationMs = *b.DurationMs
+	}
+	if b.CoverUrl != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 12)
+		x.xxx_hidden_CoverUrl = b.CoverUrl
+	}
+	if b.Year != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 12)
+		x.xxx_hidden_Year = *b.Year
+	}
+	if b.Unavailable != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 12)
+		x.xxx_hidden_Unavailable = *b.Unavailable
+	}
+	if b.QualityHint != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 12)
+		x.xxx_hidden_QualityHint = b.QualityHint
+	}
+	if b.Liked != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 12)
+		x.xxx_hidden_Liked = *b.Liked
+	}
+	if b.MvId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 12)
+		x.xxx_hidden_MvId = b.MvId
+	}
+	if b.IsVideo != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 12)
+		x.xxx_hidden_IsVideo = *b.IsVideo
+	}
+	return m0
+}
+
+type MusicVideoRef struct {
+	state                      protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id              *string                `protobuf:"bytes,1,opt,name=id"`
+	xxx_hidden_Title           *string                `protobuf:"bytes,2,opt,name=title"`
+	xxx_hidden_Artists         *[]*MusicArtistRef     `protobuf:"bytes,3,rep,name=artists"`
+	xxx_hidden_CoverUrl        *string                `protobuf:"bytes,4,opt,name=cover_url,json=coverUrl"`
+	xxx_hidden_DurationMs      int64                  `protobuf:"varint,5,opt,name=duration_ms,json=durationMs"`
+	xxx_hidden_ResolutionLabel *string                `protobuf:"bytes,6,opt,name=resolution_label,json=resolutionLabel"`
+	xxx_hidden_Kind            *string                `protobuf:"bytes,7,opt,name=kind"`
+	xxx_hidden_TrackId         *string                `protobuf:"bytes,8,opt,name=track_id,json=trackId"`
+	xxx_hidden_Year            int32                  `protobuf:"varint,9,opt,name=year"`
+	xxx_hidden_PlayCount       int64                  `protobuf:"varint,10,opt,name=play_count,json=playCount"`
+	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
+	XXX_presence               [1]uint32
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *MusicVideoRef) Reset() {
+	*x = MusicVideoRef{}
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MusicVideoRef) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MusicVideoRef) ProtoMessage() {}
+
+func (x *MusicVideoRef) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *MusicVideoRef) GetId() string {
+	if x != nil {
+		if x.xxx_hidden_Id != nil {
+			return *x.xxx_hidden_Id
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *MusicVideoRef) GetTitle() string {
+	if x != nil {
+		if x.xxx_hidden_Title != nil {
+			return *x.xxx_hidden_Title
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *MusicVideoRef) GetArtists() []*MusicArtistRef {
+	if x != nil {
+		if x.xxx_hidden_Artists != nil {
+			return *x.xxx_hidden_Artists
+		}
+	}
+	return nil
+}
+
+func (x *MusicVideoRef) GetCoverUrl() string {
+	if x != nil {
+		if x.xxx_hidden_CoverUrl != nil {
+			return *x.xxx_hidden_CoverUrl
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *MusicVideoRef) GetDurationMs() int64 {
+	if x != nil {
+		return x.xxx_hidden_DurationMs
+	}
+	return 0
+}
+
+func (x *MusicVideoRef) GetResolutionLabel() string {
+	if x != nil {
+		if x.xxx_hidden_ResolutionLabel != nil {
+			return *x.xxx_hidden_ResolutionLabel
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *MusicVideoRef) GetKind() string {
+	if x != nil {
+		if x.xxx_hidden_Kind != nil {
+			return *x.xxx_hidden_Kind
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *MusicVideoRef) GetTrackId() string {
+	if x != nil {
+		if x.xxx_hidden_TrackId != nil {
+			return *x.xxx_hidden_TrackId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *MusicVideoRef) GetYear() int32 {
+	if x != nil {
+		return x.xxx_hidden_Year
+	}
+	return 0
+}
+
+func (x *MusicVideoRef) GetPlayCount() int64 {
+	if x != nil {
+		return x.xxx_hidden_PlayCount
+	}
+	return 0
+}
+
+func (x *MusicVideoRef) SetId(v string) {
+	x.xxx_hidden_Id = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 10)
+}
+
+func (x *MusicVideoRef) SetTitle(v string) {
+	x.xxx_hidden_Title = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 10)
+}
+
+func (x *MusicVideoRef) SetArtists(v []*MusicArtistRef) {
+	x.xxx_hidden_Artists = &v
+}
+
+func (x *MusicVideoRef) SetCoverUrl(v string) {
+	x.xxx_hidden_CoverUrl = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 10)
+}
+
+func (x *MusicVideoRef) SetDurationMs(v int64) {
+	x.xxx_hidden_DurationMs = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 10)
+}
+
+func (x *MusicVideoRef) SetResolutionLabel(v string) {
+	x.xxx_hidden_ResolutionLabel = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 10)
+}
+
+func (x *MusicVideoRef) SetKind(v string) {
+	x.xxx_hidden_Kind = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 10)
+}
+
+func (x *MusicVideoRef) SetTrackId(v string) {
+	x.xxx_hidden_TrackId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 10)
+}
+
+func (x *MusicVideoRef) SetYear(v int32) {
+	x.xxx_hidden_Year = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 10)
+}
+
+func (x *MusicVideoRef) SetPlayCount(v int64) {
+	x.xxx_hidden_PlayCount = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 10)
+}
+
+func (x *MusicVideoRef) HasId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *MusicVideoRef) HasTitle() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *MusicVideoRef) HasCoverUrl() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *MusicVideoRef) HasDurationMs() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *MusicVideoRef) HasResolutionLabel() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *MusicVideoRef) HasKind() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *MusicVideoRef) HasTrackId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
+func (x *MusicVideoRef) HasYear() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+}
+
+func (x *MusicVideoRef) HasPlayCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
+}
+
+func (x *MusicVideoRef) ClearId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Id = nil
+}
+
+func (x *MusicVideoRef) ClearTitle() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Title = nil
+}
+
+func (x *MusicVideoRef) ClearCoverUrl() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_CoverUrl = nil
+}
+
+func (x *MusicVideoRef) ClearDurationMs() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_DurationMs = 0
+}
+
+func (x *MusicVideoRef) ClearResolutionLabel() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_ResolutionLabel = nil
+}
+
+func (x *MusicVideoRef) ClearKind() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_Kind = nil
+}
+
+func (x *MusicVideoRef) ClearTrackId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_TrackId = nil
+}
+
+func (x *MusicVideoRef) ClearYear() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	x.xxx_hidden_Year = 0
+}
+
+func (x *MusicVideoRef) ClearPlayCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
+	x.xxx_hidden_PlayCount = 0
+}
+
+type MusicVideoRef_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Id              *string
+	Title           *string
+	Artists         []*MusicArtistRef
+	CoverUrl        *string
+	DurationMs      *int64
+	ResolutionLabel *string
+	// "mv", "live", or "concert".
+	Kind      *string
+	TrackId   *string
+	Year      *int32
+	PlayCount *int64
+}
+
+func (b0 MusicVideoRef_builder) Build() *MusicVideoRef {
+	m0 := &MusicVideoRef{}
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
@@ -1643,30 +2132,33 @@ func (b0 MusicTrack_builder) Build() *MusicTrack {
 		x.xxx_hidden_Title = b.Title
 	}
 	x.xxx_hidden_Artists = &b.Artists
-	x.xxx_hidden_Album = b.Album
+	if b.CoverUrl != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 10)
+		x.xxx_hidden_CoverUrl = b.CoverUrl
+	}
 	if b.DurationMs != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 10)
 		x.xxx_hidden_DurationMs = *b.DurationMs
 	}
-	if b.CoverUrl != nil {
+	if b.ResolutionLabel != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 10)
-		x.xxx_hidden_CoverUrl = b.CoverUrl
+		x.xxx_hidden_ResolutionLabel = b.ResolutionLabel
+	}
+	if b.Kind != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 10)
+		x.xxx_hidden_Kind = b.Kind
+	}
+	if b.TrackId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 10)
+		x.xxx_hidden_TrackId = b.TrackId
 	}
 	if b.Year != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 10)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 10)
 		x.xxx_hidden_Year = *b.Year
 	}
-	if b.Unavailable != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 10)
-		x.xxx_hidden_Unavailable = *b.Unavailable
-	}
-	if b.QualityHint != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 10)
-		x.xxx_hidden_QualityHint = b.QualityHint
-	}
-	if b.Liked != nil {
+	if b.PlayCount != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 10)
-		x.xxx_hidden_Liked = *b.Liked
+		x.xxx_hidden_PlayCount = *b.PlayCount
 	}
 	return m0
 }
@@ -1691,7 +2183,7 @@ type MusicPlaylistRef struct {
 
 func (x *MusicPlaylistRef) Reset() {
 	*x = MusicPlaylistRef{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[6]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1703,7 +2195,7 @@ func (x *MusicPlaylistRef) String() string {
 func (*MusicPlaylistRef) ProtoMessage() {}
 
 func (x *MusicPlaylistRef) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[6]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2045,7 +2537,7 @@ type MusicStationRef struct {
 
 func (x *MusicStationRef) Reset() {
 	*x = MusicStationRef{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[7]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2057,7 +2549,7 @@ func (x *MusicStationRef) String() string {
 func (*MusicStationRef) ProtoMessage() {}
 
 func (x *MusicStationRef) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[7]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2222,6 +2714,7 @@ type MusicSection struct {
 	xxx_hidden_MorePage     *string                `protobuf:"bytes,10,opt,name=more_page,json=morePage"`
 	xxx_hidden_Links        *[]*MusicLink          `protobuf:"bytes,11,rep,name=links"`
 	xxx_hidden_EmptyMessage *string                `protobuf:"bytes,12,opt,name=empty_message,json=emptyMessage"`
+	xxx_hidden_Videos       *[]*MusicVideoRef      `protobuf:"bytes,13,rep,name=videos"`
 	XXX_raceDetectHookData  protoimpl.RaceDetectHookData
 	XXX_presence            [1]uint32
 	unknownFields           protoimpl.UnknownFields
@@ -2230,7 +2723,7 @@ type MusicSection struct {
 
 func (x *MusicSection) Reset() {
 	*x = MusicSection{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[8]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2242,7 +2735,7 @@ func (x *MusicSection) String() string {
 func (*MusicSection) ProtoMessage() {}
 
 func (x *MusicSection) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[8]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2367,24 +2860,33 @@ func (x *MusicSection) GetEmptyMessage() string {
 	return ""
 }
 
+func (x *MusicSection) GetVideos() []*MusicVideoRef {
+	if x != nil {
+		if x.xxx_hidden_Videos != nil {
+			return *x.xxx_hidden_Videos
+		}
+	}
+	return nil
+}
+
 func (x *MusicSection) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 13)
 }
 
 func (x *MusicSection) SetTitle(v string) {
 	x.xxx_hidden_Title = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 13)
 }
 
 func (x *MusicSection) SetSubtitle(v string) {
 	x.xxx_hidden_Subtitle = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 13)
 }
 
 func (x *MusicSection) SetKind(v string) {
 	x.xxx_hidden_Kind = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 13)
 }
 
 func (x *MusicSection) SetTracks(v []*MusicTrack) {
@@ -2409,7 +2911,7 @@ func (x *MusicSection) SetStations(v []*MusicStationRef) {
 
 func (x *MusicSection) SetMorePage(v string) {
 	x.xxx_hidden_MorePage = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 13)
 }
 
 func (x *MusicSection) SetLinks(v []*MusicLink) {
@@ -2418,7 +2920,11 @@ func (x *MusicSection) SetLinks(v []*MusicLink) {
 
 func (x *MusicSection) SetEmptyMessage(v string) {
 	x.xxx_hidden_EmptyMessage = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 12)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 13)
+}
+
+func (x *MusicSection) SetVideos(v []*MusicVideoRef) {
+	x.xxx_hidden_Videos = &v
 }
 
 func (x *MusicSection) HasId() bool {
@@ -2499,7 +3005,7 @@ type MusicSection_builder struct {
 	Id       *string
 	Title    *string
 	Subtitle *string
-	// "daily_picks", "playlists", "albums", "charts", "stations", "artists", "tracks", or "links".
+	// "daily_picks", "playlists", "albums", "charts", "stations", "artists", "tracks", "music_videos", or "links".
 	Kind         *string
 	Tracks       []*MusicTrack
 	Albums       []*MusicAlbumRef
@@ -2509,6 +3015,7 @@ type MusicSection_builder struct {
 	MorePage     *string
 	Links        []*MusicLink
 	EmptyMessage *string
+	Videos       []*MusicVideoRef
 }
 
 func (b0 MusicSection_builder) Build() *MusicSection {
@@ -2516,19 +3023,19 @@ func (b0 MusicSection_builder) Build() *MusicSection {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 13)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Title != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 13)
 		x.xxx_hidden_Title = b.Title
 	}
 	if b.Subtitle != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 13)
 		x.xxx_hidden_Subtitle = b.Subtitle
 	}
 	if b.Kind != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 13)
 		x.xxx_hidden_Kind = b.Kind
 	}
 	x.xxx_hidden_Tracks = &b.Tracks
@@ -2537,14 +3044,15 @@ func (b0 MusicSection_builder) Build() *MusicSection {
 	x.xxx_hidden_Playlists = &b.Playlists
 	x.xxx_hidden_Stations = &b.Stations
 	if b.MorePage != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 13)
 		x.xxx_hidden_MorePage = b.MorePage
 	}
 	x.xxx_hidden_Links = &b.Links
 	if b.EmptyMessage != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 12)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 13)
 		x.xxx_hidden_EmptyMessage = b.EmptyMessage
 	}
+	x.xxx_hidden_Videos = &b.Videos
 	return m0
 }
 
@@ -2569,7 +3077,7 @@ type MusicComment struct {
 
 func (x *MusicComment) Reset() {
 	*x = MusicComment{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[9]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2581,7 +3089,7 @@ func (x *MusicComment) String() string {
 func (*MusicComment) ProtoMessage() {}
 
 func (x *MusicComment) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[9]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2955,7 +3463,7 @@ type GetMusicCapabilitiesRequest struct {
 
 func (x *GetMusicCapabilitiesRequest) Reset() {
 	*x = GetMusicCapabilitiesRequest{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[10]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2967,7 +3475,7 @@ func (x *GetMusicCapabilitiesRequest) String() string {
 func (*GetMusicCapabilitiesRequest) ProtoMessage() {}
 
 func (x *GetMusicCapabilitiesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[10]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2999,7 +3507,7 @@ type GetMusicCapabilitiesResponse struct {
 
 func (x *GetMusicCapabilitiesResponse) Reset() {
 	*x = GetMusicCapabilitiesResponse{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[11]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3011,7 +3519,7 @@ func (x *GetMusicCapabilitiesResponse) String() string {
 func (*GetMusicCapabilitiesResponse) ProtoMessage() {}
 
 func (x *GetMusicCapabilitiesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[11]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3069,7 +3577,7 @@ type GetMusicHomeRequest struct {
 
 func (x *GetMusicHomeRequest) Reset() {
 	*x = GetMusicHomeRequest{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[12]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3081,7 +3589,7 @@ func (x *GetMusicHomeRequest) String() string {
 func (*GetMusicHomeRequest) ProtoMessage() {}
 
 func (x *GetMusicHomeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[12]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3145,7 +3653,7 @@ type GetMusicHomeResponse struct {
 
 func (x *GetMusicHomeResponse) Reset() {
 	*x = GetMusicHomeResponse{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[13]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3157,7 +3665,7 @@ func (x *GetMusicHomeResponse) String() string {
 func (*GetMusicHomeResponse) ProtoMessage() {}
 
 func (x *GetMusicHomeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[13]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3207,7 +3715,7 @@ type GetMusicBrowseRequest struct {
 
 func (x *GetMusicBrowseRequest) Reset() {
 	*x = GetMusicBrowseRequest{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[14]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3219,7 +3727,7 @@ func (x *GetMusicBrowseRequest) String() string {
 func (*GetMusicBrowseRequest) ProtoMessage() {}
 
 func (x *GetMusicBrowseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[14]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3321,7 +3829,7 @@ type GetMusicBrowseResponse struct {
 
 func (x *GetMusicBrowseResponse) Reset() {
 	*x = GetMusicBrowseResponse{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[15]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3333,7 +3841,7 @@ func (x *GetMusicBrowseResponse) String() string {
 func (*GetMusicBrowseResponse) ProtoMessage() {}
 
 func (x *GetMusicBrowseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[15]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3514,7 +4022,7 @@ type SearchMusicPlatformRequest struct {
 
 func (x *SearchMusicPlatformRequest) Reset() {
 	*x = SearchMusicPlatformRequest{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[16]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3526,7 +4034,7 @@ func (x *SearchMusicPlatformRequest) String() string {
 func (*SearchMusicPlatformRequest) ProtoMessage() {}
 
 func (x *SearchMusicPlatformRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[16]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3712,6 +4220,7 @@ type SearchMusicPlatformResponse struct {
 	xxx_hidden_Playlists   *[]*MusicPlaylistRef   `protobuf:"bytes,4,rep,name=playlists"`
 	xxx_hidden_Suggestions []string               `protobuf:"bytes,5,rep,name=suggestions"`
 	xxx_hidden_HasMore     bool                   `protobuf:"varint,6,opt,name=has_more,json=hasMore"`
+	xxx_hidden_Videos      *[]*MusicVideoRef      `protobuf:"bytes,7,rep,name=videos"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -3720,7 +4229,7 @@ type SearchMusicPlatformResponse struct {
 
 func (x *SearchMusicPlatformResponse) Reset() {
 	*x = SearchMusicPlatformResponse{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[17]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3732,7 +4241,7 @@ func (x *SearchMusicPlatformResponse) String() string {
 func (*SearchMusicPlatformResponse) ProtoMessage() {}
 
 func (x *SearchMusicPlatformResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[17]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3793,6 +4302,15 @@ func (x *SearchMusicPlatformResponse) GetHasMore() bool {
 	return false
 }
 
+func (x *SearchMusicPlatformResponse) GetVideos() []*MusicVideoRef {
+	if x != nil {
+		if x.xxx_hidden_Videos != nil {
+			return *x.xxx_hidden_Videos
+		}
+	}
+	return nil
+}
+
 func (x *SearchMusicPlatformResponse) SetTracks(v []*MusicTrack) {
 	x.xxx_hidden_Tracks = &v
 }
@@ -3815,7 +4333,11 @@ func (x *SearchMusicPlatformResponse) SetSuggestions(v []string) {
 
 func (x *SearchMusicPlatformResponse) SetHasMore(v bool) {
 	x.xxx_hidden_HasMore = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 7)
+}
+
+func (x *SearchMusicPlatformResponse) SetVideos(v []*MusicVideoRef) {
+	x.xxx_hidden_Videos = &v
 }
 
 func (x *SearchMusicPlatformResponse) HasHasMore() bool {
@@ -3839,6 +4361,7 @@ type SearchMusicPlatformResponse_builder struct {
 	Playlists   []*MusicPlaylistRef
 	Suggestions []string
 	HasMore     *bool
+	Videos      []*MusicVideoRef
 }
 
 func (b0 SearchMusicPlatformResponse_builder) Build() *SearchMusicPlatformResponse {
@@ -3851,9 +4374,10 @@ func (b0 SearchMusicPlatformResponse_builder) Build() *SearchMusicPlatformRespon
 	x.xxx_hidden_Playlists = &b.Playlists
 	x.xxx_hidden_Suggestions = b.Suggestions
 	if b.HasMore != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 7)
 		x.xxx_hidden_HasMore = *b.HasMore
 	}
+	x.xxx_hidden_Videos = &b.Videos
 	return m0
 }
 
@@ -3869,7 +4393,7 @@ type GetMusicAlbumRequest struct {
 
 func (x *GetMusicAlbumRequest) Reset() {
 	*x = GetMusicAlbumRequest{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[18]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3881,7 +4405,7 @@ func (x *GetMusicAlbumRequest) String() string {
 func (*GetMusicAlbumRequest) ProtoMessage() {}
 
 func (x *GetMusicAlbumRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[18]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3978,7 +4502,7 @@ type GetMusicAlbumResponse struct {
 
 func (x *GetMusicAlbumResponse) Reset() {
 	*x = GetMusicAlbumResponse{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[19]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3990,7 +4514,7 @@ func (x *GetMusicAlbumResponse) String() string {
 func (*GetMusicAlbumResponse) ProtoMessage() {}
 
 func (x *GetMusicAlbumResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[19]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4064,7 +4588,7 @@ type GetMusicArtistRequest struct {
 
 func (x *GetMusicArtistRequest) Reset() {
 	*x = GetMusicArtistRequest{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[20]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4076,7 +4600,7 @@ func (x *GetMusicArtistRequest) String() string {
 func (*GetMusicArtistRequest) ProtoMessage() {}
 
 func (x *GetMusicArtistRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[20]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4168,13 +4692,14 @@ type GetMusicArtistResponse struct {
 	xxx_hidden_Artist *MusicArtistRef        `protobuf:"bytes,1,opt,name=artist"`
 	xxx_hidden_Tracks *[]*MusicTrack         `protobuf:"bytes,2,rep,name=tracks"`
 	xxx_hidden_Albums *[]*MusicAlbumRef      `protobuf:"bytes,3,rep,name=albums"`
+	xxx_hidden_Videos *[]*MusicVideoRef      `protobuf:"bytes,4,rep,name=videos"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
 
 func (x *GetMusicArtistResponse) Reset() {
 	*x = GetMusicArtistResponse{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[21]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4186,7 +4711,7 @@ func (x *GetMusicArtistResponse) String() string {
 func (*GetMusicArtistResponse) ProtoMessage() {}
 
 func (x *GetMusicArtistResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[21]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4222,6 +4747,15 @@ func (x *GetMusicArtistResponse) GetAlbums() []*MusicAlbumRef {
 	return nil
 }
 
+func (x *GetMusicArtistResponse) GetVideos() []*MusicVideoRef {
+	if x != nil {
+		if x.xxx_hidden_Videos != nil {
+			return *x.xxx_hidden_Videos
+		}
+	}
+	return nil
+}
+
 func (x *GetMusicArtistResponse) SetArtist(v *MusicArtistRef) {
 	x.xxx_hidden_Artist = v
 }
@@ -4232,6 +4766,10 @@ func (x *GetMusicArtistResponse) SetTracks(v []*MusicTrack) {
 
 func (x *GetMusicArtistResponse) SetAlbums(v []*MusicAlbumRef) {
 	x.xxx_hidden_Albums = &v
+}
+
+func (x *GetMusicArtistResponse) SetVideos(v []*MusicVideoRef) {
+	x.xxx_hidden_Videos = &v
 }
 
 func (x *GetMusicArtistResponse) HasArtist() bool {
@@ -4251,6 +4789,7 @@ type GetMusicArtistResponse_builder struct {
 	Artist *MusicArtistRef
 	Tracks []*MusicTrack
 	Albums []*MusicAlbumRef
+	Videos []*MusicVideoRef
 }
 
 func (b0 GetMusicArtistResponse_builder) Build() *GetMusicArtistResponse {
@@ -4260,6 +4799,7 @@ func (b0 GetMusicArtistResponse_builder) Build() *GetMusicArtistResponse {
 	x.xxx_hidden_Artist = b.Artist
 	x.xxx_hidden_Tracks = &b.Tracks
 	x.xxx_hidden_Albums = &b.Albums
+	x.xxx_hidden_Videos = &b.Videos
 	return m0
 }
 
@@ -4275,7 +4815,7 @@ type GetMusicPlaylistRequest struct {
 
 func (x *GetMusicPlaylistRequest) Reset() {
 	*x = GetMusicPlaylistRequest{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[22]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4287,7 +4827,7 @@ func (x *GetMusicPlaylistRequest) String() string {
 func (*GetMusicPlaylistRequest) ProtoMessage() {}
 
 func (x *GetMusicPlaylistRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[22]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4384,7 +4924,7 @@ type GetMusicPlaylistResponse struct {
 
 func (x *GetMusicPlaylistResponse) Reset() {
 	*x = GetMusicPlaylistResponse{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[23]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4396,7 +4936,7 @@ func (x *GetMusicPlaylistResponse) String() string {
 func (*GetMusicPlaylistResponse) ProtoMessage() {}
 
 func (x *GetMusicPlaylistResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[23]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4469,7 +5009,7 @@ type GetMusicUserLibraryRequest struct {
 
 func (x *GetMusicUserLibraryRequest) Reset() {
 	*x = GetMusicUserLibraryRequest{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[24]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4481,7 +5021,7 @@ func (x *GetMusicUserLibraryRequest) String() string {
 func (*GetMusicUserLibraryRequest) ProtoMessage() {}
 
 func (x *GetMusicUserLibraryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[24]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4552,7 +5092,7 @@ type GetMusicUserLibraryResponse struct {
 
 func (x *GetMusicUserLibraryResponse) Reset() {
 	*x = GetMusicUserLibraryResponse{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[25]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4564,7 +5104,7 @@ func (x *GetMusicUserLibraryResponse) String() string {
 func (*GetMusicUserLibraryResponse) ProtoMessage() {}
 
 func (x *GetMusicUserLibraryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[25]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4703,7 +5243,7 @@ type GetMusicStationTracksRequest struct {
 
 func (x *GetMusicStationTracksRequest) Reset() {
 	*x = GetMusicStationTracksRequest{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[26]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4715,7 +5255,7 @@ func (x *GetMusicStationTracksRequest) String() string {
 func (*GetMusicStationTracksRequest) ProtoMessage() {}
 
 func (x *GetMusicStationTracksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[26]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4812,7 +5352,7 @@ type GetMusicStationTracksResponse struct {
 
 func (x *GetMusicStationTracksResponse) Reset() {
 	*x = GetMusicStationTracksResponse{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[27]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4824,7 +5364,7 @@ func (x *GetMusicStationTracksResponse) String() string {
 func (*GetMusicStationTracksResponse) ProtoMessage() {}
 
 func (x *GetMusicStationTracksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[27]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4901,7 +5441,7 @@ type GetMusicTrackCommentsRequest struct {
 
 func (x *GetMusicTrackCommentsRequest) Reset() {
 	*x = GetMusicTrackCommentsRequest{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[28]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4913,7 +5453,7 @@ func (x *GetMusicTrackCommentsRequest) String() string {
 func (*GetMusicTrackCommentsRequest) ProtoMessage() {}
 
 func (x *GetMusicTrackCommentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[28]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5112,7 +5652,7 @@ type GetMusicTrackCommentsResponse struct {
 
 func (x *GetMusicTrackCommentsResponse) Reset() {
 	*x = GetMusicTrackCommentsResponse{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[29]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5124,7 +5664,7 @@ func (x *GetMusicTrackCommentsResponse) String() string {
 func (*GetMusicTrackCommentsResponse) ProtoMessage() {}
 
 func (x *GetMusicTrackCommentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[29]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5417,7 +5957,7 @@ type SetMusicFavoriteRequest struct {
 
 func (x *SetMusicFavoriteRequest) Reset() {
 	*x = SetMusicFavoriteRequest{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[30]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5429,7 +5969,7 @@ func (x *SetMusicFavoriteRequest) String() string {
 func (*SetMusicFavoriteRequest) ProtoMessage() {}
 
 func (x *SetMusicFavoriteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[30]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5557,7 +6097,7 @@ type SetMusicFavoriteResponse struct {
 
 func (x *SetMusicFavoriteResponse) Reset() {
 	*x = SetMusicFavoriteResponse{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[31]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5569,7 +6109,7 @@ func (x *SetMusicFavoriteResponse) String() string {
 func (*SetMusicFavoriteResponse) ProtoMessage() {}
 
 func (x *SetMusicFavoriteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[31]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5630,7 +6170,7 @@ type CheckMusicLikedRequest struct {
 
 func (x *CheckMusicLikedRequest) Reset() {
 	*x = CheckMusicLikedRequest{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[32]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5642,7 +6182,7 @@ func (x *CheckMusicLikedRequest) String() string {
 func (*CheckMusicLikedRequest) ProtoMessage() {}
 
 func (x *CheckMusicLikedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[32]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5687,7 +6227,7 @@ type CheckMusicLikedResponse struct {
 
 func (x *CheckMusicLikedResponse) Reset() {
 	*x = CheckMusicLikedResponse{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[33]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5699,7 +6239,7 @@ func (x *CheckMusicLikedResponse) String() string {
 func (*CheckMusicLikedResponse) ProtoMessage() {}
 
 func (x *CheckMusicLikedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[33]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5749,7 +6289,7 @@ type ManageMusicPlaylistRequest struct {
 
 func (x *ManageMusicPlaylistRequest) Reset() {
 	*x = ManageMusicPlaylistRequest{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[34]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5761,7 +6301,7 @@ func (x *ManageMusicPlaylistRequest) String() string {
 func (*ManageMusicPlaylistRequest) ProtoMessage() {}
 
 func (x *ManageMusicPlaylistRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[34]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5903,7 +6443,7 @@ type ManageMusicPlaylistResponse struct {
 
 func (x *ManageMusicPlaylistResponse) Reset() {
 	*x = ManageMusicPlaylistResponse{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[35]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5915,7 +6455,7 @@ func (x *ManageMusicPlaylistResponse) String() string {
 func (*ManageMusicPlaylistResponse) ProtoMessage() {}
 
 func (x *ManageMusicPlaylistResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[35]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5974,7 +6514,7 @@ type PostMusicCommentRequest struct {
 
 func (x *PostMusicCommentRequest) Reset() {
 	*x = PostMusicCommentRequest{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[36]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5986,7 +6526,7 @@ func (x *PostMusicCommentRequest) String() string {
 func (*PostMusicCommentRequest) ProtoMessage() {}
 
 func (x *PostMusicCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[36]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6082,7 +6622,7 @@ type PostMusicCommentResponse struct {
 
 func (x *PostMusicCommentResponse) Reset() {
 	*x = PostMusicCommentResponse{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[37]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6094,7 +6634,7 @@ func (x *PostMusicCommentResponse) String() string {
 func (*PostMusicCommentResponse) ProtoMessage() {}
 
 func (x *PostMusicCommentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[37]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6154,7 +6694,7 @@ type LikeMusicCommentRequest struct {
 
 func (x *LikeMusicCommentRequest) Reset() {
 	*x = LikeMusicCommentRequest{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[38]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6166,7 +6706,7 @@ func (x *LikeMusicCommentRequest) String() string {
 func (*LikeMusicCommentRequest) ProtoMessage() {}
 
 func (x *LikeMusicCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[38]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6293,7 +6833,7 @@ type LikeMusicCommentResponse struct {
 
 func (x *LikeMusicCommentResponse) Reset() {
 	*x = LikeMusicCommentResponse{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[39]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6305,7 +6845,7 @@ func (x *LikeMusicCommentResponse) String() string {
 func (*LikeMusicCommentResponse) ProtoMessage() {}
 
 func (x *LikeMusicCommentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[39]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6369,7 +6909,7 @@ type GetMusicStreamRequest struct {
 
 func (x *GetMusicStreamRequest) Reset() {
 	*x = GetMusicStreamRequest{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[40]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6381,7 +6921,7 @@ func (x *GetMusicStreamRequest) String() string {
 func (*GetMusicStreamRequest) ProtoMessage() {}
 
 func (x *GetMusicStreamRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[40]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6485,7 +7025,7 @@ type GetMusicStreamResponse struct {
 
 func (x *GetMusicStreamResponse) Reset() {
 	*x = GetMusicStreamResponse{}
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[41]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6497,7 +7037,7 @@ func (x *GetMusicStreamResponse) String() string {
 func (*GetMusicStreamResponse) ProtoMessage() {}
 
 func (x *GetMusicStreamResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[41]
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6690,6 +7230,1078 @@ func (b0 GetMusicStreamResponse_builder) Build() *GetMusicStreamResponse {
 	return m0
 }
 
+type MusicVideoQualityOption struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Height      int32                  `protobuf:"varint,1,opt,name=height"`
+	xxx_hidden_Label       *string                `protobuf:"bytes,2,opt,name=label"`
+	xxx_hidden_Codec       *string                `protobuf:"bytes,3,opt,name=codec"`
+	xxx_hidden_BitrateKbps int32                  `protobuf:"varint,4,opt,name=bitrate_kbps,json=bitrateKbps"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *MusicVideoQualityOption) Reset() {
+	*x = MusicVideoQualityOption{}
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MusicVideoQualityOption) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MusicVideoQualityOption) ProtoMessage() {}
+
+func (x *MusicVideoQualityOption) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *MusicVideoQualityOption) GetHeight() int32 {
+	if x != nil {
+		return x.xxx_hidden_Height
+	}
+	return 0
+}
+
+func (x *MusicVideoQualityOption) GetLabel() string {
+	if x != nil {
+		if x.xxx_hidden_Label != nil {
+			return *x.xxx_hidden_Label
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *MusicVideoQualityOption) GetCodec() string {
+	if x != nil {
+		if x.xxx_hidden_Codec != nil {
+			return *x.xxx_hidden_Codec
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *MusicVideoQualityOption) GetBitrateKbps() int32 {
+	if x != nil {
+		return x.xxx_hidden_BitrateKbps
+	}
+	return 0
+}
+
+func (x *MusicVideoQualityOption) SetHeight(v int32) {
+	x.xxx_hidden_Height = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+}
+
+func (x *MusicVideoQualityOption) SetLabel(v string) {
+	x.xxx_hidden_Label = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *MusicVideoQualityOption) SetCodec(v string) {
+	x.xxx_hidden_Codec = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *MusicVideoQualityOption) SetBitrateKbps(v int32) {
+	x.xxx_hidden_BitrateKbps = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *MusicVideoQualityOption) HasHeight() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *MusicVideoQualityOption) HasLabel() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *MusicVideoQualityOption) HasCodec() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *MusicVideoQualityOption) HasBitrateKbps() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *MusicVideoQualityOption) ClearHeight() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Height = 0
+}
+
+func (x *MusicVideoQualityOption) ClearLabel() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Label = nil
+}
+
+func (x *MusicVideoQualityOption) ClearCodec() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Codec = nil
+}
+
+func (x *MusicVideoQualityOption) ClearBitrateKbps() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_BitrateKbps = 0
+}
+
+type MusicVideoQualityOption_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Height      *int32
+	Label       *string
+	Codec       *string
+	BitrateKbps *int32
+}
+
+func (b0 MusicVideoQualityOption_builder) Build() *MusicVideoQualityOption {
+	m0 := &MusicVideoQualityOption{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Height != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		x.xxx_hidden_Height = *b.Height
+	}
+	if b.Label != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		x.xxx_hidden_Label = b.Label
+	}
+	if b.Codec != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_Codec = b.Codec
+	}
+	if b.BitrateKbps != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_BitrateKbps = *b.BitrateKbps
+	}
+	return m0
+}
+
+type GetMusicVideosRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ArtistId    *string                `protobuf:"bytes,1,opt,name=artist_id,json=artistId"`
+	xxx_hidden_TrackId     *string                `protobuf:"bytes,2,opt,name=track_id,json=trackId"`
+	xxx_hidden_BrowseKind  *string                `protobuf:"bytes,3,opt,name=browse_kind,json=browseKind"`
+	xxx_hidden_Query       *string                `protobuf:"bytes,4,opt,name=query"`
+	xxx_hidden_Offset      int32                  `protobuf:"varint,5,opt,name=offset"`
+	xxx_hidden_Limit       int32                  `protobuf:"varint,6,opt,name=limit"`
+	xxx_hidden_Language    *string                `protobuf:"bytes,7,opt,name=language"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *GetMusicVideosRequest) Reset() {
+	*x = GetMusicVideosRequest{}
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMusicVideosRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMusicVideosRequest) ProtoMessage() {}
+
+func (x *GetMusicVideosRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetMusicVideosRequest) GetArtistId() string {
+	if x != nil {
+		if x.xxx_hidden_ArtistId != nil {
+			return *x.xxx_hidden_ArtistId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetMusicVideosRequest) GetTrackId() string {
+	if x != nil {
+		if x.xxx_hidden_TrackId != nil {
+			return *x.xxx_hidden_TrackId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetMusicVideosRequest) GetBrowseKind() string {
+	if x != nil {
+		if x.xxx_hidden_BrowseKind != nil {
+			return *x.xxx_hidden_BrowseKind
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetMusicVideosRequest) GetQuery() string {
+	if x != nil {
+		if x.xxx_hidden_Query != nil {
+			return *x.xxx_hidden_Query
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetMusicVideosRequest) GetOffset() int32 {
+	if x != nil {
+		return x.xxx_hidden_Offset
+	}
+	return 0
+}
+
+func (x *GetMusicVideosRequest) GetLimit() int32 {
+	if x != nil {
+		return x.xxx_hidden_Limit
+	}
+	return 0
+}
+
+func (x *GetMusicVideosRequest) GetLanguage() string {
+	if x != nil {
+		if x.xxx_hidden_Language != nil {
+			return *x.xxx_hidden_Language
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetMusicVideosRequest) SetArtistId(v string) {
+	x.xxx_hidden_ArtistId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 7)
+}
+
+func (x *GetMusicVideosRequest) SetTrackId(v string) {
+	x.xxx_hidden_TrackId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 7)
+}
+
+func (x *GetMusicVideosRequest) SetBrowseKind(v string) {
+	x.xxx_hidden_BrowseKind = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 7)
+}
+
+func (x *GetMusicVideosRequest) SetQuery(v string) {
+	x.xxx_hidden_Query = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 7)
+}
+
+func (x *GetMusicVideosRequest) SetOffset(v int32) {
+	x.xxx_hidden_Offset = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 7)
+}
+
+func (x *GetMusicVideosRequest) SetLimit(v int32) {
+	x.xxx_hidden_Limit = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 7)
+}
+
+func (x *GetMusicVideosRequest) SetLanguage(v string) {
+	x.xxx_hidden_Language = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 7)
+}
+
+func (x *GetMusicVideosRequest) HasArtistId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GetMusicVideosRequest) HasTrackId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *GetMusicVideosRequest) HasBrowseKind() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *GetMusicVideosRequest) HasQuery() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *GetMusicVideosRequest) HasOffset() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *GetMusicVideosRequest) HasLimit() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *GetMusicVideosRequest) HasLanguage() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *GetMusicVideosRequest) ClearArtistId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ArtistId = nil
+}
+
+func (x *GetMusicVideosRequest) ClearTrackId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_TrackId = nil
+}
+
+func (x *GetMusicVideosRequest) ClearBrowseKind() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_BrowseKind = nil
+}
+
+func (x *GetMusicVideosRequest) ClearQuery() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Query = nil
+}
+
+func (x *GetMusicVideosRequest) ClearOffset() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Offset = 0
+}
+
+func (x *GetMusicVideosRequest) ClearLimit() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_Limit = 0
+}
+
+func (x *GetMusicVideosRequest) ClearLanguage() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_Language = nil
+}
+
+type GetMusicVideosRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ArtistId *string
+	TrackId  *string
+	// Optional browse bucket such as "featured", "new", "charts", or "live".
+	BrowseKind *string
+	Query      *string
+	Offset     *int32
+	Limit      *int32
+	Language   *string
+}
+
+func (b0 GetMusicVideosRequest_builder) Build() *GetMusicVideosRequest {
+	m0 := &GetMusicVideosRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ArtistId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 7)
+		x.xxx_hidden_ArtistId = b.ArtistId
+	}
+	if b.TrackId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 7)
+		x.xxx_hidden_TrackId = b.TrackId
+	}
+	if b.BrowseKind != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 7)
+		x.xxx_hidden_BrowseKind = b.BrowseKind
+	}
+	if b.Query != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 7)
+		x.xxx_hidden_Query = b.Query
+	}
+	if b.Offset != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 7)
+		x.xxx_hidden_Offset = *b.Offset
+	}
+	if b.Limit != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 7)
+		x.xxx_hidden_Limit = *b.Limit
+	}
+	if b.Language != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 7)
+		x.xxx_hidden_Language = b.Language
+	}
+	return m0
+}
+
+type GetMusicVideosResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Videos      *[]*MusicVideoRef      `protobuf:"bytes,1,rep,name=videos"`
+	xxx_hidden_HasMore     bool                   `protobuf:"varint,2,opt,name=has_more,json=hasMore"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *GetMusicVideosResponse) Reset() {
+	*x = GetMusicVideosResponse{}
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMusicVideosResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMusicVideosResponse) ProtoMessage() {}
+
+func (x *GetMusicVideosResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetMusicVideosResponse) GetVideos() []*MusicVideoRef {
+	if x != nil {
+		if x.xxx_hidden_Videos != nil {
+			return *x.xxx_hidden_Videos
+		}
+	}
+	return nil
+}
+
+func (x *GetMusicVideosResponse) GetHasMore() bool {
+	if x != nil {
+		return x.xxx_hidden_HasMore
+	}
+	return false
+}
+
+func (x *GetMusicVideosResponse) SetVideos(v []*MusicVideoRef) {
+	x.xxx_hidden_Videos = &v
+}
+
+func (x *GetMusicVideosResponse) SetHasMore(v bool) {
+	x.xxx_hidden_HasMore = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *GetMusicVideosResponse) HasHasMore() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *GetMusicVideosResponse) ClearHasMore() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_HasMore = false
+}
+
+type GetMusicVideosResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Videos  []*MusicVideoRef
+	HasMore *bool
+}
+
+func (b0 GetMusicVideosResponse_builder) Build() *GetMusicVideosResponse {
+	m0 := &GetMusicVideosResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Videos = &b.Videos
+	if b.HasMore != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_HasMore = *b.HasMore
+	}
+	return m0
+}
+
+type GetMusicVideoStreamRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_MvId        *string                `protobuf:"bytes,1,opt,name=mv_id,json=mvId"`
+	xxx_hidden_MaxHeight   int32                  `protobuf:"varint,2,opt,name=max_height,json=maxHeight"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *GetMusicVideoStreamRequest) Reset() {
+	*x = GetMusicVideoStreamRequest{}
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMusicVideoStreamRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMusicVideoStreamRequest) ProtoMessage() {}
+
+func (x *GetMusicVideoStreamRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetMusicVideoStreamRequest) GetMvId() string {
+	if x != nil {
+		if x.xxx_hidden_MvId != nil {
+			return *x.xxx_hidden_MvId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetMusicVideoStreamRequest) GetMaxHeight() int32 {
+	if x != nil {
+		return x.xxx_hidden_MaxHeight
+	}
+	return 0
+}
+
+func (x *GetMusicVideoStreamRequest) SetMvId(v string) {
+	x.xxx_hidden_MvId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *GetMusicVideoStreamRequest) SetMaxHeight(v int32) {
+	x.xxx_hidden_MaxHeight = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *GetMusicVideoStreamRequest) HasMvId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GetMusicVideoStreamRequest) HasMaxHeight() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *GetMusicVideoStreamRequest) ClearMvId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_MvId = nil
+}
+
+func (x *GetMusicVideoStreamRequest) ClearMaxHeight() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_MaxHeight = 0
+}
+
+type GetMusicVideoStreamRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	MvId *string
+	// Preferred maximum vertical resolution (e.g. 2160, 1080, 720; 0 = best available).
+	MaxHeight *int32
+}
+
+func (b0 GetMusicVideoStreamRequest_builder) Build() *GetMusicVideoStreamRequest {
+	m0 := &GetMusicVideoStreamRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.MvId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_MvId = b.MvId
+	}
+	if b.MaxHeight != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_MaxHeight = *b.MaxHeight
+	}
+	return m0
+}
+
+type GetMusicVideoStreamResponse struct {
+	state                       protoimpl.MessageState      `protogen:"opaque.v1"`
+	xxx_hidden_StreamKind       MusicVideoStreamKind        `protobuf:"varint,1,opt,name=stream_kind,json=streamKind,enum=mavio.plugin.v1.MusicVideoStreamKind"`
+	xxx_hidden_Url              *string                     `protobuf:"bytes,2,opt,name=url"`
+	xxx_hidden_AudioUrl         *string                     `protobuf:"bytes,3,opt,name=audio_url,json=audioUrl"`
+	xxx_hidden_ContentType      *string                     `protobuf:"bytes,4,opt,name=content_type,json=contentType"`
+	xxx_hidden_AudioContentType *string                     `protobuf:"bytes,5,opt,name=audio_content_type,json=audioContentType"`
+	xxx_hidden_VideoCodec       *string                     `protobuf:"bytes,6,opt,name=video_codec,json=videoCodec"`
+	xxx_hidden_AudioCodec       *string                     `protobuf:"bytes,7,opt,name=audio_codec,json=audioCodec"`
+	xxx_hidden_Height           int32                       `protobuf:"varint,8,opt,name=height"`
+	xxx_hidden_ResolutionLabel  *string                     `protobuf:"bytes,9,opt,name=resolution_label,json=resolutionLabel"`
+	xxx_hidden_DurationMs       int64                       `protobuf:"varint,10,opt,name=duration_ms,json=durationMs"`
+	xxx_hidden_ExpiresAtUnix    int64                       `protobuf:"varint,11,opt,name=expires_at_unix,json=expiresAtUnix"`
+	xxx_hidden_Headers          map[string]string           `protobuf:"bytes,12,rep,name=headers" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	xxx_hidden_Qualities        *[]*MusicVideoQualityOption `protobuf:"bytes,13,rep,name=qualities"`
+	XXX_raceDetectHookData      protoimpl.RaceDetectHookData
+	XXX_presence                [1]uint32
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
+}
+
+func (x *GetMusicVideoStreamResponse) Reset() {
+	*x = GetMusicVideoStreamResponse{}
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMusicVideoStreamResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMusicVideoStreamResponse) ProtoMessage() {}
+
+func (x *GetMusicVideoStreamResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_plugin_v1_music_platform_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetMusicVideoStreamResponse) GetStreamKind() MusicVideoStreamKind {
+	if x != nil {
+		if protoimpl.X.Present(&(x.XXX_presence[0]), 0) {
+			return x.xxx_hidden_StreamKind
+		}
+	}
+	return MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_UNSPECIFIED
+}
+
+func (x *GetMusicVideoStreamResponse) GetUrl() string {
+	if x != nil {
+		if x.xxx_hidden_Url != nil {
+			return *x.xxx_hidden_Url
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetMusicVideoStreamResponse) GetAudioUrl() string {
+	if x != nil {
+		if x.xxx_hidden_AudioUrl != nil {
+			return *x.xxx_hidden_AudioUrl
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetMusicVideoStreamResponse) GetContentType() string {
+	if x != nil {
+		if x.xxx_hidden_ContentType != nil {
+			return *x.xxx_hidden_ContentType
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetMusicVideoStreamResponse) GetAudioContentType() string {
+	if x != nil {
+		if x.xxx_hidden_AudioContentType != nil {
+			return *x.xxx_hidden_AudioContentType
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetMusicVideoStreamResponse) GetVideoCodec() string {
+	if x != nil {
+		if x.xxx_hidden_VideoCodec != nil {
+			return *x.xxx_hidden_VideoCodec
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetMusicVideoStreamResponse) GetAudioCodec() string {
+	if x != nil {
+		if x.xxx_hidden_AudioCodec != nil {
+			return *x.xxx_hidden_AudioCodec
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetMusicVideoStreamResponse) GetHeight() int32 {
+	if x != nil {
+		return x.xxx_hidden_Height
+	}
+	return 0
+}
+
+func (x *GetMusicVideoStreamResponse) GetResolutionLabel() string {
+	if x != nil {
+		if x.xxx_hidden_ResolutionLabel != nil {
+			return *x.xxx_hidden_ResolutionLabel
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetMusicVideoStreamResponse) GetDurationMs() int64 {
+	if x != nil {
+		return x.xxx_hidden_DurationMs
+	}
+	return 0
+}
+
+func (x *GetMusicVideoStreamResponse) GetExpiresAtUnix() int64 {
+	if x != nil {
+		return x.xxx_hidden_ExpiresAtUnix
+	}
+	return 0
+}
+
+func (x *GetMusicVideoStreamResponse) GetHeaders() map[string]string {
+	if x != nil {
+		return x.xxx_hidden_Headers
+	}
+	return nil
+}
+
+func (x *GetMusicVideoStreamResponse) GetQualities() []*MusicVideoQualityOption {
+	if x != nil {
+		if x.xxx_hidden_Qualities != nil {
+			return *x.xxx_hidden_Qualities
+		}
+	}
+	return nil
+}
+
+func (x *GetMusicVideoStreamResponse) SetStreamKind(v MusicVideoStreamKind) {
+	x.xxx_hidden_StreamKind = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 13)
+}
+
+func (x *GetMusicVideoStreamResponse) SetUrl(v string) {
+	x.xxx_hidden_Url = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 13)
+}
+
+func (x *GetMusicVideoStreamResponse) SetAudioUrl(v string) {
+	x.xxx_hidden_AudioUrl = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 13)
+}
+
+func (x *GetMusicVideoStreamResponse) SetContentType(v string) {
+	x.xxx_hidden_ContentType = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 13)
+}
+
+func (x *GetMusicVideoStreamResponse) SetAudioContentType(v string) {
+	x.xxx_hidden_AudioContentType = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 13)
+}
+
+func (x *GetMusicVideoStreamResponse) SetVideoCodec(v string) {
+	x.xxx_hidden_VideoCodec = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 13)
+}
+
+func (x *GetMusicVideoStreamResponse) SetAudioCodec(v string) {
+	x.xxx_hidden_AudioCodec = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 13)
+}
+
+func (x *GetMusicVideoStreamResponse) SetHeight(v int32) {
+	x.xxx_hidden_Height = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 13)
+}
+
+func (x *GetMusicVideoStreamResponse) SetResolutionLabel(v string) {
+	x.xxx_hidden_ResolutionLabel = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 13)
+}
+
+func (x *GetMusicVideoStreamResponse) SetDurationMs(v int64) {
+	x.xxx_hidden_DurationMs = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 13)
+}
+
+func (x *GetMusicVideoStreamResponse) SetExpiresAtUnix(v int64) {
+	x.xxx_hidden_ExpiresAtUnix = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 13)
+}
+
+func (x *GetMusicVideoStreamResponse) SetHeaders(v map[string]string) {
+	x.xxx_hidden_Headers = v
+}
+
+func (x *GetMusicVideoStreamResponse) SetQualities(v []*MusicVideoQualityOption) {
+	x.xxx_hidden_Qualities = &v
+}
+
+func (x *GetMusicVideoStreamResponse) HasStreamKind() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GetMusicVideoStreamResponse) HasUrl() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *GetMusicVideoStreamResponse) HasAudioUrl() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *GetMusicVideoStreamResponse) HasContentType() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *GetMusicVideoStreamResponse) HasAudioContentType() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *GetMusicVideoStreamResponse) HasVideoCodec() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *GetMusicVideoStreamResponse) HasAudioCodec() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *GetMusicVideoStreamResponse) HasHeight() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
+func (x *GetMusicVideoStreamResponse) HasResolutionLabel() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+}
+
+func (x *GetMusicVideoStreamResponse) HasDurationMs() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
+}
+
+func (x *GetMusicVideoStreamResponse) HasExpiresAtUnix() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
+}
+
+func (x *GetMusicVideoStreamResponse) ClearStreamKind() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_StreamKind = MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_UNSPECIFIED
+}
+
+func (x *GetMusicVideoStreamResponse) ClearUrl() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Url = nil
+}
+
+func (x *GetMusicVideoStreamResponse) ClearAudioUrl() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_AudioUrl = nil
+}
+
+func (x *GetMusicVideoStreamResponse) ClearContentType() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_ContentType = nil
+}
+
+func (x *GetMusicVideoStreamResponse) ClearAudioContentType() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_AudioContentType = nil
+}
+
+func (x *GetMusicVideoStreamResponse) ClearVideoCodec() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_VideoCodec = nil
+}
+
+func (x *GetMusicVideoStreamResponse) ClearAudioCodec() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_AudioCodec = nil
+}
+
+func (x *GetMusicVideoStreamResponse) ClearHeight() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_Height = 0
+}
+
+func (x *GetMusicVideoStreamResponse) ClearResolutionLabel() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	x.xxx_hidden_ResolutionLabel = nil
+}
+
+func (x *GetMusicVideoStreamResponse) ClearDurationMs() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
+	x.xxx_hidden_DurationMs = 0
+}
+
+func (x *GetMusicVideoStreamResponse) ClearExpiresAtUnix() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
+	x.xxx_hidden_ExpiresAtUnix = 0
+}
+
+type GetMusicVideoStreamResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	StreamKind *MusicVideoStreamKind
+	// Primary URL: progressive MP4, HLS playlist (.m3u8), or DASH video-only stream.
+	Url *string
+	// Paired audio-only URL when stream_kind is MUSIC_VIDEO_STREAM_KIND_DASH_SEPARATE.
+	AudioUrl         *string
+	ContentType      *string
+	AudioContentType *string
+	VideoCodec       *string
+	AudioCodec       *string
+	Height           *int32
+	ResolutionLabel  *string
+	DurationMs       *int64
+	ExpiresAtUnix    *int64
+	Headers          map[string]string
+	Qualities        []*MusicVideoQualityOption
+}
+
+func (b0 GetMusicVideoStreamResponse_builder) Build() *GetMusicVideoStreamResponse {
+	m0 := &GetMusicVideoStreamResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.StreamKind != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 13)
+		x.xxx_hidden_StreamKind = *b.StreamKind
+	}
+	if b.Url != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 13)
+		x.xxx_hidden_Url = b.Url
+	}
+	if b.AudioUrl != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 13)
+		x.xxx_hidden_AudioUrl = b.AudioUrl
+	}
+	if b.ContentType != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 13)
+		x.xxx_hidden_ContentType = b.ContentType
+	}
+	if b.AudioContentType != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 13)
+		x.xxx_hidden_AudioContentType = b.AudioContentType
+	}
+	if b.VideoCodec != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 13)
+		x.xxx_hidden_VideoCodec = b.VideoCodec
+	}
+	if b.AudioCodec != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 13)
+		x.xxx_hidden_AudioCodec = b.AudioCodec
+	}
+	if b.Height != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 13)
+		x.xxx_hidden_Height = *b.Height
+	}
+	if b.ResolutionLabel != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 13)
+		x.xxx_hidden_ResolutionLabel = b.ResolutionLabel
+	}
+	if b.DurationMs != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 13)
+		x.xxx_hidden_DurationMs = *b.DurationMs
+	}
+	if b.ExpiresAtUnix != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 13)
+		x.xxx_hidden_ExpiresAtUnix = *b.ExpiresAtUnix
+	}
+	x.xxx_hidden_Headers = b.Headers
+	x.xxx_hidden_Qualities = &b.Qualities
+	return m0
+}
+
 var File_mavio_plugin_v1_music_platform_proto protoreflect.FileDescriptor
 
 const file_mavio_plugin_v1_music_platform_proto_rawDesc = "" +
@@ -6701,7 +8313,7 @@ const file_mavio_plugin_v1_music_platform_proto_rawDesc = "" +
 	"\aheaders\x18\x03 \x03(\v2-.mavio.plugin.v1.MusicHeaderRule.HeadersEntryR\aheaders\x1a:\n" +
 	"\fHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xf8\x04\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x99\x05\n" +
 	"\x19MusicPlatformCapabilities\x12\x1f\n" +
 	"\vdaily_picks\x18\x01 \x01(\bR\n" +
 	"dailyPicks\x12\x16\n" +
@@ -6724,7 +8336,9 @@ const file_mavio_plugin_v1_music_platform_proto_rawDesc = "" +
 	"\fpost_comment\x18\x0f \x01(\bR\vpostComment\x12!\n" +
 	"\flike_comment\x18\x10 \x01(\bR\vlikeComment\x12\x16\n" +
 	"\x06stream\x18\x11 \x01(\bR\x06stream\x12I\n" +
-	"\x0frequest_headers\x18\x12 \x03(\v2 .mavio.plugin.v1.MusicHeaderRuleR\x0erequestHeaders\"n\n" +
+	"\x0frequest_headers\x18\x12 \x03(\v2 .mavio.plugin.v1.MusicHeaderRuleR\x0erequestHeaders\x12\x1f\n" +
+	"\vmusic_video\x18\x13 \x01(\bR\n" +
+	"musicVideo\"n\n" +
 	"\tMusicLink\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12\x1a\n" +
 	"\bsubtitle\x18\x02 \x01(\tR\bsubtitle\x12\x1b\n" +
@@ -6745,7 +8359,7 @@ const file_mavio_plugin_v1_music_platform_proto_rawDesc = "" +
 	"\x05saved\x18\x06 \x01(\bR\x05saved\x12 \n" +
 	"\vdescription\x18\a \x01(\tR\vdescription\x12\x1f\n" +
 	"\vtrack_count\x18\b \x01(\x05R\n" +
-	"trackCount\"\xd0\x02\n" +
+	"trackCount\"\x80\x03\n" +
 	"\n" +
 	"MusicTrack\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
@@ -6759,7 +8373,23 @@ const file_mavio_plugin_v1_music_platform_proto_rawDesc = "" +
 	"\vunavailable\x18\b \x01(\bR\vunavailable\x12!\n" +
 	"\fquality_hint\x18\t \x01(\tR\vqualityHint\x12\x14\n" +
 	"\x05liked\x18\n" +
-	" \x01(\bR\x05liked\"\x8b\x02\n" +
+	" \x01(\bR\x05liked\x12\x13\n" +
+	"\x05mv_id\x18\v \x01(\tR\x04mvId\x12\x19\n" +
+	"\bis_video\x18\f \x01(\bR\aisVideo\"\xbb\x02\n" +
+	"\rMusicVideoRef\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x129\n" +
+	"\aartists\x18\x03 \x03(\v2\x1f.mavio.plugin.v1.MusicArtistRefR\aartists\x12\x1b\n" +
+	"\tcover_url\x18\x04 \x01(\tR\bcoverUrl\x12\x1f\n" +
+	"\vduration_ms\x18\x05 \x01(\x03R\n" +
+	"durationMs\x12)\n" +
+	"\x10resolution_label\x18\x06 \x01(\tR\x0fresolutionLabel\x12\x12\n" +
+	"\x04kind\x18\a \x01(\tR\x04kind\x12\x19\n" +
+	"\btrack_id\x18\b \x01(\tR\atrackId\x12\x12\n" +
+	"\x04year\x18\t \x01(\x05R\x04year\x12\x1d\n" +
+	"\n" +
+	"play_count\x18\n" +
+	" \x01(\x03R\tplayCount\"\x8b\x02\n" +
 	"\x10MusicPlaylistRef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
@@ -6778,7 +8408,7 @@ const file_mavio_plugin_v1_music_platform_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x1b\n" +
-	"\timage_url\x18\x04 \x01(\tR\bimageUrl\"\xff\x03\n" +
+	"\timage_url\x18\x04 \x01(\tR\bimageUrl\"\xb7\x04\n" +
 	"\fMusicSection\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1a\n" +
@@ -6792,7 +8422,8 @@ const file_mavio_plugin_v1_music_platform_proto_rawDesc = "" +
 	"\tmore_page\x18\n" +
 	" \x01(\tR\bmorePage\x120\n" +
 	"\x05links\x18\v \x03(\v2\x1a.mavio.plugin.v1.MusicLinkR\x05links\x12#\n" +
-	"\rempty_message\x18\f \x01(\tR\femptyMessage\"\x8e\x02\n" +
+	"\rempty_message\x18\f \x01(\tR\femptyMessage\x126\n" +
+	"\x06videos\x18\r \x03(\v2\x1e.mavio.plugin.v1.MusicVideoRefR\x06videos\"\x8e\x02\n" +
 	"\fMusicComment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
 	"\x06author\x18\x02 \x01(\tR\x06author\x12\x1d\n" +
@@ -6828,14 +8459,15 @@ const file_mavio_plugin_v1_music_platform_proto_rawDesc = "" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x16\n" +
 	"\x06offset\x18\x03 \x01(\x05R\x06offset\x12\x14\n" +
 	"\x05limit\x18\x04 \x01(\x05R\x05limit\x12\x1a\n" +
-	"\blanguage\x18\x05 \x01(\tR\blanguage\"\xc3\x02\n" +
+	"\blanguage\x18\x05 \x01(\tR\blanguage\"\xfb\x02\n" +
 	"\x1bSearchMusicPlatformResponse\x123\n" +
 	"\x06tracks\x18\x01 \x03(\v2\x1b.mavio.plugin.v1.MusicTrackR\x06tracks\x126\n" +
 	"\x06albums\x18\x02 \x03(\v2\x1e.mavio.plugin.v1.MusicAlbumRefR\x06albums\x129\n" +
 	"\aartists\x18\x03 \x03(\v2\x1f.mavio.plugin.v1.MusicArtistRefR\aartists\x12?\n" +
 	"\tplaylists\x18\x04 \x03(\v2!.mavio.plugin.v1.MusicPlaylistRefR\tplaylists\x12 \n" +
 	"\vsuggestions\x18\x05 \x03(\tR\vsuggestions\x12\x19\n" +
-	"\bhas_more\x18\x06 \x01(\bR\ahasMore\"M\n" +
+	"\bhas_more\x18\x06 \x01(\bR\ahasMore\x126\n" +
+	"\x06videos\x18\a \x03(\v2\x1e.mavio.plugin.v1.MusicVideoRefR\x06videos\"M\n" +
 	"\x14GetMusicAlbumRequest\x12\x19\n" +
 	"\balbum_id\x18\x01 \x01(\tR\aalbumId\x12\x1a\n" +
 	"\blanguage\x18\x02 \x01(\tR\blanguage\"\x82\x01\n" +
@@ -6844,11 +8476,12 @@ const file_mavio_plugin_v1_music_platform_proto_rawDesc = "" +
 	"\x06tracks\x18\x02 \x03(\v2\x1b.mavio.plugin.v1.MusicTrackR\x06tracks\"P\n" +
 	"\x15GetMusicArtistRequest\x12\x1b\n" +
 	"\tartist_id\x18\x01 \x01(\tR\bartistId\x12\x1a\n" +
-	"\blanguage\x18\x02 \x01(\tR\blanguage\"\xbe\x01\n" +
+	"\blanguage\x18\x02 \x01(\tR\blanguage\"\xf6\x01\n" +
 	"\x16GetMusicArtistResponse\x127\n" +
 	"\x06artist\x18\x01 \x01(\v2\x1f.mavio.plugin.v1.MusicArtistRefR\x06artist\x123\n" +
 	"\x06tracks\x18\x02 \x03(\v2\x1b.mavio.plugin.v1.MusicTrackR\x06tracks\x126\n" +
-	"\x06albums\x18\x03 \x03(\v2\x1e.mavio.plugin.v1.MusicAlbumRefR\x06albums\"V\n" +
+	"\x06albums\x18\x03 \x03(\v2\x1e.mavio.plugin.v1.MusicAlbumRefR\x06albums\x126\n" +
+	"\x06videos\x18\x04 \x03(\v2\x1e.mavio.plugin.v1.MusicVideoRefR\x06videos\"V\n" +
 	"\x17GetMusicPlaylistRequest\x12\x1f\n" +
 	"\vplaylist_id\x18\x01 \x01(\tR\n" +
 	"playlistId\x12\x1a\n" +
@@ -6939,7 +8572,55 @@ const file_mavio_plugin_v1_music_platform_proto_rawDesc = "" +
 	"\aheaders\x18\x06 \x03(\v24.mavio.plugin.v1.GetMusicStreamResponse.HeadersEntryR\aheaders\x1a:\n" +
 	"\fHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x012\xfd\r\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x80\x01\n" +
+	"\x17MusicVideoQualityOption\x12\x16\n" +
+	"\x06height\x18\x01 \x01(\x05R\x06height\x12\x14\n" +
+	"\x05label\x18\x02 \x01(\tR\x05label\x12\x14\n" +
+	"\x05codec\x18\x03 \x01(\tR\x05codec\x12!\n" +
+	"\fbitrate_kbps\x18\x04 \x01(\x05R\vbitrateKbps\"\xd0\x01\n" +
+	"\x15GetMusicVideosRequest\x12\x1b\n" +
+	"\tartist_id\x18\x01 \x01(\tR\bartistId\x12\x19\n" +
+	"\btrack_id\x18\x02 \x01(\tR\atrackId\x12\x1f\n" +
+	"\vbrowse_kind\x18\x03 \x01(\tR\n" +
+	"browseKind\x12\x14\n" +
+	"\x05query\x18\x04 \x01(\tR\x05query\x12\x16\n" +
+	"\x06offset\x18\x05 \x01(\x05R\x06offset\x12\x14\n" +
+	"\x05limit\x18\x06 \x01(\x05R\x05limit\x12\x1a\n" +
+	"\blanguage\x18\a \x01(\tR\blanguage\"k\n" +
+	"\x16GetMusicVideosResponse\x126\n" +
+	"\x06videos\x18\x01 \x03(\v2\x1e.mavio.plugin.v1.MusicVideoRefR\x06videos\x12\x19\n" +
+	"\bhas_more\x18\x02 \x01(\bR\ahasMore\"P\n" +
+	"\x1aGetMusicVideoStreamRequest\x12\x13\n" +
+	"\x05mv_id\x18\x01 \x01(\tR\x04mvId\x12\x1d\n" +
+	"\n" +
+	"max_height\x18\x02 \x01(\x05R\tmaxHeight\"\x8c\x05\n" +
+	"\x1bGetMusicVideoStreamResponse\x12F\n" +
+	"\vstream_kind\x18\x01 \x01(\x0e2%.mavio.plugin.v1.MusicVideoStreamKindR\n" +
+	"streamKind\x12\x10\n" +
+	"\x03url\x18\x02 \x01(\tR\x03url\x12\x1b\n" +
+	"\taudio_url\x18\x03 \x01(\tR\baudioUrl\x12!\n" +
+	"\fcontent_type\x18\x04 \x01(\tR\vcontentType\x12,\n" +
+	"\x12audio_content_type\x18\x05 \x01(\tR\x10audioContentType\x12\x1f\n" +
+	"\vvideo_codec\x18\x06 \x01(\tR\n" +
+	"videoCodec\x12\x1f\n" +
+	"\vaudio_codec\x18\a \x01(\tR\n" +
+	"audioCodec\x12\x16\n" +
+	"\x06height\x18\b \x01(\x05R\x06height\x12)\n" +
+	"\x10resolution_label\x18\t \x01(\tR\x0fresolutionLabel\x12\x1f\n" +
+	"\vduration_ms\x18\n" +
+	" \x01(\x03R\n" +
+	"durationMs\x12&\n" +
+	"\x0fexpires_at_unix\x18\v \x01(\x03R\rexpiresAtUnix\x12S\n" +
+	"\aheaders\x18\f \x03(\v29.mavio.plugin.v1.GetMusicVideoStreamResponse.HeadersEntryR\aheaders\x12F\n" +
+	"\tqualities\x18\r \x03(\v2(.mavio.plugin.v1.MusicVideoQualityOptionR\tqualities\x1a:\n" +
+	"\fHeadersEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01*\xb4\x01\n" +
+	"\x14MusicVideoStreamKind\x12'\n" +
+	"#MUSIC_VIDEO_STREAM_KIND_UNSPECIFIED\x10\x00\x12'\n" +
+	"#MUSIC_VIDEO_STREAM_KIND_PROGRESSIVE\x10\x01\x12\x1f\n" +
+	"\x1bMUSIC_VIDEO_STREAM_KIND_HLS\x10\x02\x12)\n" +
+	"%MUSIC_VIDEO_STREAM_KIND_DASH_SEPARATE\x10\x032\xdc\x0f\n" +
 	"\x14MusicPlatformService\x12x\n" +
 	"\x14GetMusicCapabilities\x12,.mavio.plugin.v1.GetMusicCapabilitiesRequest\x1a-.mavio.plugin.v1.GetMusicCapabilitiesResponse\"\x03\x90\x02\x01\x12`\n" +
 	"\fGetMusicHome\x12$.mavio.plugin.v1.GetMusicHomeRequest\x1a%.mavio.plugin.v1.GetMusicHomeResponse\"\x03\x90\x02\x01\x12f\n" +
@@ -6956,134 +8637,157 @@ const file_mavio_plugin_v1_music_platform_proto_rawDesc = "" +
 	"\x13ManageMusicPlaylist\x12+.mavio.plugin.v1.ManageMusicPlaylistRequest\x1a,.mavio.plugin.v1.ManageMusicPlaylistResponse\x12g\n" +
 	"\x10PostMusicComment\x12(.mavio.plugin.v1.PostMusicCommentRequest\x1a).mavio.plugin.v1.PostMusicCommentResponse\x12g\n" +
 	"\x10LikeMusicComment\x12(.mavio.plugin.v1.LikeMusicCommentRequest\x1a).mavio.plugin.v1.LikeMusicCommentResponse\x12f\n" +
-	"\x0eGetMusicStream\x12&.mavio.plugin.v1.GetMusicStreamRequest\x1a'.mavio.plugin.v1.GetMusicStreamResponse\"\x03\x90\x02\x01B\xcc\x01\n" +
+	"\x0eGetMusicStream\x12&.mavio.plugin.v1.GetMusicStreamRequest\x1a'.mavio.plugin.v1.GetMusicStreamResponse\"\x03\x90\x02\x01\x12f\n" +
+	"\x0eGetMusicVideos\x12&.mavio.plugin.v1.GetMusicVideosRequest\x1a'.mavio.plugin.v1.GetMusicVideosResponse\"\x03\x90\x02\x01\x12u\n" +
+	"\x13GetMusicVideoStream\x12+.mavio.plugin.v1.GetMusicVideoStreamRequest\x1a,.mavio.plugin.v1.GetMusicVideoStreamResponse\"\x03\x90\x02\x01B\xcc\x01\n" +
 	"\x13com.mavio.plugin.v1B\x12MusicPlatformProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1;pluginv1\xa2\x02\x03MPX\xaa\x02\x0fMavio.Plugin.V1\xca\x02\x0fMavio\\Plugin\\V1\xe2\x02\x1bMavio\\Plugin\\V1\\GPBMetadata\xea\x02\x11Mavio::Plugin::V1b\beditionsp\xe8\a"
 
-var file_mavio_plugin_v1_music_platform_proto_msgTypes = make([]protoimpl.MessageInfo, 45)
+var file_mavio_plugin_v1_music_platform_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_mavio_plugin_v1_music_platform_proto_msgTypes = make([]protoimpl.MessageInfo, 52)
 var file_mavio_plugin_v1_music_platform_proto_goTypes = []any{
-	(*MusicHeaderRule)(nil),               // 0: mavio.plugin.v1.MusicHeaderRule
-	(*MusicPlatformCapabilities)(nil),     // 1: mavio.plugin.v1.MusicPlatformCapabilities
-	(*MusicLink)(nil),                     // 2: mavio.plugin.v1.MusicLink
-	(*MusicArtistRef)(nil),                // 3: mavio.plugin.v1.MusicArtistRef
-	(*MusicAlbumRef)(nil),                 // 4: mavio.plugin.v1.MusicAlbumRef
-	(*MusicTrack)(nil),                    // 5: mavio.plugin.v1.MusicTrack
-	(*MusicPlaylistRef)(nil),              // 6: mavio.plugin.v1.MusicPlaylistRef
-	(*MusicStationRef)(nil),               // 7: mavio.plugin.v1.MusicStationRef
-	(*MusicSection)(nil),                  // 8: mavio.plugin.v1.MusicSection
-	(*MusicComment)(nil),                  // 9: mavio.plugin.v1.MusicComment
-	(*GetMusicCapabilitiesRequest)(nil),   // 10: mavio.plugin.v1.GetMusicCapabilitiesRequest
-	(*GetMusicCapabilitiesResponse)(nil),  // 11: mavio.plugin.v1.GetMusicCapabilitiesResponse
-	(*GetMusicHomeRequest)(nil),           // 12: mavio.plugin.v1.GetMusicHomeRequest
-	(*GetMusicHomeResponse)(nil),          // 13: mavio.plugin.v1.GetMusicHomeResponse
-	(*GetMusicBrowseRequest)(nil),         // 14: mavio.plugin.v1.GetMusicBrowseRequest
-	(*GetMusicBrowseResponse)(nil),        // 15: mavio.plugin.v1.GetMusicBrowseResponse
-	(*SearchMusicPlatformRequest)(nil),    // 16: mavio.plugin.v1.SearchMusicPlatformRequest
-	(*SearchMusicPlatformResponse)(nil),   // 17: mavio.plugin.v1.SearchMusicPlatformResponse
-	(*GetMusicAlbumRequest)(nil),          // 18: mavio.plugin.v1.GetMusicAlbumRequest
-	(*GetMusicAlbumResponse)(nil),         // 19: mavio.plugin.v1.GetMusicAlbumResponse
-	(*GetMusicArtistRequest)(nil),         // 20: mavio.plugin.v1.GetMusicArtistRequest
-	(*GetMusicArtistResponse)(nil),        // 21: mavio.plugin.v1.GetMusicArtistResponse
-	(*GetMusicPlaylistRequest)(nil),       // 22: mavio.plugin.v1.GetMusicPlaylistRequest
-	(*GetMusicPlaylistResponse)(nil),      // 23: mavio.plugin.v1.GetMusicPlaylistResponse
-	(*GetMusicUserLibraryRequest)(nil),    // 24: mavio.plugin.v1.GetMusicUserLibraryRequest
-	(*GetMusicUserLibraryResponse)(nil),   // 25: mavio.plugin.v1.GetMusicUserLibraryResponse
-	(*GetMusicStationTracksRequest)(nil),  // 26: mavio.plugin.v1.GetMusicStationTracksRequest
-	(*GetMusicStationTracksResponse)(nil), // 27: mavio.plugin.v1.GetMusicStationTracksResponse
-	(*GetMusicTrackCommentsRequest)(nil),  // 28: mavio.plugin.v1.GetMusicTrackCommentsRequest
-	(*GetMusicTrackCommentsResponse)(nil), // 29: mavio.plugin.v1.GetMusicTrackCommentsResponse
-	(*SetMusicFavoriteRequest)(nil),       // 30: mavio.plugin.v1.SetMusicFavoriteRequest
-	(*SetMusicFavoriteResponse)(nil),      // 31: mavio.plugin.v1.SetMusicFavoriteResponse
-	(*CheckMusicLikedRequest)(nil),        // 32: mavio.plugin.v1.CheckMusicLikedRequest
-	(*CheckMusicLikedResponse)(nil),       // 33: mavio.plugin.v1.CheckMusicLikedResponse
-	(*ManageMusicPlaylistRequest)(nil),    // 34: mavio.plugin.v1.ManageMusicPlaylistRequest
-	(*ManageMusicPlaylistResponse)(nil),   // 35: mavio.plugin.v1.ManageMusicPlaylistResponse
-	(*PostMusicCommentRequest)(nil),       // 36: mavio.plugin.v1.PostMusicCommentRequest
-	(*PostMusicCommentResponse)(nil),      // 37: mavio.plugin.v1.PostMusicCommentResponse
-	(*LikeMusicCommentRequest)(nil),       // 38: mavio.plugin.v1.LikeMusicCommentRequest
-	(*LikeMusicCommentResponse)(nil),      // 39: mavio.plugin.v1.LikeMusicCommentResponse
-	(*GetMusicStreamRequest)(nil),         // 40: mavio.plugin.v1.GetMusicStreamRequest
-	(*GetMusicStreamResponse)(nil),        // 41: mavio.plugin.v1.GetMusicStreamResponse
-	nil,                                   // 42: mavio.plugin.v1.MusicHeaderRule.HeadersEntry
-	nil,                                   // 43: mavio.plugin.v1.CheckMusicLikedResponse.LikedEntry
-	nil,                                   // 44: mavio.plugin.v1.GetMusicStreamResponse.HeadersEntry
+	(MusicVideoStreamKind)(0),             // 0: mavio.plugin.v1.MusicVideoStreamKind
+	(*MusicHeaderRule)(nil),               // 1: mavio.plugin.v1.MusicHeaderRule
+	(*MusicPlatformCapabilities)(nil),     // 2: mavio.plugin.v1.MusicPlatformCapabilities
+	(*MusicLink)(nil),                     // 3: mavio.plugin.v1.MusicLink
+	(*MusicArtistRef)(nil),                // 4: mavio.plugin.v1.MusicArtistRef
+	(*MusicAlbumRef)(nil),                 // 5: mavio.plugin.v1.MusicAlbumRef
+	(*MusicTrack)(nil),                    // 6: mavio.plugin.v1.MusicTrack
+	(*MusicVideoRef)(nil),                 // 7: mavio.plugin.v1.MusicVideoRef
+	(*MusicPlaylistRef)(nil),              // 8: mavio.plugin.v1.MusicPlaylistRef
+	(*MusicStationRef)(nil),               // 9: mavio.plugin.v1.MusicStationRef
+	(*MusicSection)(nil),                  // 10: mavio.plugin.v1.MusicSection
+	(*MusicComment)(nil),                  // 11: mavio.plugin.v1.MusicComment
+	(*GetMusicCapabilitiesRequest)(nil),   // 12: mavio.plugin.v1.GetMusicCapabilitiesRequest
+	(*GetMusicCapabilitiesResponse)(nil),  // 13: mavio.plugin.v1.GetMusicCapabilitiesResponse
+	(*GetMusicHomeRequest)(nil),           // 14: mavio.plugin.v1.GetMusicHomeRequest
+	(*GetMusicHomeResponse)(nil),          // 15: mavio.plugin.v1.GetMusicHomeResponse
+	(*GetMusicBrowseRequest)(nil),         // 16: mavio.plugin.v1.GetMusicBrowseRequest
+	(*GetMusicBrowseResponse)(nil),        // 17: mavio.plugin.v1.GetMusicBrowseResponse
+	(*SearchMusicPlatformRequest)(nil),    // 18: mavio.plugin.v1.SearchMusicPlatformRequest
+	(*SearchMusicPlatformResponse)(nil),   // 19: mavio.plugin.v1.SearchMusicPlatformResponse
+	(*GetMusicAlbumRequest)(nil),          // 20: mavio.plugin.v1.GetMusicAlbumRequest
+	(*GetMusicAlbumResponse)(nil),         // 21: mavio.plugin.v1.GetMusicAlbumResponse
+	(*GetMusicArtistRequest)(nil),         // 22: mavio.plugin.v1.GetMusicArtistRequest
+	(*GetMusicArtistResponse)(nil),        // 23: mavio.plugin.v1.GetMusicArtistResponse
+	(*GetMusicPlaylistRequest)(nil),       // 24: mavio.plugin.v1.GetMusicPlaylistRequest
+	(*GetMusicPlaylistResponse)(nil),      // 25: mavio.plugin.v1.GetMusicPlaylistResponse
+	(*GetMusicUserLibraryRequest)(nil),    // 26: mavio.plugin.v1.GetMusicUserLibraryRequest
+	(*GetMusicUserLibraryResponse)(nil),   // 27: mavio.plugin.v1.GetMusicUserLibraryResponse
+	(*GetMusicStationTracksRequest)(nil),  // 28: mavio.plugin.v1.GetMusicStationTracksRequest
+	(*GetMusicStationTracksResponse)(nil), // 29: mavio.plugin.v1.GetMusicStationTracksResponse
+	(*GetMusicTrackCommentsRequest)(nil),  // 30: mavio.plugin.v1.GetMusicTrackCommentsRequest
+	(*GetMusicTrackCommentsResponse)(nil), // 31: mavio.plugin.v1.GetMusicTrackCommentsResponse
+	(*SetMusicFavoriteRequest)(nil),       // 32: mavio.plugin.v1.SetMusicFavoriteRequest
+	(*SetMusicFavoriteResponse)(nil),      // 33: mavio.plugin.v1.SetMusicFavoriteResponse
+	(*CheckMusicLikedRequest)(nil),        // 34: mavio.plugin.v1.CheckMusicLikedRequest
+	(*CheckMusicLikedResponse)(nil),       // 35: mavio.plugin.v1.CheckMusicLikedResponse
+	(*ManageMusicPlaylistRequest)(nil),    // 36: mavio.plugin.v1.ManageMusicPlaylistRequest
+	(*ManageMusicPlaylistResponse)(nil),   // 37: mavio.plugin.v1.ManageMusicPlaylistResponse
+	(*PostMusicCommentRequest)(nil),       // 38: mavio.plugin.v1.PostMusicCommentRequest
+	(*PostMusicCommentResponse)(nil),      // 39: mavio.plugin.v1.PostMusicCommentResponse
+	(*LikeMusicCommentRequest)(nil),       // 40: mavio.plugin.v1.LikeMusicCommentRequest
+	(*LikeMusicCommentResponse)(nil),      // 41: mavio.plugin.v1.LikeMusicCommentResponse
+	(*GetMusicStreamRequest)(nil),         // 42: mavio.plugin.v1.GetMusicStreamRequest
+	(*GetMusicStreamResponse)(nil),        // 43: mavio.plugin.v1.GetMusicStreamResponse
+	(*MusicVideoQualityOption)(nil),       // 44: mavio.plugin.v1.MusicVideoQualityOption
+	(*GetMusicVideosRequest)(nil),         // 45: mavio.plugin.v1.GetMusicVideosRequest
+	(*GetMusicVideosResponse)(nil),        // 46: mavio.plugin.v1.GetMusicVideosResponse
+	(*GetMusicVideoStreamRequest)(nil),    // 47: mavio.plugin.v1.GetMusicVideoStreamRequest
+	(*GetMusicVideoStreamResponse)(nil),   // 48: mavio.plugin.v1.GetMusicVideoStreamResponse
+	nil,                                   // 49: mavio.plugin.v1.MusicHeaderRule.HeadersEntry
+	nil,                                   // 50: mavio.plugin.v1.CheckMusicLikedResponse.LikedEntry
+	nil,                                   // 51: mavio.plugin.v1.GetMusicStreamResponse.HeadersEntry
+	nil,                                   // 52: mavio.plugin.v1.GetMusicVideoStreamResponse.HeadersEntry
 }
 var file_mavio_plugin_v1_music_platform_proto_depIdxs = []int32{
-	42, // 0: mavio.plugin.v1.MusicHeaderRule.headers:type_name -> mavio.plugin.v1.MusicHeaderRule.HeadersEntry
-	0,  // 1: mavio.plugin.v1.MusicPlatformCapabilities.request_headers:type_name -> mavio.plugin.v1.MusicHeaderRule
-	3,  // 2: mavio.plugin.v1.MusicAlbumRef.artists:type_name -> mavio.plugin.v1.MusicArtistRef
-	3,  // 3: mavio.plugin.v1.MusicTrack.artists:type_name -> mavio.plugin.v1.MusicArtistRef
-	4,  // 4: mavio.plugin.v1.MusicTrack.album:type_name -> mavio.plugin.v1.MusicAlbumRef
-	5,  // 5: mavio.plugin.v1.MusicSection.tracks:type_name -> mavio.plugin.v1.MusicTrack
-	4,  // 6: mavio.plugin.v1.MusicSection.albums:type_name -> mavio.plugin.v1.MusicAlbumRef
-	3,  // 7: mavio.plugin.v1.MusicSection.artists:type_name -> mavio.plugin.v1.MusicArtistRef
-	6,  // 8: mavio.plugin.v1.MusicSection.playlists:type_name -> mavio.plugin.v1.MusicPlaylistRef
-	7,  // 9: mavio.plugin.v1.MusicSection.stations:type_name -> mavio.plugin.v1.MusicStationRef
-	2,  // 10: mavio.plugin.v1.MusicSection.links:type_name -> mavio.plugin.v1.MusicLink
-	1,  // 11: mavio.plugin.v1.GetMusicCapabilitiesResponse.capabilities:type_name -> mavio.plugin.v1.MusicPlatformCapabilities
-	8,  // 12: mavio.plugin.v1.GetMusicHomeResponse.sections:type_name -> mavio.plugin.v1.MusicSection
-	8,  // 13: mavio.plugin.v1.GetMusicBrowseResponse.sections:type_name -> mavio.plugin.v1.MusicSection
-	5,  // 14: mavio.plugin.v1.SearchMusicPlatformResponse.tracks:type_name -> mavio.plugin.v1.MusicTrack
-	4,  // 15: mavio.plugin.v1.SearchMusicPlatformResponse.albums:type_name -> mavio.plugin.v1.MusicAlbumRef
-	3,  // 16: mavio.plugin.v1.SearchMusicPlatformResponse.artists:type_name -> mavio.plugin.v1.MusicArtistRef
-	6,  // 17: mavio.plugin.v1.SearchMusicPlatformResponse.playlists:type_name -> mavio.plugin.v1.MusicPlaylistRef
-	4,  // 18: mavio.plugin.v1.GetMusicAlbumResponse.album:type_name -> mavio.plugin.v1.MusicAlbumRef
-	5,  // 19: mavio.plugin.v1.GetMusicAlbumResponse.tracks:type_name -> mavio.plugin.v1.MusicTrack
-	3,  // 20: mavio.plugin.v1.GetMusicArtistResponse.artist:type_name -> mavio.plugin.v1.MusicArtistRef
-	5,  // 21: mavio.plugin.v1.GetMusicArtistResponse.tracks:type_name -> mavio.plugin.v1.MusicTrack
-	4,  // 22: mavio.plugin.v1.GetMusicArtistResponse.albums:type_name -> mavio.plugin.v1.MusicAlbumRef
-	6,  // 23: mavio.plugin.v1.GetMusicPlaylistResponse.playlist:type_name -> mavio.plugin.v1.MusicPlaylistRef
-	5,  // 24: mavio.plugin.v1.GetMusicPlaylistResponse.tracks:type_name -> mavio.plugin.v1.MusicTrack
-	5,  // 25: mavio.plugin.v1.GetMusicUserLibraryResponse.liked_tracks:type_name -> mavio.plugin.v1.MusicTrack
-	6,  // 26: mavio.plugin.v1.GetMusicUserLibraryResponse.my_playlists:type_name -> mavio.plugin.v1.MusicPlaylistRef
-	6,  // 27: mavio.plugin.v1.GetMusicUserLibraryResponse.saved_playlists:type_name -> mavio.plugin.v1.MusicPlaylistRef
-	4,  // 28: mavio.plugin.v1.GetMusicUserLibraryResponse.saved_albums:type_name -> mavio.plugin.v1.MusicAlbumRef
-	5,  // 29: mavio.plugin.v1.GetMusicUserLibraryResponse.recent_tracks:type_name -> mavio.plugin.v1.MusicTrack
-	7,  // 30: mavio.plugin.v1.GetMusicStationTracksResponse.station:type_name -> mavio.plugin.v1.MusicStationRef
-	5,  // 31: mavio.plugin.v1.GetMusicStationTracksResponse.tracks:type_name -> mavio.plugin.v1.MusicTrack
-	9,  // 32: mavio.plugin.v1.GetMusicTrackCommentsResponse.comments:type_name -> mavio.plugin.v1.MusicComment
-	9,  // 33: mavio.plugin.v1.GetMusicTrackCommentsResponse.recent_hot_comments:type_name -> mavio.plugin.v1.MusicComment
-	9,  // 34: mavio.plugin.v1.GetMusicTrackCommentsResponse.hot_comments:type_name -> mavio.plugin.v1.MusicComment
-	43, // 35: mavio.plugin.v1.CheckMusicLikedResponse.liked:type_name -> mavio.plugin.v1.CheckMusicLikedResponse.LikedEntry
-	6,  // 36: mavio.plugin.v1.ManageMusicPlaylistResponse.playlist:type_name -> mavio.plugin.v1.MusicPlaylistRef
-	9,  // 37: mavio.plugin.v1.PostMusicCommentResponse.comment:type_name -> mavio.plugin.v1.MusicComment
-	44, // 38: mavio.plugin.v1.GetMusicStreamResponse.headers:type_name -> mavio.plugin.v1.GetMusicStreamResponse.HeadersEntry
-	10, // 39: mavio.plugin.v1.MusicPlatformService.GetMusicCapabilities:input_type -> mavio.plugin.v1.GetMusicCapabilitiesRequest
-	12, // 40: mavio.plugin.v1.MusicPlatformService.GetMusicHome:input_type -> mavio.plugin.v1.GetMusicHomeRequest
-	14, // 41: mavio.plugin.v1.MusicPlatformService.GetMusicBrowse:input_type -> mavio.plugin.v1.GetMusicBrowseRequest
-	16, // 42: mavio.plugin.v1.MusicPlatformService.SearchMusicPlatform:input_type -> mavio.plugin.v1.SearchMusicPlatformRequest
-	18, // 43: mavio.plugin.v1.MusicPlatformService.GetMusicAlbum:input_type -> mavio.plugin.v1.GetMusicAlbumRequest
-	20, // 44: mavio.plugin.v1.MusicPlatformService.GetMusicArtist:input_type -> mavio.plugin.v1.GetMusicArtistRequest
-	22, // 45: mavio.plugin.v1.MusicPlatformService.GetMusicPlaylist:input_type -> mavio.plugin.v1.GetMusicPlaylistRequest
-	24, // 46: mavio.plugin.v1.MusicPlatformService.GetMusicUserLibrary:input_type -> mavio.plugin.v1.GetMusicUserLibraryRequest
-	26, // 47: mavio.plugin.v1.MusicPlatformService.GetMusicStationTracks:input_type -> mavio.plugin.v1.GetMusicStationTracksRequest
-	28, // 48: mavio.plugin.v1.MusicPlatformService.GetMusicTrackComments:input_type -> mavio.plugin.v1.GetMusicTrackCommentsRequest
-	30, // 49: mavio.plugin.v1.MusicPlatformService.SetMusicFavorite:input_type -> mavio.plugin.v1.SetMusicFavoriteRequest
-	32, // 50: mavio.plugin.v1.MusicPlatformService.CheckMusicLiked:input_type -> mavio.plugin.v1.CheckMusicLikedRequest
-	34, // 51: mavio.plugin.v1.MusicPlatformService.ManageMusicPlaylist:input_type -> mavio.plugin.v1.ManageMusicPlaylistRequest
-	36, // 52: mavio.plugin.v1.MusicPlatformService.PostMusicComment:input_type -> mavio.plugin.v1.PostMusicCommentRequest
-	38, // 53: mavio.plugin.v1.MusicPlatformService.LikeMusicComment:input_type -> mavio.plugin.v1.LikeMusicCommentRequest
-	40, // 54: mavio.plugin.v1.MusicPlatformService.GetMusicStream:input_type -> mavio.plugin.v1.GetMusicStreamRequest
-	11, // 55: mavio.plugin.v1.MusicPlatformService.GetMusicCapabilities:output_type -> mavio.plugin.v1.GetMusicCapabilitiesResponse
-	13, // 56: mavio.plugin.v1.MusicPlatformService.GetMusicHome:output_type -> mavio.plugin.v1.GetMusicHomeResponse
-	15, // 57: mavio.plugin.v1.MusicPlatformService.GetMusicBrowse:output_type -> mavio.plugin.v1.GetMusicBrowseResponse
-	17, // 58: mavio.plugin.v1.MusicPlatformService.SearchMusicPlatform:output_type -> mavio.plugin.v1.SearchMusicPlatformResponse
-	19, // 59: mavio.plugin.v1.MusicPlatformService.GetMusicAlbum:output_type -> mavio.plugin.v1.GetMusicAlbumResponse
-	21, // 60: mavio.plugin.v1.MusicPlatformService.GetMusicArtist:output_type -> mavio.plugin.v1.GetMusicArtistResponse
-	23, // 61: mavio.plugin.v1.MusicPlatformService.GetMusicPlaylist:output_type -> mavio.plugin.v1.GetMusicPlaylistResponse
-	25, // 62: mavio.plugin.v1.MusicPlatformService.GetMusicUserLibrary:output_type -> mavio.plugin.v1.GetMusicUserLibraryResponse
-	27, // 63: mavio.plugin.v1.MusicPlatformService.GetMusicStationTracks:output_type -> mavio.plugin.v1.GetMusicStationTracksResponse
-	29, // 64: mavio.plugin.v1.MusicPlatformService.GetMusicTrackComments:output_type -> mavio.plugin.v1.GetMusicTrackCommentsResponse
-	31, // 65: mavio.plugin.v1.MusicPlatformService.SetMusicFavorite:output_type -> mavio.plugin.v1.SetMusicFavoriteResponse
-	33, // 66: mavio.plugin.v1.MusicPlatformService.CheckMusicLiked:output_type -> mavio.plugin.v1.CheckMusicLikedResponse
-	35, // 67: mavio.plugin.v1.MusicPlatformService.ManageMusicPlaylist:output_type -> mavio.plugin.v1.ManageMusicPlaylistResponse
-	37, // 68: mavio.plugin.v1.MusicPlatformService.PostMusicComment:output_type -> mavio.plugin.v1.PostMusicCommentResponse
-	39, // 69: mavio.plugin.v1.MusicPlatformService.LikeMusicComment:output_type -> mavio.plugin.v1.LikeMusicCommentResponse
-	41, // 70: mavio.plugin.v1.MusicPlatformService.GetMusicStream:output_type -> mavio.plugin.v1.GetMusicStreamResponse
-	55, // [55:71] is the sub-list for method output_type
-	39, // [39:55] is the sub-list for method input_type
-	39, // [39:39] is the sub-list for extension type_name
-	39, // [39:39] is the sub-list for extension extendee
-	0,  // [0:39] is the sub-list for field type_name
+	49, // 0: mavio.plugin.v1.MusicHeaderRule.headers:type_name -> mavio.plugin.v1.MusicHeaderRule.HeadersEntry
+	1,  // 1: mavio.plugin.v1.MusicPlatformCapabilities.request_headers:type_name -> mavio.plugin.v1.MusicHeaderRule
+	4,  // 2: mavio.plugin.v1.MusicAlbumRef.artists:type_name -> mavio.plugin.v1.MusicArtistRef
+	4,  // 3: mavio.plugin.v1.MusicTrack.artists:type_name -> mavio.plugin.v1.MusicArtistRef
+	5,  // 4: mavio.plugin.v1.MusicTrack.album:type_name -> mavio.plugin.v1.MusicAlbumRef
+	4,  // 5: mavio.plugin.v1.MusicVideoRef.artists:type_name -> mavio.plugin.v1.MusicArtistRef
+	6,  // 6: mavio.plugin.v1.MusicSection.tracks:type_name -> mavio.plugin.v1.MusicTrack
+	5,  // 7: mavio.plugin.v1.MusicSection.albums:type_name -> mavio.plugin.v1.MusicAlbumRef
+	4,  // 8: mavio.plugin.v1.MusicSection.artists:type_name -> mavio.plugin.v1.MusicArtistRef
+	8,  // 9: mavio.plugin.v1.MusicSection.playlists:type_name -> mavio.plugin.v1.MusicPlaylistRef
+	9,  // 10: mavio.plugin.v1.MusicSection.stations:type_name -> mavio.plugin.v1.MusicStationRef
+	3,  // 11: mavio.plugin.v1.MusicSection.links:type_name -> mavio.plugin.v1.MusicLink
+	7,  // 12: mavio.plugin.v1.MusicSection.videos:type_name -> mavio.plugin.v1.MusicVideoRef
+	2,  // 13: mavio.plugin.v1.GetMusicCapabilitiesResponse.capabilities:type_name -> mavio.plugin.v1.MusicPlatformCapabilities
+	10, // 14: mavio.plugin.v1.GetMusicHomeResponse.sections:type_name -> mavio.plugin.v1.MusicSection
+	10, // 15: mavio.plugin.v1.GetMusicBrowseResponse.sections:type_name -> mavio.plugin.v1.MusicSection
+	6,  // 16: mavio.plugin.v1.SearchMusicPlatformResponse.tracks:type_name -> mavio.plugin.v1.MusicTrack
+	5,  // 17: mavio.plugin.v1.SearchMusicPlatformResponse.albums:type_name -> mavio.plugin.v1.MusicAlbumRef
+	4,  // 18: mavio.plugin.v1.SearchMusicPlatformResponse.artists:type_name -> mavio.plugin.v1.MusicArtistRef
+	8,  // 19: mavio.plugin.v1.SearchMusicPlatformResponse.playlists:type_name -> mavio.plugin.v1.MusicPlaylistRef
+	7,  // 20: mavio.plugin.v1.SearchMusicPlatformResponse.videos:type_name -> mavio.plugin.v1.MusicVideoRef
+	5,  // 21: mavio.plugin.v1.GetMusicAlbumResponse.album:type_name -> mavio.plugin.v1.MusicAlbumRef
+	6,  // 22: mavio.plugin.v1.GetMusicAlbumResponse.tracks:type_name -> mavio.plugin.v1.MusicTrack
+	4,  // 23: mavio.plugin.v1.GetMusicArtistResponse.artist:type_name -> mavio.plugin.v1.MusicArtistRef
+	6,  // 24: mavio.plugin.v1.GetMusicArtistResponse.tracks:type_name -> mavio.plugin.v1.MusicTrack
+	5,  // 25: mavio.plugin.v1.GetMusicArtistResponse.albums:type_name -> mavio.plugin.v1.MusicAlbumRef
+	7,  // 26: mavio.plugin.v1.GetMusicArtistResponse.videos:type_name -> mavio.plugin.v1.MusicVideoRef
+	8,  // 27: mavio.plugin.v1.GetMusicPlaylistResponse.playlist:type_name -> mavio.plugin.v1.MusicPlaylistRef
+	6,  // 28: mavio.plugin.v1.GetMusicPlaylistResponse.tracks:type_name -> mavio.plugin.v1.MusicTrack
+	6,  // 29: mavio.plugin.v1.GetMusicUserLibraryResponse.liked_tracks:type_name -> mavio.plugin.v1.MusicTrack
+	8,  // 30: mavio.plugin.v1.GetMusicUserLibraryResponse.my_playlists:type_name -> mavio.plugin.v1.MusicPlaylistRef
+	8,  // 31: mavio.plugin.v1.GetMusicUserLibraryResponse.saved_playlists:type_name -> mavio.plugin.v1.MusicPlaylistRef
+	5,  // 32: mavio.plugin.v1.GetMusicUserLibraryResponse.saved_albums:type_name -> mavio.plugin.v1.MusicAlbumRef
+	6,  // 33: mavio.plugin.v1.GetMusicUserLibraryResponse.recent_tracks:type_name -> mavio.plugin.v1.MusicTrack
+	9,  // 34: mavio.plugin.v1.GetMusicStationTracksResponse.station:type_name -> mavio.plugin.v1.MusicStationRef
+	6,  // 35: mavio.plugin.v1.GetMusicStationTracksResponse.tracks:type_name -> mavio.plugin.v1.MusicTrack
+	11, // 36: mavio.plugin.v1.GetMusicTrackCommentsResponse.comments:type_name -> mavio.plugin.v1.MusicComment
+	11, // 37: mavio.plugin.v1.GetMusicTrackCommentsResponse.recent_hot_comments:type_name -> mavio.plugin.v1.MusicComment
+	11, // 38: mavio.plugin.v1.GetMusicTrackCommentsResponse.hot_comments:type_name -> mavio.plugin.v1.MusicComment
+	50, // 39: mavio.plugin.v1.CheckMusicLikedResponse.liked:type_name -> mavio.plugin.v1.CheckMusicLikedResponse.LikedEntry
+	8,  // 40: mavio.plugin.v1.ManageMusicPlaylistResponse.playlist:type_name -> mavio.plugin.v1.MusicPlaylistRef
+	11, // 41: mavio.plugin.v1.PostMusicCommentResponse.comment:type_name -> mavio.plugin.v1.MusicComment
+	51, // 42: mavio.plugin.v1.GetMusicStreamResponse.headers:type_name -> mavio.plugin.v1.GetMusicStreamResponse.HeadersEntry
+	7,  // 43: mavio.plugin.v1.GetMusicVideosResponse.videos:type_name -> mavio.plugin.v1.MusicVideoRef
+	0,  // 44: mavio.plugin.v1.GetMusicVideoStreamResponse.stream_kind:type_name -> mavio.plugin.v1.MusicVideoStreamKind
+	52, // 45: mavio.plugin.v1.GetMusicVideoStreamResponse.headers:type_name -> mavio.plugin.v1.GetMusicVideoStreamResponse.HeadersEntry
+	44, // 46: mavio.plugin.v1.GetMusicVideoStreamResponse.qualities:type_name -> mavio.plugin.v1.MusicVideoQualityOption
+	12, // 47: mavio.plugin.v1.MusicPlatformService.GetMusicCapabilities:input_type -> mavio.plugin.v1.GetMusicCapabilitiesRequest
+	14, // 48: mavio.plugin.v1.MusicPlatformService.GetMusicHome:input_type -> mavio.plugin.v1.GetMusicHomeRequest
+	16, // 49: mavio.plugin.v1.MusicPlatformService.GetMusicBrowse:input_type -> mavio.plugin.v1.GetMusicBrowseRequest
+	18, // 50: mavio.plugin.v1.MusicPlatformService.SearchMusicPlatform:input_type -> mavio.plugin.v1.SearchMusicPlatformRequest
+	20, // 51: mavio.plugin.v1.MusicPlatformService.GetMusicAlbum:input_type -> mavio.plugin.v1.GetMusicAlbumRequest
+	22, // 52: mavio.plugin.v1.MusicPlatformService.GetMusicArtist:input_type -> mavio.plugin.v1.GetMusicArtistRequest
+	24, // 53: mavio.plugin.v1.MusicPlatformService.GetMusicPlaylist:input_type -> mavio.plugin.v1.GetMusicPlaylistRequest
+	26, // 54: mavio.plugin.v1.MusicPlatformService.GetMusicUserLibrary:input_type -> mavio.plugin.v1.GetMusicUserLibraryRequest
+	28, // 55: mavio.plugin.v1.MusicPlatformService.GetMusicStationTracks:input_type -> mavio.plugin.v1.GetMusicStationTracksRequest
+	30, // 56: mavio.plugin.v1.MusicPlatformService.GetMusicTrackComments:input_type -> mavio.plugin.v1.GetMusicTrackCommentsRequest
+	32, // 57: mavio.plugin.v1.MusicPlatformService.SetMusicFavorite:input_type -> mavio.plugin.v1.SetMusicFavoriteRequest
+	34, // 58: mavio.plugin.v1.MusicPlatformService.CheckMusicLiked:input_type -> mavio.plugin.v1.CheckMusicLikedRequest
+	36, // 59: mavio.plugin.v1.MusicPlatformService.ManageMusicPlaylist:input_type -> mavio.plugin.v1.ManageMusicPlaylistRequest
+	38, // 60: mavio.plugin.v1.MusicPlatformService.PostMusicComment:input_type -> mavio.plugin.v1.PostMusicCommentRequest
+	40, // 61: mavio.plugin.v1.MusicPlatformService.LikeMusicComment:input_type -> mavio.plugin.v1.LikeMusicCommentRequest
+	42, // 62: mavio.plugin.v1.MusicPlatformService.GetMusicStream:input_type -> mavio.plugin.v1.GetMusicStreamRequest
+	45, // 63: mavio.plugin.v1.MusicPlatformService.GetMusicVideos:input_type -> mavio.plugin.v1.GetMusicVideosRequest
+	47, // 64: mavio.plugin.v1.MusicPlatformService.GetMusicVideoStream:input_type -> mavio.plugin.v1.GetMusicVideoStreamRequest
+	13, // 65: mavio.plugin.v1.MusicPlatformService.GetMusicCapabilities:output_type -> mavio.plugin.v1.GetMusicCapabilitiesResponse
+	15, // 66: mavio.plugin.v1.MusicPlatformService.GetMusicHome:output_type -> mavio.plugin.v1.GetMusicHomeResponse
+	17, // 67: mavio.plugin.v1.MusicPlatformService.GetMusicBrowse:output_type -> mavio.plugin.v1.GetMusicBrowseResponse
+	19, // 68: mavio.plugin.v1.MusicPlatformService.SearchMusicPlatform:output_type -> mavio.plugin.v1.SearchMusicPlatformResponse
+	21, // 69: mavio.plugin.v1.MusicPlatformService.GetMusicAlbum:output_type -> mavio.plugin.v1.GetMusicAlbumResponse
+	23, // 70: mavio.plugin.v1.MusicPlatformService.GetMusicArtist:output_type -> mavio.plugin.v1.GetMusicArtistResponse
+	25, // 71: mavio.plugin.v1.MusicPlatformService.GetMusicPlaylist:output_type -> mavio.plugin.v1.GetMusicPlaylistResponse
+	27, // 72: mavio.plugin.v1.MusicPlatformService.GetMusicUserLibrary:output_type -> mavio.plugin.v1.GetMusicUserLibraryResponse
+	29, // 73: mavio.plugin.v1.MusicPlatformService.GetMusicStationTracks:output_type -> mavio.plugin.v1.GetMusicStationTracksResponse
+	31, // 74: mavio.plugin.v1.MusicPlatformService.GetMusicTrackComments:output_type -> mavio.plugin.v1.GetMusicTrackCommentsResponse
+	33, // 75: mavio.plugin.v1.MusicPlatformService.SetMusicFavorite:output_type -> mavio.plugin.v1.SetMusicFavoriteResponse
+	35, // 76: mavio.plugin.v1.MusicPlatformService.CheckMusicLiked:output_type -> mavio.plugin.v1.CheckMusicLikedResponse
+	37, // 77: mavio.plugin.v1.MusicPlatformService.ManageMusicPlaylist:output_type -> mavio.plugin.v1.ManageMusicPlaylistResponse
+	39, // 78: mavio.plugin.v1.MusicPlatformService.PostMusicComment:output_type -> mavio.plugin.v1.PostMusicCommentResponse
+	41, // 79: mavio.plugin.v1.MusicPlatformService.LikeMusicComment:output_type -> mavio.plugin.v1.LikeMusicCommentResponse
+	43, // 80: mavio.plugin.v1.MusicPlatformService.GetMusicStream:output_type -> mavio.plugin.v1.GetMusicStreamResponse
+	46, // 81: mavio.plugin.v1.MusicPlatformService.GetMusicVideos:output_type -> mavio.plugin.v1.GetMusicVideosResponse
+	48, // 82: mavio.plugin.v1.MusicPlatformService.GetMusicVideoStream:output_type -> mavio.plugin.v1.GetMusicVideoStreamResponse
+	65, // [65:83] is the sub-list for method output_type
+	47, // [47:65] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_mavio_plugin_v1_music_platform_proto_init() }
@@ -7096,13 +8800,14 @@ func file_mavio_plugin_v1_music_platform_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_plugin_v1_music_platform_proto_rawDesc), len(file_mavio_plugin_v1_music_platform_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   45,
+			NumEnums:      1,
+			NumMessages:   52,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_mavio_plugin_v1_music_platform_proto_goTypes,
 		DependencyIndexes: file_mavio_plugin_v1_music_platform_proto_depIdxs,
+		EnumInfos:         file_mavio_plugin_v1_music_platform_proto_enumTypes,
 		MessageInfos:      file_mavio_plugin_v1_music_platform_proto_msgTypes,
 	}.Build()
 	File_mavio_plugin_v1_music_platform_proto = out.File

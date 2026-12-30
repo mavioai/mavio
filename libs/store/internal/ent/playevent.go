@@ -37,6 +37,8 @@ type PlayEvent struct {
 	Completed bool `json:"completed,omitempty"`
 	// Source holds the value of the "source" field.
 	Source string `json:"source,omitempty"`
+	// ContentKind holds the value of the "content_kind" field.
+	ContentKind string `json:"content_kind,omitempty"`
 	// Scrobbled holds the value of the "scrobbled" field.
 	Scrobbled bool `json:"scrobbled,omitempty"`
 	// Imported holds the value of the "imported" field.
@@ -100,7 +102,7 @@ func (*PlayEvent) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case playevent.FieldDurationPlayed, playevent.FieldTrackDuration:
 			values[i] = new(sql.NullInt64)
-		case playevent.FieldArtistName, playevent.FieldSource, playevent.FieldExternalKey, playevent.FieldPluginID, playevent.FieldPluginName, playevent.FieldExternalIDKey, playevent.FieldExternalID, playevent.FieldTitle, playevent.FieldAlbumName, playevent.FieldCoverURL, playevent.FieldArtistID, playevent.FieldAlbumExtID:
+		case playevent.FieldArtistName, playevent.FieldSource, playevent.FieldContentKind, playevent.FieldExternalKey, playevent.FieldPluginID, playevent.FieldPluginName, playevent.FieldExternalIDKey, playevent.FieldExternalID, playevent.FieldTitle, playevent.FieldAlbumName, playevent.FieldCoverURL, playevent.FieldArtistID, playevent.FieldAlbumExtID:
 			values[i] = new(sql.NullString)
 		case playevent.FieldPlayedAt:
 			values[i] = new(sql.NullTime)
@@ -180,6 +182,12 @@ func (_m *PlayEvent) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field source", values[i])
 			} else if value.Valid {
 				_m.Source = value.String
+			}
+		case playevent.FieldContentKind:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field content_kind", values[i])
+			} else if value.Valid {
+				_m.ContentKind = value.String
 			}
 		case playevent.FieldScrobbled:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -324,6 +332,9 @@ func (_m *PlayEvent) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("source=")
 	builder.WriteString(_m.Source)
+	builder.WriteString(", ")
+	builder.WriteString("content_kind=")
+	builder.WriteString(_m.ContentKind)
 	builder.WriteString(", ")
 	builder.WriteString("scrobbled=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Scrobbled))

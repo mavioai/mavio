@@ -72,6 +72,12 @@ const (
 	// MusicPlatformServiceGetMusicStreamProcedure is the procedure name of the MusicPlatformService's
 	// GetMusicStream RPC.
 	MusicPlatformServiceGetMusicStreamProcedure = "/mavio.plugin.v1.MusicPlatformService/GetMusicStream"
+	// MusicPlatformServiceGetMusicVideosProcedure is the procedure name of the MusicPlatformService's
+	// GetMusicVideos RPC.
+	MusicPlatformServiceGetMusicVideosProcedure = "/mavio.plugin.v1.MusicPlatformService/GetMusicVideos"
+	// MusicPlatformServiceGetMusicVideoStreamProcedure is the procedure name of the
+	// MusicPlatformService's GetMusicVideoStream RPC.
+	MusicPlatformServiceGetMusicVideoStreamProcedure = "/mavio.plugin.v1.MusicPlatformService/GetMusicVideoStream"
 )
 
 var (
@@ -199,6 +205,22 @@ var (
 			IdempotencyLevel: connect.IdempotencyNoSideEffects,
 		}
 	})
+	musicPlatformServiceGetMusicVideosSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_music_platform_proto.Services().ByName("MusicPlatformService").Methods().ByName("GetMusicVideos"),
+			Procedure:        MusicPlatformServiceGetMusicVideosProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicPlatformServiceGetMusicVideoStreamSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_plugin_v1_music_platform_proto.Services().ByName("MusicPlatformService").Methods().ByName("GetMusicVideoStream"),
+			Procedure:        MusicPlatformServiceGetMusicVideoStreamProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // MusicPlatformServiceClient is a client for the mavio.plugin.v1.MusicPlatformService service.
@@ -219,6 +241,8 @@ type MusicPlatformServiceClient interface {
 	PostMusicComment(context.Context, *v1.PostMusicCommentRequest) (*v1.PostMusicCommentResponse, error)
 	LikeMusicComment(context.Context, *v1.LikeMusicCommentRequest) (*v1.LikeMusicCommentResponse, error)
 	GetMusicStream(context.Context, *v1.GetMusicStreamRequest) (*v1.GetMusicStreamResponse, error)
+	GetMusicVideos(context.Context, *v1.GetMusicVideosRequest) (*v1.GetMusicVideosResponse, error)
+	GetMusicVideoStream(context.Context, *v1.GetMusicVideoStreamRequest) (*v1.GetMusicVideoStreamResponse, error)
 }
 
 // NewMusicPlatformServiceClient constructs a client for the mavio.plugin.v1.MusicPlatformService
@@ -246,6 +270,8 @@ type MusicPlatformServiceHandler interface {
 	PostMusicComment(context.Context, *v1.PostMusicCommentRequest) (*v1.PostMusicCommentResponse, error)
 	LikeMusicComment(context.Context, *v1.LikeMusicCommentRequest) (*v1.LikeMusicCommentResponse, error)
 	GetMusicStream(context.Context, *v1.GetMusicStreamRequest) (*v1.GetMusicStreamResponse, error)
+	GetMusicVideos(context.Context, *v1.GetMusicVideosRequest) (*v1.GetMusicVideosResponse, error)
+	GetMusicVideoStream(context.Context, *v1.GetMusicVideoStreamRequest) (*v1.GetMusicVideoStreamResponse, error)
 }
 
 // RegisterMusicPlatformServiceHandler registers svc as the mavio.plugin.v1.MusicPlatformService
@@ -269,6 +295,8 @@ func RegisterMusicPlatformServiceHandler(server *connect.Server, svc MusicPlatfo
 		connect.Method{Spec: musicPlatformServicePostMusicCommentSpec(), Handler: adapter.postMusicComment},
 		connect.Method{Spec: musicPlatformServiceLikeMusicCommentSpec(), Handler: adapter.likeMusicComment},
 		connect.Method{Spec: musicPlatformServiceGetMusicStreamSpec(), Handler: adapter.getMusicStream},
+		connect.Method{Spec: musicPlatformServiceGetMusicVideosSpec(), Handler: adapter.getMusicVideos},
+		connect.Method{Spec: musicPlatformServiceGetMusicVideoStreamSpec(), Handler: adapter.getMusicVideoStream},
 	)
 }
 
@@ -337,6 +365,14 @@ func (UnimplementedMusicPlatformServiceHandler) LikeMusicComment(context.Context
 
 func (UnimplementedMusicPlatformServiceHandler) GetMusicStream(context.Context, *v1.GetMusicStreamRequest) (*v1.GetMusicStreamResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.MusicPlatformService.GetMusicStream is not implemented")
+}
+
+func (UnimplementedMusicPlatformServiceHandler) GetMusicVideos(context.Context, *v1.GetMusicVideosRequest) (*v1.GetMusicVideosResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.MusicPlatformService.GetMusicVideos is not implemented")
+}
+
+func (UnimplementedMusicPlatformServiceHandler) GetMusicVideoStream(context.Context, *v1.GetMusicVideoStreamRequest) (*v1.GetMusicVideoStreamResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.MusicPlatformService.GetMusicVideoStream is not implemented")
 }
 
 type musicPlatformServiceClient struct {
@@ -466,6 +502,22 @@ func (c *musicPlatformServiceClient) LikeMusicComment(ctx context.Context, req *
 func (c *musicPlatformServiceClient) GetMusicStream(ctx context.Context, req *v1.GetMusicStreamRequest) (*v1.GetMusicStreamResponse, error) {
 	var res v1.GetMusicStreamResponse
 	if err := c.client.CallUnary(ctx, musicPlatformServiceGetMusicStreamSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicPlatformServiceClient) GetMusicVideos(ctx context.Context, req *v1.GetMusicVideosRequest) (*v1.GetMusicVideosResponse, error) {
+	var res v1.GetMusicVideosResponse
+	if err := c.client.CallUnary(ctx, musicPlatformServiceGetMusicVideosSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicPlatformServiceClient) GetMusicVideoStream(ctx context.Context, req *v1.GetMusicVideoStreamRequest) (*v1.GetMusicVideoStreamResponse, error) {
+	var res v1.GetMusicVideoStreamResponse
+	if err := c.client.CallUnary(ctx, musicPlatformServiceGetMusicVideoStreamSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -659,6 +711,30 @@ func (h musicPlatformServiceHandler) getMusicStream(ctx context.Context, _ conne
 		return err
 	}
 	res, err := h.svc.GetMusicStream(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicPlatformServiceHandler) getMusicVideos(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetMusicVideosRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetMusicVideos(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicPlatformServiceHandler) getMusicVideoStream(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetMusicVideoStreamRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetMusicVideoStream(ctx, &req)
 	if err != nil {
 		return err
 	}

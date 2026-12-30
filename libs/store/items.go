@@ -23,6 +23,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/itemvalue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/library"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
+	"github.com/mavioai/mavio/libs/store/internal/ent/tracksourcemapping"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
 )
 
@@ -320,7 +321,21 @@ func (r items) Delete(ctx context.Context, ids ...core.ID) error {
 	// Descendants, extras, values, media sources, images, credits and user
 	// data go with the item through ON DELETE CASCADE.
 	_, err := r.s.write.Item.Delete().Where(item.IDIn(ids...)).Exec(ctx)
-	return mapErr(err, "delete items")
+	if err != nil {
+		return mapErr(err, "delete items")
+	}
+	// Also remove any TrackSourceMapping rows bound to deleted local MV items
+	// (plugin_id = "local", external_id = "<mv_item_id>").
+	extIDs := make([]string, len(ids))
+	for i, id := range ids {
+		extIDs[i] = id.String()
+	}
+	_, _ = r.s.write.TrackSourceMapping.Delete().
+		Where(
+			tracksourcemapping.PluginID(core.LocalMusicVideoPluginID),
+			tracksourcemapping.ExternalIDIn(extIDs...),
+		).Exec(ctx)
+	return nil
 }
 
 func (r items) MarkSeen(ctx context.Context, libraryID core.ID, prefix string, generation int64) error {

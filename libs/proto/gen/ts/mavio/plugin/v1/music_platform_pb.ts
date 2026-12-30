@@ -2,15 +2,15 @@
 // @generated from file mavio/plugin/v1/music_platform.proto (package mavio.plugin.v1, edition 2023)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file mavio/plugin/v1/music_platform.proto.
  */
 export const file_mavio_plugin_v1_music_platform: GenFile = /*@__PURE__*/
-  fileDesc("CiRtYXZpby9wbHVnaW4vdjEvbXVzaWNfcGxhdGZvcm0ucHJvdG8SD21hdmlvLnBsdWdpbi52MSKfAQoPTXVzaWNIZWFkZXJSdWxlEg0KBWhvc3RzGAEgAygJEg0KBWtpbmRzGAIgAygJEj4KB2hlYWRlcnMYAyADKAsyLS5tYXZpby5wbHVnaW4udjEuTXVzaWNIZWFkZXJSdWxlLkhlYWRlcnNFbnRyeRouCgxIZWFkZXJzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKoAwoZTXVzaWNQbGF0Zm9ybUNhcGFiaWxpdGllcxITCgtkYWlseV9waWNrcxgBIAEoCBIOCgZicm93c2UYAiABKAgSFAoMc2VhcmNoX2tpbmRzGAMgAygJEg0KBWFsYnVtGAQgASgIEg4KBmFydGlzdBgFIAEoCBIQCghwbGF5bGlzdBgGIAEoCBIUCgx1c2VyX2xpYnJhcnkYByABKAgSEAoIc3RhdGlvbnMYCCABKAgSEAoIY29tbWVudHMYCSABKAgSEgoKbGlrZV90cmFjaxgKIAEoCBISCgpzYXZlX2FsYnVtGAsgASgIEhUKDWZvbGxvd19hcnRpc3QYDCABKAgSFQoNc2F2ZV9wbGF5bGlzdBgNIAEoCBIYChBtYW5hZ2VfcGxheWxpc3RzGA4gASgIEhQKDHBvc3RfY29tbWVudBgPIAEoCBIUCgxsaWtlX2NvbW1lbnQYECABKAgSDgoGc3RyZWFtGBEgASgIEjkKD3JlcXVlc3RfaGVhZGVycxgSIAMoCzIgLm1hdmlvLnBsdWdpbi52MS5NdXNpY0hlYWRlclJ1bGUiTQoJTXVzaWNMaW5rEg0KBXRpdGxlGAEgASgJEhAKCHN1YnRpdGxlGAIgASgJEhEKCWltYWdlX3VybBgDIAEoCRIMCgRwYWdlGAQgASgJIl0KDk11c2ljQXJ0aXN0UmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEQoJaW1hZ2VfdXJsGAMgASgJEhEKCWZvbGxvd2luZxgEIAEoCBILCgNiaW8YBSABKAkiuQEKDU11c2ljQWxidW1SZWYSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIRCglpbWFnZV91cmwYAyABKAkSMAoHYXJ0aXN0cxgEIAMoCzIfLm1hdmlvLnBsdWdpbi52MS5NdXNpY0FydGlzdFJlZhIQCghyZWxlYXNlZBgFIAEoCRINCgVzYXZlZBgGIAEoCBITCgtkZXNjcmlwdGlvbhgHIAEoCRITCgt0cmFja19jb3VudBgIIAEoBSL4AQoKTXVzaWNUcmFjaxIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCRIwCgdhcnRpc3RzGAMgAygLMh8ubWF2aW8ucGx1Z2luLnYxLk11c2ljQXJ0aXN0UmVmEi0KBWFsYnVtGAQgASgLMh4ubWF2aW8ucGx1Z2luLnYxLk11c2ljQWxidW1SZWYSEwoLZHVyYXRpb25fbXMYBSABKAMSEQoJY292ZXJfdXJsGAYgASgJEgwKBHllYXIYByABKAUSEwoLdW5hdmFpbGFibGUYCCABKAgSFAoMcXVhbGl0eV9oaW50GAkgASgJEg0KBWxpa2VkGAogASgIIrgBChBNdXNpY1BsYXlsaXN0UmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEQoJaW1hZ2VfdXJsGAMgASgJEhMKC2Rlc2NyaXB0aW9uGAQgASgJEg0KBW93bmVyGAUgASgJEhMKC3RyYWNrX2NvdW50GAYgASgFEhIKCnBsYXlfY291bnQYByABKAMSDAoEbWluZRgIIAEoCBINCgVzYXZlZBgJIAEoCBINCgVmaXhlZBgKIAEoCCJTCg9NdXNpY1N0YXRpb25SZWYSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIRCglpbWFnZV91cmwYBCABKAkilwMKDE11c2ljU2VjdGlvbhIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCRIQCghzdWJ0aXRsZRgDIAEoCRIMCgRraW5kGAQgASgJEisKBnRyYWNrcxgFIAMoCzIbLm1hdmlvLnBsdWdpbi52MS5NdXNpY1RyYWNrEi4KBmFsYnVtcxgGIAMoCzIeLm1hdmlvLnBsdWdpbi52MS5NdXNpY0FsYnVtUmVmEjAKB2FydGlzdHMYByADKAsyHy5tYXZpby5wbHVnaW4udjEuTXVzaWNBcnRpc3RSZWYSNAoJcGxheWxpc3RzGAggAygLMiEubWF2aW8ucGx1Z2luLnYxLk11c2ljUGxheWxpc3RSZWYSMgoIc3RhdGlvbnMYCSADKAsyIC5tYXZpby5wbHVnaW4udjEuTXVzaWNTdGF0aW9uUmVmEhEKCW1vcmVfcGFnZRgKIAEoCRIpCgVsaW5rcxgLIAMoCzIaLm1hdmlvLnBsdWdpbi52MS5NdXNpY0xpbmsSFQoNZW1wdHlfbWVzc2FnZRgMIAEoCSK7AQoMTXVzaWNDb21tZW50EgoKAmlkGAEgASgJEg4KBmF1dGhvchgCIAEoCRISCgphdmF0YXJfdXJsGAMgASgJEgwKBHRleHQYBCABKAkSDwoHdGltZV9tcxgFIAEoAxINCgVsaWtlcxgGIAEoBRINCgVsaWtlZBgHIAEoCBILCgNob3QYCCABKAgSDwoHc2VjdGlvbhgJIAEoCRIQCghsb2NhdGlvbhgKIAEoCRIOCgZjdXJzb3IYCyABKAkiHQobR2V0TXVzaWNDYXBhYmlsaXRpZXNSZXF1ZXN0ImAKHEdldE11c2ljQ2FwYWJpbGl0aWVzUmVzcG9uc2USQAoMY2FwYWJpbGl0aWVzGAEgASgLMioubWF2aW8ucGx1Z2luLnYxLk11c2ljUGxhdGZvcm1DYXBhYmlsaXRpZXMiJwoTR2V0TXVzaWNIb21lUmVxdWVzdBIQCghsYW5ndWFnZRgBIAEoCSJHChRHZXRNdXNpY0hvbWVSZXNwb25zZRIvCghzZWN0aW9ucxgBIAMoCzIdLm1hdmlvLnBsdWdpbi52MS5NdXNpY1NlY3Rpb24iNwoVR2V0TXVzaWNCcm93c2VSZXF1ZXN0EgwKBHBhZ2UYASABKAkSEAoIbGFuZ3VhZ2UYAiABKAkikgEKFkdldE11c2ljQnJvd3NlUmVzcG9uc2USDQoFdGl0bGUYASABKAkSEAoIc3VidGl0bGUYAiABKAkSEQoJaW1hZ2VfdXJsGAMgASgJEhMKC2Rlc2NyaXB0aW9uGAQgASgJEi8KCHNlY3Rpb25zGAUgAygLMh0ubWF2aW8ucGx1Z2luLnYxLk11c2ljU2VjdGlvbiJqChpTZWFyY2hNdXNpY1BsYXRmb3JtUmVxdWVzdBINCgVxdWVyeRgBIAEoCRIMCgRraW5kGAIgASgJEg4KBm9mZnNldBgDIAEoBRINCgVsaW1pdBgEIAEoBRIQCghsYW5ndWFnZRgFIAEoCSKJAgobU2VhcmNoTXVzaWNQbGF0Zm9ybVJlc3BvbnNlEisKBnRyYWNrcxgBIAMoCzIbLm1hdmlvLnBsdWdpbi52MS5NdXNpY1RyYWNrEi4KBmFsYnVtcxgCIAMoCzIeLm1hdmlvLnBsdWdpbi52MS5NdXNpY0FsYnVtUmVmEjAKB2FydGlzdHMYAyADKAsyHy5tYXZpby5wbHVnaW4udjEuTXVzaWNBcnRpc3RSZWYSNAoJcGxheWxpc3RzGAQgAygLMiEubWF2aW8ucGx1Z2luLnYxLk11c2ljUGxheWxpc3RSZWYSEwoLc3VnZ2VzdGlvbnMYBSADKAkSEAoIaGFzX21vcmUYBiABKAgiOgoUR2V0TXVzaWNBbGJ1bVJlcXVlc3QSEAoIYWxidW1faWQYASABKAkSEAoIbGFuZ3VhZ2UYAiABKAkicwoVR2V0TXVzaWNBbGJ1bVJlc3BvbnNlEi0KBWFsYnVtGAEgASgLMh4ubWF2aW8ucGx1Z2luLnYxLk11c2ljQWxidW1SZWYSKwoGdHJhY2tzGAIgAygLMhsubWF2aW8ucGx1Z2luLnYxLk11c2ljVHJhY2siPAoVR2V0TXVzaWNBcnRpc3RSZXF1ZXN0EhEKCWFydGlzdF9pZBgBIAEoCRIQCghsYW5ndWFnZRgCIAEoCSKmAQoWR2V0TXVzaWNBcnRpc3RSZXNwb25zZRIvCgZhcnRpc3QYASABKAsyHy5tYXZpby5wbHVnaW4udjEuTXVzaWNBcnRpc3RSZWYSKwoGdHJhY2tzGAIgAygLMhsubWF2aW8ucGx1Z2luLnYxLk11c2ljVHJhY2sSLgoGYWxidW1zGAMgAygLMh4ubWF2aW8ucGx1Z2luLnYxLk11c2ljQWxidW1SZWYiQAoXR2V0TXVzaWNQbGF5bGlzdFJlcXVlc3QSEwoLcGxheWxpc3RfaWQYASABKAkSEAoIbGFuZ3VhZ2UYAiABKAkifAoYR2V0TXVzaWNQbGF5bGlzdFJlc3BvbnNlEjMKCHBsYXlsaXN0GAEgASgLMiEubWF2aW8ucGx1Z2luLnYxLk11c2ljUGxheWxpc3RSZWYSKwoGdHJhY2tzGAIgAygLMhsubWF2aW8ucGx1Z2luLnYxLk11c2ljVHJhY2siLgoaR2V0TXVzaWNVc2VyTGlicmFyeVJlcXVlc3QSEAoIbGFuZ3VhZ2UYASABKAkiwgIKG0dldE11c2ljVXNlckxpYnJhcnlSZXNwb25zZRIRCglzaWduZWRfaW4YASABKAgSMQoMbGlrZWRfdHJhY2tzGAIgAygLMhsubWF2aW8ucGx1Z2luLnYxLk11c2ljVHJhY2sSNwoMbXlfcGxheWxpc3RzGAMgAygLMiEubWF2aW8ucGx1Z2luLnYxLk11c2ljUGxheWxpc3RSZWYSOgoPc2F2ZWRfcGxheWxpc3RzGAQgAygLMiEubWF2aW8ucGx1Z2luLnYxLk11c2ljUGxheWxpc3RSZWYSNAoMc2F2ZWRfYWxidW1zGAUgAygLMh4ubWF2aW8ucGx1Z2luLnYxLk11c2ljQWxidW1SZWYSMgoNcmVjZW50X3RyYWNrcxgGIAMoCzIbLm1hdmlvLnBsdWdpbi52MS5NdXNpY1RyYWNrIkQKHEdldE11c2ljU3RhdGlvblRyYWNrc1JlcXVlc3QSEgoKc3RhdGlvbl9pZBgBIAEoCRIQCghsYW5ndWFnZRgCIAEoCSJ/Ch1HZXRNdXNpY1N0YXRpb25UcmFja3NSZXNwb25zZRIxCgdzdGF0aW9uGAEgASgLMiAubWF2aW8ucGx1Z2luLnYxLk11c2ljU3RhdGlvblJlZhIrCgZ0cmFja3MYAiADKAsyGy5tYXZpby5wbHVnaW4udjEuTXVzaWNUcmFjayJwChxHZXRNdXNpY1RyYWNrQ29tbWVudHNSZXF1ZXN0EhAKCHRyYWNrX2lkGAEgASgJEg4KBm9mZnNldBgCIAEoBRINCgVsaW1pdBgDIAEoBRIPCgdzZWN0aW9uGAQgASgJEg4KBmN1cnNvchgFIAEoCSLjAgodR2V0TXVzaWNUcmFja0NvbW1lbnRzUmVzcG9uc2USLwoIY29tbWVudHMYASADKAsyHS5tYXZpby5wbHVnaW4udjEuTXVzaWNDb21tZW50Eg0KBXRvdGFsGAIgASgFEhAKCGhhc19tb3JlGAMgASgIEjoKE3JlY2VudF9ob3RfY29tbWVudHMYBCADKAsyHS5tYXZpby5wbHVnaW4udjEuTXVzaWNDb21tZW50EhsKE2hhc19tb3JlX3JlY2VudF9ob3QYBSABKAgSMwoMaG90X2NvbW1lbnRzGAYgAygLMh0ubWF2aW8ucGx1Z2luLnYxLk11c2ljQ29tbWVudBIUCgxoYXNfbW9yZV9ob3QYByABKAgSEwoLbmV4dF9jdXJzb3IYCCABKAkSFwoPbmV4dF9ob3RfY3Vyc29yGAkgASgJEh4KFm5leHRfcmVjZW50X2hvdF9jdXJzb3IYCiABKAkiRQoXU2V0TXVzaWNGYXZvcml0ZVJlcXVlc3QSDAoEa2luZBgBIAEoCRIKCgJpZBgCIAEoCRIQCghmYXZvcml0ZRgDIAEoCCIsChhTZXRNdXNpY0Zhdm9yaXRlUmVzcG9uc2USEAoIZmF2b3JpdGUYASABKAgiKwoWQ2hlY2tNdXNpY0xpa2VkUmVxdWVzdBIRCgl0cmFja19pZHMYASADKAkiiwEKF0NoZWNrTXVzaWNMaWtlZFJlc3BvbnNlEkIKBWxpa2VkGAEgAygLMjMubWF2aW8ucGx1Z2luLnYxLkNoZWNrTXVzaWNMaWtlZFJlc3BvbnNlLkxpa2VkRW50cnkaLAoKTGlrZWRFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAg6AjgBImIKGk1hbmFnZU11c2ljUGxheWxpc3RSZXF1ZXN0Eg4KBmFjdGlvbhgBIAEoCRITCgtwbGF5bGlzdF9pZBgCIAEoCRIMCgRuYW1lGAMgASgJEhEKCXRyYWNrX2lkcxgEIAMoCSJSChtNYW5hZ2VNdXNpY1BsYXlsaXN0UmVzcG9uc2USMwoIcGxheWxpc3QYASABKAsyIS5tYXZpby5wbHVnaW4udjEuTXVzaWNQbGF5bGlzdFJlZiI5ChdQb3N0TXVzaWNDb21tZW50UmVxdWVzdBIQCgh0cmFja19pZBgBIAEoCRIMCgR0ZXh0GAIgASgJIkoKGFBvc3RNdXNpY0NvbW1lbnRSZXNwb25zZRIuCgdjb21tZW50GAEgASgLMh0ubWF2aW8ucGx1Z2luLnYxLk11c2ljQ29tbWVudCJNChdMaWtlTXVzaWNDb21tZW50UmVxdWVzdBIQCgh0cmFja19pZBgBIAEoCRISCgpjb21tZW50X2lkGAIgASgJEgwKBGxpa2UYAyABKAgiKQoYTGlrZU11c2ljQ29tbWVudFJlc3BvbnNlEg0KBWxpa2VkGAEgASgIIjoKFUdldE11c2ljU3RyZWFtUmVxdWVzdBIQCgh0cmFja19pZBgBIAEoCRIPCgdxdWFsaXR5GAIgASgJIugBChZHZXRNdXNpY1N0cmVhbVJlc3BvbnNlEgsKA3VybBgBIAEoCRIOCgZmb3JtYXQYAiABKAkSDwoHcXVhbGl0eRgDIAEoCRIUCgxiaXRyYXRlX2ticHMYBCABKAUSEwoLc291cmNlX25hbWUYBSABKAkSRQoHaGVhZGVycxgGIAMoCzI0Lm1hdmlvLnBsdWdpbi52MS5HZXRNdXNpY1N0cmVhbVJlc3BvbnNlLkhlYWRlcnNFbnRyeRouCgxIZWFkZXJzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ATL9DQoUTXVzaWNQbGF0Zm9ybVNlcnZpY2USeAoUR2V0TXVzaWNDYXBhYmlsaXRpZXMSLC5tYXZpby5wbHVnaW4udjEuR2V0TXVzaWNDYXBhYmlsaXRpZXNSZXF1ZXN0Gi0ubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljQ2FwYWJpbGl0aWVzUmVzcG9uc2UiA5ACARJgCgxHZXRNdXNpY0hvbWUSJC5tYXZpby5wbHVnaW4udjEuR2V0TXVzaWNIb21lUmVxdWVzdBolLm1hdmlvLnBsdWdpbi52MS5HZXRNdXNpY0hvbWVSZXNwb25zZSIDkAIBEmYKDkdldE11c2ljQnJvd3NlEiYubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljQnJvd3NlUmVxdWVzdBonLm1hdmlvLnBsdWdpbi52MS5HZXRNdXNpY0Jyb3dzZVJlc3BvbnNlIgOQAgESdQoTU2VhcmNoTXVzaWNQbGF0Zm9ybRIrLm1hdmlvLnBsdWdpbi52MS5TZWFyY2hNdXNpY1BsYXRmb3JtUmVxdWVzdBosLm1hdmlvLnBsdWdpbi52MS5TZWFyY2hNdXNpY1BsYXRmb3JtUmVzcG9uc2UiA5ACARJjCg1HZXRNdXNpY0FsYnVtEiUubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljQWxidW1SZXF1ZXN0GiYubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljQWxidW1SZXNwb25zZSIDkAIBEmYKDkdldE11c2ljQXJ0aXN0EiYubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljQXJ0aXN0UmVxdWVzdBonLm1hdmlvLnBsdWdpbi52MS5HZXRNdXNpY0FydGlzdFJlc3BvbnNlIgOQAgESbAoQR2V0TXVzaWNQbGF5bGlzdBIoLm1hdmlvLnBsdWdpbi52MS5HZXRNdXNpY1BsYXlsaXN0UmVxdWVzdBopLm1hdmlvLnBsdWdpbi52MS5HZXRNdXNpY1BsYXlsaXN0UmVzcG9uc2UiA5ACARJ1ChNHZXRNdXNpY1VzZXJMaWJyYXJ5EisubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljVXNlckxpYnJhcnlSZXF1ZXN0GiwubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljVXNlckxpYnJhcnlSZXNwb25zZSIDkAIBEnsKFUdldE11c2ljU3RhdGlvblRyYWNrcxItLm1hdmlvLnBsdWdpbi52MS5HZXRNdXNpY1N0YXRpb25UcmFja3NSZXF1ZXN0Gi4ubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljU3RhdGlvblRyYWNrc1Jlc3BvbnNlIgOQAgESewoVR2V0TXVzaWNUcmFja0NvbW1lbnRzEi0ubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljVHJhY2tDb21tZW50c1JlcXVlc3QaLi5tYXZpby5wbHVnaW4udjEuR2V0TXVzaWNUcmFja0NvbW1lbnRzUmVzcG9uc2UiA5ACARJnChBTZXRNdXNpY0Zhdm9yaXRlEigubWF2aW8ucGx1Z2luLnYxLlNldE11c2ljRmF2b3JpdGVSZXF1ZXN0GikubWF2aW8ucGx1Z2luLnYxLlNldE11c2ljRmF2b3JpdGVSZXNwb25zZRJpCg9DaGVja011c2ljTGlrZWQSJy5tYXZpby5wbHVnaW4udjEuQ2hlY2tNdXNpY0xpa2VkUmVxdWVzdBooLm1hdmlvLnBsdWdpbi52MS5DaGVja011c2ljTGlrZWRSZXNwb25zZSIDkAIBEnAKE01hbmFnZU11c2ljUGxheWxpc3QSKy5tYXZpby5wbHVnaW4udjEuTWFuYWdlTXVzaWNQbGF5bGlzdFJlcXVlc3QaLC5tYXZpby5wbHVnaW4udjEuTWFuYWdlTXVzaWNQbGF5bGlzdFJlc3BvbnNlEmcKEFBvc3RNdXNpY0NvbW1lbnQSKC5tYXZpby5wbHVnaW4udjEuUG9zdE11c2ljQ29tbWVudFJlcXVlc3QaKS5tYXZpby5wbHVnaW4udjEuUG9zdE11c2ljQ29tbWVudFJlc3BvbnNlEmcKEExpa2VNdXNpY0NvbW1lbnQSKC5tYXZpby5wbHVnaW4udjEuTGlrZU11c2ljQ29tbWVudFJlcXVlc3QaKS5tYXZpby5wbHVnaW4udjEuTGlrZU11c2ljQ29tbWVudFJlc3BvbnNlEmYKDkdldE11c2ljU3RyZWFtEiYubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljU3RyZWFtUmVxdWVzdBonLm1hdmlvLnBsdWdpbi52MS5HZXRNdXNpY1N0cmVhbVJlc3BvbnNlIgOQAgFCzAEKE2NvbS5tYXZpby5wbHVnaW4udjFCEk11c2ljUGxhdGZvcm1Qcm90b1ABWkNnaXRodWIuY29tL21hdmlvYWkvbWF2aW8vbGlicy9wcm90by9nZW4vZ28vbWF2aW8vcGx1Z2luL3YxO3BsdWdpbnYxogIDTVBYqgIPTWF2aW8uUGx1Z2luLlYxygIPTWF2aW9cUGx1Z2luXFYx4gIbTWF2aW9cUGx1Z2luXFYxXEdQQk1ldGFkYXRh6gIRTWF2aW86OlBsdWdpbjo6VjFiCGVkaXRpb25zcOgH");
+  fileDesc("CiRtYXZpby9wbHVnaW4vdjEvbXVzaWNfcGxhdGZvcm0ucHJvdG8SD21hdmlvLnBsdWdpbi52MSKfAQoPTXVzaWNIZWFkZXJSdWxlEg0KBWhvc3RzGAEgAygJEg0KBWtpbmRzGAIgAygJEj4KB2hlYWRlcnMYAyADKAsyLS5tYXZpby5wbHVnaW4udjEuTXVzaWNIZWFkZXJSdWxlLkhlYWRlcnNFbnRyeRouCgxIZWFkZXJzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASK9AwoZTXVzaWNQbGF0Zm9ybUNhcGFiaWxpdGllcxITCgtkYWlseV9waWNrcxgBIAEoCBIOCgZicm93c2UYAiABKAgSFAoMc2VhcmNoX2tpbmRzGAMgAygJEg0KBWFsYnVtGAQgASgIEg4KBmFydGlzdBgFIAEoCBIQCghwbGF5bGlzdBgGIAEoCBIUCgx1c2VyX2xpYnJhcnkYByABKAgSEAoIc3RhdGlvbnMYCCABKAgSEAoIY29tbWVudHMYCSABKAgSEgoKbGlrZV90cmFjaxgKIAEoCBISCgpzYXZlX2FsYnVtGAsgASgIEhUKDWZvbGxvd19hcnRpc3QYDCABKAgSFQoNc2F2ZV9wbGF5bGlzdBgNIAEoCBIYChBtYW5hZ2VfcGxheWxpc3RzGA4gASgIEhQKDHBvc3RfY29tbWVudBgPIAEoCBIUCgxsaWtlX2NvbW1lbnQYECABKAgSDgoGc3RyZWFtGBEgASgIEjkKD3JlcXVlc3RfaGVhZGVycxgSIAMoCzIgLm1hdmlvLnBsdWdpbi52MS5NdXNpY0hlYWRlclJ1bGUSEwoLbXVzaWNfdmlkZW8YEyABKAgiTQoJTXVzaWNMaW5rEg0KBXRpdGxlGAEgASgJEhAKCHN1YnRpdGxlGAIgASgJEhEKCWltYWdlX3VybBgDIAEoCRIMCgRwYWdlGAQgASgJIl0KDk11c2ljQXJ0aXN0UmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEQoJaW1hZ2VfdXJsGAMgASgJEhEKCWZvbGxvd2luZxgEIAEoCBILCgNiaW8YBSABKAkiuQEKDU11c2ljQWxidW1SZWYSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIRCglpbWFnZV91cmwYAyABKAkSMAoHYXJ0aXN0cxgEIAMoCzIfLm1hdmlvLnBsdWdpbi52MS5NdXNpY0FydGlzdFJlZhIQCghyZWxlYXNlZBgFIAEoCRINCgVzYXZlZBgGIAEoCBITCgtkZXNjcmlwdGlvbhgHIAEoCRITCgt0cmFja19jb3VudBgIIAEoBSKZAgoKTXVzaWNUcmFjaxIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCRIwCgdhcnRpc3RzGAMgAygLMh8ubWF2aW8ucGx1Z2luLnYxLk11c2ljQXJ0aXN0UmVmEi0KBWFsYnVtGAQgASgLMh4ubWF2aW8ucGx1Z2luLnYxLk11c2ljQWxidW1SZWYSEwoLZHVyYXRpb25fbXMYBSABKAMSEQoJY292ZXJfdXJsGAYgASgJEgwKBHllYXIYByABKAUSEwoLdW5hdmFpbGFibGUYCCABKAgSFAoMcXVhbGl0eV9oaW50GAkgASgJEg0KBWxpa2VkGAogASgIEg0KBW12X2lkGAsgASgJEhAKCGlzX3ZpZGVvGAwgASgIIuABCg1NdXNpY1ZpZGVvUmVmEgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJEjAKB2FydGlzdHMYAyADKAsyHy5tYXZpby5wbHVnaW4udjEuTXVzaWNBcnRpc3RSZWYSEQoJY292ZXJfdXJsGAQgASgJEhMKC2R1cmF0aW9uX21zGAUgASgDEhgKEHJlc29sdXRpb25fbGFiZWwYBiABKAkSDAoEa2luZBgHIAEoCRIQCgh0cmFja19pZBgIIAEoCRIMCgR5ZWFyGAkgASgFEhIKCnBsYXlfY291bnQYCiABKAMiuAEKEE11c2ljUGxheWxpc3RSZWYSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIRCglpbWFnZV91cmwYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSDQoFb3duZXIYBSABKAkSEwoLdHJhY2tfY291bnQYBiABKAUSEgoKcGxheV9jb3VudBgHIAEoAxIMCgRtaW5lGAggASgIEg0KBXNhdmVkGAkgASgIEg0KBWZpeGVkGAogASgIIlMKD011c2ljU3RhdGlvblJlZhIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEhEKCWltYWdlX3VybBgEIAEoCSLHAwoMTXVzaWNTZWN0aW9uEgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJEhAKCHN1YnRpdGxlGAMgASgJEgwKBGtpbmQYBCABKAkSKwoGdHJhY2tzGAUgAygLMhsubWF2aW8ucGx1Z2luLnYxLk11c2ljVHJhY2sSLgoGYWxidW1zGAYgAygLMh4ubWF2aW8ucGx1Z2luLnYxLk11c2ljQWxidW1SZWYSMAoHYXJ0aXN0cxgHIAMoCzIfLm1hdmlvLnBsdWdpbi52MS5NdXNpY0FydGlzdFJlZhI0CglwbGF5bGlzdHMYCCADKAsyIS5tYXZpby5wbHVnaW4udjEuTXVzaWNQbGF5bGlzdFJlZhIyCghzdGF0aW9ucxgJIAMoCzIgLm1hdmlvLnBsdWdpbi52MS5NdXNpY1N0YXRpb25SZWYSEQoJbW9yZV9wYWdlGAogASgJEikKBWxpbmtzGAsgAygLMhoubWF2aW8ucGx1Z2luLnYxLk11c2ljTGluaxIVCg1lbXB0eV9tZXNzYWdlGAwgASgJEi4KBnZpZGVvcxgNIAMoCzIeLm1hdmlvLnBsdWdpbi52MS5NdXNpY1ZpZGVvUmVmIrsBCgxNdXNpY0NvbW1lbnQSCgoCaWQYASABKAkSDgoGYXV0aG9yGAIgASgJEhIKCmF2YXRhcl91cmwYAyABKAkSDAoEdGV4dBgEIAEoCRIPCgd0aW1lX21zGAUgASgDEg0KBWxpa2VzGAYgASgFEg0KBWxpa2VkGAcgASgIEgsKA2hvdBgIIAEoCBIPCgdzZWN0aW9uGAkgASgJEhAKCGxvY2F0aW9uGAogASgJEg4KBmN1cnNvchgLIAEoCSIdChtHZXRNdXNpY0NhcGFiaWxpdGllc1JlcXVlc3QiYAocR2V0TXVzaWNDYXBhYmlsaXRpZXNSZXNwb25zZRJACgxjYXBhYmlsaXRpZXMYASABKAsyKi5tYXZpby5wbHVnaW4udjEuTXVzaWNQbGF0Zm9ybUNhcGFiaWxpdGllcyInChNHZXRNdXNpY0hvbWVSZXF1ZXN0EhAKCGxhbmd1YWdlGAEgASgJIkcKFEdldE11c2ljSG9tZVJlc3BvbnNlEi8KCHNlY3Rpb25zGAEgAygLMh0ubWF2aW8ucGx1Z2luLnYxLk11c2ljU2VjdGlvbiI3ChVHZXRNdXNpY0Jyb3dzZVJlcXVlc3QSDAoEcGFnZRgBIAEoCRIQCghsYW5ndWFnZRgCIAEoCSKSAQoWR2V0TXVzaWNCcm93c2VSZXNwb25zZRINCgV0aXRsZRgBIAEoCRIQCghzdWJ0aXRsZRgCIAEoCRIRCglpbWFnZV91cmwYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSLwoIc2VjdGlvbnMYBSADKAsyHS5tYXZpby5wbHVnaW4udjEuTXVzaWNTZWN0aW9uImoKGlNlYXJjaE11c2ljUGxhdGZvcm1SZXF1ZXN0Eg0KBXF1ZXJ5GAEgASgJEgwKBGtpbmQYAiABKAkSDgoGb2Zmc2V0GAMgASgFEg0KBWxpbWl0GAQgASgFEhAKCGxhbmd1YWdlGAUgASgJIrkCChtTZWFyY2hNdXNpY1BsYXRmb3JtUmVzcG9uc2USKwoGdHJhY2tzGAEgAygLMhsubWF2aW8ucGx1Z2luLnYxLk11c2ljVHJhY2sSLgoGYWxidW1zGAIgAygLMh4ubWF2aW8ucGx1Z2luLnYxLk11c2ljQWxidW1SZWYSMAoHYXJ0aXN0cxgDIAMoCzIfLm1hdmlvLnBsdWdpbi52MS5NdXNpY0FydGlzdFJlZhI0CglwbGF5bGlzdHMYBCADKAsyIS5tYXZpby5wbHVnaW4udjEuTXVzaWNQbGF5bGlzdFJlZhITCgtzdWdnZXN0aW9ucxgFIAMoCRIQCghoYXNfbW9yZRgGIAEoCBIuCgZ2aWRlb3MYByADKAsyHi5tYXZpby5wbHVnaW4udjEuTXVzaWNWaWRlb1JlZiI6ChRHZXRNdXNpY0FsYnVtUmVxdWVzdBIQCghhbGJ1bV9pZBgBIAEoCRIQCghsYW5ndWFnZRgCIAEoCSJzChVHZXRNdXNpY0FsYnVtUmVzcG9uc2USLQoFYWxidW0YASABKAsyHi5tYXZpby5wbHVnaW4udjEuTXVzaWNBbGJ1bVJlZhIrCgZ0cmFja3MYAiADKAsyGy5tYXZpby5wbHVnaW4udjEuTXVzaWNUcmFjayI8ChVHZXRNdXNpY0FydGlzdFJlcXVlc3QSEQoJYXJ0aXN0X2lkGAEgASgJEhAKCGxhbmd1YWdlGAIgASgJItYBChZHZXRNdXNpY0FydGlzdFJlc3BvbnNlEi8KBmFydGlzdBgBIAEoCzIfLm1hdmlvLnBsdWdpbi52MS5NdXNpY0FydGlzdFJlZhIrCgZ0cmFja3MYAiADKAsyGy5tYXZpby5wbHVnaW4udjEuTXVzaWNUcmFjaxIuCgZhbGJ1bXMYAyADKAsyHi5tYXZpby5wbHVnaW4udjEuTXVzaWNBbGJ1bVJlZhIuCgZ2aWRlb3MYBCADKAsyHi5tYXZpby5wbHVnaW4udjEuTXVzaWNWaWRlb1JlZiJAChdHZXRNdXNpY1BsYXlsaXN0UmVxdWVzdBITCgtwbGF5bGlzdF9pZBgBIAEoCRIQCghsYW5ndWFnZRgCIAEoCSJ8ChhHZXRNdXNpY1BsYXlsaXN0UmVzcG9uc2USMwoIcGxheWxpc3QYASABKAsyIS5tYXZpby5wbHVnaW4udjEuTXVzaWNQbGF5bGlzdFJlZhIrCgZ0cmFja3MYAiADKAsyGy5tYXZpby5wbHVnaW4udjEuTXVzaWNUcmFjayIuChpHZXRNdXNpY1VzZXJMaWJyYXJ5UmVxdWVzdBIQCghsYW5ndWFnZRgBIAEoCSLCAgobR2V0TXVzaWNVc2VyTGlicmFyeVJlc3BvbnNlEhEKCXNpZ25lZF9pbhgBIAEoCBIxCgxsaWtlZF90cmFja3MYAiADKAsyGy5tYXZpby5wbHVnaW4udjEuTXVzaWNUcmFjaxI3CgxteV9wbGF5bGlzdHMYAyADKAsyIS5tYXZpby5wbHVnaW4udjEuTXVzaWNQbGF5bGlzdFJlZhI6Cg9zYXZlZF9wbGF5bGlzdHMYBCADKAsyIS5tYXZpby5wbHVnaW4udjEuTXVzaWNQbGF5bGlzdFJlZhI0CgxzYXZlZF9hbGJ1bXMYBSADKAsyHi5tYXZpby5wbHVnaW4udjEuTXVzaWNBbGJ1bVJlZhIyCg1yZWNlbnRfdHJhY2tzGAYgAygLMhsubWF2aW8ucGx1Z2luLnYxLk11c2ljVHJhY2siRAocR2V0TXVzaWNTdGF0aW9uVHJhY2tzUmVxdWVzdBISCgpzdGF0aW9uX2lkGAEgASgJEhAKCGxhbmd1YWdlGAIgASgJIn8KHUdldE11c2ljU3RhdGlvblRyYWNrc1Jlc3BvbnNlEjEKB3N0YXRpb24YASABKAsyIC5tYXZpby5wbHVnaW4udjEuTXVzaWNTdGF0aW9uUmVmEisKBnRyYWNrcxgCIAMoCzIbLm1hdmlvLnBsdWdpbi52MS5NdXNpY1RyYWNrInAKHEdldE11c2ljVHJhY2tDb21tZW50c1JlcXVlc3QSEAoIdHJhY2tfaWQYASABKAkSDgoGb2Zmc2V0GAIgASgFEg0KBWxpbWl0GAMgASgFEg8KB3NlY3Rpb24YBCABKAkSDgoGY3Vyc29yGAUgASgJIuMCCh1HZXRNdXNpY1RyYWNrQ29tbWVudHNSZXNwb25zZRIvCghjb21tZW50cxgBIAMoCzIdLm1hdmlvLnBsdWdpbi52MS5NdXNpY0NvbW1lbnQSDQoFdG90YWwYAiABKAUSEAoIaGFzX21vcmUYAyABKAgSOgoTcmVjZW50X2hvdF9jb21tZW50cxgEIAMoCzIdLm1hdmlvLnBsdWdpbi52MS5NdXNpY0NvbW1lbnQSGwoTaGFzX21vcmVfcmVjZW50X2hvdBgFIAEoCBIzCgxob3RfY29tbWVudHMYBiADKAsyHS5tYXZpby5wbHVnaW4udjEuTXVzaWNDb21tZW50EhQKDGhhc19tb3JlX2hvdBgHIAEoCBITCgtuZXh0X2N1cnNvchgIIAEoCRIXCg9uZXh0X2hvdF9jdXJzb3IYCSABKAkSHgoWbmV4dF9yZWNlbnRfaG90X2N1cnNvchgKIAEoCSJFChdTZXRNdXNpY0Zhdm9yaXRlUmVxdWVzdBIMCgRraW5kGAEgASgJEgoKAmlkGAIgASgJEhAKCGZhdm9yaXRlGAMgASgIIiwKGFNldE11c2ljRmF2b3JpdGVSZXNwb25zZRIQCghmYXZvcml0ZRgBIAEoCCIrChZDaGVja011c2ljTGlrZWRSZXF1ZXN0EhEKCXRyYWNrX2lkcxgBIAMoCSKLAQoXQ2hlY2tNdXNpY0xpa2VkUmVzcG9uc2USQgoFbGlrZWQYASADKAsyMy5tYXZpby5wbHVnaW4udjEuQ2hlY2tNdXNpY0xpa2VkUmVzcG9uc2UuTGlrZWRFbnRyeRosCgpMaWtlZEVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCDoCOAEiYgoaTWFuYWdlTXVzaWNQbGF5bGlzdFJlcXVlc3QSDgoGYWN0aW9uGAEgASgJEhMKC3BsYXlsaXN0X2lkGAIgASgJEgwKBG5hbWUYAyABKAkSEQoJdHJhY2tfaWRzGAQgAygJIlIKG01hbmFnZU11c2ljUGxheWxpc3RSZXNwb25zZRIzCghwbGF5bGlzdBgBIAEoCzIhLm1hdmlvLnBsdWdpbi52MS5NdXNpY1BsYXlsaXN0UmVmIjkKF1Bvc3RNdXNpY0NvbW1lbnRSZXF1ZXN0EhAKCHRyYWNrX2lkGAEgASgJEgwKBHRleHQYAiABKAkiSgoYUG9zdE11c2ljQ29tbWVudFJlc3BvbnNlEi4KB2NvbW1lbnQYASABKAsyHS5tYXZpby5wbHVnaW4udjEuTXVzaWNDb21tZW50Ik0KF0xpa2VNdXNpY0NvbW1lbnRSZXF1ZXN0EhAKCHRyYWNrX2lkGAEgASgJEhIKCmNvbW1lbnRfaWQYAiABKAkSDAoEbGlrZRgDIAEoCCIpChhMaWtlTXVzaWNDb21tZW50UmVzcG9uc2USDQoFbGlrZWQYASABKAgiOgoVR2V0TXVzaWNTdHJlYW1SZXF1ZXN0EhAKCHRyYWNrX2lkGAEgASgJEg8KB3F1YWxpdHkYAiABKAki6AEKFkdldE11c2ljU3RyZWFtUmVzcG9uc2USCwoDdXJsGAEgASgJEg4KBmZvcm1hdBgCIAEoCRIPCgdxdWFsaXR5GAMgASgJEhQKDGJpdHJhdGVfa2JwcxgEIAEoBRITCgtzb3VyY2VfbmFtZRgFIAEoCRJFCgdoZWFkZXJzGAYgAygLMjQubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljU3RyZWFtUmVzcG9uc2UuSGVhZGVyc0VudHJ5Gi4KDEhlYWRlcnNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIl0KF011c2ljVmlkZW9RdWFsaXR5T3B0aW9uEg4KBmhlaWdodBgBIAEoBRINCgVsYWJlbBgCIAEoCRINCgVjb2RlYxgDIAEoCRIUCgxiaXRyYXRlX2ticHMYBCABKAUikQEKFUdldE11c2ljVmlkZW9zUmVxdWVzdBIRCglhcnRpc3RfaWQYASABKAkSEAoIdHJhY2tfaWQYAiABKAkSEwoLYnJvd3NlX2tpbmQYAyABKAkSDQoFcXVlcnkYBCABKAkSDgoGb2Zmc2V0GAUgASgFEg0KBWxpbWl0GAYgASgFEhAKCGxhbmd1YWdlGAcgASgJIloKFkdldE11c2ljVmlkZW9zUmVzcG9uc2USLgoGdmlkZW9zGAEgAygLMh4ubWF2aW8ucGx1Z2luLnYxLk11c2ljVmlkZW9SZWYSEAoIaGFzX21vcmUYAiABKAgiPwoaR2V0TXVzaWNWaWRlb1N0cmVhbVJlcXVlc3QSDQoFbXZfaWQYASABKAkSEgoKbWF4X2hlaWdodBgCIAEoBSLmAwobR2V0TXVzaWNWaWRlb1N0cmVhbVJlc3BvbnNlEjoKC3N0cmVhbV9raW5kGAEgASgOMiUubWF2aW8ucGx1Z2luLnYxLk11c2ljVmlkZW9TdHJlYW1LaW5kEgsKA3VybBgCIAEoCRIRCglhdWRpb191cmwYAyABKAkSFAoMY29udGVudF90eXBlGAQgASgJEhoKEmF1ZGlvX2NvbnRlbnRfdHlwZRgFIAEoCRITCgt2aWRlb19jb2RlYxgGIAEoCRITCgthdWRpb19jb2RlYxgHIAEoCRIOCgZoZWlnaHQYCCABKAUSGAoQcmVzb2x1dGlvbl9sYWJlbBgJIAEoCRITCgtkdXJhdGlvbl9tcxgKIAEoAxIXCg9leHBpcmVzX2F0X3VuaXgYCyABKAMSSgoHaGVhZGVycxgMIAMoCzI5Lm1hdmlvLnBsdWdpbi52MS5HZXRNdXNpY1ZpZGVvU3RyZWFtUmVzcG9uc2UuSGVhZGVyc0VudHJ5EjsKCXF1YWxpdGllcxgNIAMoCzIoLm1hdmlvLnBsdWdpbi52MS5NdXNpY1ZpZGVvUXVhbGl0eU9wdGlvbhouCgxIZWFkZXJzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASq0AQoUTXVzaWNWaWRlb1N0cmVhbUtpbmQSJwojTVVTSUNfVklERU9fU1RSRUFNX0tJTkRfVU5TUEVDSUZJRUQQABInCiNNVVNJQ19WSURFT19TVFJFQU1fS0lORF9QUk9HUkVTU0lWRRABEh8KG01VU0lDX1ZJREVPX1NUUkVBTV9LSU5EX0hMUxACEikKJU1VU0lDX1ZJREVPX1NUUkVBTV9LSU5EX0RBU0hfU0VQQVJBVEUQAzLcDwoUTXVzaWNQbGF0Zm9ybVNlcnZpY2USeAoUR2V0TXVzaWNDYXBhYmlsaXRpZXMSLC5tYXZpby5wbHVnaW4udjEuR2V0TXVzaWNDYXBhYmlsaXRpZXNSZXF1ZXN0Gi0ubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljQ2FwYWJpbGl0aWVzUmVzcG9uc2UiA5ACARJgCgxHZXRNdXNpY0hvbWUSJC5tYXZpby5wbHVnaW4udjEuR2V0TXVzaWNIb21lUmVxdWVzdBolLm1hdmlvLnBsdWdpbi52MS5HZXRNdXNpY0hvbWVSZXNwb25zZSIDkAIBEmYKDkdldE11c2ljQnJvd3NlEiYubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljQnJvd3NlUmVxdWVzdBonLm1hdmlvLnBsdWdpbi52MS5HZXRNdXNpY0Jyb3dzZVJlc3BvbnNlIgOQAgESdQoTU2VhcmNoTXVzaWNQbGF0Zm9ybRIrLm1hdmlvLnBsdWdpbi52MS5TZWFyY2hNdXNpY1BsYXRmb3JtUmVxdWVzdBosLm1hdmlvLnBsdWdpbi52MS5TZWFyY2hNdXNpY1BsYXRmb3JtUmVzcG9uc2UiA5ACARJjCg1HZXRNdXNpY0FsYnVtEiUubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljQWxidW1SZXF1ZXN0GiYubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljQWxidW1SZXNwb25zZSIDkAIBEmYKDkdldE11c2ljQXJ0aXN0EiYubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljQXJ0aXN0UmVxdWVzdBonLm1hdmlvLnBsdWdpbi52MS5HZXRNdXNpY0FydGlzdFJlc3BvbnNlIgOQAgESbAoQR2V0TXVzaWNQbGF5bGlzdBIoLm1hdmlvLnBsdWdpbi52MS5HZXRNdXNpY1BsYXlsaXN0UmVxdWVzdBopLm1hdmlvLnBsdWdpbi52MS5HZXRNdXNpY1BsYXlsaXN0UmVzcG9uc2UiA5ACARJ1ChNHZXRNdXNpY1VzZXJMaWJyYXJ5EisubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljVXNlckxpYnJhcnlSZXF1ZXN0GiwubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljVXNlckxpYnJhcnlSZXNwb25zZSIDkAIBEnsKFUdldE11c2ljU3RhdGlvblRyYWNrcxItLm1hdmlvLnBsdWdpbi52MS5HZXRNdXNpY1N0YXRpb25UcmFja3NSZXF1ZXN0Gi4ubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljU3RhdGlvblRyYWNrc1Jlc3BvbnNlIgOQAgESewoVR2V0TXVzaWNUcmFja0NvbW1lbnRzEi0ubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljVHJhY2tDb21tZW50c1JlcXVlc3QaLi5tYXZpby5wbHVnaW4udjEuR2V0TXVzaWNUcmFja0NvbW1lbnRzUmVzcG9uc2UiA5ACARJnChBTZXRNdXNpY0Zhdm9yaXRlEigubWF2aW8ucGx1Z2luLnYxLlNldE11c2ljRmF2b3JpdGVSZXF1ZXN0GikubWF2aW8ucGx1Z2luLnYxLlNldE11c2ljRmF2b3JpdGVSZXNwb25zZRJpCg9DaGVja011c2ljTGlrZWQSJy5tYXZpby5wbHVnaW4udjEuQ2hlY2tNdXNpY0xpa2VkUmVxdWVzdBooLm1hdmlvLnBsdWdpbi52MS5DaGVja011c2ljTGlrZWRSZXNwb25zZSIDkAIBEnAKE01hbmFnZU11c2ljUGxheWxpc3QSKy5tYXZpby5wbHVnaW4udjEuTWFuYWdlTXVzaWNQbGF5bGlzdFJlcXVlc3QaLC5tYXZpby5wbHVnaW4udjEuTWFuYWdlTXVzaWNQbGF5bGlzdFJlc3BvbnNlEmcKEFBvc3RNdXNpY0NvbW1lbnQSKC5tYXZpby5wbHVnaW4udjEuUG9zdE11c2ljQ29tbWVudFJlcXVlc3QaKS5tYXZpby5wbHVnaW4udjEuUG9zdE11c2ljQ29tbWVudFJlc3BvbnNlEmcKEExpa2VNdXNpY0NvbW1lbnQSKC5tYXZpby5wbHVnaW4udjEuTGlrZU11c2ljQ29tbWVudFJlcXVlc3QaKS5tYXZpby5wbHVnaW4udjEuTGlrZU11c2ljQ29tbWVudFJlc3BvbnNlEmYKDkdldE11c2ljU3RyZWFtEiYubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljU3RyZWFtUmVxdWVzdBonLm1hdmlvLnBsdWdpbi52MS5HZXRNdXNpY1N0cmVhbVJlc3BvbnNlIgOQAgESZgoOR2V0TXVzaWNWaWRlb3MSJi5tYXZpby5wbHVnaW4udjEuR2V0TXVzaWNWaWRlb3NSZXF1ZXN0GicubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljVmlkZW9zUmVzcG9uc2UiA5ACARJ1ChNHZXRNdXNpY1ZpZGVvU3RyZWFtEisubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljVmlkZW9TdHJlYW1SZXF1ZXN0GiwubWF2aW8ucGx1Z2luLnYxLkdldE11c2ljVmlkZW9TdHJlYW1SZXNwb25zZSIDkAIBQswBChNjb20ubWF2aW8ucGx1Z2luLnYxQhJNdXNpY1BsYXRmb3JtUHJvdG9QAVpDZ2l0aHViLmNvbS9tYXZpb2FpL21hdmlvL2xpYnMvcHJvdG8vZ2VuL2dvL21hdmlvL3BsdWdpbi92MTtwbHVnaW52MaICA01QWKoCD01hdmlvLlBsdWdpbi5WMcoCD01hdmlvXFBsdWdpblxWMeICG01hdmlvXFBsdWdpblxWMVxHUEJNZXRhZGF0YeoCEU1hdmlvOjpQbHVnaW46OlYxYghlZGl0aW9uc3DoBw");
 
 /**
  * @generated from message mavio.plugin.v1.MusicHeaderRule
@@ -24,7 +24,7 @@ export type MusicHeaderRule = Message<"mavio.plugin.v1.MusicHeaderRule"> & {
   hosts: string[];
 
   /**
-   * Resource kinds this rule applies to ("audio", "image"). Empty means all.
+   * Resource kinds this rule applies to ("audio", "video", "image"). Empty means all.
    *
    * @generated from field: repeated string kinds = 2;
    */
@@ -58,7 +58,7 @@ export type MusicPlatformCapabilities = Message<"mavio.plugin.v1.MusicPlatformCa
   browse: boolean;
 
   /**
-   * Supported search kinds: "tracks", "albums", "artists", "playlists".
+   * Supported search kinds: "tracks", "albums", "artists", "playlists", "videos".
    *
    * @generated from field: repeated string search_kinds = 3;
    */
@@ -138,6 +138,11 @@ export type MusicPlatformCapabilities = Message<"mavio.plugin.v1.MusicPlatformCa
    * @generated from field: repeated mavio.plugin.v1.MusicHeaderRule request_headers = 18;
    */
   requestHeaders: MusicHeaderRule[];
+
+  /**
+   * @generated from field: bool music_video = 19;
+   */
+  musicVideo: boolean;
 };
 
 /**
@@ -321,6 +326,20 @@ export type MusicTrack = Message<"mavio.plugin.v1.MusicTrack"> & {
    * @generated from field: bool liked = 10;
    */
   liked: boolean;
+
+  /**
+   * Optional platform MV identifier (e.g. QQ Music vid, NetEase mvid, YouTube videoId).
+   *
+   * @generated from field: string mv_id = 11;
+   */
+  mvId: string;
+
+  /**
+   * True when this entry is itself a video/MV cut rather than a studio audio track.
+   *
+   * @generated from field: bool is_video = 12;
+   */
+  isVideo: boolean;
 };
 
 /**
@@ -329,6 +348,70 @@ export type MusicTrack = Message<"mavio.plugin.v1.MusicTrack"> & {
  */
 export const MusicTrackSchema: GenMessage<MusicTrack> = /*@__PURE__*/
   messageDesc(file_mavio_plugin_v1_music_platform, 5);
+
+/**
+ * @generated from message mavio.plugin.v1.MusicVideoRef
+ */
+export type MusicVideoRef = Message<"mavio.plugin.v1.MusicVideoRef"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string title = 2;
+   */
+  title: string;
+
+  /**
+   * @generated from field: repeated mavio.plugin.v1.MusicArtistRef artists = 3;
+   */
+  artists: MusicArtistRef[];
+
+  /**
+   * @generated from field: string cover_url = 4;
+   */
+  coverUrl: string;
+
+  /**
+   * @generated from field: int64 duration_ms = 5;
+   */
+  durationMs: bigint;
+
+  /**
+   * @generated from field: string resolution_label = 6;
+   */
+  resolutionLabel: string;
+
+  /**
+   * "mv", "live", or "concert".
+   *
+   * @generated from field: string kind = 7;
+   */
+  kind: string;
+
+  /**
+   * @generated from field: string track_id = 8;
+   */
+  trackId: string;
+
+  /**
+   * @generated from field: int32 year = 9;
+   */
+  year: number;
+
+  /**
+   * @generated from field: int64 play_count = 10;
+   */
+  playCount: bigint;
+};
+
+/**
+ * Describes the message mavio.plugin.v1.MusicVideoRef.
+ * Use `create(MusicVideoRefSchema)` to create a new message.
+ */
+export const MusicVideoRefSchema: GenMessage<MusicVideoRef> = /*@__PURE__*/
+  messageDesc(file_mavio_plugin_v1_music_platform, 6);
 
 /**
  * @generated from message mavio.plugin.v1.MusicPlaylistRef
@@ -390,7 +473,7 @@ export type MusicPlaylistRef = Message<"mavio.plugin.v1.MusicPlaylistRef"> & {
  * Use `create(MusicPlaylistRefSchema)` to create a new message.
  */
 export const MusicPlaylistRefSchema: GenMessage<MusicPlaylistRef> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 6);
+  messageDesc(file_mavio_plugin_v1_music_platform, 7);
 
 /**
  * @generated from message mavio.plugin.v1.MusicStationRef
@@ -422,7 +505,7 @@ export type MusicStationRef = Message<"mavio.plugin.v1.MusicStationRef"> & {
  * Use `create(MusicStationRefSchema)` to create a new message.
  */
 export const MusicStationRefSchema: GenMessage<MusicStationRef> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 7);
+  messageDesc(file_mavio_plugin_v1_music_platform, 8);
 
 /**
  * @generated from message mavio.plugin.v1.MusicSection
@@ -444,7 +527,7 @@ export type MusicSection = Message<"mavio.plugin.v1.MusicSection"> & {
   subtitle: string;
 
   /**
-   * "daily_picks", "playlists", "albums", "charts", "stations", "artists", "tracks", or "links".
+   * "daily_picks", "playlists", "albums", "charts", "stations", "artists", "tracks", "music_videos", or "links".
    *
    * @generated from field: string kind = 4;
    */
@@ -489,6 +572,11 @@ export type MusicSection = Message<"mavio.plugin.v1.MusicSection"> & {
    * @generated from field: string empty_message = 12;
    */
   emptyMessage: string;
+
+  /**
+   * @generated from field: repeated mavio.plugin.v1.MusicVideoRef videos = 13;
+   */
+  videos: MusicVideoRef[];
 };
 
 /**
@@ -496,7 +584,7 @@ export type MusicSection = Message<"mavio.plugin.v1.MusicSection"> & {
  * Use `create(MusicSectionSchema)` to create a new message.
  */
 export const MusicSectionSchema: GenMessage<MusicSection> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 8);
+  messageDesc(file_mavio_plugin_v1_music_platform, 9);
 
 /**
  * @generated from message mavio.plugin.v1.MusicComment
@@ -569,7 +657,7 @@ export type MusicComment = Message<"mavio.plugin.v1.MusicComment"> & {
  * Use `create(MusicCommentSchema)` to create a new message.
  */
 export const MusicCommentSchema: GenMessage<MusicComment> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 9);
+  messageDesc(file_mavio_plugin_v1_music_platform, 10);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicCapabilitiesRequest
@@ -582,7 +670,7 @@ export type GetMusicCapabilitiesRequest = Message<"mavio.plugin.v1.GetMusicCapab
  * Use `create(GetMusicCapabilitiesRequestSchema)` to create a new message.
  */
 export const GetMusicCapabilitiesRequestSchema: GenMessage<GetMusicCapabilitiesRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 10);
+  messageDesc(file_mavio_plugin_v1_music_platform, 11);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicCapabilitiesResponse
@@ -599,7 +687,7 @@ export type GetMusicCapabilitiesResponse = Message<"mavio.plugin.v1.GetMusicCapa
  * Use `create(GetMusicCapabilitiesResponseSchema)` to create a new message.
  */
 export const GetMusicCapabilitiesResponseSchema: GenMessage<GetMusicCapabilitiesResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 11);
+  messageDesc(file_mavio_plugin_v1_music_platform, 12);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicHomeRequest
@@ -616,7 +704,7 @@ export type GetMusicHomeRequest = Message<"mavio.plugin.v1.GetMusicHomeRequest">
  * Use `create(GetMusicHomeRequestSchema)` to create a new message.
  */
 export const GetMusicHomeRequestSchema: GenMessage<GetMusicHomeRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 12);
+  messageDesc(file_mavio_plugin_v1_music_platform, 13);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicHomeResponse
@@ -633,7 +721,7 @@ export type GetMusicHomeResponse = Message<"mavio.plugin.v1.GetMusicHomeResponse
  * Use `create(GetMusicHomeResponseSchema)` to create a new message.
  */
 export const GetMusicHomeResponseSchema: GenMessage<GetMusicHomeResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 13);
+  messageDesc(file_mavio_plugin_v1_music_platform, 14);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicBrowseRequest
@@ -655,7 +743,7 @@ export type GetMusicBrowseRequest = Message<"mavio.plugin.v1.GetMusicBrowseReque
  * Use `create(GetMusicBrowseRequestSchema)` to create a new message.
  */
 export const GetMusicBrowseRequestSchema: GenMessage<GetMusicBrowseRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 14);
+  messageDesc(file_mavio_plugin_v1_music_platform, 15);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicBrowseResponse
@@ -692,7 +780,7 @@ export type GetMusicBrowseResponse = Message<"mavio.plugin.v1.GetMusicBrowseResp
  * Use `create(GetMusicBrowseResponseSchema)` to create a new message.
  */
 export const GetMusicBrowseResponseSchema: GenMessage<GetMusicBrowseResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 15);
+  messageDesc(file_mavio_plugin_v1_music_platform, 16);
 
 /**
  * @generated from message mavio.plugin.v1.SearchMusicPlatformRequest
@@ -731,7 +819,7 @@ export type SearchMusicPlatformRequest = Message<"mavio.plugin.v1.SearchMusicPla
  * Use `create(SearchMusicPlatformRequestSchema)` to create a new message.
  */
 export const SearchMusicPlatformRequestSchema: GenMessage<SearchMusicPlatformRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 16);
+  messageDesc(file_mavio_plugin_v1_music_platform, 17);
 
 /**
  * @generated from message mavio.plugin.v1.SearchMusicPlatformResponse
@@ -766,6 +854,11 @@ export type SearchMusicPlatformResponse = Message<"mavio.plugin.v1.SearchMusicPl
    * @generated from field: bool has_more = 6;
    */
   hasMore: boolean;
+
+  /**
+   * @generated from field: repeated mavio.plugin.v1.MusicVideoRef videos = 7;
+   */
+  videos: MusicVideoRef[];
 };
 
 /**
@@ -773,7 +866,7 @@ export type SearchMusicPlatformResponse = Message<"mavio.plugin.v1.SearchMusicPl
  * Use `create(SearchMusicPlatformResponseSchema)` to create a new message.
  */
 export const SearchMusicPlatformResponseSchema: GenMessage<SearchMusicPlatformResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 17);
+  messageDesc(file_mavio_plugin_v1_music_platform, 18);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicAlbumRequest
@@ -795,7 +888,7 @@ export type GetMusicAlbumRequest = Message<"mavio.plugin.v1.GetMusicAlbumRequest
  * Use `create(GetMusicAlbumRequestSchema)` to create a new message.
  */
 export const GetMusicAlbumRequestSchema: GenMessage<GetMusicAlbumRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 18);
+  messageDesc(file_mavio_plugin_v1_music_platform, 19);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicAlbumResponse
@@ -817,7 +910,7 @@ export type GetMusicAlbumResponse = Message<"mavio.plugin.v1.GetMusicAlbumRespon
  * Use `create(GetMusicAlbumResponseSchema)` to create a new message.
  */
 export const GetMusicAlbumResponseSchema: GenMessage<GetMusicAlbumResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 19);
+  messageDesc(file_mavio_plugin_v1_music_platform, 20);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicArtistRequest
@@ -839,7 +932,7 @@ export type GetMusicArtistRequest = Message<"mavio.plugin.v1.GetMusicArtistReque
  * Use `create(GetMusicArtistRequestSchema)` to create a new message.
  */
 export const GetMusicArtistRequestSchema: GenMessage<GetMusicArtistRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 20);
+  messageDesc(file_mavio_plugin_v1_music_platform, 21);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicArtistResponse
@@ -859,6 +952,11 @@ export type GetMusicArtistResponse = Message<"mavio.plugin.v1.GetMusicArtistResp
    * @generated from field: repeated mavio.plugin.v1.MusicAlbumRef albums = 3;
    */
   albums: MusicAlbumRef[];
+
+  /**
+   * @generated from field: repeated mavio.plugin.v1.MusicVideoRef videos = 4;
+   */
+  videos: MusicVideoRef[];
 };
 
 /**
@@ -866,7 +964,7 @@ export type GetMusicArtistResponse = Message<"mavio.plugin.v1.GetMusicArtistResp
  * Use `create(GetMusicArtistResponseSchema)` to create a new message.
  */
 export const GetMusicArtistResponseSchema: GenMessage<GetMusicArtistResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 21);
+  messageDesc(file_mavio_plugin_v1_music_platform, 22);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicPlaylistRequest
@@ -888,7 +986,7 @@ export type GetMusicPlaylistRequest = Message<"mavio.plugin.v1.GetMusicPlaylistR
  * Use `create(GetMusicPlaylistRequestSchema)` to create a new message.
  */
 export const GetMusicPlaylistRequestSchema: GenMessage<GetMusicPlaylistRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 22);
+  messageDesc(file_mavio_plugin_v1_music_platform, 23);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicPlaylistResponse
@@ -910,7 +1008,7 @@ export type GetMusicPlaylistResponse = Message<"mavio.plugin.v1.GetMusicPlaylist
  * Use `create(GetMusicPlaylistResponseSchema)` to create a new message.
  */
 export const GetMusicPlaylistResponseSchema: GenMessage<GetMusicPlaylistResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 23);
+  messageDesc(file_mavio_plugin_v1_music_platform, 24);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicUserLibraryRequest
@@ -927,7 +1025,7 @@ export type GetMusicUserLibraryRequest = Message<"mavio.plugin.v1.GetMusicUserLi
  * Use `create(GetMusicUserLibraryRequestSchema)` to create a new message.
  */
 export const GetMusicUserLibraryRequestSchema: GenMessage<GetMusicUserLibraryRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 24);
+  messageDesc(file_mavio_plugin_v1_music_platform, 25);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicUserLibraryResponse
@@ -969,7 +1067,7 @@ export type GetMusicUserLibraryResponse = Message<"mavio.plugin.v1.GetMusicUserL
  * Use `create(GetMusicUserLibraryResponseSchema)` to create a new message.
  */
 export const GetMusicUserLibraryResponseSchema: GenMessage<GetMusicUserLibraryResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 25);
+  messageDesc(file_mavio_plugin_v1_music_platform, 26);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicStationTracksRequest
@@ -991,7 +1089,7 @@ export type GetMusicStationTracksRequest = Message<"mavio.plugin.v1.GetMusicStat
  * Use `create(GetMusicStationTracksRequestSchema)` to create a new message.
  */
 export const GetMusicStationTracksRequestSchema: GenMessage<GetMusicStationTracksRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 26);
+  messageDesc(file_mavio_plugin_v1_music_platform, 27);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicStationTracksResponse
@@ -1013,7 +1111,7 @@ export type GetMusicStationTracksResponse = Message<"mavio.plugin.v1.GetMusicSta
  * Use `create(GetMusicStationTracksResponseSchema)` to create a new message.
  */
 export const GetMusicStationTracksResponseSchema: GenMessage<GetMusicStationTracksResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 27);
+  messageDesc(file_mavio_plugin_v1_music_platform, 28);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicTrackCommentsRequest
@@ -1054,7 +1152,7 @@ export type GetMusicTrackCommentsRequest = Message<"mavio.plugin.v1.GetMusicTrac
  * Use `create(GetMusicTrackCommentsRequestSchema)` to create a new message.
  */
 export const GetMusicTrackCommentsRequestSchema: GenMessage<GetMusicTrackCommentsRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 28);
+  messageDesc(file_mavio_plugin_v1_music_platform, 29);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicTrackCommentsResponse
@@ -1116,7 +1214,7 @@ export type GetMusicTrackCommentsResponse = Message<"mavio.plugin.v1.GetMusicTra
  * Use `create(GetMusicTrackCommentsResponseSchema)` to create a new message.
  */
 export const GetMusicTrackCommentsResponseSchema: GenMessage<GetMusicTrackCommentsResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 29);
+  messageDesc(file_mavio_plugin_v1_music_platform, 30);
 
 /**
  * @generated from message mavio.plugin.v1.SetMusicFavoriteRequest
@@ -1145,7 +1243,7 @@ export type SetMusicFavoriteRequest = Message<"mavio.plugin.v1.SetMusicFavoriteR
  * Use `create(SetMusicFavoriteRequestSchema)` to create a new message.
  */
 export const SetMusicFavoriteRequestSchema: GenMessage<SetMusicFavoriteRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 30);
+  messageDesc(file_mavio_plugin_v1_music_platform, 31);
 
 /**
  * @generated from message mavio.plugin.v1.SetMusicFavoriteResponse
@@ -1162,7 +1260,7 @@ export type SetMusicFavoriteResponse = Message<"mavio.plugin.v1.SetMusicFavorite
  * Use `create(SetMusicFavoriteResponseSchema)` to create a new message.
  */
 export const SetMusicFavoriteResponseSchema: GenMessage<SetMusicFavoriteResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 31);
+  messageDesc(file_mavio_plugin_v1_music_platform, 32);
 
 /**
  * @generated from message mavio.plugin.v1.CheckMusicLikedRequest
@@ -1179,7 +1277,7 @@ export type CheckMusicLikedRequest = Message<"mavio.plugin.v1.CheckMusicLikedReq
  * Use `create(CheckMusicLikedRequestSchema)` to create a new message.
  */
 export const CheckMusicLikedRequestSchema: GenMessage<CheckMusicLikedRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 32);
+  messageDesc(file_mavio_plugin_v1_music_platform, 33);
 
 /**
  * @generated from message mavio.plugin.v1.CheckMusicLikedResponse
@@ -1196,7 +1294,7 @@ export type CheckMusicLikedResponse = Message<"mavio.plugin.v1.CheckMusicLikedRe
  * Use `create(CheckMusicLikedResponseSchema)` to create a new message.
  */
 export const CheckMusicLikedResponseSchema: GenMessage<CheckMusicLikedResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 33);
+  messageDesc(file_mavio_plugin_v1_music_platform, 34);
 
 /**
  * @generated from message mavio.plugin.v1.ManageMusicPlaylistRequest
@@ -1230,7 +1328,7 @@ export type ManageMusicPlaylistRequest = Message<"mavio.plugin.v1.ManageMusicPla
  * Use `create(ManageMusicPlaylistRequestSchema)` to create a new message.
  */
 export const ManageMusicPlaylistRequestSchema: GenMessage<ManageMusicPlaylistRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 34);
+  messageDesc(file_mavio_plugin_v1_music_platform, 35);
 
 /**
  * @generated from message mavio.plugin.v1.ManageMusicPlaylistResponse
@@ -1247,7 +1345,7 @@ export type ManageMusicPlaylistResponse = Message<"mavio.plugin.v1.ManageMusicPl
  * Use `create(ManageMusicPlaylistResponseSchema)` to create a new message.
  */
 export const ManageMusicPlaylistResponseSchema: GenMessage<ManageMusicPlaylistResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 35);
+  messageDesc(file_mavio_plugin_v1_music_platform, 36);
 
 /**
  * @generated from message mavio.plugin.v1.PostMusicCommentRequest
@@ -1269,7 +1367,7 @@ export type PostMusicCommentRequest = Message<"mavio.plugin.v1.PostMusicCommentR
  * Use `create(PostMusicCommentRequestSchema)` to create a new message.
  */
 export const PostMusicCommentRequestSchema: GenMessage<PostMusicCommentRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 36);
+  messageDesc(file_mavio_plugin_v1_music_platform, 37);
 
 /**
  * @generated from message mavio.plugin.v1.PostMusicCommentResponse
@@ -1286,7 +1384,7 @@ export type PostMusicCommentResponse = Message<"mavio.plugin.v1.PostMusicComment
  * Use `create(PostMusicCommentResponseSchema)` to create a new message.
  */
 export const PostMusicCommentResponseSchema: GenMessage<PostMusicCommentResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 37);
+  messageDesc(file_mavio_plugin_v1_music_platform, 38);
 
 /**
  * @generated from message mavio.plugin.v1.LikeMusicCommentRequest
@@ -1313,7 +1411,7 @@ export type LikeMusicCommentRequest = Message<"mavio.plugin.v1.LikeMusicCommentR
  * Use `create(LikeMusicCommentRequestSchema)` to create a new message.
  */
 export const LikeMusicCommentRequestSchema: GenMessage<LikeMusicCommentRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 38);
+  messageDesc(file_mavio_plugin_v1_music_platform, 39);
 
 /**
  * @generated from message mavio.plugin.v1.LikeMusicCommentResponse
@@ -1330,7 +1428,7 @@ export type LikeMusicCommentResponse = Message<"mavio.plugin.v1.LikeMusicComment
  * Use `create(LikeMusicCommentResponseSchema)` to create a new message.
  */
 export const LikeMusicCommentResponseSchema: GenMessage<LikeMusicCommentResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 39);
+  messageDesc(file_mavio_plugin_v1_music_platform, 40);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicStreamRequest
@@ -1354,7 +1452,7 @@ export type GetMusicStreamRequest = Message<"mavio.plugin.v1.GetMusicStreamReque
  * Use `create(GetMusicStreamRequestSchema)` to create a new message.
  */
 export const GetMusicStreamRequestSchema: GenMessage<GetMusicStreamRequest> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 40);
+  messageDesc(file_mavio_plugin_v1_music_platform, 41);
 
 /**
  * @generated from message mavio.plugin.v1.GetMusicStreamResponse
@@ -1396,7 +1494,246 @@ export type GetMusicStreamResponse = Message<"mavio.plugin.v1.GetMusicStreamResp
  * Use `create(GetMusicStreamResponseSchema)` to create a new message.
  */
 export const GetMusicStreamResponseSchema: GenMessage<GetMusicStreamResponse> = /*@__PURE__*/
-  messageDesc(file_mavio_plugin_v1_music_platform, 41);
+  messageDesc(file_mavio_plugin_v1_music_platform, 42);
+
+/**
+ * @generated from message mavio.plugin.v1.MusicVideoQualityOption
+ */
+export type MusicVideoQualityOption = Message<"mavio.plugin.v1.MusicVideoQualityOption"> & {
+  /**
+   * @generated from field: int32 height = 1;
+   */
+  height: number;
+
+  /**
+   * @generated from field: string label = 2;
+   */
+  label: string;
+
+  /**
+   * @generated from field: string codec = 3;
+   */
+  codec: string;
+
+  /**
+   * @generated from field: int32 bitrate_kbps = 4;
+   */
+  bitrateKbps: number;
+};
+
+/**
+ * Describes the message mavio.plugin.v1.MusicVideoQualityOption.
+ * Use `create(MusicVideoQualityOptionSchema)` to create a new message.
+ */
+export const MusicVideoQualityOptionSchema: GenMessage<MusicVideoQualityOption> = /*@__PURE__*/
+  messageDesc(file_mavio_plugin_v1_music_platform, 43);
+
+/**
+ * @generated from message mavio.plugin.v1.GetMusicVideosRequest
+ */
+export type GetMusicVideosRequest = Message<"mavio.plugin.v1.GetMusicVideosRequest"> & {
+  /**
+   * @generated from field: string artist_id = 1;
+   */
+  artistId: string;
+
+  /**
+   * @generated from field: string track_id = 2;
+   */
+  trackId: string;
+
+  /**
+   * Optional browse bucket such as "featured", "new", "charts", or "live".
+   *
+   * @generated from field: string browse_kind = 3;
+   */
+  browseKind: string;
+
+  /**
+   * @generated from field: string query = 4;
+   */
+  query: string;
+
+  /**
+   * @generated from field: int32 offset = 5;
+   */
+  offset: number;
+
+  /**
+   * @generated from field: int32 limit = 6;
+   */
+  limit: number;
+
+  /**
+   * @generated from field: string language = 7;
+   */
+  language: string;
+};
+
+/**
+ * Describes the message mavio.plugin.v1.GetMusicVideosRequest.
+ * Use `create(GetMusicVideosRequestSchema)` to create a new message.
+ */
+export const GetMusicVideosRequestSchema: GenMessage<GetMusicVideosRequest> = /*@__PURE__*/
+  messageDesc(file_mavio_plugin_v1_music_platform, 44);
+
+/**
+ * @generated from message mavio.plugin.v1.GetMusicVideosResponse
+ */
+export type GetMusicVideosResponse = Message<"mavio.plugin.v1.GetMusicVideosResponse"> & {
+  /**
+   * @generated from field: repeated mavio.plugin.v1.MusicVideoRef videos = 1;
+   */
+  videos: MusicVideoRef[];
+
+  /**
+   * @generated from field: bool has_more = 2;
+   */
+  hasMore: boolean;
+};
+
+/**
+ * Describes the message mavio.plugin.v1.GetMusicVideosResponse.
+ * Use `create(GetMusicVideosResponseSchema)` to create a new message.
+ */
+export const GetMusicVideosResponseSchema: GenMessage<GetMusicVideosResponse> = /*@__PURE__*/
+  messageDesc(file_mavio_plugin_v1_music_platform, 45);
+
+/**
+ * @generated from message mavio.plugin.v1.GetMusicVideoStreamRequest
+ */
+export type GetMusicVideoStreamRequest = Message<"mavio.plugin.v1.GetMusicVideoStreamRequest"> & {
+  /**
+   * @generated from field: string mv_id = 1;
+   */
+  mvId: string;
+
+  /**
+   * Preferred maximum vertical resolution (e.g. 2160, 1080, 720; 0 = best available).
+   *
+   * @generated from field: int32 max_height = 2;
+   */
+  maxHeight: number;
+};
+
+/**
+ * Describes the message mavio.plugin.v1.GetMusicVideoStreamRequest.
+ * Use `create(GetMusicVideoStreamRequestSchema)` to create a new message.
+ */
+export const GetMusicVideoStreamRequestSchema: GenMessage<GetMusicVideoStreamRequest> = /*@__PURE__*/
+  messageDesc(file_mavio_plugin_v1_music_platform, 46);
+
+/**
+ * @generated from message mavio.plugin.v1.GetMusicVideoStreamResponse
+ */
+export type GetMusicVideoStreamResponse = Message<"mavio.plugin.v1.GetMusicVideoStreamResponse"> & {
+  /**
+   * @generated from field: mavio.plugin.v1.MusicVideoStreamKind stream_kind = 1;
+   */
+  streamKind: MusicVideoStreamKind;
+
+  /**
+   * Primary URL: progressive MP4, HLS playlist (.m3u8), or DASH video-only stream.
+   *
+   * @generated from field: string url = 2;
+   */
+  url: string;
+
+  /**
+   * Paired audio-only URL when stream_kind is MUSIC_VIDEO_STREAM_KIND_DASH_SEPARATE.
+   *
+   * @generated from field: string audio_url = 3;
+   */
+  audioUrl: string;
+
+  /**
+   * @generated from field: string content_type = 4;
+   */
+  contentType: string;
+
+  /**
+   * @generated from field: string audio_content_type = 5;
+   */
+  audioContentType: string;
+
+  /**
+   * @generated from field: string video_codec = 6;
+   */
+  videoCodec: string;
+
+  /**
+   * @generated from field: string audio_codec = 7;
+   */
+  audioCodec: string;
+
+  /**
+   * @generated from field: int32 height = 8;
+   */
+  height: number;
+
+  /**
+   * @generated from field: string resolution_label = 9;
+   */
+  resolutionLabel: string;
+
+  /**
+   * @generated from field: int64 duration_ms = 10;
+   */
+  durationMs: bigint;
+
+  /**
+   * @generated from field: int64 expires_at_unix = 11;
+   */
+  expiresAtUnix: bigint;
+
+  /**
+   * @generated from field: map<string, string> headers = 12;
+   */
+  headers: { [key: string]: string };
+
+  /**
+   * @generated from field: repeated mavio.plugin.v1.MusicVideoQualityOption qualities = 13;
+   */
+  qualities: MusicVideoQualityOption[];
+};
+
+/**
+ * Describes the message mavio.plugin.v1.GetMusicVideoStreamResponse.
+ * Use `create(GetMusicVideoStreamResponseSchema)` to create a new message.
+ */
+export const GetMusicVideoStreamResponseSchema: GenMessage<GetMusicVideoStreamResponse> = /*@__PURE__*/
+  messageDesc(file_mavio_plugin_v1_music_platform, 47);
+
+/**
+ * @generated from enum mavio.plugin.v1.MusicVideoStreamKind
+ */
+export enum MusicVideoStreamKind {
+  /**
+   * @generated from enum value: MUSIC_VIDEO_STREAM_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: MUSIC_VIDEO_STREAM_KIND_PROGRESSIVE = 1;
+   */
+  PROGRESSIVE = 1,
+
+  /**
+   * @generated from enum value: MUSIC_VIDEO_STREAM_KIND_HLS = 2;
+   */
+  HLS = 2,
+
+  /**
+   * @generated from enum value: MUSIC_VIDEO_STREAM_KIND_DASH_SEPARATE = 3;
+   */
+  DASH_SEPARATE = 3,
+}
+
+/**
+ * Describes the enum mavio.plugin.v1.MusicVideoStreamKind.
+ */
+export const MusicVideoStreamKindSchema: GenEnum<MusicVideoStreamKind> = /*@__PURE__*/
+  enumDesc(file_mavio_plugin_v1_music_platform, 0);
 
 /**
  * MusicPlatformService lets a music streaming plugin expose rich structured
@@ -1535,6 +1872,22 @@ export const MusicPlatformService: GenService<{
     methodKind: "unary";
     input: typeof GetMusicStreamRequestSchema;
     output: typeof GetMusicStreamResponseSchema;
+  },
+  /**
+   * @generated from rpc mavio.plugin.v1.MusicPlatformService.GetMusicVideos
+   */
+  getMusicVideos: {
+    methodKind: "unary";
+    input: typeof GetMusicVideosRequestSchema;
+    output: typeof GetMusicVideosResponseSchema;
+  },
+  /**
+   * @generated from rpc mavio.plugin.v1.MusicPlatformService.GetMusicVideoStream
+   */
+  getMusicVideoStream: {
+    methodKind: "unary";
+    input: typeof GetMusicVideoStreamRequestSchema;
+    output: typeof GetMusicVideoStreamResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_mavio_plugin_v1_music_platform, 0);

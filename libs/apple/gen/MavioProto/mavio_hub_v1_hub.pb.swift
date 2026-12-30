@@ -45,12 +45,25 @@ public nonisolated struct Mavio_Hub_V1_ListHubsRequest: Sendable {
   /// Clears the value of `itemLimit`. Subsequent reads from it will return its default value.
   public mutating func clearItemLimit() {self._itemLimit = nil}
 
+  /// When true, excludes LibraryKind.MUSIC and LibraryKind.MUSIC_VIDEOS (and
+  /// KindMusicVideo from global Continue Watching) because the client renders
+  /// Music and Music Videos inside its dedicated Music mode.
+  public var excludeMusicVideos: Bool {
+    get {_excludeMusicVideos ?? false}
+    set {_excludeMusicVideos = newValue}
+  }
+  /// Returns true if `excludeMusicVideos` has been explicitly set.
+  public var hasExcludeMusicVideos: Bool {self._excludeMusicVideos != nil}
+  /// Clears the value of `excludeMusicVideos`. Subsequent reads from it will return its default value.
+  public mutating func clearExcludeMusicVideos() {self._excludeMusicVideos = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
   fileprivate var _libraryID: String? = nil
   fileprivate var _itemLimit: Int32? = nil
+  fileprivate var _excludeMusicVideos: Bool? = nil
 }
 
 public nonisolated struct Mavio_Hub_V1_ListHubsResponse: Sendable {
@@ -99,6 +112,16 @@ public nonisolated struct Mavio_Hub_V1_GetHubRequest: Sendable {
   /// Clears the value of `offset`. Subsequent reads from it will return its default value.
   public mutating func clearOffset() {self._offset = nil}
 
+  /// When true, excludes KindMusicVideo from global Continue Watching.
+  public var excludeMusicVideos: Bool {
+    get {_excludeMusicVideos ?? false}
+    set {_excludeMusicVideos = newValue}
+  }
+  /// Returns true if `excludeMusicVideos` has been explicitly set.
+  public var hasExcludeMusicVideos: Bool {self._excludeMusicVideos != nil}
+  /// Clears the value of `excludeMusicVideos`. Subsequent reads from it will return its default value.
+  public mutating func clearExcludeMusicVideos() {self._excludeMusicVideos = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -106,6 +129,7 @@ public nonisolated struct Mavio_Hub_V1_GetHubRequest: Sendable {
   fileprivate var _id: String? = nil
   fileprivate var _limit: Int32? = nil
   fileprivate var _offset: Int32? = nil
+  fileprivate var _excludeMusicVideos: Bool? = nil
 }
 
 public nonisolated struct Mavio_Hub_V1_GetHubResponse: Sendable {
@@ -333,7 +357,7 @@ fileprivate nonisolated let _protobuf_package = "mavio.hub.v1"
 
 nonisolated extension Mavio_Hub_V1_ListHubsRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".ListHubsRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}library_id\0\u{3}item_limit\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}library_id\0\u{3}item_limit\0\u{3}exclude_music_videos\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -343,6 +367,7 @@ nonisolated extension Mavio_Hub_V1_ListHubsRequest: SwiftProtobuf.Message, Swift
       switch fieldNumber {
       case 1: try { try decoder.decodeSingularStringField(value: &self._libraryID) }()
       case 2: try { try decoder.decodeSingularInt32Field(value: &self._itemLimit) }()
+      case 3: try { try decoder.decodeSingularBoolField(value: &self._excludeMusicVideos) }()
       default: break
       }
     }
@@ -359,12 +384,16 @@ nonisolated extension Mavio_Hub_V1_ListHubsRequest: SwiftProtobuf.Message, Swift
     try { if let v = self._itemLimit {
       try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
     } }()
+    try { if let v = self._excludeMusicVideos {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 3)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Mavio_Hub_V1_ListHubsRequest, rhs: Mavio_Hub_V1_ListHubsRequest) -> Bool {
     if lhs._libraryID != rhs._libraryID {return false}
     if lhs._itemLimit != rhs._itemLimit {return false}
+    if lhs._excludeMusicVideos != rhs._excludeMusicVideos {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -402,7 +431,7 @@ nonisolated extension Mavio_Hub_V1_ListHubsResponse: SwiftProtobuf.Message, Swif
 
 nonisolated extension Mavio_Hub_V1_GetHubRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".GetHubRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}limit\0\u{1}offset\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}limit\0\u{1}offset\0\u{3}exclude_music_videos\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -413,6 +442,7 @@ nonisolated extension Mavio_Hub_V1_GetHubRequest: SwiftProtobuf.Message, SwiftPr
       case 1: try { try decoder.decodeSingularStringField(value: &self._id) }()
       case 2: try { try decoder.decodeSingularInt32Field(value: &self._limit) }()
       case 3: try { try decoder.decodeSingularInt32Field(value: &self._offset) }()
+      case 4: try { try decoder.decodeSingularBoolField(value: &self._excludeMusicVideos) }()
       default: break
       }
     }
@@ -432,6 +462,9 @@ nonisolated extension Mavio_Hub_V1_GetHubRequest: SwiftProtobuf.Message, SwiftPr
     try { if let v = self._offset {
       try visitor.visitSingularInt32Field(value: v, fieldNumber: 3)
     } }()
+    try { if let v = self._excludeMusicVideos {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 4)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -439,6 +472,7 @@ nonisolated extension Mavio_Hub_V1_GetHubRequest: SwiftProtobuf.Message, SwiftPr
     if lhs._id != rhs._id {return false}
     if lhs._limit != rhs._limit {return false}
     if lhs._offset != rhs._offset {return false}
+    if lhs._excludeMusicVideos != rhs._excludeMusicVideos {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

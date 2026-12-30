@@ -251,6 +251,7 @@ func (r playEventsRepo) Add(ctx context.Context, ev *core.PlayEvent) error {
 	if src == "" {
 		src = "library"
 	}
+	contentKind := core.NormalizePlayContentKind(ev.ContentKind)
 	b := r.s.write.PlayEvent.Create().
 		SetID(ev.ID).
 		SetUserID(ev.UserID).
@@ -260,6 +261,7 @@ func (r playEventsRepo) Add(ctx context.Context, ev *core.PlayEvent) error {
 		SetTrackDuration(ev.TrackDuration).
 		SetCompleted(ev.Completed).
 		SetSource(src).
+		SetContentKind(contentKind).
 		SetScrobbled(ev.Scrobbled).
 		SetImported(ev.Imported).
 		SetExternalKey(ev.ExternalKey).
@@ -303,6 +305,9 @@ func (r playEventsRepo) List(ctx context.Context, q core.PlayEventQuery) ([]core
 	if q.ExcludeImported {
 		eq = eq.Where(playevent.Imported(false), playevent.SourceNEQ("import"))
 	}
+	if q.ExcludeConcerts {
+		eq = eq.Where(playevent.ContentKindNEQ(core.PlayContentConcert))
+	}
 	total, err := eq.Clone().Count(ctx)
 	if err != nil {
 		return nil, 0, mapErr(err, "count play events")
@@ -337,6 +342,7 @@ func (r playEventsRepo) Unscrobbled(ctx context.Context, limit int, userIDs ...c
 			playevent.Completed(true),
 			playevent.Scrobbled(false),
 			playevent.Imported(false),
+			playevent.ContentKindNEQ(core.PlayContentConcert),
 			playevent.PlayedAtGTE(cutoff),
 		)
 	if len(userIDs) > 0 {
@@ -377,6 +383,7 @@ func toPlayEvent(e *ent.PlayEvent) core.PlayEvent {
 		TrackDuration:  e.TrackDuration,
 		Completed:      e.Completed,
 		Source:         e.Source,
+		ContentKind:    core.NormalizePlayContentKind(e.ContentKind),
 		Scrobbled:      e.Scrobbled,
 		Imported:       e.Imported,
 		ExternalKey:    e.ExternalKey,
@@ -428,12 +435,14 @@ func (r playQueuesRepo) Put(ctx context.Context, q *core.PlayQueue) error {
 		return err
 	}
 	now := orNow(q.UpdatedAt)
+	playbackMode := core.NormalizeQueuePlaybackMode(q.PlaybackMode)
 	err := r.s.write.PlayQueue.Create().
 		SetID(q.ID).
 		SetUserID(q.UserID).
 		SetDeviceID(q.DeviceID).
 		SetItemIds(slices.Clone(q.ItemIDs)).
 		SetEntries(slices.Clone(q.Entries)).
+		SetPlaybackMode(playbackMode).
 		SetCurrentIndex(q.CurrentIndex).
 		SetPosition(q.Position).
 		SetShuffle(q.Shuffle).
@@ -443,6 +452,7 @@ func (r playQueuesRepo) Put(ctx context.Context, q *core.PlayQueue) error {
 		Update(func(u *ent.PlayQueueUpsert) {
 			u.UpdateItemIds()
 			u.UpdateEntries()
+			u.UpdatePlaybackMode()
 			u.UpdateCurrentIndex()
 			u.UpdatePosition()
 			u.UpdateShuffle()
@@ -474,6 +484,7 @@ func toPlayQueue(e *ent.PlayQueue) core.PlayQueue {
 		DeviceID:     e.DeviceID,
 		ItemIDs:      slices.Clone(e.ItemIds),
 		Entries:      slices.Clone(e.Entries),
+		PlaybackMode: core.NormalizeQueuePlaybackMode(e.PlaybackMode),
 		CurrentIndex: e.CurrentIndex,
 		Position:     e.Position,
 		Shuffle:      e.Shuffle,
@@ -691,6 +702,8 @@ func (r mixedPlaylistsRepo) Add(ctx context.Context, playlistID core.ID, entries
 				SetAlbumID(entry.AlbumID).
 				SetCoverURL(entry.CoverURL).
 				SetDurationMs(entry.DurationMs).
+				SetMediaType(core.NormalizeTrackMediaType(entry.MediaType)).
+				SetMvID(entry.MvID).
 				SetAddedAt(orNow(entry.AddedAt))
 			if !entry.ItemID.IsZero() {
 				b.SetItemID(entry.ItemID)
@@ -747,6 +760,8 @@ func toMixedPlaylistEntry(e *ent.MixedPlaylistEntry) core.MixedPlaylistEntry {
 		AlbumID:       e.AlbumID,
 		CoverURL:      e.CoverURL,
 		DurationMs:    e.DurationMs,
+		MediaType:     core.NormalizeTrackMediaType(e.MediaType),
+		MvID:          e.MvID,
 		AddedAt:       e.AddedAt.UTC(),
 	}
 	if e.ItemID != nil {
@@ -765,13 +780,15 @@ func (r trackSourceMappingsRepo) Get(ctx context.Context, id core.ID) (core.Trac
 	return toTrackSourceMapping(row), nil
 }
 
-func (r trackSourceMappingsRepo) UnpinForPlugin(ctx context.Context, userScope, canonicalKey string, itemID core.ID, pluginID string) error {
+func (r trackSourceMappingsRepo) UnpinForPlugin(ctx context.Context, userScope, canonicalKey string, itemID core.ID, mediaType, pluginID string) error {
 	if pluginID == "" {
 		return nil
 	}
+	mt := core.NormalizeTrackMediaType(mediaType)
 	q := r.s.write.TrackSourceMapping.Update().
 		Where(
 			tracksourcemapping.UserScope(userScope),
+			tracksourcemapping.MediaType(mt),
 			tracksourcemapping.PluginID(pluginID),
 			tracksourcemapping.Pinned(true),
 		)
@@ -804,16 +821,19 @@ func (r trackSourceMappingsRepo) Upsert(ctx context.Context, m *core.TrackSource
 	} else if m.CanonicalKey == "" && m.ISRC != "" {
 		m.CanonicalKey = "isrc:" + m.ISRC
 	}
+	mt := core.NormalizeTrackMediaType(m.MediaType)
 	now := time.Now().UTC()
 	existing, err := r.s.read.TrackSourceMapping.Query().
 		Where(
 			tracksourcemapping.UserScope(m.UserScope),
 			tracksourcemapping.CanonicalKey(m.CanonicalKey),
+			tracksourcemapping.MediaType(mt),
 			tracksourcemapping.PluginID(m.PluginID),
 			tracksourcemapping.ExternalID(m.ExternalID),
 		).Only(ctx)
 	if err == nil {
 		upd := r.s.write.TrackSourceMapping.UpdateOneID(existing.ID).
+			SetMediaType(mt).
 			SetExternalIDKey(m.ExternalIDKey).
 			SetTitle(m.Title).
 			SetArtist(m.Artist).
@@ -846,6 +866,7 @@ func (r trackSourceMappingsRepo) Upsert(ctx context.Context, m *core.TrackSource
 		SetID(m.ID).
 		SetUserScope(m.UserScope).
 		SetCanonicalKey(m.CanonicalKey).
+		SetMediaType(mt).
 		SetIsrc(m.ISRC).
 		SetMusicbrainzID(m.MusicBrainzID).
 		SetPluginID(m.PluginID).
@@ -940,11 +961,24 @@ func (r trackSourceMappingsRepo) Delete(ctx context.Context, id core.ID) error {
 	return mapErr(r.s.write.TrackSourceMapping.DeleteOneID(id).Exec(ctx), "delete track source mapping")
 }
 
+func (r trackSourceMappingsRepo) DeleteByExternal(ctx context.Context, pluginID, externalID string) error {
+	if pluginID == "" || externalID == "" {
+		return nil
+	}
+	_, err := r.s.write.TrackSourceMapping.Delete().
+		Where(
+			tracksourcemapping.PluginID(pluginID),
+			tracksourcemapping.ExternalID(externalID),
+		).Exec(ctx)
+	return mapErr(err, "delete track source mappings by external")
+}
+
 func toTrackSourceMapping(e *ent.TrackSourceMapping) core.TrackSourceMapping {
 	out := core.TrackSourceMapping{
 		ID:            e.ID,
 		UserScope:     e.UserScope,
 		CanonicalKey:  e.CanonicalKey,
+		MediaType:     core.NormalizeTrackMediaType(e.MediaType),
 		ISRC:          e.Isrc,
 		MusicBrainzID: e.MusicbrainzID,
 		PluginID:      e.PluginID,

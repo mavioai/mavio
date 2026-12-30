@@ -1124,6 +1124,10 @@ pub use self::__buffa::view::MusicTrackView;
 #[doc(inline)]
 pub use self::__buffa::view::MusicTrackOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::MusicVideoRefView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicVideoRefOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::MusicPlaylistRefView;
 #[doc(inline)]
 pub use self::__buffa::view::MusicPlaylistRefOwnedView;
@@ -1267,6 +1271,26 @@ pub use self::__buffa::view::GetMusicStreamRequestOwnedView;
 pub use self::__buffa::view::GetMusicStreamResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::GetMusicStreamResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicVideoQualityOptionView;
+#[doc(inline)]
+pub use self::__buffa::view::MusicVideoQualityOptionOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicVideosRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicVideosRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicVideosResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicVideosResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicVideoStreamRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicVideoStreamRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicVideoStreamResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetMusicVideoStreamResponseOwnedView;
 #[doc(inline)]
 pub use self::__buffa::view::StartResetRequestView;
 #[doc(inline)]

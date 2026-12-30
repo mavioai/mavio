@@ -47,6 +47,10 @@ type MixedPlaylistEntry struct {
 	CoverURL string `json:"cover_url,omitempty"`
 	// DurationMs holds the value of the "duration_ms" field.
 	DurationMs int64 `json:"duration_ms,omitempty"`
+	// MediaType holds the value of the "media_type" field.
+	MediaType string `json:"media_type,omitempty"`
+	// MvID holds the value of the "mv_id" field.
+	MvID string `json:"mv_id,omitempty"`
 	// AddedAt holds the value of the "added_at" field.
 	AddedAt time.Time `json:"added_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -86,7 +90,7 @@ func (*MixedPlaylistEntry) scanValues(columns []string) ([]any, error) {
 			values[i] = new(core.ID)
 		case mixedplaylistentry.FieldPosition, mixedplaylistentry.FieldDurationMs:
 			values[i] = new(sql.NullInt64)
-		case mixedplaylistentry.FieldPluginID, mixedplaylistentry.FieldPluginName, mixedplaylistentry.FieldExternalIDKey, mixedplaylistentry.FieldExternalID, mixedplaylistentry.FieldTitle, mixedplaylistentry.FieldArtist, mixedplaylistentry.FieldArtistID, mixedplaylistentry.FieldAlbum, mixedplaylistentry.FieldAlbumID, mixedplaylistentry.FieldCoverURL:
+		case mixedplaylistentry.FieldPluginID, mixedplaylistentry.FieldPluginName, mixedplaylistentry.FieldExternalIDKey, mixedplaylistentry.FieldExternalID, mixedplaylistentry.FieldTitle, mixedplaylistentry.FieldArtist, mixedplaylistentry.FieldArtistID, mixedplaylistentry.FieldAlbum, mixedplaylistentry.FieldAlbumID, mixedplaylistentry.FieldCoverURL, mixedplaylistentry.FieldMediaType, mixedplaylistentry.FieldMvID:
 			values[i] = new(sql.NullString)
 		case mixedplaylistentry.FieldAddedAt:
 			values[i] = new(sql.NullTime)
@@ -196,6 +200,18 @@ func (_m *MixedPlaylistEntry) assignValues(columns []string, values []any) error
 			} else if value.Valid {
 				_m.DurationMs = value.Int64
 			}
+		case mixedplaylistentry.FieldMediaType:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field media_type", values[i])
+			} else if value.Valid {
+				_m.MediaType = value.String
+			}
+		case mixedplaylistentry.FieldMvID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field mv_id", values[i])
+			} else if value.Valid {
+				_m.MvID = value.String
+			}
 		case mixedplaylistentry.FieldAddedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field added_at", values[i])
@@ -286,6 +302,12 @@ func (_m *MixedPlaylistEntry) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("duration_ms=")
 	builder.WriteString(fmt.Sprintf("%v", _m.DurationMs))
+	builder.WriteString(", ")
+	builder.WriteString("media_type=")
+	builder.WriteString(_m.MediaType)
+	builder.WriteString(", ")
+	builder.WriteString("mv_id=")
+	builder.WriteString(_m.MvID)
 	builder.WriteString(", ")
 	builder.WriteString("added_at=")
 	builder.WriteString(_m.AddedAt.Format(time.ANSIC))

@@ -1027,8 +1027,16 @@ func init() {
 	mixedplaylistentryDescDurationMs := mixedplaylistentryFields[14].Descriptor()
 	// mixedplaylistentry.DefaultDurationMs holds the default value on creation for the duration_ms field.
 	mixedplaylistentry.DefaultDurationMs = mixedplaylistentryDescDurationMs.Default.(int64)
+	// mixedplaylistentryDescMediaType is the schema descriptor for media_type field.
+	mixedplaylistentryDescMediaType := mixedplaylistentryFields[15].Descriptor()
+	// mixedplaylistentry.DefaultMediaType holds the default value on creation for the media_type field.
+	mixedplaylistentry.DefaultMediaType = mixedplaylistentryDescMediaType.Default.(string)
+	// mixedplaylistentryDescMvID is the schema descriptor for mv_id field.
+	mixedplaylistentryDescMvID := mixedplaylistentryFields[16].Descriptor()
+	// mixedplaylistentry.DefaultMvID holds the default value on creation for the mv_id field.
+	mixedplaylistentry.DefaultMvID = mixedplaylistentryDescMvID.Default.(string)
 	// mixedplaylistentryDescAddedAt is the schema descriptor for added_at field.
-	mixedplaylistentryDescAddedAt := mixedplaylistentryFields[15].Descriptor()
+	mixedplaylistentryDescAddedAt := mixedplaylistentryFields[17].Descriptor()
 	// mixedplaylistentry.DefaultAddedAt holds the default value on creation for the added_at field.
 	mixedplaylistentry.DefaultAddedAt = mixedplaylistentryDescAddedAt.Default.(func() time.Time)
 	// mixedplaylistentryDescID is the schema descriptor for id field.
@@ -1125,52 +1133,56 @@ func init() {
 	playeventDescSource := playeventFields[9].Descriptor()
 	// playevent.DefaultSource holds the default value on creation for the source field.
 	playevent.DefaultSource = playeventDescSource.Default.(string)
+	// playeventDescContentKind is the schema descriptor for content_kind field.
+	playeventDescContentKind := playeventFields[10].Descriptor()
+	// playevent.DefaultContentKind holds the default value on creation for the content_kind field.
+	playevent.DefaultContentKind = playeventDescContentKind.Default.(string)
 	// playeventDescScrobbled is the schema descriptor for scrobbled field.
-	playeventDescScrobbled := playeventFields[10].Descriptor()
+	playeventDescScrobbled := playeventFields[11].Descriptor()
 	// playevent.DefaultScrobbled holds the default value on creation for the scrobbled field.
 	playevent.DefaultScrobbled = playeventDescScrobbled.Default.(bool)
 	// playeventDescImported is the schema descriptor for imported field.
-	playeventDescImported := playeventFields[11].Descriptor()
+	playeventDescImported := playeventFields[12].Descriptor()
 	// playevent.DefaultImported holds the default value on creation for the imported field.
 	playevent.DefaultImported = playeventDescImported.Default.(bool)
 	// playeventDescExternalKey is the schema descriptor for external_key field.
-	playeventDescExternalKey := playeventFields[12].Descriptor()
+	playeventDescExternalKey := playeventFields[13].Descriptor()
 	// playevent.DefaultExternalKey holds the default value on creation for the external_key field.
 	playevent.DefaultExternalKey = playeventDescExternalKey.Default.(string)
 	// playeventDescPluginID is the schema descriptor for plugin_id field.
-	playeventDescPluginID := playeventFields[13].Descriptor()
+	playeventDescPluginID := playeventFields[14].Descriptor()
 	// playevent.DefaultPluginID holds the default value on creation for the plugin_id field.
 	playevent.DefaultPluginID = playeventDescPluginID.Default.(string)
 	// playeventDescPluginName is the schema descriptor for plugin_name field.
-	playeventDescPluginName := playeventFields[14].Descriptor()
+	playeventDescPluginName := playeventFields[15].Descriptor()
 	// playevent.DefaultPluginName holds the default value on creation for the plugin_name field.
 	playevent.DefaultPluginName = playeventDescPluginName.Default.(string)
 	// playeventDescExternalIDKey is the schema descriptor for external_id_key field.
-	playeventDescExternalIDKey := playeventFields[15].Descriptor()
+	playeventDescExternalIDKey := playeventFields[16].Descriptor()
 	// playevent.DefaultExternalIDKey holds the default value on creation for the external_id_key field.
 	playevent.DefaultExternalIDKey = playeventDescExternalIDKey.Default.(string)
 	// playeventDescExternalID is the schema descriptor for external_id field.
-	playeventDescExternalID := playeventFields[16].Descriptor()
+	playeventDescExternalID := playeventFields[17].Descriptor()
 	// playevent.DefaultExternalID holds the default value on creation for the external_id field.
 	playevent.DefaultExternalID = playeventDescExternalID.Default.(string)
 	// playeventDescTitle is the schema descriptor for title field.
-	playeventDescTitle := playeventFields[17].Descriptor()
+	playeventDescTitle := playeventFields[18].Descriptor()
 	// playevent.DefaultTitle holds the default value on creation for the title field.
 	playevent.DefaultTitle = playeventDescTitle.Default.(string)
 	// playeventDescAlbumName is the schema descriptor for album_name field.
-	playeventDescAlbumName := playeventFields[18].Descriptor()
+	playeventDescAlbumName := playeventFields[19].Descriptor()
 	// playevent.DefaultAlbumName holds the default value on creation for the album_name field.
 	playevent.DefaultAlbumName = playeventDescAlbumName.Default.(string)
 	// playeventDescCoverURL is the schema descriptor for cover_url field.
-	playeventDescCoverURL := playeventFields[19].Descriptor()
+	playeventDescCoverURL := playeventFields[20].Descriptor()
 	// playevent.DefaultCoverURL holds the default value on creation for the cover_url field.
 	playevent.DefaultCoverURL = playeventDescCoverURL.Default.(string)
 	// playeventDescArtistID is the schema descriptor for artist_id field.
-	playeventDescArtistID := playeventFields[20].Descriptor()
+	playeventDescArtistID := playeventFields[21].Descriptor()
 	// playevent.DefaultArtistID holds the default value on creation for the artist_id field.
 	playevent.DefaultArtistID = playeventDescArtistID.Default.(string)
 	// playeventDescAlbumExtID is the schema descriptor for album_ext_id field.
-	playeventDescAlbumExtID := playeventFields[21].Descriptor()
+	playeventDescAlbumExtID := playeventFields[22].Descriptor()
 	// playevent.DefaultAlbumExtID holds the default value on creation for the album_ext_id field.
 	playevent.DefaultAlbumExtID = playeventDescAlbumExtID.Default.(string)
 	// playeventDescID is the schema descriptor for id field.
@@ -1183,24 +1195,28 @@ func init() {
 	playqueueDescDeviceID := playqueueFields[2].Descriptor()
 	// playqueue.DefaultDeviceID holds the default value on creation for the device_id field.
 	playqueue.DefaultDeviceID = playqueueDescDeviceID.Default.(string)
+	// playqueueDescPlaybackMode is the schema descriptor for playback_mode field.
+	playqueueDescPlaybackMode := playqueueFields[5].Descriptor()
+	// playqueue.DefaultPlaybackMode holds the default value on creation for the playback_mode field.
+	playqueue.DefaultPlaybackMode = playqueueDescPlaybackMode.Default.(string)
 	// playqueueDescCurrentIndex is the schema descriptor for current_index field.
-	playqueueDescCurrentIndex := playqueueFields[5].Descriptor()
+	playqueueDescCurrentIndex := playqueueFields[6].Descriptor()
 	// playqueue.DefaultCurrentIndex holds the default value on creation for the current_index field.
 	playqueue.DefaultCurrentIndex = playqueueDescCurrentIndex.Default.(int)
 	// playqueueDescPosition is the schema descriptor for position field.
-	playqueueDescPosition := playqueueFields[6].Descriptor()
+	playqueueDescPosition := playqueueFields[7].Descriptor()
 	// playqueue.DefaultPosition holds the default value on creation for the position field.
 	playqueue.DefaultPosition = time.Duration(playqueueDescPosition.Default.(int64))
 	// playqueueDescShuffle is the schema descriptor for shuffle field.
-	playqueueDescShuffle := playqueueFields[7].Descriptor()
+	playqueueDescShuffle := playqueueFields[8].Descriptor()
 	// playqueue.DefaultShuffle holds the default value on creation for the shuffle field.
 	playqueue.DefaultShuffle = playqueueDescShuffle.Default.(bool)
 	// playqueueDescRepeatMode is the schema descriptor for repeat_mode field.
-	playqueueDescRepeatMode := playqueueFields[8].Descriptor()
+	playqueueDescRepeatMode := playqueueFields[9].Descriptor()
 	// playqueue.DefaultRepeatMode holds the default value on creation for the repeat_mode field.
 	playqueue.DefaultRepeatMode = playqueueDescRepeatMode.Default.(string)
 	// playqueueDescUpdatedAt is the schema descriptor for updated_at field.
-	playqueueDescUpdatedAt := playqueueFields[9].Descriptor()
+	playqueueDescUpdatedAt := playqueueFields[10].Descriptor()
 	// playqueue.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	playqueue.DefaultUpdatedAt = playqueueDescUpdatedAt.Default.(func() time.Time)
 	// playqueue.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -1571,48 +1587,52 @@ func init() {
 	tracksourcemappingDescCanonicalKey := tracksourcemappingFields[2].Descriptor()
 	// tracksourcemapping.DefaultCanonicalKey holds the default value on creation for the canonical_key field.
 	tracksourcemapping.DefaultCanonicalKey = tracksourcemappingDescCanonicalKey.Default.(string)
+	// tracksourcemappingDescMediaType is the schema descriptor for media_type field.
+	tracksourcemappingDescMediaType := tracksourcemappingFields[3].Descriptor()
+	// tracksourcemapping.DefaultMediaType holds the default value on creation for the media_type field.
+	tracksourcemapping.DefaultMediaType = tracksourcemappingDescMediaType.Default.(string)
 	// tracksourcemappingDescIsrc is the schema descriptor for isrc field.
-	tracksourcemappingDescIsrc := tracksourcemappingFields[4].Descriptor()
+	tracksourcemappingDescIsrc := tracksourcemappingFields[5].Descriptor()
 	// tracksourcemapping.DefaultIsrc holds the default value on creation for the isrc field.
 	tracksourcemapping.DefaultIsrc = tracksourcemappingDescIsrc.Default.(string)
 	// tracksourcemappingDescMusicbrainzID is the schema descriptor for musicbrainz_id field.
-	tracksourcemappingDescMusicbrainzID := tracksourcemappingFields[5].Descriptor()
+	tracksourcemappingDescMusicbrainzID := tracksourcemappingFields[6].Descriptor()
 	// tracksourcemapping.DefaultMusicbrainzID holds the default value on creation for the musicbrainz_id field.
 	tracksourcemapping.DefaultMusicbrainzID = tracksourcemappingDescMusicbrainzID.Default.(string)
 	// tracksourcemappingDescExternalIDKey is the schema descriptor for external_id_key field.
-	tracksourcemappingDescExternalIDKey := tracksourcemappingFields[7].Descriptor()
+	tracksourcemappingDescExternalIDKey := tracksourcemappingFields[8].Descriptor()
 	// tracksourcemapping.DefaultExternalIDKey holds the default value on creation for the external_id_key field.
 	tracksourcemapping.DefaultExternalIDKey = tracksourcemappingDescExternalIDKey.Default.(string)
 	// tracksourcemappingDescTitle is the schema descriptor for title field.
-	tracksourcemappingDescTitle := tracksourcemappingFields[9].Descriptor()
+	tracksourcemappingDescTitle := tracksourcemappingFields[10].Descriptor()
 	// tracksourcemapping.DefaultTitle holds the default value on creation for the title field.
 	tracksourcemapping.DefaultTitle = tracksourcemappingDescTitle.Default.(string)
 	// tracksourcemappingDescArtist is the schema descriptor for artist field.
-	tracksourcemappingDescArtist := tracksourcemappingFields[10].Descriptor()
+	tracksourcemappingDescArtist := tracksourcemappingFields[11].Descriptor()
 	// tracksourcemapping.DefaultArtist holds the default value on creation for the artist field.
 	tracksourcemapping.DefaultArtist = tracksourcemappingDescArtist.Default.(string)
 	// tracksourcemappingDescAlbum is the schema descriptor for album field.
-	tracksourcemappingDescAlbum := tracksourcemappingFields[11].Descriptor()
+	tracksourcemappingDescAlbum := tracksourcemappingFields[12].Descriptor()
 	// tracksourcemapping.DefaultAlbum holds the default value on creation for the album field.
 	tracksourcemapping.DefaultAlbum = tracksourcemappingDescAlbum.Default.(string)
 	// tracksourcemappingDescCoverURL is the schema descriptor for cover_url field.
-	tracksourcemappingDescCoverURL := tracksourcemappingFields[12].Descriptor()
+	tracksourcemappingDescCoverURL := tracksourcemappingFields[13].Descriptor()
 	// tracksourcemapping.DefaultCoverURL holds the default value on creation for the cover_url field.
 	tracksourcemapping.DefaultCoverURL = tracksourcemappingDescCoverURL.Default.(string)
 	// tracksourcemappingDescDurationMs is the schema descriptor for duration_ms field.
-	tracksourcemappingDescDurationMs := tracksourcemappingFields[13].Descriptor()
+	tracksourcemappingDescDurationMs := tracksourcemappingFields[14].Descriptor()
 	// tracksourcemapping.DefaultDurationMs holds the default value on creation for the duration_ms field.
 	tracksourcemapping.DefaultDurationMs = tracksourcemappingDescDurationMs.Default.(int64)
 	// tracksourcemappingDescConfidence is the schema descriptor for confidence field.
-	tracksourcemappingDescConfidence := tracksourcemappingFields[14].Descriptor()
+	tracksourcemappingDescConfidence := tracksourcemappingFields[15].Descriptor()
 	// tracksourcemapping.DefaultConfidence holds the default value on creation for the confidence field.
 	tracksourcemapping.DefaultConfidence = tracksourcemappingDescConfidence.Default.(float64)
 	// tracksourcemappingDescPinned is the schema descriptor for pinned field.
-	tracksourcemappingDescPinned := tracksourcemappingFields[15].Descriptor()
+	tracksourcemappingDescPinned := tracksourcemappingFields[16].Descriptor()
 	// tracksourcemapping.DefaultPinned holds the default value on creation for the pinned field.
 	tracksourcemapping.DefaultPinned = tracksourcemappingDescPinned.Default.(bool)
 	// tracksourcemappingDescUpdatedAt is the schema descriptor for updated_at field.
-	tracksourcemappingDescUpdatedAt := tracksourcemappingFields[16].Descriptor()
+	tracksourcemappingDescUpdatedAt := tracksourcemappingFields[17].Descriptor()
 	// tracksourcemapping.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	tracksourcemapping.DefaultUpdatedAt = tracksourcemappingDescUpdatedAt.Default.(func() time.Time)
 	// tracksourcemapping.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

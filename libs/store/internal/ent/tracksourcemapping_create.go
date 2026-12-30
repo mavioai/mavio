@@ -52,6 +52,20 @@ func (_c *TrackSourceMappingCreate) SetNillableCanonicalKey(v *string) *TrackSou
 	return _c
 }
 
+// SetMediaType sets the "media_type" field.
+func (_c *TrackSourceMappingCreate) SetMediaType(v string) *TrackSourceMappingCreate {
+	_c.mutation.SetMediaType(v)
+	return _c
+}
+
+// SetNillableMediaType sets the "media_type" field if the given value is not nil.
+func (_c *TrackSourceMappingCreate) SetNillableMediaType(v *string) *TrackSourceMappingCreate {
+	if v != nil {
+		_c.SetMediaType(*v)
+	}
+	return _c
+}
+
 // SetItemID sets the "item_id" field.
 func (_c *TrackSourceMappingCreate) SetItemID(v core.ID) *TrackSourceMappingCreate {
 	_c.mutation.SetItemID(v)
@@ -289,6 +303,10 @@ func (_c *TrackSourceMappingCreate) defaults() {
 		v := tracksourcemapping.DefaultCanonicalKey
 		_c.mutation.SetCanonicalKey(v)
 	}
+	if _, ok := _c.mutation.MediaType(); !ok {
+		v := tracksourcemapping.DefaultMediaType
+		_c.mutation.SetMediaType(v)
+	}
 	if _, ok := _c.mutation.Isrc(); !ok {
 		v := tracksourcemapping.DefaultIsrc
 		_c.mutation.SetIsrc(v)
@@ -346,6 +364,9 @@ func (_c *TrackSourceMappingCreate) check() error {
 	}
 	if _, ok := _c.mutation.CanonicalKey(); !ok {
 		return &ValidationError{Name: "canonical_key", err: errors.New(`ent: missing required field "TrackSourceMapping.canonical_key"`)}
+	}
+	if _, ok := _c.mutation.MediaType(); !ok {
+		return &ValidationError{Name: "media_type", err: errors.New(`ent: missing required field "TrackSourceMapping.media_type"`)}
 	}
 	if _, ok := _c.mutation.Isrc(); !ok {
 		return &ValidationError{Name: "isrc", err: errors.New(`ent: missing required field "TrackSourceMapping.isrc"`)}
@@ -429,6 +450,10 @@ func (_c *TrackSourceMappingCreate) createSpec() (*TrackSourceMapping, *sqlgraph
 	if value, ok := _c.mutation.CanonicalKey(); ok {
 		_spec.SetField(tracksourcemapping.FieldCanonicalKey, field.TypeString, value)
 		_node.CanonicalKey = value
+	}
+	if value, ok := _c.mutation.MediaType(); ok {
+		_spec.SetField(tracksourcemapping.FieldMediaType, field.TypeString, value)
+		_node.MediaType = value
 	}
 	if value, ok := _c.mutation.ItemID(); ok {
 		_spec.SetField(tracksourcemapping.FieldItemID, field.TypeUUID, value)
@@ -559,6 +584,18 @@ func (u *TrackSourceMappingUpsert) SetCanonicalKey(v string) *TrackSourceMapping
 // UpdateCanonicalKey sets the "canonical_key" field to the value that was provided on create.
 func (u *TrackSourceMappingUpsert) UpdateCanonicalKey() *TrackSourceMappingUpsert {
 	u.SetExcluded(tracksourcemapping.FieldCanonicalKey)
+	return u
+}
+
+// SetMediaType sets the "media_type" field.
+func (u *TrackSourceMappingUpsert) SetMediaType(v string) *TrackSourceMappingUpsert {
+	u.Set(tracksourcemapping.FieldMediaType, v)
+	return u
+}
+
+// UpdateMediaType sets the "media_type" field to the value that was provided on create.
+func (u *TrackSourceMappingUpsert) UpdateMediaType() *TrackSourceMappingUpsert {
+	u.SetExcluded(tracksourcemapping.FieldMediaType)
 	return u
 }
 
@@ -821,6 +858,20 @@ func (u *TrackSourceMappingUpsertOne) SetCanonicalKey(v string) *TrackSourceMapp
 func (u *TrackSourceMappingUpsertOne) UpdateCanonicalKey() *TrackSourceMappingUpsertOne {
 	return u.Update(func(s *TrackSourceMappingUpsert) {
 		s.UpdateCanonicalKey()
+	})
+}
+
+// SetMediaType sets the "media_type" field.
+func (u *TrackSourceMappingUpsertOne) SetMediaType(v string) *TrackSourceMappingUpsertOne {
+	return u.Update(func(s *TrackSourceMappingUpsert) {
+		s.SetMediaType(v)
+	})
+}
+
+// UpdateMediaType sets the "media_type" field to the value that was provided on create.
+func (u *TrackSourceMappingUpsertOne) UpdateMediaType() *TrackSourceMappingUpsertOne {
+	return u.Update(func(s *TrackSourceMappingUpsert) {
+		s.UpdateMediaType()
 	})
 }
 
@@ -1281,6 +1332,20 @@ func (u *TrackSourceMappingUpsertBulk) SetCanonicalKey(v string) *TrackSourceMap
 func (u *TrackSourceMappingUpsertBulk) UpdateCanonicalKey() *TrackSourceMappingUpsertBulk {
 	return u.Update(func(s *TrackSourceMappingUpsert) {
 		s.UpdateCanonicalKey()
+	})
+}
+
+// SetMediaType sets the "media_type" field.
+func (u *TrackSourceMappingUpsertBulk) SetMediaType(v string) *TrackSourceMappingUpsertBulk {
+	return u.Update(func(s *TrackSourceMappingUpsert) {
+		s.SetMediaType(v)
+	})
+}
+
+// UpdateMediaType sets the "media_type" field to the value that was provided on create.
+func (u *TrackSourceMappingUpsertBulk) UpdateMediaType() *TrackSourceMappingUpsertBulk {
+	return u.Update(func(s *TrackSourceMappingUpsert) {
+		s.UpdateMediaType()
 	})
 }
 

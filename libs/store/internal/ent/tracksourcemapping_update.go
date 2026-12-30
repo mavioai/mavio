@@ -58,6 +58,20 @@ func (_u *TrackSourceMappingUpdate) SetNillableCanonicalKey(v *string) *TrackSou
 	return _u
 }
 
+// SetMediaType sets the "media_type" field.
+func (_u *TrackSourceMappingUpdate) SetMediaType(v string) *TrackSourceMappingUpdate {
+	_u.mutation.SetMediaType(v)
+	return _u
+}
+
+// SetNillableMediaType sets the "media_type" field if the given value is not nil.
+func (_u *TrackSourceMappingUpdate) SetNillableMediaType(v *string) *TrackSourceMappingUpdate {
+	if v != nil {
+		_u.SetMediaType(*v)
+	}
+	return _u
+}
+
 // SetItemID sets the "item_id" field.
 func (_u *TrackSourceMappingUpdate) SetItemID(v core.ID) *TrackSourceMappingUpdate {
 	_u.mutation.SetItemID(v)
@@ -328,6 +342,9 @@ func (_u *TrackSourceMappingUpdate) sqlSave(ctx context.Context) (_node int, err
 	if value, ok := _u.mutation.CanonicalKey(); ok {
 		_spec.SetField(tracksourcemapping.FieldCanonicalKey, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.MediaType(); ok {
+		_spec.SetField(tracksourcemapping.FieldMediaType, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.ItemID(); ok {
 		_spec.SetField(tracksourcemapping.FieldItemID, field.TypeUUID, value)
 	}
@@ -425,6 +442,20 @@ func (_u *TrackSourceMappingUpdateOne) SetCanonicalKey(v string) *TrackSourceMap
 func (_u *TrackSourceMappingUpdateOne) SetNillableCanonicalKey(v *string) *TrackSourceMappingUpdateOne {
 	if v != nil {
 		_u.SetCanonicalKey(*v)
+	}
+	return _u
+}
+
+// SetMediaType sets the "media_type" field.
+func (_u *TrackSourceMappingUpdateOne) SetMediaType(v string) *TrackSourceMappingUpdateOne {
+	_u.mutation.SetMediaType(v)
+	return _u
+}
+
+// SetNillableMediaType sets the "media_type" field if the given value is not nil.
+func (_u *TrackSourceMappingUpdateOne) SetNillableMediaType(v *string) *TrackSourceMappingUpdateOne {
+	if v != nil {
+		_u.SetMediaType(*v)
 	}
 	return _u
 }
@@ -728,6 +759,9 @@ func (_u *TrackSourceMappingUpdateOne) sqlSave(ctx context.Context) (_node *Trac
 	}
 	if value, ok := _u.mutation.CanonicalKey(); ok {
 		_spec.SetField(tracksourcemapping.FieldCanonicalKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.MediaType(); ok {
+		_spec.SetField(tracksourcemapping.FieldMediaType, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ItemID(); ok {
 		_spec.SetField(tracksourcemapping.FieldItemID, field.TypeUUID, value)

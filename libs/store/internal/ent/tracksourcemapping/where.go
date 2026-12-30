@@ -65,6 +65,11 @@ func CanonicalKey(v string) predicate.TrackSourceMapping {
 	return predicate.TrackSourceMapping(sql.FieldEQ(FieldCanonicalKey, v))
 }
 
+// MediaType applies equality check predicate on the "media_type" field. It's identical to MediaTypeEQ.
+func MediaType(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldEQ(FieldMediaType, v))
+}
+
 // ItemID applies equality check predicate on the "item_id" field. It's identical to ItemIDEQ.
 func ItemID(v core.ID) predicate.TrackSourceMapping {
 	return predicate.TrackSourceMapping(sql.FieldEQ(FieldItemID, v))
@@ -263,6 +268,71 @@ func CanonicalKeyEqualFold(v string) predicate.TrackSourceMapping {
 // CanonicalKeyContainsFold applies the ContainsFold predicate on the "canonical_key" field.
 func CanonicalKeyContainsFold(v string) predicate.TrackSourceMapping {
 	return predicate.TrackSourceMapping(sql.FieldContainsFold(FieldCanonicalKey, v))
+}
+
+// MediaTypeEQ applies the EQ predicate on the "media_type" field.
+func MediaTypeEQ(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldEQ(FieldMediaType, v))
+}
+
+// MediaTypeNEQ applies the NEQ predicate on the "media_type" field.
+func MediaTypeNEQ(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldNEQ(FieldMediaType, v))
+}
+
+// MediaTypeIn applies the In predicate on the "media_type" field.
+func MediaTypeIn(vs ...string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldIn(FieldMediaType, vs...))
+}
+
+// MediaTypeNotIn applies the NotIn predicate on the "media_type" field.
+func MediaTypeNotIn(vs ...string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldNotIn(FieldMediaType, vs...))
+}
+
+// MediaTypeGT applies the GT predicate on the "media_type" field.
+func MediaTypeGT(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldGT(FieldMediaType, v))
+}
+
+// MediaTypeGTE applies the GTE predicate on the "media_type" field.
+func MediaTypeGTE(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldGTE(FieldMediaType, v))
+}
+
+// MediaTypeLT applies the LT predicate on the "media_type" field.
+func MediaTypeLT(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldLT(FieldMediaType, v))
+}
+
+// MediaTypeLTE applies the LTE predicate on the "media_type" field.
+func MediaTypeLTE(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldLTE(FieldMediaType, v))
+}
+
+// MediaTypeContains applies the Contains predicate on the "media_type" field.
+func MediaTypeContains(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldContains(FieldMediaType, v))
+}
+
+// MediaTypeHasPrefix applies the HasPrefix predicate on the "media_type" field.
+func MediaTypeHasPrefix(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldHasPrefix(FieldMediaType, v))
+}
+
+// MediaTypeHasSuffix applies the HasSuffix predicate on the "media_type" field.
+func MediaTypeHasSuffix(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldHasSuffix(FieldMediaType, v))
+}
+
+// MediaTypeEqualFold applies the EqualFold predicate on the "media_type" field.
+func MediaTypeEqualFold(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldEqualFold(FieldMediaType, v))
+}
+
+// MediaTypeContainsFold applies the ContainsFold predicate on the "media_type" field.
+func MediaTypeContainsFold(v string) predicate.TrackSourceMapping {
+	return predicate.TrackSourceMapping(sql.FieldContainsFold(FieldMediaType, v))
 }
 
 // ItemIDEQ applies the EQ predicate on the "item_id" field.

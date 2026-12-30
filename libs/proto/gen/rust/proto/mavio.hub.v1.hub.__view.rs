@@ -11,6 +11,12 @@ pub struct ListHubsRequestView<'a> {
     ///
     /// Field 2: `item_limit`
     pub item_limit: ::core::option::Option<i32>,
+    /// When true, excludes LibraryKind.MUSIC and LibraryKind.MUSIC_VIDEOS (and
+    /// KindMusicVideo from global Continue Watching) because the client renders
+    /// Music and Music Videos inside its dedicated Music mode.
+    ///
+    /// Field 3: `exclude_music_videos`
+    pub exclude_music_videos: ::core::option::Option<bool>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for ListHubsRequestView<'a> {
@@ -57,6 +63,13 @@ impl<'a> ::buffa::MessageView<'a> for ListHubsRequestView<'a> {
                 )?;
                 view.item_limit = Some(::buffa::types::decode_int32(&mut cur)?);
             }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.exclude_music_videos = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -81,6 +94,7 @@ impl<'a> ::buffa::MessageView<'a> for ListHubsRequestView<'a> {
         ::core::result::Result::Ok(super::super::ListHubsRequest {
             library_id: self.library_id.map(|s| s.to_string()),
             item_limit: self.item_limit,
+            exclude_music_videos: self.exclude_music_videos,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -98,6 +112,9 @@ impl<'a> ::buffa::ViewEncode<'a> for ListHubsRequestView<'a> {
         if let Some(v) = self.item_limit {
             size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
         }
+        if self.exclude_music_videos.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -114,6 +131,9 @@ impl<'a> ::buffa::ViewEncode<'a> for ListHubsRequestView<'a> {
         }
         if let Some(v) = self.item_limit {
             ::buffa::types::put_int32_field(2u32, v, buf);
+        }
+        if let Some(v) = self.exclude_music_videos {
+            ::buffa::types::put_bool_field(3u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -221,6 +241,15 @@ impl ListHubsRequestOwnedView {
     #[must_use]
     pub fn item_limit(&self) -> ::core::option::Option<i32> {
         self.0.reborrow().item_limit
+    }
+    /// When true, excludes LibraryKind.MUSIC and LibraryKind.MUSIC_VIDEOS (and
+    /// KindMusicVideo from global Continue Watching) because the client renders
+    /// Music and Music Videos inside its dedicated Music mode.
+    ///
+    /// Field 3: `exclude_music_videos`
+    #[must_use]
+    pub fn exclude_music_videos(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().exclude_music_videos
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<ListHubsRequestView<'static>>>
@@ -499,6 +528,10 @@ pub struct GetHubRequestView<'a> {
     pub limit: ::core::option::Option<i32>,
     /// Field 3: `offset`
     pub offset: ::core::option::Option<i32>,
+    /// When true, excludes KindMusicVideo from global Continue Watching.
+    ///
+    /// Field 4: `exclude_music_videos`
+    pub exclude_music_videos: ::core::option::Option<bool>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for GetHubRequestView<'a> {
@@ -552,6 +585,13 @@ impl<'a> ::buffa::MessageView<'a> for GetHubRequestView<'a> {
                 )?;
                 view.offset = Some(::buffa::types::decode_int32(&mut cur)?);
             }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.exclude_music_videos = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -577,6 +617,7 @@ impl<'a> ::buffa::MessageView<'a> for GetHubRequestView<'a> {
             id: self.id.map(|s| s.to_string()),
             limit: self.limit,
             offset: self.offset,
+            exclude_music_videos: self.exclude_music_videos,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -597,6 +638,9 @@ impl<'a> ::buffa::ViewEncode<'a> for GetHubRequestView<'a> {
         if let Some(v) = self.offset {
             size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
         }
+        if self.exclude_music_videos.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -616,6 +660,9 @@ impl<'a> ::buffa::ViewEncode<'a> for GetHubRequestView<'a> {
         }
         if let Some(v) = self.offset {
             ::buffa::types::put_int32_field(3u32, v, buf);
+        }
+        if let Some(v) = self.exclude_music_videos {
+            ::buffa::types::put_bool_field(4u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -726,6 +773,13 @@ impl GetHubRequestOwnedView {
     #[must_use]
     pub fn offset(&self) -> ::core::option::Option<i32> {
         self.0.reborrow().offset
+    }
+    /// When true, excludes KindMusicVideo from global Continue Watching.
+    ///
+    /// Field 4: `exclude_music_videos`
+    #[must_use]
+    pub fn exclude_music_videos(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().exclude_music_videos
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<GetHubRequestView<'static>>>

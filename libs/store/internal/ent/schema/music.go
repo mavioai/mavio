@@ -110,6 +110,7 @@ func (PlayEvent) Fields() []ent.Field {
 		field.Int64("track_duration").GoType(time.Duration(0)).Default(0),
 		field.Bool("completed").Default(false),
 		field.String("source").Default("library"),
+		field.String("content_kind").Default("track"),
 		field.Bool("scrobbled").Default(false),
 		field.Bool("imported").Default(false),
 		field.String("external_key").Default(""),
@@ -158,6 +159,7 @@ func (PlayQueue) Fields() []ent.Field {
 		field.String("device_id").Default(""),
 		field.JSON("item_ids", []core.ID{}).Optional(),
 		field.JSON("entries", []core.QueueEntry{}).Optional(),
+		field.String("playback_mode").Default("audio"),
 		field.Int("current_index").Default(0),
 		field.Int64("position").GoType(time.Duration(0)).Default(0),
 		field.Bool("shuffle").Default(false),
@@ -277,6 +279,8 @@ func (MixedPlaylistEntry) Fields() []ent.Field {
 		field.String("album_id").Default(""),
 		field.String("cover_url").Default(""),
 		field.Int64("duration_ms").Default(0),
+		field.String("media_type").Default("audio"),
+		field.String("mv_id").Default(""),
 		field.Time("added_at").Default(time.Now),
 	}
 }
@@ -310,6 +314,7 @@ func (TrackSourceMapping) Fields() []ent.Field {
 		idField(),
 		field.String("user_scope").Default(""),
 		field.String("canonical_key").Default(""),
+		field.String("media_type").Default("audio"),
 		field.UUID("item_id", core.ID{}).Optional().Nillable(),
 		field.String("isrc").Default(""),
 		field.String("musicbrainz_id").Default(""),
@@ -330,7 +335,7 @@ func (TrackSourceMapping) Fields() []ent.Field {
 // Indexes of TrackSourceMapping.
 func (TrackSourceMapping) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("user_scope", "canonical_key", "plugin_id", "external_id").Unique(),
+		index.Fields("user_scope", "canonical_key", "media_type", "plugin_id", "external_id").Unique(),
 		index.Fields("item_id"),
 		index.Fields("plugin_id", "external_id"),
 		index.Fields("isrc"),

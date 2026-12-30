@@ -469,6 +469,9 @@ type PlayEventQuery struct {
 	Since           *time.Time
 	Until           *time.Time
 	ExcludeImported bool
+	// ExcludeConcerts omits long-form concert PlayEvents from audio stats and
+	// acoustic taste clustering while keeping them in Recently Played.
+	ExcludeConcerts bool
 	Limit           int
 	Offset          int
 }
@@ -521,12 +524,16 @@ type TrackSourceMappingRepository interface {
 	Get(ctx context.Context, id ID) (TrackSourceMapping, error)
 	Upsert(ctx context.Context, m *TrackSourceMapping) error
 	// UnpinForPlugin clears pinned=true on other mappings matching the same
-	// scope, plugin, and canonical key or item ID so re-binding replaces old pins.
-	UnpinForPlugin(ctx context.Context, userScope, canonicalKey string, itemID ID, pluginID string) error
+	// scope, mediaType, plugin, and canonical key or item ID so re-binding
+	// replaces old pins without affecting the other media type.
+	UnpinForPlugin(ctx context.Context, userScope, canonicalKey string, itemID ID, mediaType, pluginID string) error
 	ListByCanonicalKey(ctx context.Context, key string, userScopes ...string) ([]TrackSourceMapping, error)
 	ListByItemID(ctx context.Context, itemID ID, userScopes ...string) ([]TrackSourceMapping, error)
 	ListByExternal(ctx context.Context, pluginID, externalID string, userScopes ...string) ([]TrackSourceMapping, error)
 	Delete(ctx context.Context, id ID) error
+	// DeleteByExternal removes all mappings pointing at (pluginID, externalID),
+	// e.g. when a local KindMusicVideo item is deleted from the library.
+	DeleteByExternal(ctx context.Context, pluginID, externalID string) error
 }
 
 // PluginAccountRepository stores encrypted external account credentials managed

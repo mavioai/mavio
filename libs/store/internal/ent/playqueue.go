@@ -28,6 +28,8 @@ type PlayQueue struct {
 	ItemIds []core.ID `json:"item_ids,omitempty"`
 	// Entries holds the value of the "entries" field.
 	Entries []core.QueueEntry `json:"entries,omitempty"`
+	// PlaybackMode holds the value of the "playback_mode" field.
+	PlaybackMode string `json:"playback_mode,omitempty"`
 	// CurrentIndex holds the value of the "current_index" field.
 	CurrentIndex int `json:"current_index,omitempty"`
 	// Position holds the value of the "position" field.
@@ -77,7 +79,7 @@ func (*PlayQueue) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case playqueue.FieldCurrentIndex, playqueue.FieldPosition:
 			values[i] = new(sql.NullInt64)
-		case playqueue.FieldDeviceID, playqueue.FieldRepeatMode:
+		case playqueue.FieldDeviceID, playqueue.FieldPlaybackMode, playqueue.FieldRepeatMode:
 			values[i] = new(sql.NullString)
 		case playqueue.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -129,6 +131,12 @@ func (_m *PlayQueue) assignValues(columns []string, values []any) error {
 				if err := json.Unmarshal(*value, &_m.Entries); err != nil {
 					return fmt.Errorf("unmarshal field entries: %w", err)
 				}
+			}
+		case playqueue.FieldPlaybackMode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field playback_mode", values[i])
+			} else if value.Valid {
+				_m.PlaybackMode = value.String
 			}
 		case playqueue.FieldCurrentIndex:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -212,6 +220,9 @@ func (_m *PlayQueue) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("entries=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Entries))
+	builder.WriteString(", ")
+	builder.WriteString("playback_mode=")
+	builder.WriteString(_m.PlaybackMode)
 	builder.WriteString(", ")
 	builder.WriteString("current_index=")
 	builder.WriteString(fmt.Sprintf("%v", _m.CurrentIndex))

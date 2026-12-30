@@ -48,12 +48,18 @@ service MusicPlatformService {
   rpc GetMusicStream(GetMusicStreamRequest) returns (GetMusicStreamResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
+  rpc GetMusicVideos(GetMusicVideosRequest) returns (GetMusicVideosResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetMusicVideoStream(GetMusicVideoStreamRequest) returns (GetMusicVideoStreamResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
 }
 
 message MusicHeaderRule {
   // Exact hostnames or wildcard suffixes ("*.stream.qqmusic.qq.com").
   repeated string hosts = 1;
-  // Resource kinds this rule applies to ("audio", "image"). Empty means all.
+  // Resource kinds this rule applies to ("audio", "video", "image"). Empty means all.
   repeated string kinds = 2;
   map<string, string> headers = 3;
 }
@@ -61,7 +67,7 @@ message MusicHeaderRule {
 message MusicPlatformCapabilities {
   bool daily_picks = 1;
   bool browse = 2;
-  // Supported search kinds: "tracks", "albums", "artists", "playlists".
+  // Supported search kinds: "tracks", "albums", "artists", "playlists", "videos".
   repeated string search_kinds = 3;
   bool album = 4;
   bool artist = 5;
@@ -78,6 +84,7 @@ message MusicPlatformCapabilities {
   bool like_comment = 16;
   bool stream = 17;
   repeated MusicHeaderRule request_headers = 18;
+  bool music_video = 19;
 }
 
 message MusicLink {
@@ -117,6 +124,24 @@ message MusicTrack {
   bool unavailable = 8;
   string quality_hint = 9;
   bool liked = 10;
+  // Optional platform MV identifier (e.g. QQ Music vid, NetEase mvid, YouTube videoId).
+  string mv_id = 11;
+  // True when this entry is itself a video/MV cut rather than a studio audio track.
+  bool is_video = 12;
+}
+
+message MusicVideoRef {
+  string id = 1;
+  string title = 2;
+  repeated MusicArtistRef artists = 3;
+  string cover_url = 4;
+  int64 duration_ms = 5;
+  string resolution_label = 6;
+  // "mv", "live", or "concert".
+  string kind = 7;
+  string track_id = 8;
+  int32 year = 9;
+  int64 play_count = 10;
 }
 
 message MusicPlaylistRef {
@@ -143,7 +168,7 @@ message MusicSection {
   string id = 1;
   string title = 2;
   string subtitle = 3;
-  // "daily_picks", "playlists", "albums", "charts", "stations", "artists", "tracks", or "links".
+  // "daily_picks", "playlists", "albums", "charts", "stations", "artists", "tracks", "music_videos", or "links".
   string kind = 4;
   repeated MusicTrack tracks = 5;
   repeated MusicAlbumRef albums = 6;
@@ -153,6 +178,7 @@ message MusicSection {
   string more_page = 10;
   repeated MusicLink links = 11;
   string empty_message = 12;
+  repeated MusicVideoRef videos = 13;
 }
 
 message MusicComment {
@@ -215,6 +241,7 @@ message SearchMusicPlatformResponse {
   repeated MusicPlaylistRef playlists = 4;
   repeated string suggestions = 5;
   bool has_more = 6;
+  repeated MusicVideoRef videos = 7;
 }
 
 message GetMusicAlbumRequest {
@@ -236,6 +263,7 @@ message GetMusicArtistResponse {
   MusicArtistRef artist = 1;
   repeated MusicTrack tracks = 2;
   repeated MusicAlbumRef albums = 3;
+  repeated MusicVideoRef videos = 4;
 }
 
 message GetMusicPlaylistRequest {
@@ -357,4 +385,58 @@ message GetMusicStreamResponse {
   int32 bitrate_kbps = 4;
   string source_name = 5;
   map<string, string> headers = 6;
+}
+
+enum MusicVideoStreamKind {
+  MUSIC_VIDEO_STREAM_KIND_UNSPECIFIED = 0;
+  MUSIC_VIDEO_STREAM_KIND_PROGRESSIVE = 1;
+  MUSIC_VIDEO_STREAM_KIND_HLS = 2;
+  MUSIC_VIDEO_STREAM_KIND_DASH_SEPARATE = 3;
+}
+
+message MusicVideoQualityOption {
+  int32 height = 1;
+  string label = 2;
+  string codec = 3;
+  int32 bitrate_kbps = 4;
+}
+
+message GetMusicVideosRequest {
+  string artist_id = 1;
+  string track_id = 2;
+  // Optional browse bucket such as "featured", "new", "charts", or "live".
+  string browse_kind = 3;
+  string query = 4;
+  int32 offset = 5;
+  int32 limit = 6;
+  string language = 7;
+}
+
+message GetMusicVideosResponse {
+  repeated MusicVideoRef videos = 1;
+  bool has_more = 2;
+}
+
+message GetMusicVideoStreamRequest {
+  string mv_id = 1;
+  // Preferred maximum vertical resolution (e.g. 2160, 1080, 720; 0 = best available).
+  int32 max_height = 2;
+}
+
+message GetMusicVideoStreamResponse {
+  MusicVideoStreamKind stream_kind = 1;
+  // Primary URL: progressive MP4, HLS playlist (.m3u8), or DASH video-only stream.
+  string url = 2;
+  // Paired audio-only URL when stream_kind is MUSIC_VIDEO_STREAM_KIND_DASH_SEPARATE.
+  string audio_url = 3;
+  string content_type = 4;
+  string audio_content_type = 5;
+  string video_codec = 6;
+  string audio_codec = 7;
+  int32 height = 8;
+  string resolution_label = 9;
+  int64 duration_ms = 10;
+  int64 expires_at_unix = 11;
+  map<string, string> headers = 12;
+  repeated MusicVideoQualityOption qualities = 13;
 }

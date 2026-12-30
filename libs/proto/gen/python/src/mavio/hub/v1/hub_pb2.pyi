@@ -12,12 +12,14 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class ListHubsRequest(_message.Message):
-    __slots__ = ("library_id", "item_limit")
+    __slots__ = ("library_id", "item_limit", "exclude_music_videos")
     LIBRARY_ID_FIELD_NUMBER: _ClassVar[int]
     ITEM_LIMIT_FIELD_NUMBER: _ClassVar[int]
+    EXCLUDE_MUSIC_VIDEOS_FIELD_NUMBER: _ClassVar[int]
     library_id: str
     item_limit: int
-    def __init__(self, library_id: _Optional[str] = ..., item_limit: _Optional[int] = ...) -> None: ...
+    exclude_music_videos: bool
+    def __init__(self, library_id: _Optional[str] = ..., item_limit: _Optional[int] = ..., exclude_music_videos: _Optional[bool] = ...) -> None: ...
 
 class ListHubsResponse(_message.Message):
     __slots__ = ("hubs",)
@@ -26,14 +28,16 @@ class ListHubsResponse(_message.Message):
     def __init__(self, hubs: _Optional[_Iterable[_Union[Hub, _Mapping]]] = ...) -> None: ...
 
 class GetHubRequest(_message.Message):
-    __slots__ = ("id", "limit", "offset")
+    __slots__ = ("id", "limit", "offset", "exclude_music_videos")
     ID_FIELD_NUMBER: _ClassVar[int]
     LIMIT_FIELD_NUMBER: _ClassVar[int]
     OFFSET_FIELD_NUMBER: _ClassVar[int]
+    EXCLUDE_MUSIC_VIDEOS_FIELD_NUMBER: _ClassVar[int]
     id: str
     limit: int
     offset: int
-    def __init__(self, id: _Optional[str] = ..., limit: _Optional[int] = ..., offset: _Optional[int] = ...) -> None: ...
+    exclude_music_videos: bool
+    def __init__(self, id: _Optional[str] = ..., limit: _Optional[int] = ..., offset: _Optional[int] = ..., exclude_music_videos: _Optional[bool] = ...) -> None: ...
 
 class GetHubResponse(_message.Message):
     __slots__ = ("hub",)

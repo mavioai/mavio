@@ -124,10 +124,60 @@ func (e *UserLibraryEntry) Validate() error {
 	switch {
 	case e.ID.IsZero() || e.UserID.IsZero() || e.ItemID.IsZero():
 		return fmt.Errorf("%w: user library entry requires ID, user ID and item ID", ErrInvalid)
-	case !slices.Contains([]ItemKind{KindMusicArtist, KindMusicAlbum, KindTrack}, e.Kind):
+	case !slices.Contains([]ItemKind{KindMusicArtist, KindMusicAlbum, KindTrack, KindMusicVideo}, e.Kind):
 		return fmt.Errorf("%w: user library entry %s has unsupported kind %q", ErrInvalid, e.ID, e.Kind)
 	}
 	return nil
+}
+
+// Track media types for TrackSourceMapping, MixedPlaylistEntry, and QueueEntry.
+const (
+	TrackMediaTypeAudio = "audio"
+	TrackMediaTypeVideo = "video"
+	// LocalMusicVideoPluginID is the reserved plugin_id sentinel for local/cloud
+	// KindMusicVideo items bound inside TrackSourceMapping (media_type = "video").
+	LocalMusicVideoPluginID = "local"
+)
+
+// NormalizeTrackMediaType normalizes an empty or unknown media type to "audio".
+func NormalizeTrackMediaType(mt string) string {
+	if mt == TrackMediaTypeVideo {
+		return TrackMediaTypeVideo
+	}
+	return TrackMediaTypeAudio
+}
+
+// PlayEvent content kinds distinguish regular audio plays from short MVs and
+// long-form concerts (>15 min).
+const (
+	PlayContentTrack   = "track"
+	PlayContentMV      = "mv"
+	PlayContentConcert = "concert"
+)
+
+// NormalizePlayContentKind normalizes an empty or unknown content kind to "track".
+func NormalizePlayContentKind(k string) string {
+	switch k {
+	case PlayContentMV, PlayContentConcert:
+		return k
+	default:
+		return PlayContentTrack
+	}
+}
+
+// Queue playback modes preserve whether a queue originated from an MV
+// channel/playlist or a regular audio queue.
+const (
+	QueuePlaybackAudio = "audio"
+	QueuePlaybackMV    = "mv"
+)
+
+// NormalizeQueuePlaybackMode normalizes an empty or unknown playback mode to "audio".
+func NormalizeQueuePlaybackMode(mode string) string {
+	if mode == QueuePlaybackMV {
+		return QueuePlaybackMV
+	}
+	return QueuePlaybackAudio
 }
 
 // PlayEvent is an append-only listening record powering 30-day top plays,
@@ -145,6 +195,7 @@ type PlayEvent struct {
 	TrackDuration  time.Duration
 	Completed      bool
 	Source         string // "library", "flow", "radio", "jam", "subsonic", "streaming"
+	ContentKind    string // "track" (default), "mv", or "concert"
 	Scrobbled      bool
 	Imported       bool
 	// Online/streaming track identity and snapshot metadata (empty for pure local plays).
@@ -190,6 +241,8 @@ type MixedPlaylistEntry struct {
 	AlbumID       string
 	CoverURL      string
 	DurationMs    int64
+	MediaType     string // "audio" (default) or "video"
+	MvID          string
 	AddedAt       time.Time
 }
 
@@ -238,6 +291,8 @@ type QueueEntry struct {
 	CoverURL      string `json:"cover_url,omitempty"`
 	DurationMs    int64  `json:"duration_ms,omitempty"`
 	LocalItemID   string `json:"local_item_id,omitempty"`
+	MediaType     string `json:"media_type,omitempty"`
+	MvID          string `json:"mv_id,omitempty"`
 }
 
 // PlayQueue is a user's persistent cross-device playback queue.
@@ -247,6 +302,7 @@ type PlayQueue struct {
 	DeviceID     string
 	ItemIDs      []ID
 	Entries      []QueueEntry
+	PlaybackMode string // "audio" (default) or "mv"
 	CurrentIndex int
 	Position     time.Duration
 	Shuffle      bool
@@ -347,8 +403,12 @@ type TrackSourceMapping struct {
 	ID ID
 	// UserScope isolates per-user manual source pins (user UUID string) from
 	// global admin/archiver mappings ("").
-	UserScope     string
-	CanonicalKey  string
+	UserScope    string
+	CanonicalKey string
+	// MediaType partitions audio bindings ("audio", default) from music video
+	// bindings ("video") so the same external ID (e.g. YouTube videoId) never
+	// collides between audio and MV rows.
+	MediaType     string
 	ItemID        ID
 	ISRC          string
 	MusicBrainzID string
@@ -367,6 +427,7 @@ type TrackSourceMapping struct {
 
 // Validate checks TrackSourceMapping invariants.
 func (m *TrackSourceMapping) Validate() error {
+	m.MediaType = NormalizeTrackMediaType(m.MediaType)
 	if m.CanonicalKey == "" && m.ItemID.IsZero() && m.ISRC == "" {
 		return fmt.Errorf("%w: track source mapping requires canonical_key, item_id, or isrc", ErrInvalid)
 	}

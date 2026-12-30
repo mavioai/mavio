@@ -23,6 +23,8 @@ const (
 	FieldItemIds = "item_ids"
 	// FieldEntries holds the string denoting the entries field in the database.
 	FieldEntries = "entries"
+	// FieldPlaybackMode holds the string denoting the playback_mode field in the database.
+	FieldPlaybackMode = "playback_mode"
 	// FieldCurrentIndex holds the string denoting the current_index field in the database.
 	FieldCurrentIndex = "current_index"
 	// FieldPosition holds the string denoting the position field in the database.
@@ -53,6 +55,7 @@ var Columns = []string{
 	FieldDeviceID,
 	FieldItemIds,
 	FieldEntries,
+	FieldPlaybackMode,
 	FieldCurrentIndex,
 	FieldPosition,
 	FieldShuffle,
@@ -73,6 +76,8 @@ func ValidColumn(column string) bool {
 var (
 	// DefaultDeviceID holds the default value on creation for the "device_id" field.
 	DefaultDeviceID string
+	// DefaultPlaybackMode holds the default value on creation for the "playback_mode" field.
+	DefaultPlaybackMode string
 	// DefaultCurrentIndex holds the default value on creation for the "current_index" field.
 	DefaultCurrentIndex int
 	// DefaultPosition holds the default value on creation for the "position" field.
@@ -105,6 +110,11 @@ func ByUserID(opts ...sql.OrderTermOption) OrderOption {
 // ByDeviceID orders the results by the device_id field.
 func ByDeviceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDeviceID, opts...).ToFunc()
+}
+
+// ByPlaybackMode orders the results by the playback_mode field.
+func ByPlaybackMode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPlaybackMode, opts...).ToFunc()
 }
 
 // ByCurrentIndex orders the results by the current_index field.

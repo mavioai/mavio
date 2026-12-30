@@ -33,6 +33,8 @@ const (
 	FieldCompleted = "completed"
 	// FieldSource holds the string denoting the source field in the database.
 	FieldSource = "source"
+	// FieldContentKind holds the string denoting the content_kind field in the database.
+	FieldContentKind = "content_kind"
 	// FieldScrobbled holds the string denoting the scrobbled field in the database.
 	FieldScrobbled = "scrobbled"
 	// FieldImported holds the string denoting the imported field in the database.
@@ -82,6 +84,7 @@ var Columns = []string{
 	FieldTrackDuration,
 	FieldCompleted,
 	FieldSource,
+	FieldContentKind,
 	FieldScrobbled,
 	FieldImported,
 	FieldExternalKey,
@@ -119,6 +122,8 @@ var (
 	DefaultCompleted bool
 	// DefaultSource holds the default value on creation for the "source" field.
 	DefaultSource string
+	// DefaultContentKind holds the default value on creation for the "content_kind" field.
+	DefaultContentKind string
 	// DefaultScrobbled holds the default value on creation for the "scrobbled" field.
 	DefaultScrobbled bool
 	// DefaultImported holds the default value on creation for the "imported" field.
@@ -198,6 +203,11 @@ func ByCompleted(opts ...sql.OrderTermOption) OrderOption {
 // BySource orders the results by the source field.
 func BySource(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSource, opts...).ToFunc()
+}
+
+// ByContentKind orders the results by the content_kind field.
+func ByContentKind(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldContentKind, opts...).ToFunc()
 }
 
 // ByScrobbled orders the results by the scrobbled field.

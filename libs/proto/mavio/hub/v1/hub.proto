@@ -54,6 +54,10 @@ message ListHubsRequest {
     gte: 0
     lte: 50
   }];
+  // When true, excludes LibraryKind.MUSIC and LibraryKind.MUSIC_VIDEOS (and
+  // KindMusicVideo from global Continue Watching) because the client renders
+  // Music and Music Videos inside its dedicated Music mode.
+  bool exclude_music_videos = 3;
 }
 
 message ListHubsResponse {
@@ -78,6 +82,8 @@ message GetHubRequest {
     gte: 0
     lte: 10000
   }];
+  // When true, excludes KindMusicVideo from global Continue Watching.
+  bool exclude_music_videos = 4;
 }
 
 message GetHubResponse {

@@ -96,6 +96,20 @@ func (_u *PlayQueueUpdate) ClearEntries() *PlayQueueUpdate {
 	return _u
 }
 
+// SetPlaybackMode sets the "playback_mode" field.
+func (_u *PlayQueueUpdate) SetPlaybackMode(v string) *PlayQueueUpdate {
+	_u.mutation.SetPlaybackMode(v)
+	return _u
+}
+
+// SetNillablePlaybackMode sets the "playback_mode" field if the given value is not nil.
+func (_u *PlayQueueUpdate) SetNillablePlaybackMode(v *string) *PlayQueueUpdate {
+	if v != nil {
+		_u.SetPlaybackMode(*v)
+	}
+	return _u
+}
+
 // SetCurrentIndex sets the "current_index" field.
 func (_u *PlayQueueUpdate) SetCurrentIndex(v int) *PlayQueueUpdate {
 	_u.mutation.ResetCurrentIndex()
@@ -275,6 +289,9 @@ func (_u *PlayQueueUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.EntriesCleared() {
 		_spec.ClearField(playqueue.FieldEntries, field.TypeJSON)
 	}
+	if value, ok := _u.mutation.PlaybackMode(); ok {
+		_spec.SetField(playqueue.FieldPlaybackMode, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.CurrentIndex(); ok {
 		_spec.SetField(playqueue.FieldCurrentIndex, field.TypeInt, value)
 	}
@@ -408,6 +425,20 @@ func (_u *PlayQueueUpdateOne) AppendEntries(v []core.QueueEntry) *PlayQueueUpdat
 // ClearEntries clears the value of the "entries" field.
 func (_u *PlayQueueUpdateOne) ClearEntries() *PlayQueueUpdateOne {
 	_u.mutation.ClearEntries()
+	return _u
+}
+
+// SetPlaybackMode sets the "playback_mode" field.
+func (_u *PlayQueueUpdateOne) SetPlaybackMode(v string) *PlayQueueUpdateOne {
+	_u.mutation.SetPlaybackMode(v)
+	return _u
+}
+
+// SetNillablePlaybackMode sets the "playback_mode" field if the given value is not nil.
+func (_u *PlayQueueUpdateOne) SetNillablePlaybackMode(v *string) *PlayQueueUpdateOne {
+	if v != nil {
+		_u.SetPlaybackMode(*v)
+	}
 	return _u
 }
 
@@ -619,6 +650,9 @@ func (_u *PlayQueueUpdateOne) sqlSave(ctx context.Context) (_node *PlayQueue, er
 	}
 	if _u.mutation.EntriesCleared() {
 		_spec.ClearField(playqueue.FieldEntries, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.PlaybackMode(); ok {
+		_spec.SetField(playqueue.FieldPlaybackMode, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.CurrentIndex(); ok {
 		_spec.SetField(playqueue.FieldCurrentIndex, field.TypeInt, value)

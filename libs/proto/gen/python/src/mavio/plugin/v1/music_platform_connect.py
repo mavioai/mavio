@@ -65,6 +65,12 @@ class MusicPlatformService(Protocol):
     async def get_music_stream(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicStreamRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicStreamResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def get_music_videos(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideosRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideosResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def get_music_video_stream(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideoStreamRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideoStreamResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
 
 class MusicPlatformServiceASGIApplication(ConnectASGIApplication[MusicPlatformService]):
     def __init__(self, service: MusicPlatformService | AsyncGenerator[MusicPlatformService], *, interceptors: Iterable[Interceptor]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
@@ -230,6 +236,26 @@ class MusicPlatformServiceASGIApplication(ConnectASGIApplication[MusicPlatformSe
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=svc.get_music_stream,
+                ),
+                "/mavio.plugin.v1.MusicPlatformService/GetMusicVideos": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetMusicVideos",
+                        service_name="mavio.plugin.v1.MusicPlatformService",
+                        input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideosRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideosResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.get_music_videos,
+                ),
+                "/mavio.plugin.v1.MusicPlatformService/GetMusicVideoStream": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetMusicVideoStream",
+                        service_name="mavio.plugin.v1.MusicPlatformService",
+                        input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideoStreamRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideoStreamResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.get_music_video_stream,
                 ),
             },
             interceptors=interceptors,
@@ -588,6 +614,50 @@ class MusicPlatformServiceClient(ConnectClient):
             use_get=use_get,
         )
 
+    async def get_music_videos(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideosRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideosResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetMusicVideos",
+                service_name="mavio.plugin.v1.MusicPlatformService",
+                input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideosRequest,
+                output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideosResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def get_music_video_stream(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideoStreamRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideoStreamResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetMusicVideoStream",
+                service_name="mavio.plugin.v1.MusicPlatformService",
+                input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideoStreamRequest,
+                output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideoStreamResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
 
 class MusicPlatformServiceSync(Protocol):
     def get_music_capabilities(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicCapabilitiesResponse:
@@ -621,6 +691,10 @@ class MusicPlatformServiceSync(Protocol):
     def like_music_comment(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.LikeMusicCommentResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def get_music_stream(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicStreamRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicStreamResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def get_music_videos(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideosRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideosResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def get_music_video_stream(self, request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideoStreamRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideoStreamResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
 
@@ -787,6 +861,26 @@ class MusicPlatformServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=service.get_music_stream,
+                ),
+                "/mavio.plugin.v1.MusicPlatformService/GetMusicVideos": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetMusicVideos",
+                        service_name="mavio.plugin.v1.MusicPlatformService",
+                        input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideosRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideosResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.get_music_videos,
+                ),
+                "/mavio.plugin.v1.MusicPlatformService/GetMusicVideoStream": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetMusicVideoStream",
+                        service_name="mavio.plugin.v1.MusicPlatformService",
+                        input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideoStreamRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideoStreamResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.get_music_video_stream,
                 ),
             },
             interceptors=interceptors,
@@ -1138,6 +1232,50 @@ class MusicPlatformServiceClientSync(ConnectClientSync):
                 service_name="mavio.plugin.v1.MusicPlatformService",
                 input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicStreamRequest,
                 output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicStreamResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def get_music_videos(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideosRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideosResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetMusicVideos",
+                service_name="mavio.plugin.v1.MusicPlatformService",
+                input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideosRequest,
+                output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideosResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def get_music_video_stream(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideoStreamRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideoStreamResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetMusicVideoStream",
+                service_name="mavio.plugin.v1.MusicPlatformService",
+                input=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideoStreamRequest,
+                output=mavio_dot_plugin_dot_v1_dot_music__platform__pb2.GetMusicVideoStreamResponse,
                 idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
             ),
             headers=headers,

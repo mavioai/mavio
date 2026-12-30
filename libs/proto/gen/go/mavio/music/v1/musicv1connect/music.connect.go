@@ -107,6 +107,12 @@ const (
 	// MusicDiscoverServiceDeleteTrackSourceMappingProcedure is the procedure name of the
 	// MusicDiscoverService's DeleteTrackSourceMapping RPC.
 	MusicDiscoverServiceDeleteTrackSourceMappingProcedure = "/mavio.music.v1.MusicDiscoverService/DeleteTrackSourceMapping"
+	// MusicDiscoverServiceListOnlineMusicVideosProcedure is the procedure name of the
+	// MusicDiscoverService's ListOnlineMusicVideos RPC.
+	MusicDiscoverServiceListOnlineMusicVideosProcedure = "/mavio.music.v1.MusicDiscoverService/ListOnlineMusicVideos"
+	// MusicDiscoverServiceResolveOnlineMusicVideoProcedure is the procedure name of the
+	// MusicDiscoverService's ResolveOnlineMusicVideo RPC.
+	MusicDiscoverServiceResolveOnlineMusicVideoProcedure = "/mavio.music.v1.MusicDiscoverService/ResolveOnlineMusicVideo"
 	// MusicJamServiceCreateJamSessionProcedure is the procedure name of the MusicJamService's
 	// CreateJamSession RPC.
 	MusicJamServiceCreateJamSessionProcedure = "/mavio.music.v1.MusicJamService/CreateJamSession"
@@ -415,6 +421,21 @@ var (
 			Procedure:  MusicDiscoverServiceDeleteTrackSourceMappingProcedure,
 		}
 	})
+	musicDiscoverServiceListOnlineMusicVideosSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("ListOnlineMusicVideos"),
+			Procedure:        MusicDiscoverServiceListOnlineMusicVideosProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	musicDiscoverServiceResolveOnlineMusicVideoSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_music_v1_music_proto.Services().ByName("MusicDiscoverService").Methods().ByName("ResolveOnlineMusicVideo"),
+			Procedure:  MusicDiscoverServiceResolveOnlineMusicVideoProcedure,
+		}
+	})
 )
 
 // MusicDiscoverServiceClient is a client for the mavio.music.v1.MusicDiscoverService service.
@@ -444,6 +465,8 @@ type MusicDiscoverServiceClient interface {
 	BindTrackSource(context.Context, *v1.BindTrackSourceRequest) (*v1.BindTrackSourceResponse, error)
 	ListTrackSourceMappings(context.Context, *v1.ListTrackSourceMappingsRequest) (*v1.ListTrackSourceMappingsResponse, error)
 	DeleteTrackSourceMapping(context.Context, *v1.DeleteTrackSourceMappingRequest) (*v1.DeleteTrackSourceMappingResponse, error)
+	ListOnlineMusicVideos(context.Context, *v1.ListOnlineMusicVideosRequest) (*v1.ListOnlineMusicVideosResponse, error)
+	ResolveOnlineMusicVideo(context.Context, *v1.ResolveOnlineMusicVideoRequest) (*v1.ResolveOnlineMusicVideoResponse, error)
 }
 
 // NewMusicDiscoverServiceClient constructs a client for the mavio.music.v1.MusicDiscoverService
@@ -480,6 +503,8 @@ type MusicDiscoverServiceHandler interface {
 	BindTrackSource(context.Context, *v1.BindTrackSourceRequest) (*v1.BindTrackSourceResponse, error)
 	ListTrackSourceMappings(context.Context, *v1.ListTrackSourceMappingsRequest) (*v1.ListTrackSourceMappingsResponse, error)
 	DeleteTrackSourceMapping(context.Context, *v1.DeleteTrackSourceMappingRequest) (*v1.DeleteTrackSourceMappingResponse, error)
+	ListOnlineMusicVideos(context.Context, *v1.ListOnlineMusicVideosRequest) (*v1.ListOnlineMusicVideosResponse, error)
+	ResolveOnlineMusicVideo(context.Context, *v1.ResolveOnlineMusicVideoRequest) (*v1.ResolveOnlineMusicVideoResponse, error)
 }
 
 // RegisterMusicDiscoverServiceHandler registers svc as the mavio.music.v1.MusicDiscoverService
@@ -512,6 +537,8 @@ func RegisterMusicDiscoverServiceHandler(server *connect.Server, svc MusicDiscov
 		connect.Method{Spec: musicDiscoverServiceBindTrackSourceSpec(), Handler: adapter.bindTrackSource},
 		connect.Method{Spec: musicDiscoverServiceListTrackSourceMappingsSpec(), Handler: adapter.listTrackSourceMappings},
 		connect.Method{Spec: musicDiscoverServiceDeleteTrackSourceMappingSpec(), Handler: adapter.deleteTrackSourceMapping},
+		connect.Method{Spec: musicDiscoverServiceListOnlineMusicVideosSpec(), Handler: adapter.listOnlineMusicVideos},
+		connect.Method{Spec: musicDiscoverServiceResolveOnlineMusicVideoSpec(), Handler: adapter.resolveOnlineMusicVideo},
 	)
 }
 
@@ -616,6 +643,14 @@ func (UnimplementedMusicDiscoverServiceHandler) ListTrackSourceMappings(context.
 
 func (UnimplementedMusicDiscoverServiceHandler) DeleteTrackSourceMapping(context.Context, *v1.DeleteTrackSourceMappingRequest) (*v1.DeleteTrackSourceMappingResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.DeleteTrackSourceMapping is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) ListOnlineMusicVideos(context.Context, *v1.ListOnlineMusicVideosRequest) (*v1.ListOnlineMusicVideosResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.ListOnlineMusicVideos is not implemented")
+}
+
+func (UnimplementedMusicDiscoverServiceHandler) ResolveOnlineMusicVideo(context.Context, *v1.ResolveOnlineMusicVideoRequest) (*v1.ResolveOnlineMusicVideoResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.music.v1.MusicDiscoverService.ResolveOnlineMusicVideo is not implemented")
 }
 
 type musicDiscoverServiceClient struct {
@@ -817,6 +852,22 @@ func (c *musicDiscoverServiceClient) ListTrackSourceMappings(ctx context.Context
 func (c *musicDiscoverServiceClient) DeleteTrackSourceMapping(ctx context.Context, req *v1.DeleteTrackSourceMappingRequest) (*v1.DeleteTrackSourceMappingResponse, error) {
 	var res v1.DeleteTrackSourceMappingResponse
 	if err := c.client.CallUnary(ctx, musicDiscoverServiceDeleteTrackSourceMappingSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) ListOnlineMusicVideos(ctx context.Context, req *v1.ListOnlineMusicVideosRequest) (*v1.ListOnlineMusicVideosResponse, error) {
+	var res v1.ListOnlineMusicVideosResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceListOnlineMusicVideosSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *musicDiscoverServiceClient) ResolveOnlineMusicVideo(ctx context.Context, req *v1.ResolveOnlineMusicVideoRequest) (*v1.ResolveOnlineMusicVideoResponse, error) {
+	var res v1.ResolveOnlineMusicVideoResponse
+	if err := c.client.CallUnary(ctx, musicDiscoverServiceResolveOnlineMusicVideoSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -1118,6 +1169,30 @@ func (h musicDiscoverServiceHandler) deleteTrackSourceMapping(ctx context.Contex
 		return err
 	}
 	res, err := h.svc.DeleteTrackSourceMapping(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) listOnlineMusicVideos(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListOnlineMusicVideosRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListOnlineMusicVideos(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h musicDiscoverServiceHandler) resolveOnlineMusicVideo(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ResolveOnlineMusicVideoRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ResolveOnlineMusicVideo(ctx, &req)
 	if err != nil {
 		return err
 	}

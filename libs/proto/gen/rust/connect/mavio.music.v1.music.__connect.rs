@@ -238,6 +238,30 @@ pub type OwnedDeleteTrackSourceMappingResponseView = ::buffa::view::OwnedView<
         'static,
     >,
 >;
+///Shorthand for `OwnedView<ListOnlineMusicVideosRequestView<'static>>`.
+pub type OwnedListOnlineMusicVideosRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::ListOnlineMusicVideosRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<ListOnlineMusicVideosResponseView<'static>>`.
+pub type OwnedListOnlineMusicVideosResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::ListOnlineMusicVideosResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<ResolveOnlineMusicVideoRequestView<'static>>`.
+pub type OwnedResolveOnlineMusicVideoRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::ResolveOnlineMusicVideoRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<ResolveOnlineMusicVideoResponseView<'static>>`.
+pub type OwnedResolveOnlineMusicVideoResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::ResolveOnlineMusicVideoResponseView<
+        'static,
+    >,
+>;
 ///Shorthand for `OwnedView<CreateJamSessionRequestView<'static>>`.
 pub type OwnedCreateJamSessionRequestView = ::buffa::view::OwnedView<
     crate::proto::mavio::music::v1::__buffa::view::CreateJamSessionRequestView<'static>,
@@ -1518,6 +1542,90 @@ impl ::connectrpc::Encodable<
 >
 for ::buffa::view::OwnedView<
     crate::proto::mavio::music::v1::__buffa::view::DeleteTrackSourceMappingResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::music::v1::ListOnlineMusicVideosResponse,
+>
+for crate::proto::mavio::music::v1::__buffa::view::ListOnlineMusicVideosResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::music::v1::ListOnlineMusicVideosResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::ListOnlineMusicVideosResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::music::v1::ResolveOnlineMusicVideoResponse,
+>
+for crate::proto::mavio::music::v1::__buffa::view::ResolveOnlineMusicVideoResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::music::v1::ResolveOnlineMusicVideoResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::music::v1::__buffa::view::ResolveOnlineMusicVideoResponseView<
         'static,
     >,
 > {
@@ -3158,6 +3266,18 @@ pub const MUSIC_DISCOVER_SERVICE_DELETE_TRACK_SOURCE_MAPPING_SPEC: ::connectrpc:
         ::connectrpc::StreamType::Unary,
     )
     .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `ListOnlineMusicVideos` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const MUSIC_DISCOVER_SERVICE_LIST_ONLINE_MUSIC_VIDEOS_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.music.v1.MusicDiscoverService/ListOnlineMusicVideos",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `ResolveOnlineMusicVideo` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const MUSIC_DISCOVER_SERVICE_RESOLVE_ONLINE_MUSIC_VIDEO_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.music.v1.MusicDiscoverService/ResolveOnlineMusicVideo",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
 /// MusicDiscoverService aggregates online music charts, search, and playback
 /// resolution across installed CATEGORY_MUSIC plugins (QQ Music, NetEase Cloud
 /// Music, YouTube Music, Apple Music / ListenBrainz, and music sources),
@@ -3784,6 +3904,52 @@ pub trait MusicDiscoverService: Send + Sync + 'static {
         Output = ::connectrpc::ServiceResult<
             impl ::connectrpc::Encodable<
                 crate::proto::mavio::music::v1::DeleteTrackSourceMappingResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the ListOnlineMusicVideos RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn list_online_music_videos<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::music::v1::ListOnlineMusicVideosRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::music::v1::ListOnlineMusicVideosResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the ResolveOnlineMusicVideo RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn resolve_online_music_video<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::music::v1::ResolveOnlineMusicVideoRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::music::v1::ResolveOnlineMusicVideoResponse,
             > + Send + use<'a, Self>,
         >,
     > + Send;
@@ -4544,6 +4710,64 @@ impl<S: MusicDiscoverService> MusicDiscoverServiceExt for S {
                 },
             )
             .with_spec(MUSIC_DISCOVER_SERVICE_DELETE_TRACK_SOURCE_MAPPING_SPEC)
+            .route_view_idempotent(
+                MUSIC_DISCOVER_SERVICE_SERVICE_NAME,
+                "ListOnlineMusicVideos",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::music::v1::__buffa::view::ListOnlineMusicVideosRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::music::v1::ListOnlineMusicVideosRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.list_online_music_videos(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::music::v1::ListOnlineMusicVideosResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(MUSIC_DISCOVER_SERVICE_LIST_ONLINE_MUSIC_VIDEOS_SPEC)
+            .route_view(
+                MUSIC_DISCOVER_SERVICE_SERVICE_NAME,
+                "ResolveOnlineMusicVideo",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::music::v1::__buffa::view::ResolveOnlineMusicVideoRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::music::v1::ResolveOnlineMusicVideoRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.resolve_online_music_video(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::music::v1::ResolveOnlineMusicVideoResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(MUSIC_DISCOVER_SERVICE_RESOLVE_ONLINE_MUSIC_VIDEO_SPEC)
     }
 }
 /// Type-inference marker used by [`Router::add_service`](::connectrpc::Router::add_service).
@@ -4752,6 +4976,20 @@ for MusicDiscoverServiceServer<T> {
                     ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
                         .with_spec(
                             MUSIC_DISCOVER_SERVICE_DELETE_TRACK_SOURCE_MAPPING_SPEC,
+                        ),
+                )
+            }
+            "ListOnlineMusicVideos" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(MUSIC_DISCOVER_SERVICE_LIST_ONLINE_MUSIC_VIDEOS_SPEC),
+                )
+            }
+            "ResolveOnlineMusicVideo" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(
+                            MUSIC_DISCOVER_SERVICE_RESOLVE_ONLINE_MUSIC_VIDEO_SPEC,
                         ),
                 )
             }
@@ -5318,6 +5556,50 @@ for MusicDiscoverServiceServer<T> {
                         .await?
                         .encode::<
                             crate::proto::mavio::music::v1::DeleteTrackSourceMappingResponse,
+                        >(format)
+                })
+            }
+            "ListOnlineMusicVideos" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::music::v1::ListOnlineMusicVideosRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::music::v1::__buffa::view::ListOnlineMusicVideosRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::music::v1::ListOnlineMusicVideosRequest,
+                    >::from_parts(&req, &body);
+                    svc.list_online_music_videos(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::music::v1::ListOnlineMusicVideosResponse,
+                        >(format)
+                })
+            }
+            "ResolveOnlineMusicVideo" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::music::v1::ResolveOnlineMusicVideoRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::music::v1::__buffa::view::ResolveOnlineMusicVideoRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::music::v1::ResolveOnlineMusicVideoRequest,
+                    >::from_parts(&req, &body);
+                    svc.resolve_online_music_video(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::music::v1::ResolveOnlineMusicVideoResponse,
                         >(format)
                 })
             }
@@ -6571,6 +6853,96 @@ where
                 &self.transport,
                 &self.config,
                 MUSIC_DISCOVER_SERVICE_DELETE_TRACK_SOURCE_MAPPING_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the ListOnlineMusicVideos RPC. Sends a request to /mavio.music.v1.MusicDiscoverService/ListOnlineMusicVideos.
+    pub async fn list_online_music_videos(
+        &self,
+        request: crate::proto::mavio::music::v1::ListOnlineMusicVideosRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::ListOnlineMusicVideosResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.list_online_music_videos_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the ListOnlineMusicVideos RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn list_online_music_videos_with_options(
+        &self,
+        request: crate::proto::mavio::music::v1::ListOnlineMusicVideosRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::ListOnlineMusicVideosResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                MUSIC_DISCOVER_SERVICE_LIST_ONLINE_MUSIC_VIDEOS_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the ResolveOnlineMusicVideo RPC. Sends a request to /mavio.music.v1.MusicDiscoverService/ResolveOnlineMusicVideo.
+    pub async fn resolve_online_music_video(
+        &self,
+        request: crate::proto::mavio::music::v1::ResolveOnlineMusicVideoRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::ResolveOnlineMusicVideoResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.resolve_online_music_video_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the ResolveOnlineMusicVideo RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn resolve_online_music_video_with_options(
+        &self,
+        request: crate::proto::mavio::music::v1::ResolveOnlineMusicVideoRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::music::v1::__buffa::view::ResolveOnlineMusicVideoResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                MUSIC_DISCOVER_SERVICE_RESOLVE_ONLINE_MUSIC_VIDEO_SPEC
                     .with_origin(::connectrpc::SpecOrigin::Client),
                 request,
                 options,

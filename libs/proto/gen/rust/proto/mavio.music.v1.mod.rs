@@ -298,6 +298,10 @@ pub use self::__buffa::view::OnlineMusicPlatformView;
 #[doc(inline)]
 pub use self::__buffa::view::OnlineMusicPlatformOwnedView;
 #[doc(inline)]
+pub use self::__buffa::view::OnlineMusicVideoView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicVideoOwnedView;
+#[doc(inline)]
 pub use self::__buffa::view::OnlineMusicArtistView;
 #[doc(inline)]
 pub use self::__buffa::view::OnlineMusicArtistOwnedView;
@@ -665,3 +669,23 @@ pub use self::__buffa::view::RemoveJamQueueTrackRequestOwnedView;
 pub use self::__buffa::view::RemoveJamQueueTrackResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::RemoveJamQueueTrackResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicVideoQualityView;
+#[doc(inline)]
+pub use self::__buffa::view::OnlineMusicVideoQualityOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListOnlineMusicVideosRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListOnlineMusicVideosRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListOnlineMusicVideosResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListOnlineMusicVideosResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ResolveOnlineMusicVideoRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ResolveOnlineMusicVideoRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ResolveOnlineMusicVideoResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ResolveOnlineMusicVideoResponseOwnedView;

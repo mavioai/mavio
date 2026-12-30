@@ -18,6 +18,8 @@ const (
 	FieldUserScope = "user_scope"
 	// FieldCanonicalKey holds the string denoting the canonical_key field in the database.
 	FieldCanonicalKey = "canonical_key"
+	// FieldMediaType holds the string denoting the media_type field in the database.
+	FieldMediaType = "media_type"
 	// FieldItemID holds the string denoting the item_id field in the database.
 	FieldItemID = "item_id"
 	// FieldIsrc holds the string denoting the isrc field in the database.
@@ -55,6 +57,7 @@ var Columns = []string{
 	FieldID,
 	FieldUserScope,
 	FieldCanonicalKey,
+	FieldMediaType,
 	FieldItemID,
 	FieldIsrc,
 	FieldMusicbrainzID,
@@ -86,6 +89,8 @@ var (
 	DefaultUserScope string
 	// DefaultCanonicalKey holds the default value on creation for the "canonical_key" field.
 	DefaultCanonicalKey string
+	// DefaultMediaType holds the default value on creation for the "media_type" field.
+	DefaultMediaType string
 	// DefaultIsrc holds the default value on creation for the "isrc" field.
 	DefaultIsrc string
 	// DefaultMusicbrainzID holds the default value on creation for the "musicbrainz_id" field.
@@ -130,6 +135,11 @@ func ByUserScope(opts ...sql.OrderTermOption) OrderOption {
 // ByCanonicalKey orders the results by the canonical_key field.
 func ByCanonicalKey(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCanonicalKey, opts...).ToFunc()
+}
+
+// ByMediaType orders the results by the media_type field.
+func ByMediaType(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMediaType, opts...).ToFunc()
 }
 
 // ByItemID orders the results by the item_id field.

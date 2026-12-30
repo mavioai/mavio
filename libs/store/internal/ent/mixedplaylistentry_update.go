@@ -247,6 +247,34 @@ func (_u *MixedPlaylistEntryUpdate) AddDurationMs(v int64) *MixedPlaylistEntryUp
 	return _u
 }
 
+// SetMediaType sets the "media_type" field.
+func (_u *MixedPlaylistEntryUpdate) SetMediaType(v string) *MixedPlaylistEntryUpdate {
+	_u.mutation.SetMediaType(v)
+	return _u
+}
+
+// SetNillableMediaType sets the "media_type" field if the given value is not nil.
+func (_u *MixedPlaylistEntryUpdate) SetNillableMediaType(v *string) *MixedPlaylistEntryUpdate {
+	if v != nil {
+		_u.SetMediaType(*v)
+	}
+	return _u
+}
+
+// SetMvID sets the "mv_id" field.
+func (_u *MixedPlaylistEntryUpdate) SetMvID(v string) *MixedPlaylistEntryUpdate {
+	_u.mutation.SetMvID(v)
+	return _u
+}
+
+// SetNillableMvID sets the "mv_id" field if the given value is not nil.
+func (_u *MixedPlaylistEntryUpdate) SetNillableMvID(v *string) *MixedPlaylistEntryUpdate {
+	if v != nil {
+		_u.SetMvID(*v)
+	}
+	return _u
+}
+
 // SetAddedAt sets the "added_at" field.
 func (_u *MixedPlaylistEntryUpdate) SetAddedAt(v time.Time) *MixedPlaylistEntryUpdate {
 	_u.mutation.SetAddedAt(v)
@@ -377,6 +405,12 @@ func (_u *MixedPlaylistEntryUpdate) sqlSave(ctx context.Context) (_node int, err
 	}
 	if value, ok := _u.mutation.AddedDurationMs(); ok {
 		_spec.AddField(mixedplaylistentry.FieldDurationMs, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.MediaType(); ok {
+		_spec.SetField(mixedplaylistentry.FieldMediaType, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.MvID(); ok {
+		_spec.SetField(mixedplaylistentry.FieldMvID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.AddedAt(); ok {
 		_spec.SetField(mixedplaylistentry.FieldAddedAt, field.TypeTime, value)
@@ -648,6 +682,34 @@ func (_u *MixedPlaylistEntryUpdateOne) AddDurationMs(v int64) *MixedPlaylistEntr
 	return _u
 }
 
+// SetMediaType sets the "media_type" field.
+func (_u *MixedPlaylistEntryUpdateOne) SetMediaType(v string) *MixedPlaylistEntryUpdateOne {
+	_u.mutation.SetMediaType(v)
+	return _u
+}
+
+// SetNillableMediaType sets the "media_type" field if the given value is not nil.
+func (_u *MixedPlaylistEntryUpdateOne) SetNillableMediaType(v *string) *MixedPlaylistEntryUpdateOne {
+	if v != nil {
+		_u.SetMediaType(*v)
+	}
+	return _u
+}
+
+// SetMvID sets the "mv_id" field.
+func (_u *MixedPlaylistEntryUpdateOne) SetMvID(v string) *MixedPlaylistEntryUpdateOne {
+	_u.mutation.SetMvID(v)
+	return _u
+}
+
+// SetNillableMvID sets the "mv_id" field if the given value is not nil.
+func (_u *MixedPlaylistEntryUpdateOne) SetNillableMvID(v *string) *MixedPlaylistEntryUpdateOne {
+	if v != nil {
+		_u.SetMvID(*v)
+	}
+	return _u
+}
+
 // SetAddedAt sets the "added_at" field.
 func (_u *MixedPlaylistEntryUpdateOne) SetAddedAt(v time.Time) *MixedPlaylistEntryUpdateOne {
 	_u.mutation.SetAddedAt(v)
@@ -808,6 +870,12 @@ func (_u *MixedPlaylistEntryUpdateOne) sqlSave(ctx context.Context) (_node *Mixe
 	}
 	if value, ok := _u.mutation.AddedDurationMs(); ok {
 		_spec.AddField(mixedplaylistentry.FieldDurationMs, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.MediaType(); ok {
+		_spec.SetField(mixedplaylistentry.FieldMediaType, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.MvID(); ok {
+		_spec.SetField(mixedplaylistentry.FieldMvID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.AddedAt(); ok {
 		_spec.SetField(mixedplaylistentry.FieldAddedAt, field.TypeTime, value)

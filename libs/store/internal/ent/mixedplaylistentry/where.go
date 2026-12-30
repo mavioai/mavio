@@ -126,6 +126,16 @@ func DurationMs(v int64) predicate.MixedPlaylistEntry {
 	return predicate.MixedPlaylistEntry(sql.FieldEQ(FieldDurationMs, v))
 }
 
+// MediaType applies equality check predicate on the "media_type" field. It's identical to MediaTypeEQ.
+func MediaType(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldEQ(FieldMediaType, v))
+}
+
+// MvID applies equality check predicate on the "mv_id" field. It's identical to MvIDEQ.
+func MvID(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldEQ(FieldMvID, v))
+}
+
 // AddedAt applies equality check predicate on the "added_at" field. It's identical to AddedAtEQ.
 func AddedAt(v time.Time) predicate.MixedPlaylistEntry {
 	return predicate.MixedPlaylistEntry(sql.FieldEQ(FieldAddedAt, v))
@@ -929,6 +939,136 @@ func DurationMsLT(v int64) predicate.MixedPlaylistEntry {
 // DurationMsLTE applies the LTE predicate on the "duration_ms" field.
 func DurationMsLTE(v int64) predicate.MixedPlaylistEntry {
 	return predicate.MixedPlaylistEntry(sql.FieldLTE(FieldDurationMs, v))
+}
+
+// MediaTypeEQ applies the EQ predicate on the "media_type" field.
+func MediaTypeEQ(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldEQ(FieldMediaType, v))
+}
+
+// MediaTypeNEQ applies the NEQ predicate on the "media_type" field.
+func MediaTypeNEQ(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldNEQ(FieldMediaType, v))
+}
+
+// MediaTypeIn applies the In predicate on the "media_type" field.
+func MediaTypeIn(vs ...string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldIn(FieldMediaType, vs...))
+}
+
+// MediaTypeNotIn applies the NotIn predicate on the "media_type" field.
+func MediaTypeNotIn(vs ...string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldNotIn(FieldMediaType, vs...))
+}
+
+// MediaTypeGT applies the GT predicate on the "media_type" field.
+func MediaTypeGT(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldGT(FieldMediaType, v))
+}
+
+// MediaTypeGTE applies the GTE predicate on the "media_type" field.
+func MediaTypeGTE(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldGTE(FieldMediaType, v))
+}
+
+// MediaTypeLT applies the LT predicate on the "media_type" field.
+func MediaTypeLT(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldLT(FieldMediaType, v))
+}
+
+// MediaTypeLTE applies the LTE predicate on the "media_type" field.
+func MediaTypeLTE(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldLTE(FieldMediaType, v))
+}
+
+// MediaTypeContains applies the Contains predicate on the "media_type" field.
+func MediaTypeContains(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldContains(FieldMediaType, v))
+}
+
+// MediaTypeHasPrefix applies the HasPrefix predicate on the "media_type" field.
+func MediaTypeHasPrefix(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldHasPrefix(FieldMediaType, v))
+}
+
+// MediaTypeHasSuffix applies the HasSuffix predicate on the "media_type" field.
+func MediaTypeHasSuffix(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldHasSuffix(FieldMediaType, v))
+}
+
+// MediaTypeEqualFold applies the EqualFold predicate on the "media_type" field.
+func MediaTypeEqualFold(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldEqualFold(FieldMediaType, v))
+}
+
+// MediaTypeContainsFold applies the ContainsFold predicate on the "media_type" field.
+func MediaTypeContainsFold(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldContainsFold(FieldMediaType, v))
+}
+
+// MvIDEQ applies the EQ predicate on the "mv_id" field.
+func MvIDEQ(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldEQ(FieldMvID, v))
+}
+
+// MvIDNEQ applies the NEQ predicate on the "mv_id" field.
+func MvIDNEQ(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldNEQ(FieldMvID, v))
+}
+
+// MvIDIn applies the In predicate on the "mv_id" field.
+func MvIDIn(vs ...string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldIn(FieldMvID, vs...))
+}
+
+// MvIDNotIn applies the NotIn predicate on the "mv_id" field.
+func MvIDNotIn(vs ...string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldNotIn(FieldMvID, vs...))
+}
+
+// MvIDGT applies the GT predicate on the "mv_id" field.
+func MvIDGT(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldGT(FieldMvID, v))
+}
+
+// MvIDGTE applies the GTE predicate on the "mv_id" field.
+func MvIDGTE(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldGTE(FieldMvID, v))
+}
+
+// MvIDLT applies the LT predicate on the "mv_id" field.
+func MvIDLT(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldLT(FieldMvID, v))
+}
+
+// MvIDLTE applies the LTE predicate on the "mv_id" field.
+func MvIDLTE(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldLTE(FieldMvID, v))
+}
+
+// MvIDContains applies the Contains predicate on the "mv_id" field.
+func MvIDContains(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldContains(FieldMvID, v))
+}
+
+// MvIDHasPrefix applies the HasPrefix predicate on the "mv_id" field.
+func MvIDHasPrefix(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldHasPrefix(FieldMvID, v))
+}
+
+// MvIDHasSuffix applies the HasSuffix predicate on the "mv_id" field.
+func MvIDHasSuffix(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldHasSuffix(FieldMvID, v))
+}
+
+// MvIDEqualFold applies the EqualFold predicate on the "mv_id" field.
+func MvIDEqualFold(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldEqualFold(FieldMvID, v))
+}
+
+// MvIDContainsFold applies the ContainsFold predicate on the "mv_id" field.
+func MvIDContainsFold(v string) predicate.MixedPlaylistEntry {
+	return predicate.MixedPlaylistEntry(sql.FieldContainsFold(FieldMvID, v))
 }
 
 // AddedAtEQ applies the EQ predicate on the "added_at" field.
