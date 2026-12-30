@@ -185,6 +185,15 @@ func (p *plugin) GetMusicBrowse(ctx context.Context, req *pluginv1.GetMusicBrows
 		return nil, err
 	}
 	sections := p.ytSectionsOf(ctx, ans)
+	fallbackTitle := "Featured"
+	if zh {
+		fallbackTitle = "精选"
+	}
+	for _, s := range sections {
+		if strings.TrimSpace(s.GetTitle()) == "" {
+			s.SetTitle(fallbackTitle)
+		}
+	}
 	return pluginv1.GetMusicBrowseResponse_builder{
 		Title:    proto.String(title),
 		Sections: sections,
@@ -204,7 +213,11 @@ func (p *plugin) ytSearchKind(ctx context.Context, query, kind string, limit int
 	if filter != "" {
 		body["params"] = filter
 	}
-	ans, err := p.callInnertube(ctx, "search", body, ytClientWebRemix(lang))
+	// Run public catalog searches anonymously so account-level personalization
+	// or region filters do not omit #1 exact-match tracks (e.g. UMG/Sony catalog).
+	prof := ytClientWebRemix(lang)
+	prof.anonymous = true
+	ans, err := p.callInnertube(ctx, "search", body, prof)
 	if err != nil {
 		return nil, nil, err
 	}

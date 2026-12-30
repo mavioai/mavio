@@ -70,23 +70,24 @@ type ytCachedPOToken struct {
 }
 
 type plugin struct {
-	mu               sync.RWMutex
-	cfg              config
-	httpClient       *http.Client
-	localHTTPClient  *http.Client
-	innertubeEP      string
-	youtubeWebEP     string
-	oauthEP          string
-	bgutilOverride   string
-	ytdlpOverride    string
-	credOverride     *youtubeCredential
-	betterLyricsEP   string
-	visitorData      string
-	visitorAt        time.Time
-	poTokenCache     map[string]ytCachedPOToken
-	streamCache      map[string]ytCachedStream
-	likedByUser      map[string]*ytLikedCache
-	lastPlayedByUser map[string]string
+	mu                  sync.RWMutex
+	cfg                 config
+	httpClient          *http.Client
+	localHTTPClient     *http.Client
+	innertubeEP         string
+	youtubeWebEP        string
+	oauthEP             string
+	bgutilOverride      string
+	ytdlpOverride       string
+	credOverride        *youtubeCredential
+	betterLyricsEP      string
+	visitorData         string
+	visitorAt           time.Time
+	directBotGatedUntil time.Time
+	poTokenCache        map[string]ytCachedPOToken
+	streamCache         map[string]ytCachedStream
+	likedByUser         map[string]*ytLikedCache
+	lastPlayedByUser    map[string]string
 }
 
 func newDirectHTTPClient() *http.Client {
@@ -187,7 +188,8 @@ func (p *plugin) innertubeSearch(ctx context.Context, query string) ([]ytSearchI
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Origin", "https://music.youtube.com")
-	applyInnertubeAuth(req, p.resolvedCred(ctx))
+	// Public catalog search runs anonymously so Google account personalization
+	// or region/restricted-mode filters do not hide exact-match global tracks.
 	resp, err := p.httpClient.Do(req)
 	if err != nil {
 		return nil, err

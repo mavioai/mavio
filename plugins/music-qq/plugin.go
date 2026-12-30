@@ -470,18 +470,20 @@ func (p *plugin) SearchLyrics(ctx context.Context, req *pluginv1.SearchLyricsReq
 	}
 	if err == nil && len(smartHits) > 0 {
 		// When the caller specifies a target duration, enrich smartbox hits with
-		// song durations so cross-platform lyrics matching can detect MV/live
-		// version mismatches without losing smartbox's ranking quality.
+		// exact song durations via a single batched get_song_detail_yqq call so
+		// cross-platform lyrics matching can detect MV/live version mismatches.
 		var durByMID map[string]int
 		if req.GetDuration() != nil && req.GetDuration().AsDuration() > 0 {
-			if songs, serr := p.searchSongs(ctx, q, 5); serr == nil && len(songs) > 0 {
-				durByMID = make(map[string]int, len(songs))
-				for _, s := range songs {
-					if s.MID != "" && s.Interval > 0 {
-						durByMID[s.MID] = s.Interval
+			mids := make([]string, 0, min(len(smartHits), 5))
+			for _, s := range smartHits {
+				if mid := strings.TrimSpace(s.MID); mid != "" {
+					mids = append(mids, mid)
+					if len(mids) >= 5 {
+						break
 					}
 				}
 			}
+			durByMID = p.fetchSongDurations(ctx, mids)
 		}
 		out := make([]*pluginv1.RemoteLyrics, 0, len(smartHits))
 		for i, s := range smartHits {
@@ -531,6 +533,48 @@ func (p *plugin) SearchLyrics(ctx context.Context, req *pluginv1.SearchLyricsReq
 		}.Build())
 	}
 	return pluginv1.SearchLyricsResponse_builder{Lyrics: out}.Build(), nil
+}
+
+// fetchSongDurations batches music.pf_song_detail_svr/get_song_detail_yqq calls
+// in a single musicu.fcg POST to obtain song durations (seconds) anonymously.
+func (p *plugin) fetchSongDurations(ctx context.Context, mids []string) map[string]int {
+	if len(mids) == 0 {
+		return nil
+	}
+	payload := make(map[string]any, len(mids))
+	for i, mid := range mids {
+		payload[fmt.Sprintf("s%d", i)] = map[string]any{
+			"module": "music.pf_song_detail_svr",
+			"method": "get_song_detail_yqq",
+			"param":  map[string]any{"song_mid": mid},
+		}
+	}
+	raw, err := p.postMusicu(ctx, payload)
+	if err != nil {
+		return nil
+	}
+	var rawMap map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &rawMap); err != nil {
+		return nil
+	}
+	out := make(map[string]int, len(mids))
+	for i, mid := range mids {
+		val, ok := rawMap[fmt.Sprintf("s%d", i)]
+		if !ok {
+			continue
+		}
+		var entry struct {
+			Data struct {
+				TrackInfo struct {
+					Interval int `json:"interval"`
+				} `json:"track_info"`
+			} `json:"data"`
+		}
+		if json.Unmarshal(val, &entry) == nil && entry.Data.TrackInfo.Interval > 0 {
+			out[mid] = entry.Data.TrackInfo.Interval
+		}
+	}
+	return out
 }
 
 func decodeQQLyricBase64(raw string) string {

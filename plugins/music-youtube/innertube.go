@@ -7,9 +7,11 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"maps"
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -245,7 +247,8 @@ func ytFindAll(node any, key string) []any {
 	walk = func(v any) {
 		switch m := v.(type) {
 		case map[string]any:
-			for k, val := range m {
+			for _, k := range slices.Sorted(maps.Keys(m)) {
+				val := m[k]
 				if k == key {
 					out = append(out, val)
 				} else {
@@ -496,6 +499,9 @@ func ytRowOf(r map[string]any) *ytParsedItem {
 	if videoID == "" {
 		videoID = ytAsStr(ytAsMap(ytAsMap(firstNav)["watchEndpoint"])["videoId"])
 	}
+	if videoID == "" {
+		videoID = ytAsStr(ytAsMap(ytFindOne(r["overlay"], "watchEndpoint"))["videoId"])
+	}
 	var runs []any
 	for _, c := range cols[1:] {
 		runs = append(runs, ytAsSlice(c["runs"])...)
@@ -629,6 +635,30 @@ func ytNextToken(node any) string {
 	return ""
 }
 
+func ytCardShelfOf(r map[string]any) *ytParsedItem {
+	name := ytTextOf(r["title"])
+	if name == "" {
+		return nil
+	}
+	runs := ytAsSlice(ytAsMap(r["subtitle"])["runs"])
+	image := ytImageOf(r["thumbnail"])
+	var nav any
+	if titleRuns := ytAsSlice(ytAsMap(r["title"])["runs"]); len(titleRuns) > 0 {
+		nav = ytAsMap(titleRuns[0])["navigationEndpoint"]
+	}
+	if nav == nil {
+		nav = r["onTap"]
+	}
+	if vid := ytAsStr(ytAsMap(ytAsMap(nav)["watchEndpoint"])["videoId"]); vid != "" {
+		credits := ytCreditsOf(runs)
+		return &ytParsedItem{
+			kind:  "track",
+			track: ytTrackFrom(vid, name, credits, image, false),
+		}
+	}
+	return ytCollectionOf(nav, name, runs, image)
+}
+
 func ytRowsOf(answer map[string]any) ([]*ytParsedItem, string) {
 	further := ytFindOne(answer, "onResponseReceivedActions")
 	if further == nil {
@@ -647,14 +677,30 @@ func ytRowsOf(answer map[string]any) ([]*ytParsedItem, string) {
 		}
 		return ytItemsOf(list), ytNextToken(further)
 	}
+	var out []*ytParsedItem
+	seenTrack := map[string]bool{}
+	if topCard := ytAsMap(ytFindOne(answer, "musicCardShelfRenderer")); topCard != nil {
+		if parsed := ytCardShelfOf(topCard); parsed != nil {
+			out = append(out, parsed)
+			if parsed.kind == "track" && parsed.track != nil && parsed.track.GetId() != "" {
+				seenTrack[parsed.track.GetId()] = true
+			}
+		}
+	}
 	shelf := ytAsMap(ytFindOne(answer, "musicPlaylistShelfRenderer"))
 	if shelf == nil {
 		shelf = ytAsMap(ytFindOne(answer, "musicShelfRenderer"))
 	}
 	if shelf == nil {
-		return nil, ""
+		return out, ""
 	}
-	return ytItemsOf(ytAsSlice(shelf["contents"])), ytNextToken(shelf)
+	for _, it := range ytItemsOf(ytAsSlice(shelf["contents"])) {
+		if it.kind == "track" && it.track != nil && seenTrack[it.track.GetId()] {
+			continue
+		}
+		out = append(out, it)
+	}
+	return out, ytNextToken(shelf)
 }
 
 func ytPanelTrack(v map[string]any) *pluginv1.MusicTrack {
@@ -1112,6 +1158,11 @@ func (p *plugin) resolveDirectAudioStream(ctx context.Context, videoID string, f
 	if lastErr == nil {
 		lastErr = fmt.Errorf("youtube direct InnerTube returned no playable audio")
 	}
+	if hasContainer && gated >= 2 {
+		p.mu.Lock()
+		p.directBotGatedUntil = time.Now().Add(5 * time.Minute)
+		p.mu.Unlock()
+	}
 	log.Printf("music-youtube direct stream failed video=%s auth=%t pot=%t err=%v", videoID, cred.AccessToken != "" || cred.CookiesTxt != "", poToken != "", lastErr)
 	return nil, lastErr
 }
@@ -1211,6 +1262,24 @@ func (p *plugin) resolveYtDlpContainer(ctx context.Context, videoID string, forc
 // resolveBestAudioStream executes Tier 1 (pure-Go multi-client InnerTube + PO
 // Token) and falls back to Tier 2 (optional yt-dlp container) on bot/gate errors.
 func (p *plugin) resolveBestAudioStream(ctx context.Context, videoID string, forceRefresh bool) (*ytCachedStream, error) {
+	// If direct InnerTube recently hit IP bot checks and the optional yt-dlp
+	// container is online, skip burning ~2-3s on doomed direct attempts per track
+	// (re-probing direct InnerTube every 5 minutes or on forceRefresh).
+	if !forceRefresh && p.ytdlpURL(ctx) != "" {
+		cacheKey := p.streamCacheKey(ctx, videoID)
+		p.mu.RLock()
+		cached, hasCached := p.streamCache[cacheKey]
+		skipDirect := time.Now().Before(p.directBotGatedUntil)
+		p.mu.RUnlock()
+		if hasCached && time.Since(cached.at) < 50*time.Minute {
+			return &cached, nil
+		}
+		if skipDirect {
+			if cont, contErr := p.resolveYtDlpContainer(ctx, videoID, false); contErr == nil && cont != nil && cont.url != "" {
+				return cont, nil
+			}
+		}
+	}
 	direct, directErr := p.resolveDirectAudioStream(ctx, videoID, forceRefresh)
 	if directErr == nil && direct != nil && direct.url != "" {
 		return direct, nil
