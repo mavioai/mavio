@@ -3,7 +3,7 @@
 // streaming MVs from QQ Music, NetEase Cloud Music, and YouTube Music.
 import { formatTrackTime, type ServerEntry, sizedMusicCover, useOnlineMusicVideos } from "@mavio/client-ts";
 import type { OnlineMusicVideo } from "@mavio/proto/mavio/music/v1/music_pb";
-import { useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
 import { discoverLanguage, t } from "../../i18n.ts";
@@ -122,6 +122,7 @@ export function MusicVideoGrid({
 }) {
   const player = useMusicPlayer();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleSelect = (v: OnlineMusicVideo) => {
     if (onSelect) {
@@ -130,8 +131,14 @@ export function MusicVideoGrid({
     }
     const isConcert = v.videoKind.toLowerCase() === "concert" || Number(v.durationMs) >= CONCERT_THRESHOLD_MS;
     if (isConcert && v.localItemId) {
-      // Concerts (>15 min) launch Mavio's full Video Player (HDR/chapters/JASSUB) while keeping /music/* back-stack.
-      void navigate({ to: "/s/$serverId/play/$itemId", params: { serverId: server.id, itemId: v.localItemId } });
+      // Concerts (>15 min) launch Mavio's full Video Player (HDR/chapters/JASSUB)
+      // while carrying the originating /music/* return path across history/reloads.
+      const from = `${location.pathname}${location.searchStr ?? ""}`;
+      void navigate({
+        to: "/s/$serverId/play/$itemId",
+        params: { serverId: server.id, itemId: v.localItemId },
+        search: { from: from.startsWith("/") ? from : "/music/videos" },
+      });
       return;
     }
     player.playMusicVideo(server, v);

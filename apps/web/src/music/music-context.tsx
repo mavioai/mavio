@@ -62,6 +62,7 @@ import { EQ_PRESETS, MusicAudioEngine } from "./audio-engine.ts";
 import { preloadCover } from "./cover-cache.ts";
 import { FullPlayer } from "./full-player.tsx";
 import { MiniPlayer } from "./mini-player.tsx";
+import { MusicVideoStage, type MvPlaybackSnapshot, type MvVideoController } from "./mv-video-stage.tsx";
 import { QueueDrawer } from "./queue-drawer.tsx";
 
 export type PlayerViewMode = "bar" | "pill" | "full";
@@ -69,6 +70,13 @@ export type DrawerTab = "none" | "queue";
 export type NowPlayingPane = "lyrics" | "stage" | "queue" | "wall" | "comments" | "similar";
 export type MusicPlayMode = "order" | "one" | "shuffle";
 export type MusicPlaybackMode = "audio" | "mv";
+
+export interface VerifiedMvMatch {
+  mvId?: string;
+  pluginId?: string;
+  localItemId?: string;
+  durationMs?: number;
+}
 
 export interface OnlineTrackMeta {
   track: OnlineMusicTrack;
@@ -150,7 +158,10 @@ export interface MusicPlayerValue {
   nowPlayingPane: NowPlayingPane;
   playbackMode: MusicPlaybackMode;
   mvAudioHandoffSec: number;
+  getMvSnapshot: () => MvPlaybackSnapshot;
+  setVerifiedMv: (trackId: string, match: VerifiedMvMatch | null) => void;
   setPlaybackMode: (mode: MusicPlaybackMode, opts?: { mvPositionSec?: number; mvDurationSec?: number }) => void;
+  dismissFullPlayer: () => void;
   playMusicVideo: (server: ServerEntry, video: OnlineMusicVideo) => void;
   error: string | undefined;
   engine: MusicAudioEngine;
@@ -158,14 +169,19 @@ export interface MusicPlayerValue {
   platformOf: (pluginId: string | undefined) => OnlineMusicPlatform | undefined;
   promptPlatformSignIn: (srv: ServerEntry, pluginId: string) => void;
   coverUrlFor: (item: Item, size?: number) => string | undefined;
-  playTracks: (server: ServerEntry, tracks: Item[], startIndex?: number, opts?: { startAtSec?: number }) => Promise<void>;
+  playTracks: (
+    server: ServerEntry,
+    tracks: Item[],
+    startIndex?: number,
+    opts?: { startAtSec?: number; playbackMode?: MusicPlaybackMode },
+  ) => Promise<void>;
   enqueue: (server: ServerEntry, tracks: Item[]) => void;
   playOnlineTracks: (server: ServerEntry, tracks: OnlineMusicTrack[], startIndex?: number) => void;
   playMixedTracks: (
     server: ServerEntry,
     entries: Array<{ item?: Item; onlineTrack?: OnlineMusicTrack }>,
     startIndex?: number,
-    opts?: { startAtSec?: number },
+    opts?: { startAtSec?: number; playbackMode?: MusicPlaybackMode },
   ) => Promise<void>;
   switchTrackSource: (source: TrackSourceOption) => Promise<void>;
   enqueueOnline: (server: ServerEntry, tracks: OnlineMusicTrack[]) => void;
@@ -295,8 +311,58 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const [playbackMode, setPlaybackModeState] = useState<MusicPlaybackMode>("audio");
   const playbackModeRef = useRef<MusicPlaybackMode>("audio");
   playbackModeRef.current = playbackMode;
+  const queuePlaybackModeRef = useRef<MusicPlaybackMode>("audio");
+  const mvControllerRef = useRef<MvVideoController | null>(null);
+  const mvSnapRef = useRef<MvPlaybackSnapshot>({ positionSec: 0, durationSec: 0, playing: false, buffering: false });
+  const [verifiedMvMap, setVerifiedMvMap] = useState<Record<string, VerifiedMvMatch>>({});
+  const verifiedMvRef = useRef<Record<string, VerifiedMvMatch>>({});
   const loadedAudioTrackIdRef = useRef<string>("");
   const [mvAudioHandoffSec, setMvAudioHandoffSec] = useState<number>(0);
+
+  const registerMvController = useCallback((ctrl: MvVideoController | null) => {
+    mvControllerRef.current = ctrl;
+  }, []);
+
+  const setVerifiedMv = useCallback((trackId: string, match: VerifiedMvMatch | null) => {
+    if (!trackId) return;
+    if (!match) {
+      if (!(trackId in verifiedMvRef.current)) return;
+      const copy = { ...verifiedMvRef.current };
+      delete copy[trackId];
+      verifiedMvRef.current = copy;
+      setVerifiedMvMap(copy);
+      return;
+    }
+    const prev = verifiedMvRef.current[trackId];
+    if (
+      prev &&
+      prev.mvId === match.mvId &&
+      prev.pluginId === match.pluginId &&
+      prev.localItemId === match.localItemId &&
+      prev.durationMs === match.durationMs
+    ) {
+      return;
+    }
+    const next = { ...verifiedMvRef.current, [trackId]: match };
+    verifiedMvRef.current = next;
+    setVerifiedMvMap(next);
+  }, []);
+
+  const getMvSnapshot = useCallback((): MvPlaybackSnapshot => mvSnapRef.current, []);
+
+  const handleMvSnapshot = useCallback(
+    (snap: MvPlaybackSnapshot) => {
+      mvSnapRef.current = snap;
+      if (playbackModeRef.current !== "mv") return;
+      clockStore.update({
+        positionMs: Math.max(0, Math.round(snap.positionSec * 1000)),
+        ...(snap.durationSec > 0 ? { durationMs: Math.round(snap.durationSec * 1000) } : {}),
+        buffering: !!snap.buffering,
+      });
+      setPlaying(snap.playing);
+    },
+    [clockStore],
+  );
   const [error, setError] = useState<string>();
   const [resolving, setResolving] = useState(false);
   const [lyricsLoading, setLyricsLoading] = useState(false);
@@ -621,12 +687,21 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           if (e.item) {
             items.push(e.item);
           } else if (e.onlineTrack) {
-            const it = onlineTrackToItem(e.onlineTrack);
+            const hydratedTrack =
+              e.mediaType === "video" || e.mvId
+                ? create(OnlineMusicTrackSchema, {
+                    ...e.onlineTrack,
+                    kind: e.mediaType === "video" ? "video" : e.onlineTrack.kind,
+                    isVideo: e.mediaType === "video" ? true : e.onlineTrack.isVideo,
+                    mvId: e.mvId || e.onlineTrack.mvId,
+                  })
+                : e.onlineTrack;
+            const it = onlineTrackToItem(hydratedTrack);
             items.push(it);
             metaPatch[it.id] = {
-              track: e.onlineTrack,
-              liked: e.onlineTrack.liked,
-              localItemId: e.onlineTrack.localItemId || undefined,
+              track: hydratedTrack,
+              liked: hydratedTrack.liked,
+              localItemId: hydratedTrack.localItemId || undefined,
             };
           }
         }
@@ -636,6 +711,11 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           setOnlineMeta((prev) => ({ ...prev, ...metaPatch }));
         }
         const safeIdx = Math.max(0, Math.min(q.currentIndex, items.length - 1));
+        const restoredMode: MusicPlaybackMode =
+          q.playbackMode === "mv" || items[safeIdx]?.kind === ItemKind.MUSIC_VIDEO ? "mv" : "audio";
+        queuePlaybackModeRef.current = restoredMode;
+        playbackModeRef.current = restoredMode;
+        setPlaybackModeState(restoredMode);
         setServer(activeSrv);
         setQueue(items);
         setIndex(safeIdx);
@@ -662,16 +742,23 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         .slice(0, 200)
         .map((it) => {
           if (!isOnlineTrackId(it.id)) {
-            return { itemId: it.id };
+            return {
+              itemId: it.id,
+              mediaType: it.kind === ItemKind.MUSIC_VIDEO ? "video" : "audio",
+              mvId: it.kind === ItemKind.MUSIC_VIDEO ? it.id : "",
+            };
           }
           const meta = onlineMetaRef.current[it.id];
           if (!meta?.track) return null;
+          const isVid = meta.track.isVideo || meta.track.kind === "video";
           return {
             itemId: "",
             onlineTrack: {
               ...meta.track,
               localItemId: meta.localItemId || meta.track.localItemId || "",
             },
+            mediaType: isVid ? "video" : "audio",
+            mvId: meta.track.mvId || "",
           };
         })
         .filter((x): x is NonNullable<typeof x> => x !== null);
@@ -753,16 +840,29 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         void old.stop();
       }
 
-      // Queue continuation in MV mode: if the track has an MV, let MusicVideoStage
-      // own playback instead of double-playing audio underneath the video element.
+      // Standalone local KindMusicVideo items always play in MV stage.
+      if (track.kind === ItemKind.MUSIC_VIDEO) {
+        loadedAudioTrackIdRef.current = "";
+        setPlaybackModeState("mv");
+        playbackModeRef.current = "mv";
+        setMvAudioHandoffSec(0);
+        setResolving(false);
+        clockStore.update({ buffering: false });
+        return;
+      }
+
+      // Queue continuation in MV mode (P1-1):
+      // - If the queue was launched as an MV queue (queuePlaybackMode === "mv") AND
+      //   the track has an explicit/verified MV, keep MusicVideoStage active.
+      // - If the user only toggled MV temporarily on a single song in a regular
+      //   audio queue, advancing to the next track resets cleanly to "audio".
       if (playbackModeRef.current === "mv") {
         const meta = isOnlineTrackId(track.id) ? onlineMetaRef.current[track.id] : undefined;
-        const canStayMv =
-          track.kind === ItemKind.MUSIC_VIDEO ||
-          !!meta?.track.mvId ||
-          !!meta?.track.localMvItemId ||
-          !!platformMap.get(meta?.track.pluginId ?? "")?.supportsMusicVideo;
-        if (canStayMv) {
+        const verified = verifiedMvRef.current[track.id];
+        const hasMv =
+          !!meta?.track.mvId || !!meta?.track.localMvItemId || !!verified?.mvId || !!verified?.localItemId;
+        if (queuePlaybackModeRef.current === "mv" && hasMv) {
+          loadedAudioTrackIdRef.current = "";
           setMvAudioHandoffSec(0);
           setResolving(false);
           clockStore.update({ buffering: false });
@@ -1033,6 +1133,11 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (!st.server || st.queue.length === 0) return;
       if (naturalEnd && st.repeat === RepeatMode.ONE) {
         clockStore.update({ positionMs: 0 });
+        if (playbackModeRef.current === "mv" && mvControllerRef.current) {
+          mvControllerRef.current.seek(0);
+          void mvControllerRef.current.play().catch(() => {});
+          return;
+        }
         void engine.replay().then((ok) => {
           const cur = stateRef.current;
           if (!ok && cur.server && cur.queue[cur.index]) {
@@ -1131,8 +1236,16 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const prev = useCallback(() => {
     const st = stateRef.current;
     if (!st.server || st.queue.length === 0) return;
-    if (clockStore.getSnapshot().positionMs > 3000) {
-      engine.seek(0);
+    const livePos =
+      playbackModeRef.current === "mv" && mvControllerRef.current
+        ? mvControllerRef.current.getPositionMs()
+        : clockStore.getSnapshot().positionMs;
+    if (livePos > 3000) {
+      if (playbackModeRef.current === "mv" && mvControllerRef.current) {
+        mvControllerRef.current.seek(0);
+      } else {
+        engine.seek(0);
+      }
       clockStore.update({ positionMs: 0 });
       return;
     }
@@ -1143,15 +1256,27 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   handleEndedRef.current = () => advance(true);
 
   const playTracks = useCallback(
-    (srv: ServerEntry, tracks: Item[], startIndex = 0, opts?: { startAtSec?: number }): Promise<void> => {
+    (
+      srv: ServerEntry,
+      tracks: Item[],
+      startIndex = 0,
+      opts?: { startAtSec?: number; playbackMode?: MusicPlaybackMode },
+    ): Promise<void> => {
       if (tracks.length === 0) return Promise.resolve();
       const clamped = Math.max(0, Math.min(tracks.length - 1, startIndex));
+      const startTrack = tracks[clamped]!;
+      const mode: MusicPlaybackMode =
+        opts?.playbackMode ?? (startTrack.kind === ItemKind.MUSIC_VIDEO ? "mv" : "audio");
+      queuePlaybackModeRef.current = mode;
+      playbackModeRef.current = mode;
+      setPlaybackModeState(mode);
       setServer(srv);
       setQueue(tracks);
       setIndex(clamped);
-      if (viewMode === "pill") setViewMode("bar");
+      if (mode === "mv") setViewMode("full");
+      else if (viewMode === "pill") setViewMode("bar");
       persistQueue(srv, tracks, clamped, stateRef.current.shuffle, stateRef.current.repeat, Math.round((opts?.startAtSec ?? 0) * 1000));
-      return loadAndPlay(srv, tracks[clamped]!, 0, opts?.startAtSec ? { startAtSec: opts.startAtSec } : undefined);
+      return loadAndPlay(srv, startTrack, 0, opts?.startAtSec ? { startAtSec: opts.startAtSec } : undefined);
     },
     [loadAndPlay, persistQueue, viewMode],
   );
@@ -1171,10 +1296,20 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (jamRef.current && !applyingRemoteJamRef.current) {
         const code = jamRef.current.code;
         for (const t of tracks) {
+          const meta = isOnlineTrackId(t.id) ? onlineMetaRef.current[t.id] : undefined;
           const entry = !isOnlineTrackId(t.id)
-            ? { itemId: t.id }
-            : onlineMetaRef.current[t.id]?.track
-              ? { itemId: "", onlineTrack: onlineMetaRef.current[t.id]!.track }
+            ? {
+                itemId: t.id,
+                mediaType: t.kind === ItemKind.MUSIC_VIDEO ? "video" : "audio",
+                mvId: t.kind === ItemKind.MUSIC_VIDEO ? t.id : "",
+              }
+            : meta?.track
+              ? {
+                  itemId: "",
+                  onlineTrack: meta.track,
+                  mediaType: meta.track.isVideo || meta.track.kind === "video" ? "video" : "audio",
+                  mvId: meta.track.mvId || "",
+                }
               : null;
           if (entry) {
             void servers
@@ -1225,7 +1360,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       srv: ServerEntry,
       entries: Array<{ item?: Item; onlineTrack?: OnlineMusicTrack }>,
       startIndex = 0,
-      opts?: { startAtSec?: number },
+      opts?: { startAtSec?: number; playbackMode?: MusicPlaybackMode },
     ): Promise<void> => {
       if (entries.length === 0) return Promise.resolve();
       setActiveStation(undefined);
@@ -1504,6 +1639,13 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const togglePlay = useCallback(() => {
+    if (playbackModeRef.current === "mv") {
+      const mv = mvControllerRef.current;
+      if (!mv) return;
+      if (mv.isPaused()) void mv.play().catch(() => {});
+      else mv.pause();
+      return;
+    }
     const st = stateRef.current;
     if (st.playing) {
       engine.pause();
@@ -1530,6 +1672,11 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
 
   const seek = useCallback(
     (ms: number) => {
+      if (playbackModeRef.current === "mv") {
+        mvControllerRef.current?.seek(ms / 1000);
+        clockStore.update({ positionMs: ms });
+        return;
+      }
       engine.seek(ms / 1000);
       clockStore.update({ positionMs: ms });
     },
@@ -1593,8 +1740,10 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (clamped > 0 && muted) {
         setMutedState(false);
         engine.setMuted(false);
+        mvControllerRef.current?.setMuted(false);
       }
       engine.setVolume(clamped);
+      mvControllerRef.current?.setVolume(clamped);
     },
     [engine, muted],
   );
@@ -1603,6 +1752,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     setMutedState((m) => {
       const nextM = !m;
       engine.setMuted(nextM);
+      mvControllerRef.current?.setMuted(nextM);
       return nextM;
     });
   }, [engine]);
@@ -1666,7 +1816,11 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       }
       const nextQ = [...st.queue.slice(0, idx), ...st.queue.slice(idx + 1)];
       if (nextQ.length === 0) {
+        mvControllerRef.current?.pause();
         engine.stop();
+        queuePlaybackModeRef.current = "audio";
+        playbackModeRef.current = "audio";
+        setPlaybackModeState("audio");
         setQueue([]);
         setIndex(-1);
         persistQueue(st.server, [], 0, st.shuffle, st.repeat, 0);
@@ -1728,12 +1882,16 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     stopProgressPoll();
     browserBufRef.current = 0;
     serverBufRef.current = 0;
+    mvControllerRef.current?.pause();
     engine.stop();
     if (playbackRef.current) {
       const old = playbackRef.current;
       playbackRef.current = null;
       void old.stop();
     }
+    queuePlaybackModeRef.current = "audio";
+    playbackModeRef.current = "audio";
+    setPlaybackModeState("audio");
     setQueue([]);
     setIndex(-1);
     setLyricsLoading(false);
@@ -1875,10 +2033,15 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     }
   }, [coverUrlFor, index, queue, repeat, server]);
 
-  // Pause background music if the user enters the video player screen.
+  // Pause background music & MV if the user enters the full video player screen (Movies / Concerts).
   useEffect(() => {
-    if (pathname.includes("/play/") && stateRef.current.playing) {
-      engine.pause();
+    if (pathname.includes("/play/")) {
+      if (playbackModeRef.current === "mv") {
+        mvControllerRef.current?.pause();
+      }
+      if (stateRef.current.playing) {
+        engine.pause();
+      }
     }
   }, [engine, pathname]);
 
@@ -1947,8 +2110,20 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       album: current.albumName,
       artwork: imgUrl ? [{ src: imgUrl, sizes: "512x512" }] : [],
     });
-    navigator.mediaSession.setActionHandler("play", () => void engine.play());
-    navigator.mediaSession.setActionHandler("pause", () => engine.pause());
+    navigator.mediaSession.setActionHandler("play", () => {
+      if (playbackModeRef.current === "mv") {
+        void mvControllerRef.current?.play().catch(() => {});
+      } else {
+        void engine.play();
+      }
+    });
+    navigator.mediaSession.setActionHandler("pause", () => {
+      if (playbackModeRef.current === "mv") {
+        mvControllerRef.current?.pause();
+      } else {
+        engine.pause();
+      }
+    });
     navigator.mediaSession.setActionHandler("previoustrack", () => prev());
     navigator.mediaSession.setActionHandler("nexttrack", () => next());
     navigator.mediaSession.setActionHandler("seekto", (d) => {
@@ -1957,6 +2132,9 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   }, [coverUrlFor, current, engine, next, prev, seek, server]);
 
   const getLivePositionMs = useCallback((): number => {
+    if (playbackModeRef.current === "mv" && mvControllerRef.current) {
+      return mvControllerRef.current.getPositionMs();
+    }
     const live = engine.getPositionMs();
     if (live !== null) return live;
     return clockStore.getSnapshot().positionMs;
@@ -2008,17 +2186,18 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (sig === lastJamQueueSigRef.current) return;
       lastJamQueueSigRef.current = sig;
 
-      const resolved: Array<{ item?: Item; onlineTrack?: OnlineMusicTrack }> = [];
+      const resolved: Array<{ item?: Item; onlineTrack?: OnlineMusicTrack; isVideo?: boolean }> = [];
       for (const e of sess.queue) {
+        const isVid = e.mediaType === "video";
         if (e.item) {
-          resolved.push({ item: e.item });
+          resolved.push({ item: e.item, isVideo: isVid || e.item.kind === ItemKind.MUSIC_VIDEO });
           continue;
         }
         if (e.itemId) {
           try {
             const r = await servers.client(ItemService, srv).getItem({ id: e.itemId });
             if (r.item) {
-              resolved.push({ item: r.item });
+              resolved.push({ item: r.item, isVideo: isVid || r.item.kind === ItemKind.MUSIC_VIDEO });
               continue;
             }
           } catch {
@@ -2026,7 +2205,16 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           }
         }
         if (e.onlineTrack) {
-          resolved.push({ onlineTrack: e.onlineTrack });
+          const ot =
+            isVid || e.mvId
+              ? create(OnlineMusicTrackSchema, {
+                  ...e.onlineTrack,
+                  kind: isVid ? "video" : e.onlineTrack.kind,
+                  isVideo: isVid ? true : e.onlineTrack.isVideo,
+                  mvId: e.mvId || e.onlineTrack.mvId,
+                })
+              : e.onlineTrack;
+          resolved.push({ onlineTrack: ot, isVideo: isVid });
         }
       }
       if (resolved.length > 0) {
@@ -2034,9 +2222,14 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         try {
           const targetIdx = Math.min(Math.max(0, sess.currentIndex), resolved.length - 1);
           const startAtSec = sess.positionMs > 1500n ? Number(sess.positionMs) / 1000 : undefined;
-          await playMixedTracks(srv, resolved, targetIdx, { startAtSec });
+          const activeIsVideo = !!resolved[targetIdx]?.isVideo;
+          await playMixedTracks(srv, resolved, targetIdx, {
+            startAtSec,
+            playbackMode: activeIsVideo ? "mv" : "audio",
+          });
           if (!sess.playing) {
-            engine.pause();
+            if (playbackModeRef.current === "mv") mvControllerRef.current?.pause();
+            else engine.pause();
           }
         } finally {
           applyingRemoteJamRef.current = false;
@@ -2055,9 +2248,21 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       const initialQueue = st.queue
         .slice(0, 50)
         .map((it) => {
-          if (!isOnlineTrackId(it.id)) return { itemId: it.id };
+          if (!isOnlineTrackId(it.id)) {
+            return {
+              itemId: it.id,
+              mediaType: it.kind === ItemKind.MUSIC_VIDEO ? "video" : "audio",
+              mvId: it.kind === ItemKind.MUSIC_VIDEO ? it.id : "",
+            };
+          }
           const meta = onlineMetaRef.current[it.id];
-          return meta?.track ? { itemId: "", onlineTrack: meta.track } : null;
+          if (!meta?.track) return null;
+          return {
+            itemId: "",
+            onlineTrack: meta.track,
+            mediaType: meta.track.isVideo || meta.track.kind === "video" ? "video" : "audio",
+            mvId: meta.track.mvId || "",
+          };
         })
         .filter((x): x is NonNullable<typeof x> => x !== null);
       const res = await servers.client(MusicJamService, srv).createJamSession({
@@ -2191,11 +2396,19 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
             const startAtSec = s.positionMs > 1500n ? Number(s.positionMs) / 1000 : undefined;
             if (s.currentIndex !== st.index && s.currentIndex >= 0 && s.currentIndex < st.queue.length) {
               await jumpTo(s.currentIndex, 0, { startAtSec });
-              if (!s.playing) engine.pause();
+              if (!s.playing) {
+                if (playbackModeRef.current === "mv") mvControllerRef.current?.pause();
+                else engine.pause();
+              }
             } else {
               if (s.playing !== st.playing) {
-                if (s.playing) void engine.play();
-                else engine.pause();
+                if (playbackModeRef.current === "mv") {
+                  if (s.playing) void mvControllerRef.current?.play().catch(() => {});
+                  else mvControllerRef.current?.pause();
+                } else {
+                  if (s.playing) void engine.play();
+                  else engine.pause();
+                }
               }
               const driftMs = Math.abs(Number(s.positionMs) - getLivePositionMs());
               if (driftMs > 4000) {
@@ -2218,6 +2431,12 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const setPlaybackMode = useCallback(
     (mode: MusicPlaybackMode, opts?: { mvPositionSec?: number; mvDurationSec?: number }) => {
       if (mode === playbackModeRef.current) return;
+      const stCur = stateRef.current;
+      const curItem = stCur.index >= 0 && stCur.index < stCur.queue.length ? stCur.queue[stCur.index] : undefined;
+      if (mode === "audio" && curItem?.kind === ItemKind.MUSIC_VIDEO) {
+        // Standalone local KindMusicVideo has no separate studio audio track.
+        return;
+      }
       if (mode === "mv") {
         const curSec = getLivePositionMs() / 1000;
         setMvAudioHandoffSec(curSec);
@@ -2227,23 +2446,24 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         playbackModeRef.current = "mv";
         setViewMode("full");
       } else {
+        void mvControllerRef.current?.exitPiP();
+        mvControllerRef.current?.pause();
         setPlaybackModeState("audio");
         playbackModeRef.current = "audio";
-        const audioDurSec = clockStore.getSnapshot().durationMs / 1000;
-        const mvPos = opts?.mvPositionSec ?? 0;
-        const mvDur = opts?.mvDurationSec ?? 0;
+        const audioDurSec = curItem?.runtime ? durationMs(curItem.runtime) / 1000 : clockStore.getSnapshot().durationMs / 1000;
+        const mvPos = opts?.mvPositionSec ?? mvSnapRef.current.positionSec;
+        const mvDur = opts?.mvDurationSec ?? mvSnapRef.current.durationSec;
         const syncStartSec =
           mvPos > 0.5 && mvDur > 0 && audioDurSec > 0 && Math.abs(mvDur - audioDurSec) <= 5 && mvPos < audioDurSec - 1
             ? mvPos
             : 0;
-        const stCur = stateRef.current;
-        const curItem = stCur.index >= 0 && stCur.index < stCur.queue.length ? stCur.queue[stCur.index] : undefined;
         if (stCur.server && curItem) {
           if (loadedAudioTrackIdRef.current === curItem.id) {
-            if (syncStartSec > 0) engine.seek(syncStartSec * 1000);
+            engine.seek(syncStartSec);
+            clockStore.update({ positionMs: Math.round(syncStartSec * 1000) });
             void engine.play().catch(() => {});
             setPlaying(true);
-          } else if (curItem.kind !== ItemKind.MUSIC_VIDEO) {
+          } else {
             void loadAndPlay(stCur.server, curItem, 0, { startAtSec: syncStartSec });
           }
         }
@@ -2253,8 +2473,30 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         persistQueue(st.server, st.queue, st.index, st.shuffle, st.repeat, clockStore.getSnapshot().positionMs);
       }
     },
-    [clockStore, engine, getLivePositionMs, persistQueue],
+    [clockStore, engine, getLivePositionMs, loadAndPlay, persistQueue],
   );
+
+  // Smart FullPlayer collapse (docs/music.md §6.4 / P1-2):
+  // - Paired ±5s synced MV: hand back to AudioEngine seamlessly at current timestamp.
+  // - >5s story MV or standalone local KindMusicVideo: keep MV playing uninterrupted
+  //   in background / compact floating PiP (and request native browser PiP when available)
+  //   until the user explicitly taps the "歌曲" tab.
+  const dismissFullPlayer = useCallback(() => {
+    if (playbackModeRef.current === "mv") {
+      const st = stateRef.current;
+      const curItem = st.index >= 0 && st.index < st.queue.length ? st.queue[st.index] : undefined;
+      const hasPairedAudio = !!curItem && curItem.kind !== ItemKind.MUSIC_VIDEO;
+      const snap = mvSnapRef.current;
+      const audioDurSec = curItem?.runtime ? durationMs(curItem.runtime) / 1000 : 0;
+      const mvDurSec = snap.durationSec;
+      if (hasPairedAudio && mvDurSec > 0 && audioDurSec > 0 && Math.abs(mvDurSec - audioDurSec) <= 5) {
+        setPlaybackMode("audio", { mvPositionSec: snap.positionSec, mvDurationSec: mvDurSec });
+      } else {
+        void mvControllerRef.current?.requestPiP().catch(() => {});
+      }
+    }
+    setViewMode("bar");
+  }, [setPlaybackMode]);
 
   const playMusicVideo = useCallback(
     (srv: ServerEntry, video: OnlineMusicVideo) => {
@@ -2273,10 +2515,12 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         setQueue([localItem]);
         setIndex(0);
         setMvAudioHandoffSec(0);
+        queuePlaybackModeRef.current = "mv";
         setPlaybackModeState("mv");
         playbackModeRef.current = "mv";
         setDrawerTab("none");
         setViewMode("full");
+        persistQueue(srv, [localItem], 0, stateRef.current.shuffle, stateRef.current.repeat, 0);
         return;
       }
       const track = create(OnlineMusicTrackSchema, {
@@ -2307,6 +2551,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       setQueue([item]);
       setIndex(0);
       setMvAudioHandoffSec(0);
+      queuePlaybackModeRef.current = "mv";
       setPlaybackModeState("mv");
       playbackModeRef.current = "mv";
       setDrawerTab("none");
@@ -2347,7 +2592,10 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       nowPlayingPane,
       playbackMode,
       mvAudioHandoffSec,
+      getMvSnapshot,
+      setVerifiedMv,
       setPlaybackMode,
+      dismissFullPlayer,
       playMusicVideo,
       error,
       engine,
@@ -2419,7 +2667,10 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       nowPlayingPane,
       playbackMode,
       mvAudioHandoffSec,
+      getMvSnapshot,
+      setVerifiedMv,
       setPlaybackMode,
+      dismissFullPlayer,
       playMusicVideo,
       error,
       engine,
@@ -2465,6 +2716,12 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
 
   const hideOverlay = ["/sign-in", "/setup", "/auth/callback", "/invite"].includes(pathname) || pathname.includes("/play/");
   const maskUnderlying = !hideOverlay && !!current && !!server && viewMode === "full" && fullOpaque;
+  const activeMvMeta = current && isOnlineTrackId(current.id) ? onlineMeta[current.id] : undefined;
+  const activeVerifiedMv = current ? verifiedMvMap[current.id] : undefined;
+  const activeMvArtists = current
+    ? (current.artists.length ? current.artists : current.albumArtists).join(", ")
+    : "";
+  const activeAudioDurSec = current?.runtime ? durationMs(current.runtime) / 1000 : 0;
 
   return (
     <MusicClockContext.Provider value={clockStore}>
@@ -2473,6 +2730,47 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         {!hideOverlay && current && server && (
           <>
             {viewMode === "full" ? <FullPlayer onOpaqueChange={setFullOpaque} /> : <MiniPlayer />}
+            {playbackMode === "mv" && (
+              <MusicVideoStage
+                target={{
+                  server,
+                  localItemId:
+                    current.kind === ItemKind.MUSIC_VIDEO
+                      ? current.id
+                      : activeMvMeta?.track.localMvItemId || activeVerifiedMv?.localItemId || undefined,
+                  pluginId: activeMvMeta?.track.pluginId || activeVerifiedMv?.pluginId || undefined,
+                  mvId: activeMvMeta?.track.mvId || activeVerifiedMv?.mvId || undefined,
+                  trackId: activeMvMeta?.track.externalId || undefined,
+                  localTrackId: !isOnlineTrackId(current.id) && current.kind === ItemKind.TRACK ? current.id : undefined,
+                  title: current.name,
+                  artist: activeMvArtists,
+                  audioDurationSec: activeAudioDurSec,
+                  initialAudioSec: mvAudioHandoffSec,
+                }}
+                compact={viewMode !== "full"}
+                hasPairedAudio={current.kind !== ItemKind.MUSIC_VIDEO}
+                inJam={!!jam}
+                volume={volume}
+                muted={muted}
+                playMode={playMode}
+                onRegisterController={registerMvController}
+                onSnapshot={handleMvSnapshot}
+                onEnded={() => handleEndedRef.current()}
+                onExpand={() => setViewMode("full")}
+                onBackToAudio={() => setPlaybackMode("audio")}
+                onJamStoryBlocked={() => {
+                  setError(t("music.mvUnavailable"));
+                  setPlaybackMode("audio");
+                }}
+                onTogglePlay={togglePlay}
+                onSeek={seek}
+                onNext={next}
+                onPrev={prev}
+                onCyclePlayMode={cyclePlayMode}
+                onSetVolume={setVolume}
+                onToggleMute={toggleMute}
+              />
+            )}
           </>
         )}
         {!hideOverlay && viewMode !== "full" && (current || drawerTab === "queue" || !!jam) && <QueueDrawer />}

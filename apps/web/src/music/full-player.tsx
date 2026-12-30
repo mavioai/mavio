@@ -17,9 +17,12 @@ import {
   useFindSimilarByEar,
   useMusicLibraryActions,
   useOnlineTrackComments,
+  useServersStore,
   useTrackSources,
 } from "@mavio/client-ts";
 import { ItemKind } from "@mavio/proto/mavio/library/v1/item_pb";
+import { MusicDiscoverService, type OnlineMusicVideo } from "@mavio/proto/mavio/music/v1/music_pb";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -45,9 +48,43 @@ import {
   MusicShuffleIcon,
 } from "./music-icons.tsx";
 import { OverlayScrollArea } from "./overlay-scroll.tsx";
-import { MusicVideoStage, type MvPlaybackSnapshot } from "./mv-video-stage.tsx";
 import { StageLyricsView } from "./stage-lyrics.tsx";
 import { TactileCover } from "./tactile-cover.tsx";
+
+function normalizeMvMatchText(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/\([^)]*\)|\[[^\]]*\]|【[^】]*】/g, " ")
+    .replace(/\b(official|music|video|mv|hd|4k|uhd|audio|lyric|lyrics)\b/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, "")
+    .trim();
+}
+
+function findMatchingMvCandidate(
+  videos: OnlineMusicVideo[],
+  wantTitle: string,
+  wantArtist: string,
+): OnlineMusicVideo | undefined {
+  const wt = normalizeMvMatchText(wantTitle);
+  if (!wt) return undefined;
+  const wantArtists = wantArtist
+    .split(/[,/&、]+/)
+    .map(normalizeMvMatchText)
+    .filter(Boolean);
+  for (const v of videos) {
+    const ct = normalizeMvMatchText(v.title);
+    if (!ct) continue;
+    const titleOk = ct === wt || (wt.length >= 2 && ct.includes(wt)) || (ct.length >= 2 && wt.includes(ct));
+    if (!titleOk) continue;
+    const ca = normalizeMvMatchText(v.artist);
+    if (wantArtists.length > 0 && ca) {
+      const artistOk = wantArtists.some((wa) => ca.includes(wa) || wa.includes(ca));
+      if (!artistOk) continue;
+    }
+    return v;
+  }
+  return undefined;
+}
 
 function formatShortCount(n: number): string {
   if (n <= 0) return "";
@@ -58,6 +95,7 @@ function formatShortCount(n: number): string {
 
 export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boolean) => void } = {}) {
   const navigate = useNavigate();
+  const servers = useServersStore();
   const {
     server,
     queue,
@@ -65,6 +103,7 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
     current,
     onlineMeta,
     activeStation,
+    jam,
     resolving,
     playing,
     playMode,
@@ -73,8 +112,10 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
     viewMode,
     nowPlayingPane,
     playbackMode,
-    mvAudioHandoffSec,
+    getMvSnapshot,
+    setVerifiedMv,
     setPlaybackMode,
+    dismissFullPlayer,
     engine,
     platformOf,
     promptPlatformSignIn,
@@ -118,7 +159,6 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
   const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
   const menuWrapRef = useRef<HTMLDivElement>(null);
   const activeQueueRowRef = useRef<HTMLLIElement>(null);
-  const mvSnapRef = useRef<MvPlaybackSnapshot>({ positionSec: 0, durationSec: 0, playing: false });
 
   // Lock underlying document scrollbars and macOS elastic overscroll while the
   // full-screen player overlay is mounted so neither page scrollbars nor
@@ -156,16 +196,15 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
   const dismiss = useCallback(() => {
     if (closing) return;
     if (playbackMode === "mv") {
-      // Smart collapse: hand back to audio at the synced timestamp when the MV
-      // matches the studio cut (±5s), otherwise switch cleanly to Song mode.
-      setPlaybackMode("audio", {
-        mvPositionSec: mvSnapRef.current.positionSec,
-        mvDurationSec: mvSnapRef.current.durationSec,
-      });
+      // Smart collapse (docs/music.md §6.4 / P1-2): dismissFullPlayer hands back
+      // to AudioEngine ONLY for ±5s paired MVs, and keeps >5s story MVs or
+      // standalone local MVs playing uninterrupted in compact/native PiP.
+      dismissFullPlayer();
+      return;
     }
     setClosing(true);
-    window.setTimeout(() => setViewMode("bar"), 280);
-  }, [closing, playbackMode, setPlaybackMode, setViewMode]);
+    window.setTimeout(() => dismissFullPlayer(), 280);
+  }, [closing, dismissFullPlayer, playbackMode]);
 
   // Auto-reveal top chevron & tabs on intentional pointer motion (ignoring 1-2px
   // trackpad jitter during fast lyrics scrolling), fading cleanly to 0% when idle.
@@ -205,12 +244,52 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
   const meta = isOnline && current ? onlineMeta[current.id] : undefined;
   const platCaps = platformOf(meta?.track.pluginId);
   const isMvMode = playbackMode === "mv";
-  const hasMvOption =
-    current?.kind === ItemKind.MUSIC_VIDEO ||
-    !!meta?.track.mvId ||
-    !!meta?.track.localMvItemId ||
-    !!platCaps?.supportsMusicVideo ||
-    !isOnline;
+  const artistSummary = current ? (current.artists.length ? current.artists : current.albumArtists).join(", ") : "";
+  const hasDirectMv =
+    current?.kind === ItemKind.MUSIC_VIDEO || !!meta?.track.mvId || !!meta?.track.localMvItemId;
+  const canProbeMv =
+    !!server && !!current && !hasDirectMv && (!isOnline || !!platCaps?.supportsMusicVideo);
+  const mvProbeQuery = useQuery({
+    queryKey: ["server", server?.id ?? "", "mv-probe", current?.id ?? "", meta?.track.pluginId ?? ""],
+    queryFn: async () => {
+      if (!server || !current) return null;
+      const res = await servers.client(MusicDiscoverService, server).listOnlineMusicVideos({
+        pluginId: isOnline ? (meta?.track.pluginId ?? "") : "",
+        title: current.name,
+        artist: artistSummary,
+        limit: 5,
+      });
+      return findMatchingMvCandidate(res.videos, current.name, artistSummary) ?? null;
+    },
+    enabled: canProbeMv,
+    staleTime: 10 * 60_000,
+    retry: false,
+  });
+  const probedMv = mvProbeQuery.data ?? null;
+  useEffect(() => {
+    if (!current || hasDirectMv) return;
+    if (probedMv) {
+      setVerifiedMv(current.id, {
+        mvId: probedMv.mvId || undefined,
+        pluginId: probedMv.pluginId !== "local" ? probedMv.pluginId : undefined,
+        localItemId: probedMv.localItemId || undefined,
+        durationMs: Number(probedMv.durationMs ?? 0n) || undefined,
+      });
+    } else if (!mvProbeQuery.isPending) {
+      setVerifiedMv(current.id, null);
+    }
+  }, [current, hasDirectMv, mvProbeQuery.isPending, probedMv, setVerifiedMv]);
+
+  const hasMvOption = hasDirectMv || !!probedMv;
+  const hasPairedAudio = current?.kind !== ItemKind.MUSIC_VIDEO;
+  const jamBlocksStoryMv =
+    !!jam &&
+    !isMvMode &&
+    hasPairedAudio &&
+    !!probedMv &&
+    Number(probedMv.durationMs ?? 0n) > 0 &&
+    durationMs > 0 &&
+    Math.abs(Number(probedMv.durationMs) - durationMs) > 5000;
   const liked = isOnline ? (meta?.liked ?? meta?.track.liked ?? false) : Boolean(current?.userData?.favorite);
   const canLike = !isOnline || !!platCaps?.supportsLikeTrack;
   const handleToggleLike = useCallback(() => {
@@ -228,7 +307,6 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
   const accent = luminousAccent(tint);
   const smokeRgb = mixRgb(accent, { r: 255, g: 255, b: 255 }, 0.35);
 
-  const artistSummary = current ? (current.artists.length ? current.artists : current.albumArtists).join(", ") : "";
   const similar = useFindSimilarByEar(server, current?.id, 15, nowPlayingPane === "similar" && !!current && !isOnline);
   const comments = useOnlineTrackComments(
     server,
@@ -423,29 +501,40 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
             aria-label={t("music.videos")}
             className="pointer-events-auto mr-2 inline-flex items-center rounded-full bg-white/12 p-0.5 backdrop-blur-md"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!isMvMode}
-              onClick={() =>
-                setPlaybackMode("audio", {
-                  mvPositionSec: mvSnapRef.current.positionSec,
-                  mvDurationSec: mvSnapRef.current.durationSec,
-                })
-              }
-              className={`h-6 rounded-full px-3 text-[12px] font-semibold transition-colors ${
-                !isMvMode ? "bg-white text-black shadow-xs" : "text-white/75 hover:text-white"
-              }`}
-            >
-              {t("music.modeSong")}
-            </button>
+            {hasPairedAudio && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!isMvMode}
+                onClick={() => {
+                  const snap = getMvSnapshot();
+                  setPlaybackMode("audio", {
+                    mvPositionSec: snap.positionSec,
+                    mvDurationSec: snap.durationSec,
+                  });
+                }}
+                className={`h-6 rounded-full px-3 text-[12px] font-semibold transition-colors ${
+                  !isMvMode ? "bg-white text-black shadow-xs" : "text-white/75 hover:text-white"
+                }`}
+              >
+                {t("music.modeSong")}
+              </button>
+            )}
             <button
               type="button"
               role="tab"
               aria-selected={isMvMode}
-              onClick={() => setPlaybackMode("mv")}
+              disabled={jamBlocksStoryMv}
+              title={jamBlocksStoryMv ? t("music.mvUnavailable") : t("music.modeMv")}
+              onClick={() => {
+                if (!jamBlocksStoryMv) setPlaybackMode("mv");
+              }}
               className={`h-6 rounded-full px-3 text-[12px] font-semibold transition-colors ${
-                isMvMode ? "bg-white text-black shadow-xs" : "text-white/75 hover:text-white"
+                isMvMode
+                  ? "bg-white text-black shadow-xs"
+                  : jamBlocksStoryMv
+                    ? "cursor-not-allowed text-white/35"
+                    : "text-white/75 hover:text-white"
               }`}
             >
               {t("music.modeMv")}
@@ -515,39 +604,9 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
         )}
       </div>
 
-      {/* Main Content Area: MV Stage OR Stage / Cover Wall (full-viewport) OR Standard Split */}
+      {/* Main Content Area: MV Stage (hosted persistently by MusicPlayerProvider) OR Stage / Cover Wall OR Standard Split */}
       {isMvMode ? (
-        <MusicVideoStage
-          target={{
-            server,
-            localItemId:
-              current.kind === ItemKind.MUSIC_VIDEO
-                ? current.id
-                : meta?.track.localMvItemId || undefined,
-            pluginId: meta?.track.pluginId || undefined,
-            mvId: meta?.track.mvId || undefined,
-            trackId: meta?.track.externalId || undefined,
-            localTrackId: !isOnline && current.kind === ItemKind.TRACK ? current.id : undefined,
-            title: current.name,
-            artist: artists,
-            audioDurationSec: durationMs > 0 ? durationMs / 1000 : 0,
-            initialAudioSec: mvAudioHandoffSec,
-          }}
-          volume={volume}
-          muted={muted}
-          onSnapshot={(snap) => {
-            mvSnapRef.current = snap;
-          }}
-          onEnded={() => next()}
-          onBackToAudio={() =>
-            setPlaybackMode("audio", {
-              mvPositionSec: mvSnapRef.current.positionSec,
-              mvDurationSec: mvSnapRef.current.durationSec,
-            })
-          }
-          onNext={() => next()}
-          onPrev={() => prev()}
-        />
+        <div className="relative z-10 min-h-0 flex-1" aria-hidden="true" />
       ) : isFullViewportPane ? (
         <div className="relative z-10 flex min-h-0 flex-1 flex-col">
           {activePane === "stage" ? (

@@ -298,12 +298,19 @@ function Player({ server, itemId, queue }: { server: ServerEntry; itemId: string
     if (panel !== "subtitles") setSearching(false);
   }, [panel]);
 
-  // Leaves for where the player was opened from, else the item's page in
-  // the player's place.
+  // Leaves for where the player was opened from, preserving an explicit return
+  // path (such as /music/videos for Concerts) even after reload, else the item's page.
   const back = useCallback(() => {
-    if (router.history.canGoBack()) router.history.back();
-    else void router.navigate({ to: "/s/$serverId/item/$itemId", params: { serverId: server.id, itemId }, replace: true });
-  }, [router, server.id, itemId]);
+    if (router.history.canGoBack()) {
+      router.history.back();
+      return;
+    }
+    if (search.from) {
+      void router.navigate({ to: search.from as never, replace: true });
+      return;
+    }
+    void router.navigate({ to: "/s/$serverId/item/$itemId", params: { serverId: server.id, itemId }, replace: true });
+  }, [router, search.from, server.id, itemId]);
 
   // The SyncPlay group playing the item, which the controls ask instead of the video.
   const group = useGroupPlayer(server, itemId, video, back);

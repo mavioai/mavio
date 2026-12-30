@@ -1,4 +1,5 @@
 // Cross-platform and local Music Search screen.
+import { create } from "@bufbuild/protobuf";
 import { durationMs } from "@bufbuild/protobuf/wkt";
 import {
   artwork,
@@ -31,15 +32,17 @@ import {
 import { ImageKind, type Item, ItemKind, ItemService, SortField } from "@mavio/proto/mavio/library/v1/item_pb";
 import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
 import { PlaylistService } from "@mavio/proto/mavio/library/v1/playlist_pb";
-import type {
-  OnlineMusicAlbum,
-  OnlineMusicArtist,
-  OnlineMusicLink,
-  OnlineMusicPlatform,
-  OnlineMusicPlaylist,
-  OnlineMusicSection,
-  OnlineMusicStation,
-  OnlineMusicTrack,
+import {
+  type OnlineMusicAlbum,
+  type OnlineMusicArtist,
+  type OnlineMusicLink,
+  type OnlineMusicPlatform,
+  type OnlineMusicPlaylist,
+  type OnlineMusicSection,
+  type OnlineMusicStation,
+  type OnlineMusicTrack,
+  type OnlineMusicVideo,
+  OnlineMusicVideoSchema,
 } from "@mavio/proto/mavio/music/v1/music_pb";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
@@ -143,6 +146,25 @@ export function MusicSearchScreen() {
   const localTracks = localItems.filter((it) => it.kind === ItemKind.TRACK);
   const localAlbums = localItems.filter((it) => it.kind === ItemKind.MUSIC_ALBUM);
   const localArtists = localItems.filter((it) => it.kind === ItemKind.MUSIC_ARTIST);
+  const localMusicVideos: OnlineMusicVideo[] = localItems
+    .filter((it) => it.kind === ItemKind.MUSIC_VIDEO)
+    .map((it) => {
+      const dur = it.runtime ? durationMs(it.runtime) : 0;
+      const artist = (it.artists.length ? it.artists : it.albumArtists).join(", ");
+      return create(OnlineMusicVideoSchema, {
+        pluginId: "local",
+        pluginName: t("music.mvLocal"),
+        mvId: it.id,
+        localItemId: it.id,
+        title: it.name,
+        artist,
+        coverUrl: artwork(server, it, ImageKind.PRIMARY, 640)?.url ?? "",
+        durationMs: dur > 0 ? BigInt(dur) : 0n,
+        year: it.productionYear,
+        videoKind: dur >= 15 * 60 * 1000 ? "concert" : "mv",
+      });
+    });
+  const localVideoIdSet = new Set(localMusicVideos.map((v) => v.localItemId));
   const localTrackIdSet = new Set(localTracks.map((tr) => tr.id));
 
   const rawOnlineTracks = wantOnline ? (res.data?.tracks ?? []) : [];
@@ -153,7 +175,11 @@ export function MusicSearchScreen() {
   const artists = wantOnline ? (res.data?.artists ?? []) : [];
   const albums = wantOnline ? (res.data?.albums ?? []) : [];
   const playlists = wantOnline ? (res.data?.playlists ?? []) : [];
-  const videos = wantOnline ? (res.data?.videos ?? []) : [];
+  const onlineVideos = wantOnline ? (res.data?.videos ?? []) : [];
+  const videos = [
+    ...localMusicVideos,
+    ...onlineVideos.filter((v) => !v.localItemId || !localVideoIdSet.has(v.localItemId)),
+  ];
   const isSearching = (wantOnline && res.isPending) || (wantLocal && localKinds.length > 0 && localRes.isPending);
   const totalCount =
     localTracks.length +
@@ -221,7 +247,7 @@ export function MusicSearchScreen() {
               </button>
             ))}
           </div>
-          {(platforms.length > 0 || libraryIds.length > 0) && (
+          {(platforms.length > 0 || allLocalLibIds.length > 0) && (
             <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
@@ -232,7 +258,7 @@ export function MusicSearchScreen() {
               >
                 {t("music.sourceScopeAll")}
               </button>
-              {libraryIds.length > 0 && (
+              {allLocalLibIds.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setPluginFilter("local")}

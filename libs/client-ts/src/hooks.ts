@@ -466,16 +466,12 @@ export interface SearchResults {
   error?: string;
 }
 
-/** The kinds search finds: titles, not the seasons and folders inside them. */
+/** The kinds search finds in Video mode: titles, excluding music & music videos (owned by Music Space). */
 const searchKinds = [
   ItemKind.MOVIE,
   ItemKind.SERIES,
   ItemKind.EPISODE,
   ItemKind.VIDEO,
-  ItemKind.MUSIC_ARTIST,
-  ItemKind.MUSIC_ALBUM,
-  ItemKind.TRACK,
-  ItemKind.MUSIC_VIDEO,
   ItemKind.AUDIOBOOK,
   ItemKind.BOOK,
   ItemKind.PHOTO_ALBUM,
