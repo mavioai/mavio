@@ -722,27 +722,26 @@ func (p *plugin) GetMusicStream(ctx context.Context, req *pluginv1.GetMusicStrea
 	p.lastPlayedByUser[uKey] = vid
 	p.mu.Unlock()
 
-	// 1. Prefer direct VISIONOS InnerTube audio URL (no yt-dlp subprocess needed).
-	if direct, err := p.resolveVisionOSStream(ctx, vid, forceRefresh); err == nil && direct.url != "" {
+	// 1. Tier 1: pure-Go multi-client InnerTube (with optional bgutil-pot PO Token).
+	// 2. Tier 2: optional yt-dlp container HTTP fallback when direct InnerTube is blocked.
+	st, err := p.resolveBestAudioStream(ctx, vid, forceRefresh)
+	if err == nil && st != nil && st.url != "" {
+		hdrs := st.headers
+		if len(hdrs) == 0 {
+			hdrs = map[string]string{"User-Agent": ytVisionUA}
+		}
+		srcName := st.sourceName
+		if srcName == "" {
+			srcName = "YouTube Music"
+		}
 		return pluginv1.GetMusicStreamResponse_builder{
-			Url:         proto.String(direct.url),
-			Format:      proto.String(direct.format),
+			Url:         proto.String(st.url),
+			Format:      proto.String(st.format),
 			Quality:     proto.String("high"),
-			BitrateKbps: proto.Int32(direct.bitrate),
-			SourceName:  proto.String("YouTube Music"),
-			Headers:     map[string]string{"User-Agent": ytVisionUA},
+			BitrateKbps: proto.Int32(st.bitrate),
+			SourceName:  proto.String(srcName),
+			Headers:     hdrs,
 		}.Build(), nil
 	}
-
-	// 2. Fallback to yt-dlp if VISIONOS failed.
-	if u, err := p.resolveYtDlpFallback(ctx, vid); err == nil && u != "" {
-		return pluginv1.GetMusicStreamResponse_builder{
-			Url:        proto.String(u),
-			Format:     proto.String("m4a"),
-			Quality:    proto.String("high"),
-			SourceName: proto.String("YouTube Music (yt-dlp)"),
-			Headers:    map[string]string{"User-Agent": ytWebUA},
-		}.Build(), nil
-	}
-	return nil, connect.Errorf(connect.CodeNotFound, "no playable stream for %s", vid)
+	return nil, connect.Errorf(connect.CodeNotFound, "no playable stream for %s: %v", vid, err)
 }

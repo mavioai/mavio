@@ -3,9 +3,6 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
-	"runtime"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -151,84 +148,38 @@ func TestYouTubeSmartPasteCURLAndCookieHeader(t *testing.T) {
 	}
 }
 
-func TestYouTubeBrowserImport(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("shell script stub uses /bin/sh")
-	}
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/account/account_menu" {
-			_, _ = w.Write([]byte(`{"actions":[{"openPopupAction":{"popup":{"multiPageMenuRenderer":{"header":{"activeAccountHeaderRenderer":{"accountName":{"simpleText":"Chrome Listener"},"channelHandle":{"simpleText":"@chromelistener"}}}}}}}]}`))
+func TestYouTubeDiagnosticsReportsContainers(t *testing.T) {
+	ytdlpSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/health" {
+			_, _ = w.Write([]byte(`{"ok":true,"version":"2026.12.12"}`))
 			return
 		}
 		http.NotFound(w, r)
 	}))
-	defer srv.Close()
-
-	// Fake yt-dlp binary that writes a Netscape cookie jar (including an unrelated domain
-	// to verify domain filtering) and exits 2 just like real yt-dlp with no URL.
-	fakeYtDlp := filepath.Join(t.TempDir(), "yt-dlp")
-	script := `#!/bin/sh
-out=""
-while [ "$#" -gt 0 ]; do
-  if [ "$1" = "--cookies" ]; then
-    shift
-    out="$1"
-  fi
-  shift
-done
-cat > "$out" <<'EOF'
-# Netscape HTTP Cookie File
-.bank.example.com	TRUE	/	TRUE	1999999999	SESSION	secret-bank-token
-.youtube.com	TRUE	/	TRUE	1999999999	__Secure-3PAPISID	chrome-sap-777
-.google.com	TRUE	/	TRUE	1999999999	SID	google-sid-1
-EOF
-exit 2
-`
-	if err := os.WriteFile(fakeYtDlp, []byte(script), 0o755); err != nil {
-		t.Fatal(err)
-	}
+	defer ytdlpSrv.Close()
 
 	p := newPlugin()
-	p.httpClient = srv.Client()
-	p.innertubeEP = srv.URL
-	p.cfg.YtDlpPath = fakeYtDlp
+	p.localHTTPClient = ytdlpSrv.Client()
+	p.ytdlpOverride = ytdlpSrv.URL
+	p.bgutilOverride = "http://127.0.0.1:4416"
 
-	start, err := p.StartAccountLogin(t.Context(), pluginv1.StartAccountLoginRequest_builder{
+	ver, err := p.VerifyAccount(t.Context(), pluginv1.VerifyAccountRequest_builder{
 		Provider: proto.String("youtube"),
-		Method:   proto.String("browser_import"),
-	}.Build())
-	if err != nil || start.GetStep().GetPrompt().GetId() != "browser" {
-		t.Fatalf("StartAccountLogin browser_import = %+v, err=%v", start, err)
-	}
-
-	ans, err := p.AnswerAccountLogin(t.Context(), pluginv1.AnswerAccountLoginRequest_builder{
-		Provider: proto.String("youtube"),
-		Method:   proto.String("browser_import"),
-		PromptId: proto.String("browser"),
-		Value:    proto.String("chrome"),
 	}.Build())
 	if err != nil {
-		t.Fatalf("AnswerAccountLogin browser_import err = %v", err)
+		t.Fatalf("VerifyAccount err = %v", err)
 	}
-	if got, want := ans.GetStep().GetStatus(), pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_SUCCEEDED; got != want {
-		t.Fatalf("got status = %v (err=%q), want %v", got, ans.GetStep().GetError(), want)
+	byKey := map[string]*pluginv1.AccountDiagnostic{}
+	for _, d := range ver.GetDiagnostics() {
+		byKey[d.GetKey()] = d
 	}
-	credJSON := ans.GetStep().GetResult().GetCredentialJson()
-	if strings.Contains(credJSON, "bank.example.com") || strings.Contains(credJSON, "secret-bank-token") {
-		t.Fatalf("non-YouTube cookie leaked into credential JSON")
+	if d := byKey["innertube"]; d == nil || !d.GetOk() {
+		t.Fatalf("expected innertube diagnostic ok, got %+v", d)
 	}
-	if !strings.Contains(credJSON, "chrome-sap-777") {
-		t.Fatalf("expected YouTube SAPISID cookie in credential JSON")
+	if d := byKey["yt_dlp"]; d == nil || !d.GetOk() || !strings.Contains(d.GetValue(), "2026.12.12") {
+		t.Fatalf("expected yt_dlp container version 2026.12.12, got %+v", d)
 	}
-
-	// Reject shell injection / unsupported browser names.
-	bad, err := p.AnswerAccountLogin(t.Context(), pluginv1.AnswerAccountLoginRequest_builder{
-		Provider: proto.String("youtube"),
-		Method:   proto.String("browser_import"),
-		PromptId: proto.String("browser"),
-		Value:    proto.String("--exec=id"),
-	}.Build())
-	if err != nil || bad.GetStep().GetStatus() != pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED {
-		t.Fatalf("expected invalid browser to fail cleanly, got %+v, err=%v", bad, err)
+	if d := byKey["po_token"]; d == nil || !d.GetOk() {
+		t.Fatalf("expected po_token container ok, got %+v", d)
 	}
 }

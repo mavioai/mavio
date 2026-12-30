@@ -59,7 +59,7 @@ plugins/lyrics/       多源逐字/同步歌词（LRCLIB）：WASM 插件（P38 
 plugins/music-discover/  全球音乐发现、榜单、新发行与 Scrobble（Apple Music RSS、ListenBrainz、Last.fm）：WASM 插件（P39 起）
 plugins/music-netease/   网易云音乐元数据、榜单、歌单、逐字歌词与用户级 Cookie 登录：WASM 插件（P39 起）
 plugins/music-qq/        QQ 音乐元数据、榜单、歌单、逐字歌词与用户级 Cookie 登录：WASM 插件（P39 起）
-plugins/music-youtube/   YouTube Music InnerTube 发现、yt-dlp 零落盘试听与可选兜底下载：Go 子进程插件（P39 起）
+plugins/music-youtube/   YouTube Music 纯 Go InnerTube 发现与音频直出，以及可选的 yt-dlp / bgutil-pot 容器依赖：Go 子进程插件（P39 起）
 plugins/music-sources/   音乐获取源（slskd 容器依赖、Tidarr、官方 30s 试听片段）：Go 子进程插件（P39 起）
 plugins/audio-analysis/  可选 MusiCNN 神经声学嵌入与相似度检索：Go 子进程插件（P41 起）
 plugins/subsonic/        可选 OpenSubsonic 兼容网关（/rest/*.view）：Go 子进程插件（P41 起）

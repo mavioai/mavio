@@ -4,8 +4,11 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
+	"sync/atomic"
 	"testing"
 
+	"connectrpc.com/connect/v2"
 	"google.golang.org/protobuf/proto"
 
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
@@ -285,5 +288,193 @@ func TestYouTubeGetMusicTrackComments(t *testing.T) {
 	}
 	if !resp.GetHasMore() {
 		t.Fatal("expected hasMore = true")
+	}
+}
+
+func TestYouTubeMultiClientFallbackAndPOToken(t *testing.T) {
+	var potCalls atomic.Int32
+	potSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/get_pot" {
+			http.NotFound(w, r)
+			return
+		}
+		potCalls.Add(1)
+		var req map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		if req["content_binding"] != "vis-pot-1" {
+			t.Errorf("got content_binding = %v, want vis-pot-1", req["content_binding"])
+		}
+		_, _ = w.Write([]byte(`{"poToken":"pot-token-xyz","contentBinding":"vis-pot-1"}`))
+	}))
+	defer potSrv.Close()
+
+	var seenClients []string
+	ytSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/visitor_id":
+			_, _ = w.Write([]byte(`{"responseContext":{"visitorData":"vis-pot-1"}}`))
+		case "/player":
+			var req map[string]any
+			_ = json.NewDecoder(r.Body).Decode(&req)
+			cli := ytAsStr(ytAsMap(ytAsMap(req["context"])["client"])["clientName"])
+			seenClients = append(seenClients, cli)
+			if got := ytAsStr(ytAsMap(req["serviceIntegrityDimensions"])["poToken"]); got != "pot-token-xyz" {
+				t.Errorf("client %s: got poToken = %q, want pot-token-xyz", cli, got)
+			}
+			if cli == "VISIONOS" {
+				_, _ = w.Write([]byte(`{"playabilityStatus":{"status":"UNPLAYABLE","reason":"Sign in to confirm you're not a bot"}}`))
+				return
+			}
+			if cli == "ANDROID_VR" {
+				_, _ = w.Write([]byte(`{
+					"playabilityStatus":{"status":"OK"},
+					"streamingData":{"adaptiveFormats":[
+						{"mimeType":"audio/mp4; codecs=\"mp4a.40.2\"","bitrate":132000,"url":"https://rr1.googlevideo.com/videoplayback?id=1"}
+					]}
+				}`))
+				return
+			}
+			_, _ = w.Write([]byte(`{"playabilityStatus":{"status":"LOGIN_REQUIRED","reason":"Sign in"}}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer ytSrv.Close()
+
+	p := newPlugin()
+	p.httpClient = ytSrv.Client()
+	p.localHTTPClient = potSrv.Client()
+	p.innertubeEP = ytSrv.URL
+	p.bgutilOverride = potSrv.URL
+
+	st, err := p.GetMusicStream(t.Context(), pluginv1.GetMusicStreamRequest_builder{
+		TrackId: proto.String("W503lY7Clsg"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("GetMusicStream err = %v", err)
+	}
+	if !strings.Contains(st.GetUrl(), "https://rr1.googlevideo.com/videoplayback?id=1") || !strings.Contains(st.GetUrl(), "pot=pot-token-xyz") {
+		t.Fatalf("got stream url = %q, want googlevideo URL with pot param", st.GetUrl())
+	}
+	if got, want := st.GetHeaders()["User-Agent"], ytAndroidVRUA; got != want {
+		t.Fatalf("got UA = %q, want %q", got, want)
+	}
+	if got, want := strings.Join(seenClients, ","), "VISIONOS,ANDROID_VR"; got != want {
+		t.Fatalf("got client chain = %q, want %q", got, want)
+	}
+	if got := potCalls.Load(); got != 1 {
+		t.Fatalf("got bgutil /get_pot calls = %d, want 1", got)
+	}
+}
+
+func TestYouTubeYtDlpContainerFallback(t *testing.T) {
+	potSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/get_pot" {
+			_, _ = w.Write([]byte(`{"poToken":"pot-for-container"}`))
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer potSrv.Close()
+
+	ytSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/visitor_id":
+			_, _ = w.Write([]byte(`{"responseContext":{"visitorData":"vis-bot"}}`))
+		case "/player":
+			_, _ = w.Write([]byte(`{"playabilityStatus":{"status":"LOGIN_REQUIRED","reason":"Sign in to confirm you're not a bot"}}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer ytSrv.Close()
+
+	var resolveCalls atomic.Int32
+	ytdlpSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/resolve" {
+			http.NotFound(w, r)
+			return
+		}
+		resolveCalls.Add(1)
+		var req map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		if req["video_id"] != "W503lY7Clsg" {
+			t.Errorf("got video_id = %v, want W503lY7Clsg", req["video_id"])
+		}
+		if req["po_token"] != "pot-for-container" {
+			t.Errorf("got po_token = %v, want pot-for-container", req["po_token"])
+		}
+		if req["bgutil_url"] != potSrv.URL {
+			t.Errorf("got bgutil_url = %v, want %s", req["bgutil_url"], potSrv.URL)
+		}
+		if !strings.Contains(ytAsStr(req["cookies_txt"]), "SAPISID=testcookie") {
+			t.Errorf("expected cookies_txt forwarded to yt-dlp container, got %v", req["cookies_txt"])
+		}
+		_, _ = w.Write([]byte(`{"url":"https://rr2.googlevideo.com/container-audio.m4a","format":"m4a","bitrate":130,"headers":{"User-Agent":"yt-dlp-ua"}}`))
+	}))
+	defer ytdlpSrv.Close()
+
+	p := newPlugin()
+	p.httpClient = ytSrv.Client()
+	p.localHTTPClient = ytdlpSrv.Client()
+	p.innertubeEP = ytSrv.URL
+	p.bgutilOverride = potSrv.URL
+	p.ytdlpOverride = ytdlpSrv.URL
+	p.cfg.CookiesTxt = "SAPISID=testcookie"
+
+	st, err := p.GetMusicStream(t.Context(), pluginv1.GetMusicStreamRequest_builder{
+		TrackId: proto.String("W503lY7Clsg"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("GetMusicStream err = %v", err)
+	}
+	if got, want := st.GetUrl(), "https://rr2.googlevideo.com/container-audio.m4a"; got != want {
+		t.Fatalf("got url = %q, want %q", got, want)
+	}
+	if got, want := st.GetSourceName(), "YouTube Music (yt-dlp)"; got != want {
+		t.Fatalf("got sourceName = %q, want %q", got, want)
+	}
+	if got, want := st.GetHeaders()["User-Agent"], "yt-dlp-ua"; got != want {
+		t.Fatalf("got UA = %q, want %q", got, want)
+	}
+	if got := resolveCalls.Load(); got != 1 {
+		t.Fatalf("got yt-dlp container /resolve calls = %d, want 1", got)
+	}
+}
+
+func TestYouTubeDefinitiveUnavailableSkipsContainerFallback(t *testing.T) {
+	ytSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/visitor_id":
+			_, _ = w.Write([]byte(`{"responseContext":{"visitorData":"vis-del"}}`))
+		case "/player":
+			_, _ = w.Write([]byte(`{"playabilityStatus":{"status":"ERROR","reason":"Video unavailable"}}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer ytSrv.Close()
+
+	var resolveCalls atomic.Int32
+	ytdlpSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		resolveCalls.Add(1)
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer ytdlpSrv.Close()
+
+	p := newPlugin()
+	p.httpClient = ytSrv.Client()
+	p.localHTTPClient = ytdlpSrv.Client()
+	p.innertubeEP = ytSrv.URL
+	p.ytdlpOverride = ytdlpSrv.URL
+
+	_, err := p.GetMusicStream(t.Context(), pluginv1.GetMusicStreamRequest_builder{
+		TrackId: proto.String("deleted1234"),
+	}.Build())
+	if connect.CodeOf(err) != connect.CodeNotFound {
+		t.Fatalf("got err = %v (code=%v), want CodeNotFound", err, connect.CodeOf(err))
+	}
+	if got := resolveCalls.Load(); got != 0 {
+		t.Fatalf("expected yt-dlp container not to be called for deleted video, got %d calls", got)
 	}
 }

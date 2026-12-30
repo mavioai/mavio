@@ -8,7 +8,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"os/exec"
 	"regexp"
 	"strconv"
 	"strings"
@@ -24,14 +23,19 @@ import (
 
 const (
 	ytMusicOrigin = "https://music.youtube.com"
+	ytWebOrigin   = "https://www.youtube.com"
 	ytWebUA       = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
 	ytAndroidUA   = "com.google.android.apps.youtube.music/7.21.50 (Linux; U; Android 14) gzip"
+	ytAndroidVRUA = "com.google.android.apps.youtube.vr.oculus/1.61.48 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip"
+	ytIOSUA       = "com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)"
+	ytTVUA        = "Mozilla/5.0 (ChromiumStylePlatform) Cobalt/Version"
 	ytVisionUA    = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
 )
 
 type ytClientProfile struct {
 	client    map[string]any
 	headers   map[string]string
+	origin    string
 	anonymous bool
 }
 
@@ -63,25 +67,111 @@ func ytClientAndroidMusic() ytClientProfile {
 	}
 }
 
-func ytClientVisionOS(visitorData string) ytClientProfile {
+func ytClientVisionOS(visitorData string, anonymous bool) ytClientProfile {
+	cli := map[string]any{
+		"clientName":    "VISIONOS",
+		"clientVersion": "1.02",
+		"deviceMake":    "Apple",
+		"deviceModel":   "RealityDevice17,1",
+		"userAgent":     ytVisionUA,
+		"osName":        "visionOS",
+		"osVersion":     "26.5.23O471",
+	}
+	hdrs := map[string]string{
+		"User-Agent":               ytVisionUA,
+		"X-YouTube-Client-Name":    "101",
+		"X-YouTube-Client-Version": "1.02",
+	}
+	if visitorData != "" {
+		cli["visitorData"] = visitorData
+		hdrs["X-Goog-Visitor-Id"] = visitorData
+	}
 	return ytClientProfile{
-		client: map[string]any{
-			"clientName":    "VISIONOS",
-			"clientVersion": "1.02",
-			"deviceMake":    "Apple",
-			"deviceModel":   "RealityDevice17,1",
-			"userAgent":     ytVisionUA,
-			"osName":        "visionOS",
-			"osVersion":     "26.5.23O471",
-			"visitorData":   visitorData,
-		},
-		headers: map[string]string{
-			"User-Agent":               ytVisionUA,
-			"X-Goog-Visitor-Id":        visitorData,
-			"X-YouTube-Client-Name":    "101",
-			"X-YouTube-Client-Version": "1.02",
-		},
+		client:    cli,
+		headers:   hdrs,
+		origin:    ytWebOrigin,
+		anonymous: anonymous,
+	}
+}
+
+func ytClientAndroidVR(visitorData string, anonymous bool) ytClientProfile {
+	cli := map[string]any{
+		"clientName":        "ANDROID_VR",
+		"clientVersion":     "1.61.48",
+		"deviceMake":        "Oculus",
+		"deviceModel":       "Quest 3",
+		"osName":            "Android",
+		"osVersion":         "12L",
+		"androidSdkVersion": 32,
+		"hl":                "en",
+		"gl":                "US",
+	}
+	hdrs := map[string]string{
+		"User-Agent":               ytAndroidVRUA,
+		"X-YouTube-Client-Name":    "28",
+		"X-YouTube-Client-Version": "1.61.48",
+	}
+	if visitorData != "" {
+		cli["visitorData"] = visitorData
+		hdrs["X-Goog-Visitor-Id"] = visitorData
+	}
+	return ytClientProfile{
+		client:    cli,
+		headers:   hdrs,
+		origin:    ytWebOrigin,
+		anonymous: anonymous,
+	}
+}
+
+func ytClientIOS(visitorData string) ytClientProfile {
+	cli := map[string]any{
+		"clientName":    "IOS",
+		"clientVersion": "20.10.4",
+		"deviceMake":    "Apple",
+		"deviceModel":   "iPhone16,2",
+		"osName":        "iPhone",
+		"osVersion":     "18.3.2.22D82",
+		"hl":            "en",
+		"gl":            "US",
+	}
+	hdrs := map[string]string{
+		"User-Agent":               ytIOSUA,
+		"X-YouTube-Client-Name":    "5",
+		"X-YouTube-Client-Version": "20.10.4",
+	}
+	if visitorData != "" {
+		cli["visitorData"] = visitorData
+		hdrs["X-Goog-Visitor-Id"] = visitorData
+	}
+	return ytClientProfile{
+		client:    cli,
+		headers:   hdrs,
+		origin:    ytWebOrigin,
 		anonymous: true,
+	}
+}
+
+func ytClientTVHTML5(visitorData string) ytClientProfile {
+	cli := map[string]any{
+		"clientName":    "TVHTML5",
+		"clientVersion": "7.20250319.10.00",
+		"hl":            "en",
+		"gl":            "US",
+	}
+	hdrs := map[string]string{
+		"User-Agent":               ytTVUA,
+		"X-YouTube-Client-Name":    "7",
+		"X-YouTube-Client-Version": "7.20250319.10.00",
+	}
+	if visitorData != "" {
+		cli["visitorData"] = visitorData
+		hdrs["X-Goog-Visitor-Id"] = visitorData
+	}
+	return ytClientProfile{
+		client:    cli,
+		headers:   hdrs,
+		origin:    ytWebOrigin,
+		anonymous: false,
 	}
 }
 
@@ -99,12 +189,16 @@ func (p *plugin) callInnertube(ctx context.Context, endpoint string, body map[st
 	if err != nil {
 		return nil, err
 	}
+	origin := prof.origin
+	if origin == "" {
+		origin = ytMusicOrigin
+	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", ytWebUA)
-	req.Header.Set("Origin", ytMusicOrigin)
-	req.Header.Set("X-Origin", ytMusicOrigin)
+	req.Header.Set("Origin", origin)
+	req.Header.Set("X-Origin", origin)
 	if !prof.anonymous {
-		applyInnertubeAuth(req, p.resolvedCred(ctx))
+		applyInnertubeAuthOrigin(req, p.resolvedCred(ctx), origin)
 	}
 	for k, v := range prof.headers {
 		req.Header.Set(k, v)
@@ -683,17 +777,23 @@ func (p *plugin) ytSectionsOf(ctx context.Context, answer map[string]any) []*plu
 }
 
 // ============================================================================
-// Direct VISIONOS Audio Resolution (Zero yt-dlp in the happy path!)
+// Tier 1: Pure-Go Multi-Client InnerTube Audio Resolution + bgutil-pot PO Token
+// Tier 2: Optional yt-dlp Container HTTP Fallback (Zero Host Binaries)
 // ============================================================================
 
 type ytCachedStream struct {
-	url     string
-	format  string
-	bitrate int32
-	at      time.Time
+	url        string
+	format     string
+	bitrate    int32
+	headers    map[string]string
+	sourceName string
+	at         time.Time
 }
 
-const ytVisitorTTL = 25 * time.Minute
+const (
+	ytVisitorTTL = 25 * time.Minute
+	ytPOTokenTTL = 20 * time.Minute
+)
 
 func (p *plugin) getVisitorData(ctx context.Context) (string, error) {
 	p.mu.RLock()
@@ -727,51 +827,94 @@ func (p *plugin) clearVisitorData() {
 	p.mu.Unlock()
 }
 
-func (p *plugin) resolveVisionOSStream(ctx context.Context, videoID string, forceRefresh bool) (*ytCachedStream, error) {
-	if !forceRefresh {
-		p.mu.RLock()
-		if cached, ok := p.streamCache[videoID]; ok && time.Since(cached.at) < 50*time.Minute {
+// resolvePOToken returns a Proof-of-Origin token from the optional bgutil-pot
+// container (POST /get_pot) or the manually configured po_token setting.
+func (p *plugin) resolvePOToken(ctx context.Context, binding string, forceRefresh bool) string {
+	if bg := p.bgutilURL(ctx); bg != "" {
+		cacheKey := binding
+		if cacheKey == "" {
+			cacheKey = "_default"
+		}
+		if !forceRefresh {
+			p.mu.RLock()
+			if entry, ok := p.poTokenCache[cacheKey]; ok && time.Now().Before(entry.expires) && entry.token != "" {
+				p.mu.RUnlock()
+				return entry.token
+			}
 			p.mu.RUnlock()
-			return &cached, nil
 		}
-		p.mu.RUnlock()
-	} else {
-		p.mu.Lock()
-		delete(p.streamCache, videoID)
-		p.visitorData = ""
-		p.visitorAt = time.Time{}
-		p.mu.Unlock()
+		bodyMap := map[string]any{"bypass_cache": forceRefresh}
+		if binding != "" {
+			bodyMap["content_binding"] = binding
+		}
+		rawReq, _ := json.Marshal(bodyMap)
+		tctx, cancel := context.WithTimeout(ctx, 8*time.Second)
+		defer cancel()
+		req, err := http.NewRequestWithContext(tctx, http.MethodPost, bg+"/get_pot", bytes.NewReader(rawReq))
+		if err == nil {
+			req.Header.Set("Content-Type", "application/json")
+			resp, err := p.localHTTP().Do(req)
+			if err == nil {
+				defer resp.Body.Close()
+				if resp.StatusCode == http.StatusOK {
+					var out struct {
+						POToken   string `json:"poToken"`
+						ExpiresAt string `json:"expiresAt"`
+					}
+					if json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(&out) == nil && strings.TrimSpace(out.POToken) != "" {
+						tok := strings.TrimSpace(out.POToken)
+						exp := time.Now().Add(ytPOTokenTTL)
+						if ts, err := time.Parse(time.RFC3339, strings.TrimSpace(out.ExpiresAt)); err == nil {
+							if d := time.Until(ts) - 2*time.Minute; d > time.Minute {
+								if d > 6*time.Hour {
+									d = 6 * time.Hour
+								}
+								exp = time.Now().Add(d)
+							}
+						}
+						p.mu.Lock()
+						if p.poTokenCache == nil {
+							p.poTokenCache = make(map[string]ytCachedPOToken)
+						}
+						if len(p.poTokenCache) >= 64 {
+							clear(p.poTokenCache)
+						}
+						p.poTokenCache[cacheKey] = ytCachedPOToken{token: tok, binding: binding, expires: exp}
+						p.mu.Unlock()
+						return tok
+					}
+				}
+			}
+		}
 	}
+	p.mu.RLock()
+	manual := strings.TrimSpace(p.cfg.POToken)
+	p.mu.RUnlock()
+	return manual
+}
 
-	vd, err := p.getVisitorData(ctx)
-	if err != nil {
-		return nil, err
+func isDefinitiveUnavailable(status, reason string) bool {
+	if status != "UNPLAYABLE" && status != "ERROR" {
+		return false
 	}
-	r, err := p.callInnertube(ctx, "player", map[string]any{
-		"videoId":        videoID,
-		"contentCheckOk": true,
-		"racyCheckOk":    true,
-	}, ytClientVisionOS(vd))
-	if err != nil {
-		p.clearVisitorData()
-		return nil, err
-	}
-	status := ytAsMap(r["playabilityStatus"])
-	if st := ytAsStr(status["status"]); st != "OK" {
-		reason := ytAsStr(status["reason"])
-		if reason == "" {
-			reason = "playabilityStatus=" + st
+	low := strings.ToLower(reason)
+	// Bot checks, sign-in walls, age gates and premium gates should fall through
+	// to other clients or the optional yt-dlp container rather than aborting.
+	for _, retryable := range []string{"bot", "sign in", "login", "confirm", "age", "members", "premium"} {
+		if strings.Contains(low, retryable) {
+			return false
 		}
-		if st == "UNPLAYABLE" || st == "ERROR" {
-			return nil, connect.NewError(connect.CodeNotFound, reason)
-		}
-		p.clearVisitorData()
-		return nil, fmt.Errorf("youtube visionOS: %s", reason)
 	}
+	for _, hard := range []string{"unavailable", "removed", "private", "does not exist", "deleted", "terminated"} {
+		if strings.Contains(low, hard) {
+			return true
+		}
+	}
+	return false
+}
 
-	formats := ytAsSlice(ytAsMap(r["streamingData"])["adaptiveFormats"])
-	var bestURL, bestFmt string
-	var bestBitrate int32
+func pickBestAudioFormat(playerResp map[string]any) (bestURL, bestFmt string, bestBitrate int32) {
+	formats := ytAsSlice(ytAsMap(playerResp["streamingData"])["adaptiveFormats"])
 	for _, rawF := range formats {
 		f := ytAsMap(rawF)
 		if f == nil {
@@ -815,66 +958,261 @@ func (p *plugin) resolveVisionOSStream(ctx context.Context, videoID string, forc
 			bestBitrate = br
 		}
 	}
-	if bestURL == "" {
-		p.clearVisitorData()
-		return nil, fmt.Errorf("youtube visionOS listed no direct audio formats")
-	}
-
-	entry := ytCachedStream{url: bestURL, format: bestFmt, bitrate: bestBitrate, at: time.Now()}
-	p.mu.Lock()
-	if p.streamCache == nil {
-		p.streamCache = make(map[string]ytCachedStream)
-	}
-	p.streamCache[videoID] = entry
-	p.mu.Unlock()
-	return &entry, nil
+	return bestURL, bestFmt, bestBitrate
 }
 
-func (p *plugin) resolveYtDlpFallback(ctx context.Context, videoID string) (string, error) {
+func appendPOTParam(streamURL, poToken string) string {
+	if poToken == "" || !strings.Contains(streamURL, "googlevideo.com") || strings.Contains(streamURL, "pot=") {
+		return streamURL
+	}
+	sep := "?"
+	if strings.Contains(streamURL, "?") {
+		sep = "&"
+	}
+	return streamURL + sep + "pot=" + url.QueryEscape(poToken)
+}
+
+func (p *plugin) streamCacheKey(ctx context.Context, videoID string) string {
+	return p.userCacheKey(ctx) + ":" + videoID
+}
+
+// resolveVisionOSStream resolves a direct audio stream via pure-Go InnerTube
+// clients (starting with authenticated clients when linked, then VISIONOS,
+// ANDROID_VR and IOS) and injects a bgutil-pot PO Token when available.
+func (p *plugin) resolveVisionOSStream(ctx context.Context, videoID string, forceRefresh bool) (*ytCachedStream, error) {
+	return p.resolveDirectAudioStream(ctx, videoID, forceRefresh)
+}
+
+func (p *plugin) resolveDirectAudioStream(ctx context.Context, videoID string, forceRefresh bool) (*ytCachedStream, error) {
+	cacheKey := p.streamCacheKey(ctx, videoID)
+	if !forceRefresh {
+		p.mu.RLock()
+		if cached, ok := p.streamCache[cacheKey]; ok && time.Since(cached.at) < 50*time.Minute {
+			p.mu.RUnlock()
+			return &cached, nil
+		}
+		p.mu.RUnlock()
+	} else {
+		p.mu.Lock()
+		delete(p.streamCache, cacheKey)
+		p.visitorData = ""
+		p.visitorAt = time.Time{}
+		clear(p.poTokenCache)
+		p.mu.Unlock()
+	}
+
+	vd, _ := p.getVisitorData(ctx)
+	binding := vd
+	if binding == "" {
+		binding = videoID
+	}
+	poToken := p.resolvePOToken(ctx, binding, forceRefresh)
+	cred := p.resolvedCred(ctx)
+
+	type attempt struct {
+		name string
+		prof ytClientProfile
+		ua   string
+	}
+	var attempts []attempt
+	if cred.AccessToken != "" {
+		attempts = append(attempts,
+			attempt{name: "tvhtml5-oauth", prof: ytClientTVHTML5(vd), ua: ytTVUA},
+			attempt{name: "android-vr-oauth", prof: ytClientAndroidVR(vd, false), ua: ytAndroidVRUA},
+		)
+	} else if cred.CookiesTxt != "" {
+		attempts = append(attempts,
+			attempt{name: "visionos-auth", prof: ytClientVisionOS(vd, false), ua: ytVisionUA},
+			attempt{name: "tvhtml5-cookie", prof: ytClientTVHTML5(vd), ua: ytTVUA},
+		)
+	}
+	attempts = append(attempts,
+		attempt{name: "visionos", prof: ytClientVisionOS(vd, true), ua: ytVisionUA},
+		attempt{name: "android-vr", prof: ytClientAndroidVR(vd, true), ua: ytAndroidVRUA},
+		attempt{name: "ios", prof: ytClientIOS(vd), ua: ytIOSUA},
+	)
+
+	var lastErr error
+	for _, a := range attempts {
+		body := map[string]any{
+			"videoId":        videoID,
+			"contentCheckOk": true,
+			"racyCheckOk":    true,
+		}
+		if poToken != "" {
+			body["serviceIntegrityDimensions"] = map[string]any{"poToken": poToken}
+		}
+		r, err := p.callInnertube(ctx, "player", body, a.prof)
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		status := ytAsMap(r["playabilityStatus"])
+		st := ytAsStr(status["status"])
+		if st != "OK" {
+			reason := ytAsStr(status["reason"])
+			if reason == "" {
+				reason = "playabilityStatus=" + st
+			}
+			if isDefinitiveUnavailable(st, reason) {
+				return nil, connect.NewError(connect.CodeNotFound, reason)
+			}
+			lastErr = fmt.Errorf("youtube %s: %s", a.name, reason)
+			continue
+		}
+		bestURL, bestFmt, bestBitrate := pickBestAudioFormat(r)
+		if bestURL == "" {
+			lastErr = fmt.Errorf("youtube %s listed no direct audio formats", a.name)
+			continue
+		}
+		bestURL = appendPOTParam(bestURL, poToken)
+		entry := ytCachedStream{
+			url:        bestURL,
+			format:     bestFmt,
+			bitrate:    bestBitrate,
+			headers:    map[string]string{"User-Agent": a.ua},
+			sourceName: "YouTube Music",
+			at:         time.Now(),
+		}
+		p.mu.Lock()
+		if p.streamCache == nil {
+			p.streamCache = make(map[string]ytCachedStream)
+		}
+		p.streamCache[cacheKey] = entry
+		p.mu.Unlock()
+		return &entry, nil
+	}
+
+	p.clearVisitorData()
+	if lastErr == nil {
+		lastErr = fmt.Errorf("youtube direct InnerTube returned no playable audio")
+	}
+	return nil, lastErr
+}
+
+func isLoopbackURL(raw string) bool {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil {
+		return false
+	}
+	h := strings.ToLower(u.Hostname())
+	return h == "127.0.0.1" || h == "localhost" || h == "::1"
+}
+
+// resolveYtDlpContainer resolves a direct audio URL via the optional yt-dlp
+// container's HTTP API (POST /resolve), forwarding user cookies and PO Token /
+// bgutil-pot URL without invoking any host binaries.
+func (p *plugin) resolveYtDlpContainer(ctx context.Context, videoID string, forceRefresh bool) (*ytCachedStream, error) {
+	base := p.ytdlpURL(ctx)
+	if base == "" {
+		return nil, fmt.Errorf("optional yt-dlp container is not enabled")
+	}
 	p.mu.RLock()
 	cfg := p.cfg
 	p.mu.RUnlock()
 	cred := p.resolvedCred(ctx)
 
-	args := []string{"--no-warnings", "--no-playlist", "--no-progress"}
-	if cred.CookiesTxt != "" {
-		args = append(args, "--extractor-args", "youtube:player_client=web_safari", "-f", "bestaudio[protocol^=m3u8]/bestaudio[ext=m4a]/bestaudio")
-	} else {
-		args = append(args, "--extractor-args", "youtube:skip=hls,dash", "-f", "bestaudio[ext=m4a]/bestaudio[protocol^=http]/bestaudio")
-	}
-	if cfg.Proxy != "" {
-		args = append(args, "--proxy", cfg.Proxy)
-	}
-	if bg := p.bgutilURL(ctx); bg != "" {
-		args = append(args, "--extractor-args", "youtubepot-bgutilhttp:base_url="+bg)
-	} else if cfg.POToken != "" {
-		args = append(args, "--extractor-args", "youtube:po_token=web+"+cfg.POToken)
-	}
-	for _, rt := range []string{"deno", "node", "bun"} {
-		if path, err := exec.LookPath(rt); err == nil {
-			args = append(args, "--js-runtimes", rt+":"+path)
-			break
-		}
+	payload := map[string]any{
+		"video_id": videoID,
 	}
 	if cred.CookiesTxt != "" {
-		if cookiePath, cleanup, err := writeTempCookies(cred.CookiesTxt); err == nil {
-			defer cleanup()
-			args = append(args, "--cookies", cookiePath)
-		}
+		payload["cookies_txt"] = cred.CookiesTxt
 	}
-	args = append(args, "-g", "https://www.youtube.com/watch?v="+videoID)
-	ytBin, _ := p.resolveYtDlpBin()
-	out, err := exec.CommandContext(ctx, ytBin, args...).Output()
+	if pot := p.resolvePOToken(ctx, videoID, forceRefresh); pot != "" {
+		payload["po_token"] = pot
+	}
+	if bgPeer := p.bgutilPeerURL(ctx); bgPeer != "" {
+		payload["bgutil_url"] = bgPeer
+	}
+	// Only forward an explicit non-loopback proxy; Mavio's container supervisor
+	// already injects the host-reachable proxy gateway into HTTP_PROXY/HTTPS_PROXY.
+	if prx := strings.TrimSpace(cfg.Proxy); prx != "" && !isLoopbackURL(prx) {
+		payload["proxy"] = prx
+	}
+
+	rawBody, err := json.Marshal(payload)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
-	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
-	for _, line := range lines {
-		if u := strings.TrimSpace(line); strings.HasPrefix(u, "http://") || strings.HasPrefix(u, "https://") {
-			return u, nil
+	rctx, cancel := context.WithTimeout(ctx, 45*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(rctx, http.MethodPost, base+"/resolve", bytes.NewReader(rawBody))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := p.localHTTP().Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("yt-dlp container request: %w", err)
+	}
+	defer resp.Body.Close()
+
+	var out struct {
+		URL     string            `json:"url"`
+		Format  string            `json:"format"`
+		Bitrate int32             `json:"bitrate"`
+		Headers map[string]string `json:"headers"`
+		Error   string            `json:"error"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&out); err != nil {
+		return nil, fmt.Errorf("yt-dlp container decode (HTTP %d): %w", resp.StatusCode, err)
+	}
+	if resp.StatusCode != http.StatusOK || strings.TrimSpace(out.URL) == "" {
+		msg := strings.TrimSpace(out.Error)
+		if msg == "" {
+			msg = fmt.Sprintf("HTTP %d", resp.StatusCode)
+		}
+		return nil, fmt.Errorf("yt-dlp container: %s", msg)
+	}
+
+	ext := strings.ToLower(strings.TrimSpace(out.Format))
+	if ext == "" || ext == "mp4" {
+		ext = "m4a"
+	}
+	hdrs := make(map[string]string, len(out.Headers)+1)
+	for k, v := range out.Headers {
+		if k != "" && v != "" {
+			hdrs[k] = v
 		}
 	}
-	return strings.TrimSpace(string(out)), nil
+	if hdrs["User-Agent"] == "" {
+		hdrs["User-Agent"] = ytWebUA
+	}
+	entry := ytCachedStream{
+		url:        strings.TrimSpace(out.URL),
+		format:     ext,
+		bitrate:    out.Bitrate,
+		headers:    hdrs,
+		sourceName: "YouTube Music (yt-dlp)",
+		at:         time.Now(),
+	}
+	cacheKey := p.streamCacheKey(ctx, videoID)
+	p.mu.Lock()
+	if p.streamCache == nil {
+		p.streamCache = make(map[string]ytCachedStream)
+	}
+	p.streamCache[cacheKey] = entry
+	p.mu.Unlock()
+	return &entry, nil
+}
+
+// resolveBestAudioStream executes Tier 1 (pure-Go multi-client InnerTube + PO
+// Token) and falls back to Tier 2 (optional yt-dlp container) on bot/gate errors.
+func (p *plugin) resolveBestAudioStream(ctx context.Context, videoID string, forceRefresh bool) (*ytCachedStream, error) {
+	direct, directErr := p.resolveDirectAudioStream(ctx, videoID, forceRefresh)
+	if directErr == nil && direct != nil && direct.url != "" {
+		return direct, nil
+	}
+	if connect.CodeOf(directErr) == connect.CodeNotFound {
+		return nil, directErr
+	}
+	if cont, contErr := p.resolveYtDlpContainer(ctx, videoID, forceRefresh); contErr == nil && cont != nil && cont.url != "" {
+		return cont, nil
+	}
+	if directErr != nil {
+		return nil, directErr
+	}
+	return nil, connect.Errorf(connect.CodeNotFound, "no playable stream for %s", videoID)
 }
 
 // ============================================================================
@@ -1072,8 +1410,6 @@ func (p *plugin) DownloadLyrics(ctx context.Context, req *pluginv1.DownloadLyric
 // ============================================================================
 // YouTube Web Comments (www.youtube.com/youtubei/v1/next)
 // ============================================================================
-
-const ytWebOrigin = "https://www.youtube.com"
 
 func (p *plugin) callYouTubeWeb(ctx context.Context, endpoint string, body map[string]any) (map[string]any, error) {
 	ep := p.youtubeWebEP

@@ -1,6 +1,7 @@
 // Command music-youtube is the YouTube Music process plugin for Mavio.
-// It provides InnerTube discovery, charts, playlist sync, zero-disk yt-dlp
-// preview streaming, and unified proxy / Cookie / PO Token management.
+// It provides InnerTube discovery, charts, playlist sync, pure-Go multi-client
+// audio streaming with optional bgutil-pot PO Token and yt-dlp container fallback,
+// and unified proxy / Cookie / OAuth account management.
 package main
 
 import (
@@ -12,6 +13,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -53,7 +55,6 @@ func main() {
 }
 
 type config struct {
-	YtDlpPath              string `json:"ytdlp_path"`
 	Proxy                  string `json:"proxy"`
 	CookiesTxt             string `json:"cookies_txt"`
 	POToken                string `json:"po_token"`
@@ -67,32 +68,58 @@ type ytLikedCache struct {
 	at  time.Time
 }
 
+type ytCachedPOToken struct {
+	token   string
+	binding string
+	expires time.Time
+}
+
 type plugin struct {
 	mu               sync.RWMutex
 	cfg              config
 	httpClient       *http.Client
+	localHTTPClient  *http.Client
 	innertubeEP      string
 	youtubeWebEP     string
 	oauthEP          string
 	bgutilOverride   string
+	ytdlpOverride    string
 	betterLyricsEP   string
 	visitorData      string
 	visitorAt        time.Time
+	poTokenCache     map[string]ytCachedPOToken
 	streamCache      map[string]ytCachedStream
 	likedByUser      map[string]*ytLikedCache
 	lastPlayedByUser map[string]string
 }
 
+func newDirectHTTPClient() *http.Client {
+	tr := http.DefaultTransport.(*http.Transport).Clone()
+	tr.Proxy = nil
+	return &http.Client{Transport: tr}
+}
+
 func newPlugin() *plugin {
 	return &plugin{
-		cfg:              config{YtDlpPath: "yt-dlp"},
 		httpClient:       &http.Client{},
+		localHTTPClient:  newDirectHTTPClient(),
 		innertubeEP:      "https://music.youtube.com/youtubei/v1",
 		youtubeWebEP:     "https://www.youtube.com/youtubei/v1",
+		poTokenCache:     make(map[string]ytCachedPOToken),
 		streamCache:      make(map[string]ytCachedStream),
 		likedByUser:      make(map[string]*ytLikedCache),
 		lastPlayedByUser: make(map[string]string),
 	}
+}
+
+func (p *plugin) localHTTP() *http.Client {
+	p.mu.RLock()
+	c := p.localHTTPClient
+	p.mu.RUnlock()
+	if c != nil {
+		return c
+	}
+	return p.httpClient
 }
 
 func (p *plugin) Describe(context.Context, *pluginv1.DescribeRequest) (*pluginv1.DescribeResponse, error) {
@@ -106,23 +133,49 @@ func (p *plugin) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*
 			return nil, connect.Errorf(connect.CodeInvalidArgument, "configuration: %v", err).WithCause(err)
 		}
 	}
-	if strings.TrimSpace(cfg.YtDlpPath) == "" {
-		cfg.YtDlpPath = "yt-dlp"
+	var nextClient *http.Client
+	if proxyRaw := strings.TrimSpace(cfg.Proxy); proxyRaw != "" {
+		u, err := url.Parse(proxyRaw)
+		if err != nil || u.Scheme == "" || u.Host == "" {
+			return nil, connect.Errorf(connect.CodeInvalidArgument, "invalid proxy URL %q", proxyRaw)
+		}
+		tr := http.DefaultTransport.(*http.Transport).Clone()
+		tr.Proxy = http.ProxyURL(u)
+		nextClient = &http.Client{Transport: tr}
+	} else {
+		nextClient = &http.Client{}
 	}
 	p.mu.Lock()
 	p.cfg = cfg
+	if p.innertubeEP == "https://music.youtube.com/youtubei/v1" {
+		p.httpClient = nextClient
+	}
+	p.streamCache = make(map[string]ytCachedStream)
+	p.poTokenCache = make(map[string]ytCachedPOToken)
 	p.mu.Unlock()
 	return &pluginv1.ConfigureResponse{}, nil
 }
 
-func (p *plugin) Health(context.Context, *pluginv1.HealthRequest) (*pluginv1.HealthResponse, error) {
-	if _, ok := p.resolveYtDlpBin(); !ok {
-		return pluginv1.HealthResponse_builder{
-			Healthy: proto.Bool(true),
-			Message: proto.String("InnerTube + VISIONOS direct audio active (yt-dlp not in PATH; optional fallback unavailable)"),
-		}.Build(), nil
+func (p *plugin) Health(ctx context.Context, _ *pluginv1.HealthRequest) (*pluginv1.HealthResponse, error) {
+	hasYtDlp := p.ytdlpURL(ctx) != ""
+	hasBgutil := p.bgutilURL(ctx) != ""
+	var extras []string
+	if hasYtDlp {
+		extras = append(extras, "yt-dlp container ready")
 	}
-	return pluginv1.HealthResponse_builder{Healthy: proto.Bool(true)}.Build(), nil
+	if hasBgutil {
+		extras = append(extras, "bgutil-pot container ready")
+	}
+	msg := "Pure-Go InnerTube direct audio active"
+	if len(extras) > 0 {
+		msg += " (" + strings.Join(extras, ", ") + ")"
+	} else {
+		msg += " (optional yt-dlp and bgutil-pot containers not enabled)"
+	}
+	return pluginv1.HealthResponse_builder{
+		Healthy: proto.Bool(true),
+		Message: proto.String(msg),
+	}.Build(), nil
 }
 
 func (p *plugin) Shutdown(context.Context, *pluginv1.ShutdownRequest) (*pluginv1.ShutdownResponse, error) {
@@ -393,10 +446,11 @@ func (p *plugin) FetchList(ctx context.Context, req *pluginv1.FetchListRequest) 
 }
 
 func (p *plugin) resolveDirectAudioURL(ctx context.Context, videoID string) (string, error) {
-	if direct, err := p.resolveVisionOSStream(ctx, videoID, false); err == nil && direct.url != "" {
-		return direct.url, nil
+	st, err := p.resolveBestAudioStream(ctx, videoID, false)
+	if err != nil {
+		return "", err
 	}
-	return p.resolveYtDlpFallback(ctx, videoID)
+	return st.url, nil
 }
 
 func (p *plugin) GetMediaSources(ctx context.Context, req *pluginv1.GetMediaSourcesRequest) (*pluginv1.GetMediaSourcesResponse, error) {

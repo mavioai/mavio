@@ -6,13 +6,11 @@ import (
 	"crypto/sha1"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/url"
 	"os"
-	"os/exec"
 	"regexp"
 	"strings"
 	"time"
@@ -72,9 +70,16 @@ func (p *plugin) resolvedCred(ctx context.Context) youtubeCredential {
 	return youtubeCredential{}
 }
 
-func (p *plugin) bgutilURL(ctx context.Context) string {
-	if p.bgutilOverride != "" {
-		return p.bgutilOverride
+func (p *plugin) containerURL(ctx context.Context, name string) string {
+	switch name {
+	case "bgutil-pot":
+		if p.bgutilOverride != "" {
+			return strings.TrimSuffix(p.bgutilOverride, "/")
+		}
+	case "yt-dlp":
+		if p.ytdlpOverride != "" {
+			return strings.TrimSuffix(p.ytdlpOverride, "/")
+		}
 	}
 	client := pluginv1connect.NewHostServiceClient(guest.HostConnectClient())
 	callCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
@@ -84,11 +89,71 @@ func (p *plugin) bgutilURL(ctx context.Context) string {
 		return ""
 	}
 	for _, c := range resp.GetContainers() {
-		if c.GetName() == "bgutil-pot" && c.GetAddress() != "" {
+		if c.GetName() == name && c.GetAddress() != "" {
 			return strings.TrimSuffix(c.GetAddress(), "/")
 		}
 	}
 	return ""
+}
+
+func (p *plugin) bgutilURL(ctx context.Context) string {
+	return p.containerURL(ctx, "bgutil-pot")
+}
+
+func (p *plugin) ytdlpURL(ctx context.Context) string {
+	return p.containerURL(ctx, "yt-dlp")
+}
+
+// bgutilPeerURL returns a URL reachable from inside the sibling yt-dlp
+// container. Managed containers share the "mavio" Docker network where
+// bgutil-pot is always reachable by its container name; external non-loopback
+// URLs are forwarded as-is.
+func (p *plugin) bgutilPeerURL(ctx context.Context) string {
+	addr := p.bgutilURL(ctx)
+	if addr == "" {
+		return ""
+	}
+	u, err := url.Parse(addr)
+	if err != nil {
+		return ""
+	}
+	host := strings.ToLower(u.Hostname())
+	if host == "127.0.0.1" || host == "localhost" || host == "::1" {
+		// In tests with bgutilOverride, keep the override URL so local httptest
+		// servers can verify propagation; in production host-mode Docker, sibling
+		// managed containers talk over the shared Mavio container network.
+		if p.bgutilOverride != "" {
+			return addr
+		}
+		return "http://mavio-music-youtube-bgutil-pot:4416"
+	}
+	return addr
+}
+
+func (p *plugin) ytdlpContainerVersion(ctx context.Context) (string, bool) {
+	base := p.ytdlpURL(ctx)
+	if base == "" {
+		return "", false
+	}
+	hctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(hctx, http.MethodGet, base+"/health", nil)
+	if err != nil {
+		return "", true
+	}
+	resp, err := p.localHTTP().Do(req)
+	if err != nil {
+		return "", true
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", true
+	}
+	var payload struct {
+		Version string `json:"version"`
+	}
+	_ = json.NewDecoder(io.LimitReader(resp.Body, 16<<10)).Decode(&payload)
+	return strings.TrimSpace(payload.Version), true
 }
 
 // applyInnertubeAuth adds Bearer OAuth or Netscape/header SAPISIDHASH cookie headers.
@@ -115,31 +180,9 @@ func applyInnertubeAuthOrigin(req *http.Request, cred youtubeCredential, origin 
 	}
 }
 
-func (p *plugin) resolveYtDlpBin() (string, bool) {
-	p.mu.RLock()
-	bin := strings.TrimSpace(p.cfg.YtDlpPath)
-	p.mu.RUnlock()
-	if bin == "" {
-		bin = "yt-dlp"
-	}
-	if path, err := exec.LookPath(bin); err == nil {
-		return path, true
-	}
-	if bin == "yt-dlp" {
-		for _, candidate := range []string{"/opt/homebrew/bin/yt-dlp", "/usr/local/bin/yt-dlp", "/usr/bin/yt-dlp"} {
-			if st, err := os.Stat(candidate); err == nil && !st.IsDir() {
-				return candidate, true
-			}
-		}
-	}
-	return bin, false
-}
-
 var (
 	curlHeaderCookieRE = regexp.MustCompile(`(?i)(?:^|\s)(?:-H|--header)\s+\$?(?:'\s*cookie\s*:\s*([^']+)'|"\s*cookie\s*:\s*([^"]+)")`)
 	curlFlagCookieRE   = regexp.MustCompile(`(?i)(?:^|\s)(?:-b|--cookie)\s+\$?(?:'([^']+)'|"([^"]+)")`)
-	quotedPathRE       = regexp.MustCompile(`["'](/[^"']+)["']`)
-	browserSpecRE      = regexp.MustCompile(`^(?i)(chrome|safari|edge|brave|firefox|chromium|vivaldi|opera|whale)(:[A-Za-z0-9 ._/-]{1,80})?$`)
 )
 
 // extractCookiesFromCURL extracts the raw "k=v; ..." cookie value from a
@@ -395,15 +438,7 @@ func extractRunsText(v any) string {
 func (p *plugin) ListAccountProviders(context.Context, *pluginv1.ListAccountProvidersRequest) (*pluginv1.ListAccountProvidersResponse, error) {
 	clientID, clientSecret := p.oauthClientCreds()
 	hasOAuth := clientID != "" && clientSecret != ""
-	_, hasYtDlp := p.resolveYtDlpBin()
 
-	browserMethod := pluginv1.AccountLoginMethod_builder{
-		Id:          proto.String("browser_import"),
-		Name:        proto.String("One-Click Browser Import"),
-		Kind:        pluginv1.AccountLoginMethodKind_ACCOUNT_LOGIN_METHOD_KIND_COOKIE.Enum(),
-		Description: proto.String("Import your existing music.youtube.com session directly from a local browser (Chrome, Safari, Edge, Brave, Firefox)"),
-		Advanced:    proto.Bool(!hasYtDlp),
-	}.Build()
 	pasteMethod := pluginv1.AccountLoginMethod_builder{
 		Id:          proto.String("cookies_txt"),
 		Name:        proto.String("Paste cURL / Cookie"),
@@ -418,21 +453,16 @@ func (p *plugin) ListAccountProviders(context.Context, *pluginv1.ListAccountProv
 		Advanced:    proto.Bool(!hasOAuth),
 	}.Build()
 
-	var methods []*pluginv1.AccountLoginMethod
-	switch {
-	case hasOAuth:
-		methods = []*pluginv1.AccountLoginMethod{oauthMethod, browserMethod, pasteMethod}
-	case hasYtDlp:
-		methods = []*pluginv1.AccountLoginMethod{browserMethod, pasteMethod, oauthMethod}
-	default:
-		methods = []*pluginv1.AccountLoginMethod{pasteMethod, browserMethod, oauthMethod}
+	methods := []*pluginv1.AccountLoginMethod{pasteMethod, oauthMethod}
+	if hasOAuth {
+		methods = []*pluginv1.AccountLoginMethod{oauthMethod, pasteMethod}
 	}
 	return pluginv1.ListAccountProvidersResponse_builder{
 		Providers: []*pluginv1.AccountProviderInfo{
 			pluginv1.AccountProviderInfo_builder{
 				Id:             proto.String("youtube"),
 				Name:           proto.String("YouTube Music"),
-				Description:    proto.String("One-click import from your local browser, or paste Copy as cURL / cookies.txt from music.youtube.com."),
+				Description:    proto.String("Paste Copy as cURL / cookies.txt from music.youtube.com, or sign in with YouTube TV OAuth."),
 				Category:       proto.String("music"),
 				SupportsShared: proto.Bool(true),
 				Methods:        methods,
@@ -513,27 +543,6 @@ func (p *plugin) StartAccountLogin(ctx context.Context, req *pluginv1.StartAccou
 					QrContent:       proto.String(verURL),
 				}.Build(),
 				Message: proto.String("Open the link or scan the QR code and enter the code above."),
-			}.Build(),
-		}.Build(), nil
-
-	case "browser_import":
-		if _, ok := p.resolveYtDlpBin(); !ok {
-			return pluginv1.StartAccountLoginResponse_builder{
-				Step: pluginv1.AccountLoginStep_builder{
-					Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
-					Error:  proto.String("One-click browser import requires yt-dlp on the server host. Use Paste cURL / Cookie instead."),
-				}.Build(),
-			}.Build(), nil
-		}
-		return pluginv1.StartAccountLoginResponse_builder{
-			Step: pluginv1.AccountLoginStep_builder{
-				Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_PROMPT.Enum(),
-				Prompt: pluginv1.AccountLoginPrompt_builder{
-					Id:          proto.String("browser"),
-					Message:     proto.String("Choose a browser already signed in to YouTube Music"),
-					Placeholder: proto.String("chrome (or chrome:Profile 1)"),
-					Help:        proto.String("Reads only YouTube/Google cookies from the selected browser on this server host and stores them encrypted. On macOS, Chrome/Edge/Brave may ask Keychain permission once; Safari requires Full Disk Access."),
-				}.Build(),
 			}.Build(),
 		}.Build(), nil
 
@@ -675,8 +684,6 @@ func (p *plugin) AnswerAccountLogin(ctx context.Context, req *pluginv1.AnswerAcc
 		return nil, connect.NewError(connect.CodeInvalidArgument, "unsupported prompt method")
 	}
 	switch req.GetMethod() {
-	case "browser_import":
-		return p.answerBrowserImport(ctx, req.GetValue())
 	case "cookies_txt":
 		txt := strings.TrimSpace(req.GetValue())
 		normalized, sapisid := normalizeYouTubeCookies(txt)
@@ -691,90 +698,6 @@ func (p *plugin) AnswerAccountLogin(ctx context.Context, req *pluginv1.AnswerAcc
 		return p.finishYouTubeCookieLogin(ctx, normalized, "YouTube Music (Cookies)", "YouTube Music cookies saved")
 	default:
 		return nil, connect.NewError(connect.CodeInvalidArgument, "unsupported prompt method")
-	}
-}
-
-func (p *plugin) answerBrowserImport(ctx context.Context, rawSpec string) (*pluginv1.AnswerAccountLoginResponse, error) {
-	spec := strings.TrimSpace(rawSpec)
-	m := browserSpecRE.FindStringSubmatch(spec)
-	if len(m) == 0 {
-		return pluginv1.AnswerAccountLoginResponse_builder{
-			Step: pluginv1.AccountLoginStep_builder{
-				Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
-				Error:  proto.String("Unsupported browser. Choose one of: chrome, safari, edge, brave, firefox, vivaldi, opera, chromium (optionally followed by :ProfileName)."),
-			}.Build(),
-		}.Build(), nil
-	}
-	browserName := strings.ToLower(m[1])
-	normalizedSpec := browserName + m[2]
-
-	ytBin, ok := p.resolveYtDlpBin()
-	if !ok {
-		return pluginv1.AnswerAccountLoginResponse_builder{
-			Step: pluginv1.AccountLoginStep_builder{
-				Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
-				Error:  proto.String("yt-dlp was not found on the server host. Install yt-dlp or use Paste cURL / Cookie instead."),
-			}.Build(),
-		}.Build(), nil
-	}
-
-	tmpFile, err := os.CreateTemp("", "mavio-yt-browser-*.txt")
-	if err != nil {
-		return nil, connect.Errorf(connect.CodeInternal, "create temp cookie file: %v", err).WithCause(err)
-	}
-	tmpPath := tmpFile.Name()
-	_ = tmpFile.Chmod(0o600)
-	_ = tmpFile.Close()
-	defer func() { _ = os.Remove(tmpPath) }()
-
-	runCtx, cancel := context.WithTimeout(ctx, 45*time.Second)
-	defer cancel()
-	// Passing --cookies-from-browser alongside --cookies without a URL dumps the
-	// browser cookie jar into tmpPath during yt-dlp's close() without network I/O.
-	cmd := exec.CommandContext(runCtx, ytBin, "--cookies-from-browser", normalizedSpec, "--cookies", tmpPath, "--no-warnings")
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
-	_ = cmd.Run()
-
-	rawDump, readErr := os.ReadFile(tmpPath)
-	filtered, sapisid := "", ""
-	if readErr == nil && len(rawDump) > 0 {
-		filtered, sapisid = filterYouTubeNetscapeCookies(string(rawDump))
-	}
-	if filtered == "" || sapisid == "" {
-		errText := strings.TrimSpace(stderr.String())
-		return pluginv1.AnswerAccountLoginResponse_builder{
-			Step: pluginv1.AccountLoginStep_builder{
-				Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
-				Error:  proto.String(friendlyBrowserImportError(browserName, errText)),
-			}.Build(),
-		}.Build(), nil
-	}
-
-	label := strings.ToUpper(browserName[:1]) + browserName[1:]
-	return p.finishYouTubeCookieLogin(ctx, filtered, "YouTube Music ("+label+")", "Imported YouTube Music session from "+label)
-}
-
-func friendlyBrowserImportError(browser, stderr string) string {
-	lower := strings.ToLower(stderr)
-	switch {
-	case strings.Contains(lower, "operation not permitted"):
-		return fmt.Sprintf("Permission denied reading %s cookies. On macOS, grant Full Disk Access / App Data access to the process running Mavio, or use Paste cURL / Cookie instead.", browser)
-	case strings.Contains(lower, "could not find"):
-		// On macOS Sequoia+, yt-dlp reports "could not find ... in '<dir>'" even when the
-		// browser is installed if TCC denies reading its Application Support directory.
-		if m := quotedPathRE.FindStringSubmatch(stderr); len(m) == 2 {
-			if _, err := os.ReadDir(m[1]); err != nil && errors.Is(err, os.ErrPermission) {
-				return fmt.Sprintf("macOS privacy permissions blocked reading %s data (%s). Grant Full Disk Access / App Data access to the terminal or app running Mavio (then restart Mavio), or use Paste cURL / Cookie instead.", browser, m[1])
-			}
-		}
-		return fmt.Sprintf("Could not find a %s profile on this server host. Make sure %s is installed here, or use Paste cURL / Cookie.", browser, browser)
-	case strings.Contains(lower, "keychain") || strings.Contains(lower, "decrypt") || strings.Contains(lower, "keyring"):
-		return fmt.Sprintf("Could not decrypt %s cookies (Keychain/keyring access denied). Allow Keychain access on this host or use Paste cURL / Cookie.", browser)
-	case strings.Contains(lower, "database is locked"):
-		return fmt.Sprintf("%s cookie database is currently locked. Retry in a moment or use Paste cURL / Cookie.", browser)
-	default:
-		return fmt.Sprintf("No signed-in YouTube Music session found in %s. Open https://music.youtube.com in %s, sign in, and try again.", browser, browser)
 	}
 }
 
@@ -808,16 +731,21 @@ func (p *plugin) buildDiagnostics(ctx context.Context, cred youtubeCredential) [
 	p.mu.RUnlock()
 
 	var diags []*pluginv1.AccountDiagnostic
-	// yt-dlp version check
-	ytBin, _ := p.resolveYtDlpBin()
-	ytOut, ytErr := exec.CommandContext(ctx, ytBin, "--version").Output()
-	if ytErr == nil {
+	diags = append(diags, pluginv1.AccountDiagnostic_builder{
+		Key: proto.String("innertube"), Label: proto.String("Direct InnerTube"), Value: proto.String("Active (pure Go)"), Ok: proto.Bool(true),
+	}.Build())
+	// Optional yt-dlp container status
+	if ver, running := p.ytdlpContainerVersion(ctx); running {
+		val := "Connected (yt-dlp container)"
+		if ver != "" {
+			val = fmt.Sprintf("Connected (%s)", ver)
+		}
 		diags = append(diags, pluginv1.AccountDiagnostic_builder{
-			Key: proto.String("yt_dlp"), Label: proto.String("yt-dlp"), Value: proto.String(strings.TrimSpace(string(ytOut))), Ok: proto.Bool(true),
+			Key: proto.String("yt_dlp"), Label: proto.String("yt-dlp Container"), Value: proto.String(val), Ok: proto.Bool(true),
 		}.Build())
 	} else {
 		diags = append(diags, pluginv1.AccountDiagnostic_builder{
-			Key: proto.String("yt_dlp"), Label: proto.String("yt-dlp"), Value: proto.String("Not found in PATH"), Ok: proto.Bool(false),
+			Key: proto.String("yt_dlp"), Label: proto.String("yt-dlp Container"), Value: proto.String("Not enabled (optional container for anti-bot fallback)"), Ok: proto.Bool(false),
 		}.Build())
 	}
 	// PO Token provider status
@@ -836,7 +764,7 @@ func (p *plugin) buildDiagnostics(ctx context.Context, cred youtubeCredential) [
 	}
 	// Proxy status
 	proxyVal := "Direct"
-	if cfg.Proxy != "" {
+	if cfg.Proxy != "" || os.Getenv("HTTP_PROXY") != "" || os.Getenv("HTTPS_PROXY") != "" {
 		proxyVal = "Configured"
 	}
 	diags = append(diags, pluginv1.AccountDiagnostic_builder{
@@ -946,29 +874,4 @@ func (p *plugin) RefreshAccount(ctx context.Context, req *pluginv1.RefreshAccoun
 		Profile:        prof,
 		ExpiresAt:      timestamppb.New(time.Now().Add(time.Duration(expSec) * time.Second)),
 	}.Build(), nil
-}
-
-// writeTempCookies writes cookiesTxt to a 0600 temp file and returns its path + cleanup func.
-func writeTempCookies(cookiesTxt string) (string, func(), error) {
-	f, err := os.CreateTemp("", "mavio-yt-cookies-*.txt")
-	if err != nil {
-		return "", nil, err
-	}
-	path := f.Name()
-	cleanup := func() { _ = os.Remove(path) }
-	if err := os.Chmod(path, 0o600); err != nil {
-		_ = f.Close()
-		cleanup()
-		return "", nil, err
-	}
-	if _, err := f.WriteString(cookiesTxt); err != nil {
-		_ = f.Close()
-		cleanup()
-		return "", nil, err
-	}
-	if err := f.Close(); err != nil {
-		cleanup()
-		return "", nil, err
-	}
-	return path, cleanup, nil
 }

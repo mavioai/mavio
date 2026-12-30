@@ -59,7 +59,7 @@ plugins/lyrics/       Multi-source synced lyrics (LRCLIB): a WASM plugin (from P
 plugins/music-discover/  Global music discovery, charts, fresh releases and scrobbling (Apple Music RSS, ListenBrainz, Last.fm): a WASM plugin (from P39)
 plugins/music-netease/   NetEase Cloud Music metadata, charts, playlists, word-timed lyrics and per-user Cookie config: a WASM plugin (from P39)
 plugins/music-qq/        QQ Music metadata, charts, playlists, word-timed lyrics and per-user Cookie config: a WASM plugin (from P39)
-plugins/music-youtube/   YouTube Music InnerTube discovery, zero-disk yt-dlp preview streaming and opt-in fallback download: a Go process plugin (from P39)
+plugins/music-youtube/   YouTube Music pure-Go InnerTube discovery & streaming, plus optional yt-dlp and bgutil-pot container dependencies: a Go process plugin (from P39)
 plugins/music-sources/   Music acquisition sources (slskd container, Tidarr, official 30s previews): a Go process plugin (from P39)
 plugins/audio-analysis/  Optional MusiCNN neural acoustic embeddings and similarity search: a Go process plugin (from P41)
 plugins/subsonic/        Optional OpenSubsonic API gateway (/rest/*.view): a Go process plugin (from P41)
