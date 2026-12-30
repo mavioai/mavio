@@ -178,7 +178,7 @@ export function MiniPlayer() {
   const isOnline = isOnlineTrackId(current.id);
   const meta = isOnline ? onlineMeta[current.id] : undefined;
   const liked = isOnline ? (meta?.liked ?? meta?.track.liked ?? false) : Boolean(current.userData?.favorite);
-  const canLike = isOnline ? !!platformOf(meta?.track.pluginId)?.supportsLikeTrack : true;
+  const canLike = isOnline ? !!platformOf(meta?.track.pluginId)?.supportsLikeTrack && !!meta?.track.externalId : true;
   const coverUrl = coverUrlFor(current, 160);
   const artistText = (current.artists.length ? current.artists : current.albumArtists).join(", ");
   // Matching mygo-music ui_player.go line 592: bottom bar comet smoke uses the app accent color.

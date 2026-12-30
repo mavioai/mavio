@@ -297,7 +297,7 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
     durationMs > 0 &&
     Math.abs(Number(probedMv.durationMs) - durationMs) > 5000;
   const liked = isOnline ? (meta?.liked ?? meta?.track.liked ?? false) : Boolean(current?.userData?.favorite);
-  const canLike = !isOnline || !!platCaps?.supportsLikeTrack;
+  const canLike = !isOnline || (!!platCaps?.supportsLikeTrack && !!meta?.track.externalId);
   const handleToggleLike = useCallback(() => {
     if (!current) return;
     void toggleOnlineLike(current);

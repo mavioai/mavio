@@ -17,6 +17,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"os/exec"
 	"slices"
 	"strconv"
@@ -1206,6 +1207,23 @@ func parseStartOffsetSec(raw string) float64 {
 	return v
 }
 
+// loopbackFFmpegEnv strips ambient proxy environment variables so ffmpeg
+// always connects directly to the in-process 127.0.0.1 loopback feed even when
+// the host sets HTTP_PROXY without listing 127.0.0.1 in NO_PROXY.
+func loopbackFFmpegEnv() []string {
+	raw := os.Environ()
+	out := make([]string, 0, len(raw)+2)
+	for _, kv := range raw {
+		k, _, _ := strings.Cut(kv, "=")
+		switch strings.ToUpper(k) {
+		case "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY":
+			continue
+		}
+		out = append(out, kv)
+	}
+	return append(out, "NO_PROXY=127.0.0.1,localhost", "no_proxy=127.0.0.1,localhost")
+}
+
 // serveFFmpegSplitDASHRemux feeds both upstream video and audio streams to a
 // zero-transcode (-c copy) ffmpeg remuxer through an ephemeral loopback HTTP
 // proxy backed by s.httpClient (enforcing SSRF & plugin proxy controls, HTTP
@@ -1240,6 +1258,7 @@ func (s *MusicDiscoverService) serveFFmpegSplitDASHRemux(ctx context.Context, w 
 	args = append(args, "-f", muxer, "pipe:1")
 
 	cmd := exec.CommandContext(ctx, s.ffmpegBinary(), args...)
+	cmd.Env = loopbackFFmpegEnv()
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		http.Error(w, "failed to prepare remux", http.StatusInternalServerError)
@@ -1288,6 +1307,7 @@ func (s *MusicDiscoverService) serveFFmpegAudioOnlyDemux(ctx context.Context, w 
 		"pipe:1",
 	}
 	cmd := exec.CommandContext(ctx, s.ffmpegBinary(), args...)
+	cmd.Env = loopbackFFmpegEnv()
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		http.Error(w, "failed to prepare audio demux", http.StatusInternalServerError)

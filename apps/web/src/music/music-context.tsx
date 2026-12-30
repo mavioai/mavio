@@ -1595,7 +1595,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         return;
       }
       const meta = onlineMetaRef.current[item.id];
-      if (!meta) return;
+      if (!meta || !meta.track.externalId) return;
       const nextLiked = !(meta.liked ?? meta.track.liked);
       const optimistic: OnlineTrackMeta = { ...meta, liked: nextLiked };
       onlineMetaRef.current = { ...onlineMetaRef.current, [item.id]: optimistic };
