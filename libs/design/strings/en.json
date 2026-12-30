@@ -3683,5 +3683,21 @@
   "music.archiveStateFailed": { "message": "Failed", "description": "Archive job state badge: failed with error." },
   "music.archiveRetry": { "message": "Retry", "description": "Action button to retry a failed archive job." },
   "music.sourcesBadge": { "message": "{count} sources", "description": "Badge showing how many playable sources were merged into a single search result row." },
-  "music.onlyMyShelf": { "message": "My shelf only", "description": "Compact filter toggle showing only tracks pinned to the user's personal music shelf." }
+  "music.onlyMyShelf": { "message": "My shelf only", "description": "Compact filter toggle showing only tracks pinned to the user's personal music shelf." },
+  "music.videos": { "message": "Music Videos", "description": "Navigation item and page heading for the Music Videos space." },
+  "music.tabVideos": { "message": "MVs", "description": "My Library and search tab showing music videos." },
+  "music.modeSong": { "message": "Song", "description": "Segmented toggle label in Now Playing to view audio mode (cover & lyrics)." },
+  "music.modeMv": { "message": "MV", "description": "Segmented toggle label in Now Playing to switch to the Music Video." },
+  "music.mvAll": { "message": "All", "description": "Filter pill showing all music videos (local and online)." },
+  "music.mvLocal": { "message": "Local", "description": "Filter pill showing local and cloud library music videos." },
+  "music.mvOnline": { "message": "Streaming", "description": "Filter pill showing streaming music videos." },
+  "music.mvWatchConcert": { "message": "Watch Concert", "description": "Action button to open a long-form concert video in the full video player." },
+  "music.mvUnavailable": { "message": "No Music Video available for this track.", "description": "Fallback notice when neither local nor streaming MV is found." },
+  "music.mvLoading": { "message": "Loading Music Video…", "description": "Loading status while resolving a music video stream." },
+  "music.mvQuality": { "message": "Quality", "description": "Resolution selector label for streaming music videos." },
+  "music.mvBadge": { "message": "MV", "description": "Short badge indicating a track has a music video." },
+  "music.mvLiveBadge": { "message": "Live", "description": "Badge for a live performance music video." },
+  "music.mvConcertBadge": { "message": "Concert", "description": "Badge for a full-length concert video." },
+  "music.noVideos": { "message": "No music videos found.", "description": "Empty state when no local or streaming music videos exist." },
+  "music.mvBackToAudio": { "message": "Back to Audio", "description": "Action to switch from MV video back to studio audio." }
 }

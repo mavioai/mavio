@@ -37,6 +37,7 @@ const PlayerScreen = lazyRouteComponent(() => import("./screens/player.tsx"), "P
 const ToolScreen = lazyRouteComponent(() => import("./screens/indexer-search.tsx"), "ToolScreen");
 const MusicDiscoverScreen = lazyRouteComponent(() => import("./screens/music/discover-screens.tsx"), "MusicDiscoverScreen");
 const MusicChartsScreen = lazyRouteComponent(() => import("./screens/music/discover-screens.tsx"), "MusicChartsScreen");
+const MusicVideosScreen = lazyRouteComponent(() => import("./screens/music/videos-screen.tsx"), "MusicVideosScreen");
 const MusicSearchScreen = lazyRouteComponent(() => import("./screens/music/search-screen.tsx"), "MusicSearchScreen");
 const MusicLikedScreen = lazyRouteComponent(() => import("./screens/music/detail-screens.tsx"), "MusicLikedScreen");
 const MusicAlbumScreen = lazyRouteComponent(() => import("./screens/music/detail-screens.tsx"), "MusicAlbumScreen");
@@ -142,6 +143,7 @@ const javDiscover = createRoute({
 const discover = createRoute({ getParentRoute: () => root, path: "/discover", component: DiscoverScreen });
 const music = createRoute({ getParentRoute: () => root, path: "/music", component: MusicDiscoverScreen });
 const musicCharts = createRoute({ getParentRoute: () => root, path: "/music/charts", component: MusicChartsScreen });
+const musicVideos = createRoute({ getParentRoute: () => root, path: "/music/videos", component: MusicVideosScreen });
 const musicSearch = createRoute({
   getParentRoute: () => root,
   path: "/music/search",
@@ -255,6 +257,7 @@ export const router = createRouter({
     search,
     music,
     musicCharts,
+    musicVideos,
     musicSearch,
     musicLiked,
     musicLibrary,

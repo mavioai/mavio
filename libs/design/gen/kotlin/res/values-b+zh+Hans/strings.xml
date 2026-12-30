@@ -3109,4 +3109,20 @@
     <string name="music_archive_retry">重试</string>
     <string name="music_sources_badge">%s 个音源</string>
     <string name="music_only_my_shelf">仅看个人书架</string>
+    <string name="music_videos">音乐视频</string>
+    <string name="music_tab_videos">MV</string>
+    <string name="music_mode_song">歌曲</string>
+    <string name="music_mode_mv">MV</string>
+    <string name="music_mv_all">全部</string>
+    <string name="music_mv_local">本地</string>
+    <string name="music_mv_online">在线</string>
+    <string name="music_mv_watch_concert">观看演唱会</string>
+    <string name="music_mv_unavailable">当前歌曲暂无可用 MV。</string>
+    <string name="music_mv_loading">正在加载 MV…</string>
+    <string name="music_mv_quality">画质</string>
+    <string name="music_mv_badge">MV</string>
+    <string name="music_mv_live_badge">现场</string>
+    <string name="music_mv_concert_badge">演唱会</string>
+    <string name="music_no_videos">暂无音乐视频。</string>
+    <string name="music_mv_back_to_audio">切回歌曲</string>
 </resources>

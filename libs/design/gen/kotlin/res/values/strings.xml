@@ -6188,4 +6188,36 @@
     <string name="music_sources_badge">%s sources</string>
     <!-- Compact filter toggle showing only tracks pinned to the user's personal music shelf. -->
     <string name="music_only_my_shelf">My shelf only</string>
+    <!-- Navigation item and page heading for the Music Videos space. -->
+    <string name="music_videos">Music Videos</string>
+    <!-- My Library and search tab showing music videos. -->
+    <string name="music_tab_videos">MVs</string>
+    <!-- Segmented toggle label in Now Playing to view audio mode (cover & lyrics). -->
+    <string name="music_mode_song">Song</string>
+    <!-- Segmented toggle label in Now Playing to switch to the Music Video. -->
+    <string name="music_mode_mv">MV</string>
+    <!-- Filter pill showing all music videos (local and online). -->
+    <string name="music_mv_all">All</string>
+    <!-- Filter pill showing local and cloud library music videos. -->
+    <string name="music_mv_local">Local</string>
+    <!-- Filter pill showing streaming music videos. -->
+    <string name="music_mv_online">Streaming</string>
+    <!-- Action button to open a long-form concert video in the full video player. -->
+    <string name="music_mv_watch_concert">Watch Concert</string>
+    <!-- Fallback notice when neither local nor streaming MV is found. -->
+    <string name="music_mv_unavailable">No Music Video available for this track.</string>
+    <!-- Loading status while resolving a music video stream. -->
+    <string name="music_mv_loading">Loading Music Video…</string>
+    <!-- Resolution selector label for streaming music videos. -->
+    <string name="music_mv_quality">Quality</string>
+    <!-- Short badge indicating a track has a music video. -->
+    <string name="music_mv_badge">MV</string>
+    <!-- Badge for a live performance music video. -->
+    <string name="music_mv_live_badge">Live</string>
+    <!-- Badge for a full-length concert video. -->
+    <string name="music_mv_concert_badge">Concert</string>
+    <!-- Empty state when no local or streaming music videos exist. -->
+    <string name="music_no_videos">No music videos found.</string>
+    <!-- Action to switch from MV video back to studio audio. -->
+    <string name="music_mv_back_to_audio">Back to Audio</string>
 </resources>

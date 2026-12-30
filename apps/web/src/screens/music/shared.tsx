@@ -54,18 +54,24 @@ import { prefs, usePrefs } from "../../prefs.ts";
 import { Artwork, Button, ItemCard, Loading, Shelf, StatusView } from "../../ui.tsx";
 import { UnifiedSearchTrackTable } from "./unified-search-table.tsx";
 
-/** Returns the active music server and its local Music library IDs. */
-export function useActiveMusicServer(): { server?: ServerEntry; libraryIds: string[]; pending: boolean } {
+/** Returns the active music server and its local Music & Music Video library IDs. */
+export function useActiveMusicServer(): { server?: ServerEntry; libraryIds: string[]; mvLibraryIds: string[]; pending: boolean } {
   const online = useMusicDiscovery(discoverLanguage);
   const libraries = useLibraries();
-  const localEntry = libraries.find((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC));
+  const localEntry = libraries.find((s) =>
+    s.libraries.some((l) => l.kind === LibraryKind.MUSIC || l.kind === LibraryKind.MUSIC_VIDEOS),
+  );
   const server = online.server ?? localEntry?.server;
   const serverEntry = server ? libraries.find((s) => s.server.id === server.id) : undefined;
   const libraryIds = useMemo(
     () => (serverEntry?.libraries ?? []).filter((l) => l.kind === LibraryKind.MUSIC).map((l) => l.id),
     [serverEntry],
   );
-  return { server, libraryIds, pending: online.pending && !localEntry };
+  const mvLibraryIds = useMemo(
+    () => (serverEntry?.libraries ?? []).filter((l) => l.kind === LibraryKind.MUSIC_VIDEOS).map((l) => l.id),
+    [serverEntry],
+  );
+  return { server, libraryIds, mvLibraryIds, pending: online.pending && !localEntry };
 }
 
 /** Shared self-declared platform capability map (backed by cached GetOnlineMusicHome). */

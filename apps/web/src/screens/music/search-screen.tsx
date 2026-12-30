@@ -55,13 +55,15 @@ import { Artwork, Button, ItemCard, Loading, Shelf, StatusView } from "../../ui.
 import { UnifiedSearchTrackTable } from "./unified-search-table.tsx";
 import { AlbumCard, ArtistCard, PlaylistCard, useActiveMusicServer } from "./shared.tsx";
 import { LocalMusicTrackList, MusicTrackTable } from "./track-tables.tsx";
+import { MusicVideoGrid } from "./videos-screen.tsx";
 
 // ============================================================================
 // 3. Multi-kind Music Search (/music/search)
 // ============================================================================
 
 export function MusicSearchScreen() {
-  const { server, libraryIds, pending } = useActiveMusicServer();
+  const { server, libraryIds, mvLibraryIds, pending } = useActiveMusicServer();
+  const allLocalLibIds = useMemo(() => [...libraryIds, ...mvLibraryIds], [libraryIds, mvLibraryIds]);
   const servers = useServersStore();
   const navigate = useNavigate();
   const searchParams = useSearch({ strict: false }) as { q?: string; kind?: string; plugin?: string };
@@ -82,23 +84,24 @@ export function MusicSearchScreen() {
 
   const homeQuery = useOnlineMusicHome(server, "", discoverLanguage, !!server);
   const platforms = homeQuery.data?.platforms ?? [];
-  const wantLocal = libraryIds.length > 0 && (pluginFilter === "" || pluginFilter === "local");
+  const wantLocal = allLocalLibIds.length > 0 && (pluginFilter === "" || pluginFilter === "local");
   const wantOnline = pluginFilter !== "local";
 
   const localKinds = useMemo(() => {
     if (kind === "tracks") return [ItemKind.TRACK];
     if (kind === "albums") return [ItemKind.MUSIC_ALBUM];
     if (kind === "artists") return [ItemKind.MUSIC_ARTIST];
+    if (kind === "videos") return [ItemKind.MUSIC_VIDEO];
     if (kind === "playlists") return [] as ItemKind[];
-    return [ItemKind.TRACK, ItemKind.MUSIC_ALBUM, ItemKind.MUSIC_ARTIST];
+    return [ItemKind.TRACK, ItemKind.MUSIC_ALBUM, ItemKind.MUSIC_ARTIST, ItemKind.MUSIC_VIDEO];
   }, [kind]);
 
   const localRes = useQuery({
-    queryKey: ["server", server?.id ?? "", "music-search-local", libraryIds.join(","), debounced, localKinds.join(",")],
+    queryKey: ["server", server?.id ?? "", "music-search-local", allLocalLibIds.join(","), debounced, localKinds.join(",")],
     queryFn: async () =>
       (
         await servers.client(ItemService, server!).listItems({
-          libraryIds,
+          libraryIds: allLocalLibIds,
           kinds: localKinds,
           search: debounced,
           limit: 40,
@@ -129,6 +132,7 @@ export function MusicSearchScreen() {
   const allKinds = [
     { id: "all", label: t("music.searchAll") },
     { id: "tracks", label: t("music.searchTracks") },
+    { id: "videos", label: t("music.tabVideos") },
     { id: "artists", label: t("music.searchArtists") },
     { id: "albums", label: t("music.searchAlbums") },
     { id: "playlists", label: t("music.searchPlaylists") },
@@ -149,9 +153,17 @@ export function MusicSearchScreen() {
   const artists = wantOnline ? (res.data?.artists ?? []) : [];
   const albums = wantOnline ? (res.data?.albums ?? []) : [];
   const playlists = wantOnline ? (res.data?.playlists ?? []) : [];
+  const videos = wantOnline ? (res.data?.videos ?? []) : [];
   const isSearching = (wantOnline && res.isPending) || (wantLocal && localKinds.length > 0 && localRes.isPending);
   const totalCount =
-    localTracks.length + localAlbums.length + localArtists.length + tracks.length + artists.length + albums.length + playlists.length;
+    localTracks.length +
+    localAlbums.length +
+    localArtists.length +
+    tracks.length +
+    artists.length +
+    albums.length +
+    playlists.length +
+    videos.length;
   const empty = !isSearching && debounced.length > 0 && totalCount === 0;
 
   return (
@@ -344,6 +356,14 @@ export function MusicSearchScreen() {
               <AlbumCard key={`${alb.pluginId}:${alb.id}`} album={alb} />
             ))}
           </div>
+        </section>
+      )}
+
+      {/* Music Videos */}
+      {videos.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="type-title3">{t("music.videos")}</h2>
+          <MusicVideoGrid server={server} videos={videos} />
         </section>
       )}
 

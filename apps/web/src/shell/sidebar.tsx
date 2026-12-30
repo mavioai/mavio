@@ -87,7 +87,10 @@ export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () =
   const inMusic = isMusicPathname(pathname);
   const libraries = useLibraries();
   const onlineMusic = useMusicDiscovery(discoverLanguage);
-  const hasLocalMusic = libraries.some((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC));
+  const hasLocalMusic = libraries.some((s) =>
+    s.libraries.some((l) => l.kind === LibraryKind.MUSIC || l.kind === LibraryKind.MUSIC_VIDEOS),
+  );
+  const hasLocalMusicVideos = libraries.some((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC_VIDEOS));
   const hasMusic = onlineMusic.available || hasLocalMusic;
   const several = libraries.length > 1;
   const discovers = !!useDiscovery(discoverLanguage).server;
@@ -97,7 +100,9 @@ export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () =
   const pinned = administers ? tools : [];
   const link = usePlaceLink();
 
-  const musicServer = onlineMusic.server ?? libraries.find((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC))?.server;
+  const musicServer =
+    onlineMusic.server ??
+    libraries.find((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC || l.kind === LibraryKind.MUSIC_VIDEOS))?.server;
   const userLib = useOnlineUserLibrary(musicServer, "", discoverLanguage, inMusic && !!musicServer);
   const myPlaylists = userLib.data?.myPlaylists ?? [];
   const savedPlaylists = userLib.data?.savedPlaylists ?? [];
@@ -139,6 +144,7 @@ export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () =
           shortcut={shortcuts ? shortcutLabel("search") : undefined}
           link={link}
           hasMusic={hasMusic}
+          hasLocalMusicVideos={hasLocalMusicVideos}
           musicServer={musicServer}
           myPlaylists={myPlaylists}
           savedPlaylists={savedPlaylists}
@@ -183,7 +189,7 @@ export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () =
                 <div className="truncate px-2.5 pt-2 pb-0.5 type-caption text-text-tertiary">{server.name}</div>
               )}
               {list
-                .filter((l) => l.kind !== LibraryKind.MUSIC)
+                .filter((l) => l.kind !== LibraryKind.MUSIC && l.kind !== LibraryKind.MUSIC_VIDEOS)
                 .map((l) => (
                   <Tip key={l.id} label={several ? `${libraryName(l)} · ${server.name}` : libraryName(l)} side="right" disabled={!rail}>
                     <Link
@@ -216,6 +222,7 @@ function MusicSidebarBody({
   shortcut,
   link,
   hasMusic,
+  hasLocalMusicVideos,
   musicServer,
   myPlaylists,
   savedPlaylists,
@@ -224,6 +231,7 @@ function MusicSidebarBody({
   shortcut?: string;
   link: ReturnType<typeof usePlaceLink>;
   hasMusic: boolean;
+  hasLocalMusicVideos: boolean;
   musicServer?: ServerEntry;
   myPlaylists: OnlineMusicPlaylist[];
   savedPlaylists: OnlineMusicPlaylist[];
@@ -261,6 +269,9 @@ function MusicSidebarBody({
 
       <NavItem rail={rail} to="/music" icon="discover" label={t("music.tabExplore")} exact link={link} />
       <NavItem rail={rail} to="/music/charts" icon="music" label={t("music.chartsHeading")} link={link} />
+      {(hasLocalMusicVideos || (homeQuery.data?.platforms ?? []).some((p) => p.supportsMusicVideo)) && (
+        <NavItem rail={rail} to="/music/videos" icon="movies" label={t("music.videos")} link={link} />
+      )}
       <NavItem rail={rail} to="/music/liked" icon="favorite" label={t("music.likedSongs")} link={link} />
       <NavItem rail={rail} to="/music/library" icon="playlists" label={t("music.myLibrary")} link={link} />
 
@@ -589,7 +600,7 @@ function itemClass(rail: boolean) {
   }`;
 }
 
-type NavTarget = "/" | "/discover" | "/search" | "/music" | "/music/charts" | "/music/liked" | "/music/library" | "/music/search";
+type NavTarget = "/" | "/discover" | "/search" | "/music" | "/music/charts" | "/music/videos" | "/music/liked" | "/music/library" | "/music/search";
 
 function NavItem({
   rail,

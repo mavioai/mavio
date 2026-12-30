@@ -195,7 +195,9 @@ function CompactHeader() {
   const { pathname } = useLocation();
   const inMusic = isMusicPathname(pathname);
   const libraries = useLibraries();
-  const hasMusic = useMusicDiscovery(discoverLanguage).available || libraries.some((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC));
+  const hasMusic =
+    useMusicDiscovery(discoverLanguage).available ||
+    libraries.some((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC || l.kind === LibraryKind.MUSIC_VIDEOS));
   const place = isTabPlace(pathname);
   return (
     <header className={`sticky top-0 z-20 flex h-13 items-center justify-between px-margin pt-[env(safe-area-inset-top)] ${overHero ? "text-white" : ""}`}>

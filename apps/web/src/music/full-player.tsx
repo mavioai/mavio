@@ -19,6 +19,7 @@ import {
   useOnlineTrackComments,
   useTrackSources,
 } from "@mavio/client-ts";
+import { ItemKind } from "@mavio/proto/mavio/library/v1/item_pb";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -44,6 +45,7 @@ import {
   MusicShuffleIcon,
 } from "./music-icons.tsx";
 import { OverlayScrollArea } from "./overlay-scroll.tsx";
+import { MusicVideoStage, type MvPlaybackSnapshot } from "./mv-video-stage.tsx";
 import { StageLyricsView } from "./stage-lyrics.tsx";
 import { TactileCover } from "./tactile-cover.tsx";
 
@@ -68,7 +70,11 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
     playMode,
     volume,
     muted,
+    viewMode,
     nowPlayingPane,
+    playbackMode,
+    mvAudioHandoffSec,
+    setPlaybackMode,
     engine,
     platformOf,
     promptPlatformSignIn,
@@ -112,6 +118,7 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
   const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
   const menuWrapRef = useRef<HTMLDivElement>(null);
   const activeQueueRowRef = useRef<HTMLLIElement>(null);
+  const mvSnapRef = useRef<MvPlaybackSnapshot>({ positionSec: 0, durationSec: 0, playing: false });
 
   // Lock underlying document scrollbars and macOS elastic overscroll while the
   // full-screen player overlay is mounted so neither page scrollbars nor
@@ -148,9 +155,17 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
 
   const dismiss = useCallback(() => {
     if (closing) return;
+    if (playbackMode === "mv") {
+      // Smart collapse: hand back to audio at the synced timestamp when the MV
+      // matches the studio cut (±5s), otherwise switch cleanly to Song mode.
+      setPlaybackMode("audio", {
+        mvPositionSec: mvSnapRef.current.positionSec,
+        mvDurationSec: mvSnapRef.current.durationSec,
+      });
+    }
     setClosing(true);
     window.setTimeout(() => setViewMode("bar"), 280);
-  }, [closing, setViewMode]);
+  }, [closing, playbackMode, setPlaybackMode, setViewMode]);
 
   // Auto-reveal top chevron & tabs on intentional pointer motion (ignoring 1-2px
   // trackpad jitter during fast lyrics scrolling), fading cleanly to 0% when idle.
@@ -189,6 +204,13 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
   const isOnline = isOnlineTrackId(current?.id);
   const meta = isOnline && current ? onlineMeta[current.id] : undefined;
   const platCaps = platformOf(meta?.track.pluginId);
+  const isMvMode = playbackMode === "mv";
+  const hasMvOption =
+    current?.kind === ItemKind.MUSIC_VIDEO ||
+    !!meta?.track.mvId ||
+    !!meta?.track.localMvItemId ||
+    !!platCaps?.supportsMusicVideo ||
+    !isOnline;
   const liked = isOnline ? (meta?.liked ?? meta?.track.liked ?? false) : Boolean(current?.userData?.favorite);
   const canLike = !isOnline || !!platCaps?.supportsLikeTrack;
   const handleToggleLike = useCallback(() => {
@@ -392,9 +414,46 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
       {/* Overlaid Pill Tabs aligned strictly with cover's left edge (npTabsRow in mygo-music) */}
       <div
         className={`pointer-events-none absolute inset-x-0 top-11 z-30 mx-auto flex w-full max-w-[1280px] flex-wrap items-center gap-2 px-6 transition-opacity duration-250 sm:px-[72px] ${
-          chromeVisible || menuOpen ? "opacity-100" : "opacity-0 hover:opacity-100"
+          chromeVisible || menuOpen || isMvMode ? "opacity-100" : "opacity-0 hover:opacity-100"
         }`}
       >
+        {hasMvOption && (
+          <div
+            role="tablist"
+            aria-label={t("music.videos")}
+            className="pointer-events-auto mr-2 inline-flex items-center rounded-full bg-white/12 p-0.5 backdrop-blur-md"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!isMvMode}
+              onClick={() =>
+                setPlaybackMode("audio", {
+                  mvPositionSec: mvSnapRef.current.positionSec,
+                  mvDurationSec: mvSnapRef.current.durationSec,
+                })
+              }
+              className={`h-6 rounded-full px-3 text-[12px] font-semibold transition-colors ${
+                !isMvMode ? "bg-white text-black shadow-xs" : "text-white/75 hover:text-white"
+              }`}
+            >
+              {t("music.modeSong")}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isMvMode}
+              onClick={() => setPlaybackMode("mv")}
+              className={`h-6 rounded-full px-3 text-[12px] font-semibold transition-colors ${
+                isMvMode ? "bg-white text-black shadow-xs" : "text-white/75 hover:text-white"
+              }`}
+            >
+              {t("music.modeMv")}
+            </button>
+          </div>
+        )}
+
+        {!isMvMode && (
         <div role="tablist" className="pointer-events-auto flex flex-wrap items-center gap-1">
           {tabs.map((tab, idx) => {
             const selected = activePane === tab.id;
@@ -418,6 +477,7 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
             );
           })}
         </div>
+        )}
 
         {/* Stage style switcher sits subtly beside tabs only in Stage mode */}
         {activePane === "stage" && (
@@ -455,8 +515,40 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
         )}
       </div>
 
-      {/* Main Content Area: Stage / Cover Wall (full-viewport) OR Standard Split */}
-      {isFullViewportPane ? (
+      {/* Main Content Area: MV Stage OR Stage / Cover Wall (full-viewport) OR Standard Split */}
+      {isMvMode ? (
+        <MusicVideoStage
+          target={{
+            server,
+            localItemId:
+              current.kind === ItemKind.MUSIC_VIDEO
+                ? current.id
+                : meta?.track.localMvItemId || undefined,
+            pluginId: meta?.track.pluginId || undefined,
+            mvId: meta?.track.mvId || undefined,
+            trackId: meta?.track.externalId || undefined,
+            localTrackId: !isOnline && current.kind === ItemKind.TRACK ? current.id : undefined,
+            title: current.name,
+            artist: artists,
+            audioDurationSec: durationMs > 0 ? durationMs / 1000 : 0,
+            initialAudioSec: mvAudioHandoffSec,
+          }}
+          volume={volume}
+          muted={muted}
+          onSnapshot={(snap) => {
+            mvSnapRef.current = snap;
+          }}
+          onEnded={() => next()}
+          onBackToAudio={() =>
+            setPlaybackMode("audio", {
+              mvPositionSec: mvSnapRef.current.positionSec,
+              mvDurationSec: mvSnapRef.current.durationSec,
+            })
+          }
+          onNext={() => next()}
+          onPrev={() => prev()}
+        />
+      ) : isFullViewportPane ? (
         <div className="relative z-10 flex min-h-0 flex-1 flex-col">
           {activePane === "stage" ? (
             <StageLyricsView

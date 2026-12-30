@@ -3242,7 +3242,23 @@ export type MessageKey =
   | 'music.archiveStateFailed'
   | 'music.archiveRetry'
   | 'music.sourcesBadge'
-  | 'music.onlyMyShelf';
+  | 'music.onlyMyShelf'
+  | 'music.videos'
+  | 'music.tabVideos'
+  | 'music.modeSong'
+  | 'music.modeMv'
+  | 'music.mvAll'
+  | 'music.mvLocal'
+  | 'music.mvOnline'
+  | 'music.mvWatchConcert'
+  | 'music.mvUnavailable'
+  | 'music.mvLoading'
+  | 'music.mvQuality'
+  | 'music.mvBadge'
+  | 'music.mvLiveBadge'
+  | 'music.mvConcertBadge'
+  | 'music.noVideos'
+  | 'music.mvBackToAudio';
 
 /** The ICU MessageFormat strings of each locale. */
 export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: string } } = {
@@ -6477,7 +6493,23 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.archiveStateFailed": "Failed",
     "music.archiveRetry": "Retry",
     "music.sourcesBadge": "{count} sources",
-    "music.onlyMyShelf": "My shelf only"
+    "music.onlyMyShelf": "My shelf only",
+    "music.videos": "Music Videos",
+    "music.tabVideos": "MVs",
+    "music.modeSong": "Song",
+    "music.modeMv": "MV",
+    "music.mvAll": "All",
+    "music.mvLocal": "Local",
+    "music.mvOnline": "Streaming",
+    "music.mvWatchConcert": "Watch Concert",
+    "music.mvUnavailable": "No Music Video available for this track.",
+    "music.mvLoading": "Loading Music Video…",
+    "music.mvQuality": "Quality",
+    "music.mvBadge": "MV",
+    "music.mvLiveBadge": "Live",
+    "music.mvConcertBadge": "Concert",
+    "music.noVideos": "No music videos found.",
+    "music.mvBackToAudio": "Back to Audio"
   },
   "zh-Hans": {
     "nav.home": "首页",
@@ -9710,6 +9742,22 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.archiveStateFailed": "失败",
     "music.archiveRetry": "重试",
     "music.sourcesBadge": "{count} 个音源",
-    "music.onlyMyShelf": "仅看个人书架"
+    "music.onlyMyShelf": "仅看个人书架",
+    "music.videos": "音乐视频",
+    "music.tabVideos": "MV",
+    "music.modeSong": "歌曲",
+    "music.modeMv": "MV",
+    "music.mvAll": "全部",
+    "music.mvLocal": "本地",
+    "music.mvOnline": "在线",
+    "music.mvWatchConcert": "观看演唱会",
+    "music.mvUnavailable": "当前歌曲暂无可用 MV。",
+    "music.mvLoading": "正在加载 MV…",
+    "music.mvQuality": "画质",
+    "music.mvBadge": "MV",
+    "music.mvLiveBadge": "现场",
+    "music.mvConcertBadge": "演唱会",
+    "music.noVideos": "暂无音乐视频。",
+    "music.mvBackToAudio": "切回歌曲"
   }
 };

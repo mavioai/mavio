@@ -33,6 +33,8 @@ import {
   MusicStatsService,
   type OnlineMusicPlatform,
   type OnlineMusicTrack,
+  type OnlineMusicVideo,
+  OnlineMusicTrackSchema,
   type ResolveOnlineTrackResponse,
   type TrackAnalysis,
   type TrackSourceOption,
@@ -66,6 +68,7 @@ export type PlayerViewMode = "bar" | "pill" | "full";
 export type DrawerTab = "none" | "queue";
 export type NowPlayingPane = "lyrics" | "stage" | "queue" | "wall" | "comments" | "similar";
 export type MusicPlayMode = "order" | "one" | "shuffle";
+export type MusicPlaybackMode = "audio" | "mv";
 
 export interface OnlineTrackMeta {
   track: OnlineMusicTrack;
@@ -145,6 +148,10 @@ export interface MusicPlayerValue {
   viewMode: PlayerViewMode;
   drawerTab: DrawerTab;
   nowPlayingPane: NowPlayingPane;
+  playbackMode: MusicPlaybackMode;
+  mvAudioHandoffSec: number;
+  setPlaybackMode: (mode: MusicPlaybackMode, opts?: { mvPositionSec?: number; mvDurationSec?: number }) => void;
+  playMusicVideo: (server: ServerEntry, video: OnlineMusicVideo) => void;
   error: string | undefined;
   engine: MusicAudioEngine;
   getLivePositionMs: () => number;
@@ -285,6 +292,11 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const [fullOpaque, setFullOpaque] = useState(false);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("none");
   const [nowPlayingPane, setNowPlayingPane] = useState<NowPlayingPane>("lyrics");
+  const [playbackMode, setPlaybackModeState] = useState<MusicPlaybackMode>("audio");
+  const playbackModeRef = useRef<MusicPlaybackMode>("audio");
+  playbackModeRef.current = playbackMode;
+  const loadedAudioTrackIdRef = useRef<string>("");
+  const [mvAudioHandoffSec, setMvAudioHandoffSec] = useState<number>(0);
   const [error, setError] = useState<string>();
   const [resolving, setResolving] = useState(false);
   const [lyricsLoading, setLyricsLoading] = useState(false);
@@ -673,6 +685,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           position: { seconds: BigInt(Math.floor(posMs / 1000)), nanos: 0 },
           shuffle: shuf,
           repeatMode,
+          playbackMode: playbackModeRef.current,
         })
         .catch(() => {});
       // Keep legacy pure-local PlayQueueService in sync ONLY when the entire
@@ -739,6 +752,26 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         playbackRef.current = null;
         void old.stop();
       }
+
+      // Queue continuation in MV mode: if the track has an MV, let MusicVideoStage
+      // own playback instead of double-playing audio underneath the video element.
+      if (playbackModeRef.current === "mv") {
+        const meta = isOnlineTrackId(track.id) ? onlineMetaRef.current[track.id] : undefined;
+        const canStayMv =
+          track.kind === ItemKind.MUSIC_VIDEO ||
+          !!meta?.track.mvId ||
+          !!meta?.track.localMvItemId ||
+          !!platformMap.get(meta?.track.pluginId ?? "")?.supportsMusicVideo;
+        if (canStayMv) {
+          setMvAudioHandoffSec(0);
+          setResolving(false);
+          clockStore.update({ buffering: false });
+          return;
+        }
+        setPlaybackModeState("audio");
+        playbackModeRef.current = "audio";
+      }
+      loadedAudioTrackIdRef.current = track.id;
 
       if (isOnlineTrackId(track.id)) {
         const meta = onlineMetaRef.current[track.id];
@@ -2182,6 +2215,107 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     return () => window.clearInterval(timer);
   }, [connectedServers, engine, getLivePositionMs, hydrateJamQueue, jam, jumpTo, seek, server, servers, syncJamEntryMap]);
 
+  const setPlaybackMode = useCallback(
+    (mode: MusicPlaybackMode, opts?: { mvPositionSec?: number; mvDurationSec?: number }) => {
+      if (mode === playbackModeRef.current) return;
+      if (mode === "mv") {
+        const curSec = getLivePositionMs() / 1000;
+        setMvAudioHandoffSec(curSec);
+        engine.pause();
+        setPlaying(false);
+        setPlaybackModeState("mv");
+        playbackModeRef.current = "mv";
+        setViewMode("full");
+      } else {
+        setPlaybackModeState("audio");
+        playbackModeRef.current = "audio";
+        const audioDurSec = clockStore.getSnapshot().durationMs / 1000;
+        const mvPos = opts?.mvPositionSec ?? 0;
+        const mvDur = opts?.mvDurationSec ?? 0;
+        const syncStartSec =
+          mvPos > 0.5 && mvDur > 0 && audioDurSec > 0 && Math.abs(mvDur - audioDurSec) <= 5 && mvPos < audioDurSec - 1
+            ? mvPos
+            : 0;
+        const stCur = stateRef.current;
+        const curItem = stCur.index >= 0 && stCur.index < stCur.queue.length ? stCur.queue[stCur.index] : undefined;
+        if (stCur.server && curItem) {
+          if (loadedAudioTrackIdRef.current === curItem.id) {
+            if (syncStartSec > 0) engine.seek(syncStartSec * 1000);
+            void engine.play().catch(() => {});
+            setPlaying(true);
+          } else if (curItem.kind !== ItemKind.MUSIC_VIDEO) {
+            void loadAndPlay(stCur.server, curItem, 0, { startAtSec: syncStartSec });
+          }
+        }
+      }
+      const st = stateRef.current;
+      if (st.server && st.queue.length > 0) {
+        persistQueue(st.server, st.queue, st.index, st.shuffle, st.repeat, clockStore.getSnapshot().positionMs);
+      }
+    },
+    [clockStore, engine, getLivePositionMs, persistQueue],
+  );
+
+  const playMusicVideo = useCallback(
+    (srv: ServerEntry, video: OnlineMusicVideo) => {
+      if (video.localItemId && video.pluginId === "local") {
+        const localItem = create(ItemSchema, {
+          id: video.localItemId,
+          kind: ItemKind.MUSIC_VIDEO,
+          name: video.title,
+          artists: video.artist ? [video.artist] : [],
+          runtime: video.durationMs > 0n ? durationFromMs(Number(video.durationMs)) : undefined,
+        });
+        engine.pause();
+        loadedAudioTrackIdRef.current = "";
+        setPlaying(false);
+        setServer(srv);
+        setQueue([localItem]);
+        setIndex(0);
+        setMvAudioHandoffSec(0);
+        setPlaybackModeState("mv");
+        playbackModeRef.current = "mv";
+        setDrawerTab("none");
+        setViewMode("full");
+        return;
+      }
+      const track = create(OnlineMusicTrackSchema, {
+        pluginId: video.pluginId,
+        pluginName: video.pluginName,
+        externalIdKey: video.pluginId.replace(/^dev\.mavio\.music-/, ""),
+        externalId: video.trackId || video.mvId,
+        title: video.title,
+        artist: video.artist,
+        coverUrl: video.coverUrl,
+        durationMs: video.durationMs,
+        kind: "video",
+        mvId: video.mvId,
+        isVideo: true,
+        localMvItemId: video.localItemId,
+      });
+      const id = onlineTrackId(track);
+      const item = onlineTrackToItem(track);
+      setOnlineMeta((prev) => {
+        const next = { ...prev, [id]: { ...prev[id], track } };
+        onlineMetaRef.current = next;
+        return next;
+      });
+      engine.pause();
+      loadedAudioTrackIdRef.current = "";
+      setPlaying(false);
+      setServer(srv);
+      setQueue([item]);
+      setIndex(0);
+      setMvAudioHandoffSec(0);
+      setPlaybackModeState("mv");
+      playbackModeRef.current = "mv";
+      setDrawerTab("none");
+      setViewMode("full");
+      persistQueue(srv, [item], 0, stateRef.current.shuffle, stateRef.current.repeat, 0);
+    },
+    [engine, persistQueue],
+  );
+
   const value = useMemo<MusicPlayerValue>(
     () => ({
       server,
@@ -2211,6 +2345,10 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       viewMode,
       drawerTab,
       nowPlayingPane,
+      playbackMode,
+      mvAudioHandoffSec,
+      setPlaybackMode,
+      playMusicVideo,
       error,
       engine,
       getLivePositionMs,
@@ -2279,6 +2417,10 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       viewMode,
       drawerTab,
       nowPlayingPane,
+      playbackMode,
+      mvAudioHandoffSec,
+      setPlaybackMode,
+      playMusicVideo,
       error,
       engine,
       getLivePositionMs,

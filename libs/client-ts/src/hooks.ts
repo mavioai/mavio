@@ -122,7 +122,11 @@ function hubsOf(q: UseQueryResult<Awaited<ReturnType<typeof listHubs>>>): Hubs {
 }
 
 async function listHubs(servers: Servers, server: ServerEntry, libraryId?: string) {
-  const r = await servers.client(HubService, server).listHubs({ libraryId });
+  const r = await servers.client(HubService, server).listHubs({
+    libraryId,
+    // Video Home excludes Music and Music Video hubs + KindMusicVideo Continue Watching.
+    excludeMusicVideos: !libraryId,
+  });
   return r.hubs;
 }
 
@@ -164,7 +168,12 @@ export function useHubItems(server: ServerEntry, hubId: string) {
   return useInfiniteQuery({
     queryKey: serverKey(server.id, "hub", hubId),
     queryFn: async ({ pageParam }) => {
-      const r = await servers.client(HubService, server).getHub({ id: hubId, offset: pageParam, limit: pageSize });
+      const r = await servers.client(HubService, server).getHub({
+        id: hubId,
+        offset: pageParam,
+        limit: pageSize,
+        excludeMusicVideos: hubId === "continue_watching",
+      });
       return { hub: r.hub, next: r.hub?.more ? pageParam + (r.hub.items.length || pageSize) : undefined };
     },
     initialPageParam: 0,

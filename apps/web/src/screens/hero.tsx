@@ -21,7 +21,7 @@ export interface HeroEntry {
   eyebrow: string;
 }
 
-const heroKinds = new Set([ItemKind.MOVIE, ItemKind.SERIES, ItemKind.VIDEO, ItemKind.MUSIC_VIDEO]);
+const heroKinds = new Set([ItemKind.MOVIE, ItemKind.SERIES, ItemKind.VIDEO]);
 
 /** Up to five titles with backdrops from Home's sections, Continue Watching aside. */
 export function heroEntries(sections: Section[], servers: ServerEntry[]): HeroEntry[] {

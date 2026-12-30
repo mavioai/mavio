@@ -775,7 +775,9 @@ function LibraryManagePage({ server, back }: { server: ServerEntry; back: React.
   const allLibraries = useLibraries();
   const libraryIds = useMemo(() => {
     const entry = allLibraries.find((e) => e.server.id === server.id);
-    return (entry?.libraries ?? []).filter((l) => l.kind === LibraryKind.MUSIC).map((l) => l.id);
+    return (entry?.libraries ?? [])
+      .filter((l) => l.kind === LibraryKind.MUSIC || l.kind === LibraryKind.MUSIC_VIDEOS)
+      .map((l) => l.id);
   }, [allLibraries, server.id]);
 
   const tracksQuery = useQuery({
@@ -784,7 +786,7 @@ function LibraryManagePage({ server, back }: { server: ServerEntry; back: React.
       if (libraryIds.length === 0) return [];
       const res = await servers.client(ItemService, server).listItems({
         libraryIds,
-        kinds: [ItemKind.TRACK],
+        kinds: [ItemKind.TRACK, ItemKind.MUSIC_VIDEO],
         recursive: true,
         sort: [{ field: SortField.NAME }],
         limit: 200,

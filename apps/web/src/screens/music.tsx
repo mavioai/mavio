@@ -20,6 +20,7 @@ import {
   useMusicStats,
   useMusicStatsActions,
   useMyMusicLibrary,
+  useOnlineMusicVideos,
   useOnlineUserLibrary,
   usePlaylists,
   useServersStore,
@@ -42,8 +43,9 @@ import { Artwork, Button, Group, ItemCard, Loading, minutesText, Row, StatusView
 import { ArchiveQueuePanel } from "./music/archive-queue.tsx";
 import { AlbumCard, PlaylistCard } from "./music/shared.tsx";
 import { LocalMusicTrackList, MusicTrackTable } from "./music/track-tables.tsx";
+import { MusicVideoGrid } from "./music/videos-screen.tsx";
 
-type MusicTab = "songs" | "albums" | "artists" | "playlists" | "forYou" | "sonic";
+type MusicTab = "songs" | "albums" | "artists" | "videos" | "playlists" | "forYou" | "sonic";
 type SourceScope = "all" | "local" | "streaming";
 
 export function MusicScreen() {
@@ -53,7 +55,9 @@ export function MusicScreen() {
   const musicServers = useMemo(() => {
     const byId = new Map<string, { server: ServerEntry; libraryIds: string[]; hasOnline: boolean }>();
     for (const entry of allLibraries) {
-      const libs = entry.libraries.filter((l) => l.kind === LibraryKind.MUSIC).map((l) => l.id);
+      const libs = entry.libraries
+        .filter((l) => l.kind === LibraryKind.MUSIC || l.kind === LibraryKind.MUSIC_VIDEOS)
+        .map((l) => l.id);
       if (libs.length > 0) {
         byId.set(entry.server.id, { server: entry.server, libraryIds: libs, hasOnline: false });
       }
@@ -95,12 +99,13 @@ export function MusicScreen() {
     { id: "songs", label: t("music.tabSongs") },
     { id: "albums", label: t("music.tabAlbums") },
     { id: "artists", label: t("music.tabArtists") },
+    { id: "videos", label: t("music.tabVideos") },
     { id: "playlists", label: t("music.tabPlaylists") },
     { id: "forYou", label: t("music.tabForYou") },
     { id: "sonic", label: t("music.tabSonic") },
   ];
 
-  const showScopeBar = tab === "songs" || tab === "albums" || tab === "artists" || tab === "playlists";
+  const showScopeBar = tab === "songs" || tab === "albums" || tab === "artists" || tab === "videos" || tab === "playlists";
 
   return (
     <div className="flex flex-col gap-6 px-margin pt-6 pb-32 [main:has([data-back-row])_&]:pt-0">
@@ -202,6 +207,7 @@ export function MusicScreen() {
           sourceScope={sourceScope}
         />
       )}
+      {tab === "videos" && <MusicLibraryVideosTab server={server} sourceScope={sourceScope} />}
       {tab === "playlists" && (
         <PlaylistsAndFlowsTab
           server={server}
@@ -1122,4 +1128,27 @@ function SonicTab({ server, libraryIds }: { server: ServerEntry; libraryIds: str
       </section>
     </div>
   );
+}
+
+function MusicLibraryVideosTab({ server, sourceScope }: { server: ServerEntry; sourceScope: SourceScope }) {
+  const q = useOnlineMusicVideos(
+    server,
+    {
+      pluginId: sourceScope === "local" ? "local" : "",
+      browseKind: "featured",
+      limit: 48,
+      language: discoverLanguage,
+    },
+    true,
+  );
+  const videos = useMemo(() => {
+    const all = q.data?.videos ?? [];
+    if (sourceScope === "local") return all.filter((v) => v.pluginId === "local" || !!v.localItemId);
+    if (sourceScope === "streaming") return all.filter((v) => v.pluginId !== "local");
+    return all;
+  }, [q.data?.videos, sourceScope]);
+
+  if (q.isPending) return <Loading />;
+  if (videos.length === 0) return <StatusView icon="movies" title={t("music.videos")} message={t("music.noVideos")} />;
+  return <MusicVideoGrid server={server} videos={videos} />;
 }

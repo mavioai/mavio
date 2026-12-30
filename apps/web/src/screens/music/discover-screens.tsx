@@ -55,6 +55,7 @@ import { Artwork, Button, ItemCard, Loading, Shelf, StatusView } from "../../ui.
 import { UnifiedSearchTrackTable } from "./unified-search-table.tsx";
 import { AlbumCard, ArtistCard, ChannelLinkCard, formatPlayCount, PlaylistCard, SectionHeading, StationCard, useActiveMusicServer, useMusicPlatformMap } from "./shared.tsx";
 import { MusicTrackTable } from "./track-tables.tsx";
+import { MusicVideoGrid } from "./videos-screen.tsx";
 
 // ============================================================================
 // 1. Discover Home (/music)
@@ -102,6 +103,7 @@ export function MusicDiscoverScreen() {
 
   const playlistSections = sections.filter((s) => s.kind === "playlists" && s.playlists.length > 0);
   const albumSections = sections.filter((s) => s.kind === "albums" && s.albums.length > 0);
+  const videoSections = sections.filter((s) => (s.kind === "music_videos" || s.videos.length > 0) && s.videos.length > 0);
   const stationSections = sections.filter((s) => s.kind === "stations" && s.stations.length > 0);
   const linkSections = sections.filter((s) => s.kind === "links" && s.links.length > 0);
   const trackSections = sections.filter((s) => s.kind === "tracks" && s.tracks.length > 0);
@@ -250,6 +252,19 @@ export function MusicDiscoverScreen() {
               <AlbumCard key={`${alb.pluginId}:${alb.id}`} album={alb} />
             ))}
           </div>
+        </section>
+      ))}
+
+      {/* Music Videos Shelves (16:9) */}
+      {videoSections.map((sec) => (
+        <section key={sec.id} className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <SectionHeading section={sec} />
+            <Link to="/music/videos" className="type-callout font-medium text-accent-text hover:underline">
+              {t("music.videos")}
+            </Link>
+          </div>
+          <MusicVideoGrid server={server} videos={sec.videos.slice(0, 8)} />
         </section>
       ))}
 

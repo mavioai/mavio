@@ -55,6 +55,7 @@ import { Artwork, Button, ItemCard, Loading, Shelf, StatusView } from "../../ui.
 import { UnifiedSearchTrackTable } from "./unified-search-table.tsx";
 import { AlbumCard, formatPlayCount, PlaylistCard, useActiveMusicServer, useMusicPlatformMap } from "./shared.tsx";
 import { LocalMusicTrackList, MusicTrackTable } from "./track-tables.tsx";
+import { MusicVideoGrid } from "./videos-screen.tsx";
 
 // ============================================================================
 // 4. Liked Songs (/music/liked)
@@ -388,7 +389,7 @@ export function MusicArtistScreen() {
   const q = useOnlineArtist(server, pluginId, artistId, discoverLanguage, !!server);
   const fav = useSetOnlineFavorite(server);
   const [followingOverride, setFollowingOverride] = useState<boolean>();
-  const [tab, setTab] = useState<"tracks" | "albums">("tracks");
+  const [tab, setTab] = useState<"tracks" | "albums" | "videos">("tracks");
 
   if (pending || q.isPending) return <Loading />;
   if (!server || !q.data?.artist) return <StatusView icon="music" title={t("music.searchArtists")} message={t("state.empty")} />;
@@ -396,9 +397,19 @@ export function MusicArtistScreen() {
   const ar = q.data.artist;
   const tracks = q.data.tracks;
   const albums = q.data.albums;
+  const videos = q.data.videos ?? [];
   const isFollowing = followingOverride ?? ar.following;
   const canFollow = !!platforms.get(ar.pluginId)?.supportsFollowArtist;
-  const activeTab = tracks.length === 0 ? "albums" : albums.length === 0 ? "tracks" : tab;
+  const activeTab =
+    tab === "videos" && videos.length > 0
+      ? "videos"
+      : tab === "albums" && albums.length > 0
+        ? "albums"
+        : tracks.length > 0
+          ? "tracks"
+          : albums.length > 0
+            ? "albums"
+            : "videos";
 
   return (
     <div className="flex flex-col gap-8 px-margin pt-6 pb-32 [main:has([data-back-row])_&]:pt-0">
@@ -448,35 +459,54 @@ export function MusicArtistScreen() {
         </div>
       </div>
 
-      {tracks.length > 0 && albums.length > 0 && (
+      {(tracks.length > 0 ? 1 : 0) + (albums.length > 0 ? 1 : 0) + (videos.length > 0 ? 1 : 0) > 1 && (
         <div role="tablist" className="inline-flex w-fit rounded-[10px] bg-fill p-0.5">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "tracks"}
-            onClick={() => setTab("tracks")}
-            className={`rounded-[8px] px-4 py-1.5 type-callout font-semibold ${
-              activeTab === "tracks" ? "bg-surface-overlay text-on-background shadow-level1" : "text-text-secondary"
-            }`}
-          >
-            {t("music.topSongs")}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "albums"}
-            onClick={() => setTab("albums")}
-            className={`rounded-[8px] px-4 py-1.5 type-callout font-semibold ${
-              activeTab === "albums" ? "bg-surface-overlay text-on-background shadow-level1" : "text-text-secondary"
-            }`}
-          >
-            {t("music.albums")}
-          </button>
+          {tracks.length > 0 && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "tracks"}
+              onClick={() => setTab("tracks")}
+              className={`rounded-[8px] px-4 py-1.5 type-callout font-semibold ${
+                activeTab === "tracks" ? "bg-surface-overlay text-on-background shadow-level1" : "text-text-secondary"
+              }`}
+            >
+              {t("music.topSongs")}
+            </button>
+          )}
+          {albums.length > 0 && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "albums"}
+              onClick={() => setTab("albums")}
+              className={`rounded-[8px] px-4 py-1.5 type-callout font-semibold ${
+                activeTab === "albums" ? "bg-surface-overlay text-on-background shadow-level1" : "text-text-secondary"
+              }`}
+            >
+              {t("music.albums")}
+            </button>
+          )}
+          {videos.length > 0 && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "videos"}
+              onClick={() => setTab("videos")}
+              className={`rounded-[8px] px-4 py-1.5 type-callout font-semibold ${
+                activeTab === "videos" ? "bg-surface-overlay text-on-background shadow-level1" : "text-text-secondary"
+              }`}
+            >
+              {t("music.videos")}
+            </button>
+          )}
         </div>
       )}
 
       {activeTab === "tracks" ? (
         <MusicTrackTable server={server} tracks={tracks} numbered />
+      ) : activeTab === "videos" ? (
+        <MusicVideoGrid server={server} videos={videos} />
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
           {albums.map((alb) => (

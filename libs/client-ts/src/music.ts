@@ -1011,3 +1011,78 @@ export function useRetryArchiveJob(server: ServerEntry | undefined) {
     },
   });
 }
+
+/** Lists local/cloud and streaming Music Videos (featured, artist-scoped, or search). */
+export function useOnlineMusicVideos(
+  server: ServerEntry | undefined,
+  opts: {
+    pluginId?: string;
+    artistId?: string;
+    trackId?: string;
+    title?: string;
+    artist?: string;
+    browseKind?: string;
+    offset?: number;
+    limit?: number;
+    language?: string;
+  } = {},
+  enabled = true,
+) {
+  const servers = useServersStore();
+  const pluginId = opts.pluginId ?? "";
+  const artistId = opts.artistId ?? "";
+  const trackId = opts.trackId ?? "";
+  const title = opts.title ?? "";
+  const artist = opts.artist ?? "";
+  const browseKind = opts.browseKind ?? "";
+  const offset = opts.offset ?? 0;
+  const limit = opts.limit ?? 30;
+  const language = opts.language ?? "";
+  return useQuery({
+    queryKey: server
+      ? serverKey(server.id, "music", "videos", pluginId, artistId, trackId, title, artist, browseKind, offset, limit, language)
+      : ["music", "videos", "none"],
+    queryFn: () =>
+      servers.client(MusicDiscoverService, server!).listOnlineMusicVideos({
+        pluginId,
+        artistId,
+        trackId,
+        title,
+        artist,
+        browseKind,
+        offset,
+        limit,
+        language,
+      }),
+    enabled: !!server?.token && enabled,
+    staleTime: 3 * 60_000,
+    retry: false,
+  });
+}
+
+/** Resolves an online or matched local Music Video into a playable stream or local item ID. */
+export function useResolveOnlineMusicVideo(server: ServerEntry | undefined) {
+  const servers = useServersStore();
+  return useMutation({
+    mutationFn: (v: {
+      pluginId?: string;
+      mvId?: string;
+      trackId?: string;
+      localTrackId?: string;
+      title?: string;
+      artist?: string;
+      maxHeight?: number;
+      preferAudioOnly?: boolean;
+    }) =>
+      servers.client(MusicDiscoverService, server!).resolveOnlineMusicVideo({
+        pluginId: v.pluginId ?? "",
+        mvId: v.mvId ?? "",
+        trackId: v.trackId ?? "",
+        localTrackId: v.localTrackId ?? "",
+        title: v.title ?? "",
+        artist: v.artist ?? "",
+        maxHeight: v.maxHeight ?? 1080,
+        preferAudioOnly: v.preferAudioOnly ?? false,
+      }),
+  });
+}

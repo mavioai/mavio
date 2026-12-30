@@ -3682,5 +3682,21 @@
   "music.archiveStateFailed": "失败",
   "music.archiveRetry": "重试",
   "music.sourcesBadge": "{count} 个音源",
-  "music.onlyMyShelf": "仅看个人书架"
+  "music.onlyMyShelf": "仅看个人书架",
+  "music.videos": "音乐视频",
+  "music.tabVideos": "MV",
+  "music.modeSong": "歌曲",
+  "music.modeMv": "MV",
+  "music.mvAll": "全部",
+  "music.mvLocal": "本地",
+  "music.mvOnline": "在线",
+  "music.mvWatchConcert": "观看演唱会",
+  "music.mvUnavailable": "当前歌曲暂无可用 MV。",
+  "music.mvLoading": "正在加载 MV…",
+  "music.mvQuality": "画质",
+  "music.mvBadge": "MV",
+  "music.mvLiveBadge": "现场",
+  "music.mvConcertBadge": "演唱会",
+  "music.noVideos": "暂无音乐视频。",
+  "music.mvBackToAudio": "切回歌曲"
 }

@@ -10024,6 +10024,54 @@ public enum MavioStrings {
     /// Compact filter toggle showing only tracks pinned to the user's personal music shelf.
     public static var musicOnlyMyShelf: String { NSLocalizedString("music.onlyMyShelf", bundle: .module, comment: "") }
 
+    /// Navigation item and page heading for the Music Videos space.
+    public static var musicVideos: String { NSLocalizedString("music.videos", bundle: .module, comment: "") }
+
+    /// My Library and search tab showing music videos.
+    public static var musicTabVideos: String { NSLocalizedString("music.tabVideos", bundle: .module, comment: "") }
+
+    /// Segmented toggle label in Now Playing to view audio mode (cover & lyrics).
+    public static var musicModeSong: String { NSLocalizedString("music.modeSong", bundle: .module, comment: "") }
+
+    /// Segmented toggle label in Now Playing to switch to the Music Video.
+    public static var musicModeMv: String { NSLocalizedString("music.modeMv", bundle: .module, comment: "") }
+
+    /// Filter pill showing all music videos (local and online).
+    public static var musicMvAll: String { NSLocalizedString("music.mvAll", bundle: .module, comment: "") }
+
+    /// Filter pill showing local and cloud library music videos.
+    public static var musicMvLocal: String { NSLocalizedString("music.mvLocal", bundle: .module, comment: "") }
+
+    /// Filter pill showing streaming music videos.
+    public static var musicMvOnline: String { NSLocalizedString("music.mvOnline", bundle: .module, comment: "") }
+
+    /// Action button to open a long-form concert video in the full video player.
+    public static var musicMvWatchConcert: String { NSLocalizedString("music.mvWatchConcert", bundle: .module, comment: "") }
+
+    /// Fallback notice when neither local nor streaming MV is found.
+    public static var musicMvUnavailable: String { NSLocalizedString("music.mvUnavailable", bundle: .module, comment: "") }
+
+    /// Loading status while resolving a music video stream.
+    public static var musicMvLoading: String { NSLocalizedString("music.mvLoading", bundle: .module, comment: "") }
+
+    /// Resolution selector label for streaming music videos.
+    public static var musicMvQuality: String { NSLocalizedString("music.mvQuality", bundle: .module, comment: "") }
+
+    /// Short badge indicating a track has a music video.
+    public static var musicMvBadge: String { NSLocalizedString("music.mvBadge", bundle: .module, comment: "") }
+
+    /// Badge for a live performance music video.
+    public static var musicMvLiveBadge: String { NSLocalizedString("music.mvLiveBadge", bundle: .module, comment: "") }
+
+    /// Badge for a full-length concert video.
+    public static var musicMvConcertBadge: String { NSLocalizedString("music.mvConcertBadge", bundle: .module, comment: "") }
+
+    /// Empty state when no local or streaming music videos exist.
+    public static var musicNoVideos: String { NSLocalizedString("music.noVideos", bundle: .module, comment: "") }
+
+    /// Action to switch from MV video back to studio audio.
+    public static var musicMvBackToAudio: String { NSLocalizedString("music.mvBackToAudio", bundle: .module, comment: "") }
+
     /// The string the server names by key, of the keyed namespaces (activityTitle, taskName, taskDescription,
     /// jobKind), with its arguments by name; nil when there is no such string or an argument is missing.
     public static func keyed(_ key: String, _ args: [String: String]) -> String? {
