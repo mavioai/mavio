@@ -638,6 +638,7 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 	}
 	musicDiscover := rpc.NewMusicDiscoverService(musicPlugins, db)
 	musicDiscover.SetStorages(storages)
+	musicDiscover.SetFFmpegPath(ffmpegPath(cfg.FFmpeg))
 	musicDiscover.SetJobNotifier(func() { jobNotifier.Wake(rpc.JobMusicArchive) })
 	musicDiscover.SetProbeNotifier(func() { jobNotifier.Wake(library.JobProbe) })
 	musicDiscover.SetProxyTransport(

@@ -135,6 +135,8 @@ func (s *MusicLibraryService) SaveMixedPlayQueue(ctx context.Context, req *music
 	localIDs := make([]core.ID, 0, len(req.GetEntries()))
 	for _, in := range req.GetEntries() {
 		var qe core.QueueEntry
+		qe.MediaType = core.NormalizeTrackMediaType(strings.TrimSpace(in.GetMediaType()))
+		qe.MvID = strings.TrimSpace(in.GetMvId())
 		if rawID := strings.TrimSpace(in.GetItemId()); rawID != "" {
 			if id, perr := core.ParseID(rawID); perr == nil {
 				qe.ItemID = id
@@ -154,6 +156,12 @@ func (s *MusicLibraryService) SaveMixedPlayQueue(ctx context.Context, req *music
 			qe.CoverURL = strings.TrimSpace(ot.GetCoverUrl())
 			qe.DurationMs = ot.GetDurationMs()
 			qe.LocalItemID = strings.TrimSpace(ot.GetLocalItemId())
+			if qe.MvID == "" {
+				qe.MvID = strings.TrimSpace(ot.GetMvId())
+			}
+			if ot.GetIsVideo() && strings.TrimSpace(in.GetMediaType()) == "" {
+				qe.MediaType = core.TrackMediaTypeVideo
+			}
 		}
 		if !qe.ItemID.IsZero() || (qe.PluginID != "" && qe.ExternalID != "") {
 			entries = append(entries, qe)
@@ -172,6 +180,7 @@ func (s *MusicLibraryService) SaveMixedPlayQueue(ctx context.Context, req *music
 		DeviceID:     strings.TrimSpace(req.GetDeviceId()),
 		ItemIDs:      localIDs,
 		Entries:      entries,
+		PlaybackMode: core.NormalizeQueuePlaybackMode(strings.TrimSpace(req.GetPlaybackMode())),
 		CurrentIndex: int(req.GetCurrentIndex()),
 		Position:     pos,
 		Shuffle:      req.GetShuffle(),
@@ -220,9 +229,11 @@ func (s *MusicLibraryService) mixedQueueToProto(ctx context.Context, u *core.Use
 		if !e.ItemID.IsZero() {
 			if pi := pbByID[e.ItemID.String()]; pi != nil {
 				out = append(out, musicv1.MixedPlaylistEntry_builder{
-					Position: proto.Int32(int32(i)),
-					IsLocal:  proto.Bool(true),
-					Item:     pi,
+					Position:  proto.Int32(int32(i)),
+					IsLocal:   proto.Bool(true),
+					Item:      pi,
+					MediaType: proto.String(core.NormalizeTrackMediaType(e.MediaType)),
+					MvId:      proto.String(e.MvID),
 				}.Build())
 				continue
 			}
@@ -242,11 +253,15 @@ func (s *MusicLibraryService) mixedQueueToProto(ctx context.Context, u *core.Use
 				DurationMs:    proto.Int64(e.DurationMs),
 				LocalItemId:   proto.String(e.LocalItemID),
 				Kind:          proto.String("track"),
+				MvId:          proto.String(e.MvID),
+				IsVideo:       proto.Bool(e.MediaType == core.TrackMediaTypeVideo),
 			}.Build()
 			out = append(out, musicv1.MixedPlaylistEntry_builder{
 				Position:    proto.Int32(int32(i)),
 				IsLocal:     proto.Bool(false),
 				OnlineTrack: ot,
+				MediaType:   proto.String(core.NormalizeTrackMediaType(e.MediaType)),
+				MvId:        proto.String(e.MvID),
 			}.Build())
 		}
 	}
@@ -258,6 +273,7 @@ func (s *MusicLibraryService) mixedQueueToProto(ctx context.Context, u *core.Use
 		Position:     durationpb.New(q.Position),
 		Shuffle:      proto.Bool(q.Shuffle),
 		RepeatMode:   proto.String(string(q.Repeat)),
+		PlaybackMode: proto.String(core.NormalizeQueuePlaybackMode(q.PlaybackMode)),
 		UpdatedAt:    timestamppb.New(q.UpdatedAt),
 	}.Build(), nil
 }

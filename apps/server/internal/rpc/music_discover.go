@@ -49,6 +49,9 @@ type MusicDiscoverPlugin struct {
 // MusicStreamPrefix is the URL prefix of the proxied online music audio stream.
 const MusicStreamPrefix = "/music/stream/"
 
+// MusicVideoPrefix is the URL prefix of the proxied online music video stream.
+const MusicVideoPrefix = "/music/video/"
+
 const (
 	musicStreamGrantTTL         = 2 * time.Hour
 	musicPluginCallTimeout      = 10 * time.Second
@@ -160,6 +163,9 @@ type MusicDiscoverService struct {
 	tints             map[string]coverRGB
 	lyricsCache       map[string]cachedOnlineLyrics
 	lyricsFlight      map[string]*lyricsFlightEntry
+	videoGrants       map[string]*musicVideoGrant
+	deviceVideoGrants map[string][]string // userDeviceKey -> active video grant tokens (max 3)
+	ffmpegPath        string
 }
 
 var _ musicv1connect.MusicDiscoverServiceHandler = (*MusicDiscoverService)(nil)
@@ -193,6 +199,9 @@ func NewMusicDiscoverService(plugins func() []MusicDiscoverPlugin, store ...core
 		activeUserSeq:     make(map[string]uint64),
 		prefetchUserSeq:   make(map[string]uint64),
 		caps:              make(map[string]cachedPluginCaps),
+		videoGrants:       make(map[string]*musicVideoGrant),
+		deviceVideoGrants: make(map[string][]string),
+		ffmpegPath:        "ffmpeg",
 	}
 	transport.DialContext = safeMusicDialContext(&svc.allowPrivateHosts)
 	streamRT := &musicStreamTransport{base: transport}
@@ -227,6 +236,17 @@ func (s *MusicDiscoverService) SetProxyTransport(useProxy func(ctx context.Conte
 	s.streamRT.useProxy = useProxy
 	s.streamRT.proxyRT = proxyRT
 	s.streamRT.mu.Unlock()
+}
+
+// SetFFmpegPath configures the ffmpeg binary used for optional on-demand
+// split-DASH remuxing and audio-only demuxing of online MVs.
+func (s *MusicDiscoverService) SetFFmpegPath(p string) {
+	if strings.TrimSpace(p) == "" {
+		return
+	}
+	s.mu.Lock()
+	s.ffmpegPath = strings.TrimSpace(p)
+	s.mu.Unlock()
 }
 
 // SetJobNotifier registers a callback that wakes background workers when
@@ -555,6 +575,7 @@ func (s *MusicDiscoverService) GetOnlineMusicHome(ctx context.Context, req *musi
 				b.SupportsAlbum = proto.Bool(caps.GetAlbum())
 				b.SupportsArtist = proto.Bool(caps.GetArtist())
 				b.SupportsPlaylist = proto.Bool(caps.GetPlaylist())
+				b.SupportsMusicVideo = proto.Bool(caps.GetMusicVideo())
 			}
 			platforms[i] = b.Build()
 			return nil
@@ -595,8 +616,8 @@ func (s *MusicDiscoverService) GetOnlineMusicHome(ctx context.Context, req *musi
 	}
 	_ = g.Wait()
 
-	// Organize sections by kind: daily_picks -> playlists -> albums -> stations -> links -> artists -> tracks.
-	kindOrder := []string{"daily_picks", "playlists", "albums", "stations", "links", "artists", "tracks"}
+	// Organize sections by kind: daily_picks -> playlists -> albums -> music_videos -> stations -> links -> artists -> tracks.
+	kindOrder := []string{"daily_picks", "playlists", "albums", "music_videos", "stations", "links", "artists", "tracks"}
 	var ordered []*musicv1.OnlineMusicSection
 	for _, wantKind := range kindOrder {
 		for _, list := range perPlugin {
@@ -660,6 +681,7 @@ func (s *MusicDiscoverService) SearchOnlineMusicRich(ctx context.Context, req *m
 	albumLists := make([][]*musicv1.OnlineMusicAlbum, len(targets))
 	artistLists := make([][]*musicv1.OnlineMusicArtist, len(targets))
 	playlistLists := make([][]*musicv1.OnlineMusicPlaylist, len(targets))
+	videoLists := make([][]*musicv1.OnlineMusicVideo, len(targets))
 	var hasMore bool
 	var mu sync.Mutex
 
@@ -694,6 +716,11 @@ func (s *MusicDiscoverService) SearchOnlineMusicRich(ctx context.Context, req *m
 			for _, p := range resp.GetPlaylists() {
 				playlistLists[i] = append(playlistLists[i], convertMusicPlaylist(pl.ID, plName, p))
 			}
+			for _, v := range resp.GetVideos() {
+				if cv := convertMusicVideo(pl.ID, plName, v); cv != nil {
+					videoLists[i] = append(videoLists[i], cv)
+				}
+			}
 			if resp.GetHasMore() {
 				mu.Lock()
 				hasMore = true
@@ -706,12 +733,15 @@ func (s *MusicDiscoverService) SearchOnlineMusicRich(ctx context.Context, req *m
 
 	tracks := interleaveTracks(trackLists)
 	s.annotateLocalMatches(ctx, tracks)
+	videos := interleaveSlice(videoLists, func(v *musicv1.OnlineMusicVideo) string { return v.GetPluginId() + ":" + v.GetMvId() })
+	s.annotateLocalVideoMatches(ctx, videos)
 
 	return musicv1.SearchOnlineMusicRichResponse_builder{
 		Tracks:    tracks,
 		Albums:    interleaveSlice(albumLists, func(a *musicv1.OnlineMusicAlbum) string { return a.GetPluginId() + ":" + a.GetId() }),
 		Artists:   interleaveSlice(artistLists, func(a *musicv1.OnlineMusicArtist) string { return a.GetPluginId() + ":" + a.GetId() }),
 		Playlists: interleaveSlice(playlistLists, func(p *musicv1.OnlineMusicPlaylist) string { return p.GetPluginId() + ":" + p.GetId() }),
+		Videos:    videos,
 		HasMore:   proto.Bool(hasMore),
 	}.Build(), nil
 }
@@ -778,10 +808,33 @@ func (s *MusicDiscoverService) GetOnlineArtist(ctx context.Context, req *musicv1
 	for _, a := range resp.GetAlbums() {
 		albums = append(albums, convertMusicAlbum(pl.ID, plName, a))
 	}
+	var videos []*musicv1.OnlineMusicVideo
+	for _, v := range resp.GetVideos() {
+		if cv := convertMusicVideo(pl.ID, plName, v); cv != nil {
+			videos = append(videos, cv)
+		}
+	}
+	if len(videos) == 0 {
+		if caps := s.pluginCaps(ctx, pl); caps != nil && caps.GetMusicVideo() {
+			if mvResp, merr := pl.Platform.GetMusicVideos(pctx, pluginv1.GetMusicVideosRequest_builder{
+				ArtistId: proto.String(req.GetArtistId()),
+				Limit:    proto.Int32(20),
+				Language: proto.String(lang),
+			}.Build()); merr == nil {
+				for _, v := range mvResp.GetVideos() {
+					if cv := convertMusicVideo(pl.ID, plName, v); cv != nil {
+						videos = append(videos, cv)
+					}
+				}
+			}
+		}
+	}
+	videos = s.mergeLocalArtistVideos(ctx, resp.GetArtist().GetName(), videos)
 	return musicv1.GetOnlineArtistResponse_builder{
 		Artist: convertMusicArtist(pl.ID, plName, resp.GetArtist()),
 		Tracks: tracks,
 		Albums: albums,
+		Videos: videos,
 	}.Build(), nil
 }
 
@@ -965,7 +1018,7 @@ func (s *MusicDiscoverService) GetOnlineTrackComments(ctx context.Context, req *
 		if id, err := core.ParseID(trackID); err == nil {
 			lookupItemID = id
 		}
-		if saved := s.lookupSavedMappings(ctx, lookupItemID, req.GetTitle(), req.GetArtist(), 0); len(saved) > 0 {
+		if saved := s.lookupSavedMappings(ctx, lookupItemID, req.GetTitle(), req.GetArtist(), core.TrackMediaTypeAudio); len(saved) > 0 {
 			for _, sm := range saved {
 				if cand, ok := s.findPlugin(sm.PluginID); ok && cand.Platform != nil {
 					if caps := s.pluginCaps(ctx, cand); caps != nil && caps.GetComments() {
@@ -1542,7 +1595,7 @@ func (s *MusicDiscoverService) resolveStreamURL(
 	if idStr := s.findLocalTrackID(ctx, "", title, artist, durationMs); idStr != "" {
 		itemID, _ = core.ParseID(idStr)
 	}
-	savedMappings := s.lookupSavedMappings(ctx, itemID, title, artist, durationMs)
+	savedMappings := s.lookupSavedMappings(ctx, itemID, title, artist, core.TrackMediaTypeAudio)
 	var pinnedOrder []core.TrackSourceMapping
 	for _, sm := range savedMappings {
 		if sm.Pinned && sm.PluginID == pluginID && sm.ExternalID != "" {
@@ -1883,7 +1936,7 @@ func (s *MusicDiscoverService) ListTrackSources(ctx context.Context, req *musicv
 	if localItemID != "" {
 		localID, _ = core.ParseID(localItemID)
 	}
-	for _, sm := range s.lookupSavedMappings(ctx, localID, title, artist, durationMs) {
+	for _, sm := range s.lookupSavedMappings(ctx, localID, title, artist, core.TrackMediaTypeAudio) {
 		if !sm.Pinned || sm.PluginID == "" || sm.ExternalID == "" {
 			continue
 		}
@@ -2444,7 +2497,7 @@ func (s *MusicDiscoverService) resolveLyrics(
 	}
 	// Honor persisted/pinned TrackSourceMappings first so user-pinned sources
 	// (including same-plugin version overrides) decisively outrank unpinned hits.
-	for _, sm := range s.lookupSavedMappings(ctx, itemID, title, artist, 0) {
+	for _, sm := range s.lookupSavedMappings(ctx, itemID, title, artist, core.TrackMediaTypeAudio) {
 		if sm.PluginID == "" || sm.ExternalID == "" || seenLyricSrc[sm.PluginID+":"+sm.ExternalID] {
 			continue
 		}
@@ -2644,21 +2697,21 @@ func (s *MusicDiscoverService) annotateLocalMatches(ctx context.Context, tracks 
 		if id := s.matcher.MatchTrack(ctx, &p.User, isrc, tr.GetTitle(), tr.GetArtist(), tr.GetDurationMs()); id != "" {
 			tr.SetLocalItemId(id)
 		}
+		if mvID := s.matcher.MatchMusicVideo(ctx, &p.User, tr.GetTitle(), tr.GetArtist(), tr.GetDurationMs()); mvID != "" {
+			tr.SetLocalMvItemId(mvID)
+		}
 	}
-}
-
-func (s *MusicDiscoverService) findLocalTrackID(ctx context.Context, isrc, title, artist string, durationMs int64) string {
-	if s.matcher == nil || strings.TrimSpace(title) == "" {
-		return ""
-	}
-	p, err := principal(ctx)
-	if err != nil {
-		return ""
-	}
-	return s.matcher.MatchTrack(ctx, &p.User, isrc, title, artist, durationMs)
 }
 
 func (s *MusicDiscoverService) headersForStreamURL(ctx context.Context, rawURL string) map[string]string {
+	return s.headersForResourceURL(ctx, rawURL, "audio")
+}
+
+func (s *MusicDiscoverService) headersForVideoURL(ctx context.Context, rawURL string) map[string]string {
+	return s.headersForResourceURL(ctx, rawURL, "video")
+}
+
+func (s *MusicDiscoverService) headersForResourceURL(ctx context.Context, rawURL, kind string) map[string]string {
 	u, err := url.Parse(rawURL)
 	if err != nil {
 		return nil
@@ -2674,7 +2727,7 @@ func (s *MusicDiscoverService) headersForStreamURL(ctx context.Context, rawURL s
 			continue
 		}
 		for _, rule := range caps.GetRequestHeaders() {
-			if len(rule.GetKinds()) > 0 && !slices.Contains(rule.GetKinds(), "audio") {
+			if len(rule.GetKinds()) > 0 && !slices.Contains(rule.GetKinds(), kind) {
 				continue
 			}
 			if !musicHostMatches(host, rule.GetHosts()) {
@@ -3140,6 +3193,43 @@ func convertMusicTrack(pluginID, pluginName, extKey string, tr *pluginv1.MusicTr
 		Liked:         proto.Bool(tr.GetLiked()),
 		QualityHint:   proto.String(tr.GetQualityHint()),
 		Unavailable:   proto.Bool(tr.GetUnavailable()),
+		MvId:          proto.String(tr.GetMvId()),
+		IsVideo:       proto.Bool(tr.GetIsVideo()),
+	}.Build()
+}
+
+func convertMusicVideo(pluginID, pluginName string, v *pluginv1.MusicVideoRef) *musicv1.OnlineMusicVideo {
+	if v == nil || strings.TrimSpace(v.GetId()) == "" {
+		return nil
+	}
+	var artistNames []string
+	var artistID string
+	for _, a := range v.GetArtists() {
+		if a.GetName() != "" {
+			artistNames = append(artistNames, a.GetName())
+		}
+		if artistID == "" && a.GetId() != "" {
+			artistID = a.GetId()
+		}
+	}
+	kind := strings.TrimSpace(v.GetKind())
+	if kind == "" {
+		kind = "mv"
+	}
+	return musicv1.OnlineMusicVideo_builder{
+		PluginId:        proto.String(pluginID),
+		PluginName:      proto.String(pluginName),
+		MvId:            proto.String(v.GetId()),
+		Title:           proto.String(v.GetTitle()),
+		Artist:          proto.String(strings.Join(artistNames, " / ")),
+		ArtistId:        proto.String(artistID),
+		CoverUrl:        proto.String(v.GetCoverUrl()),
+		DurationMs:      proto.Int64(v.GetDurationMs()),
+		ResolutionLabel: proto.String(v.GetResolutionLabel()),
+		VideoKind:       proto.String(kind),
+		TrackId:         proto.String(v.GetTrackId()),
+		Year:            proto.Int32(v.GetYear()),
+		PlayCount:       proto.Int64(v.GetPlayCount()),
 	}.Build()
 }
 
@@ -3268,6 +3358,11 @@ func convertMusicSection(pluginID, pluginName, extKey string, sec *pluginv1.Musi
 			ImageUrl: proto.String(ln.GetImageUrl()),
 			Page:     proto.String(ln.GetPage()),
 		}.Build())
+	}
+	for _, v := range sec.GetVideos() {
+		if cv := convertMusicVideo(pluginID, pluginName, v); cv != nil {
+			out.Videos = append(out.Videos, cv)
+		}
 	}
 	return out.Build()
 }
@@ -3450,9 +3545,13 @@ func userScopesForCtx(ctx context.Context) []string {
 	return []string{""}
 }
 
-func (s *MusicDiscoverService) lookupSavedMappings(ctx context.Context, itemID core.ID, title, artist string, _ int64) []core.TrackSourceMapping {
+func (s *MusicDiscoverService) lookupSavedMappings(ctx context.Context, itemID core.ID, title, artist, mediaType string) []core.TrackSourceMapping {
 	if s.store == nil {
 		return nil
+	}
+	wantMT := ""
+	if mediaType != "" {
+		wantMT = core.NormalizeTrackMediaType(mediaType)
 	}
 	scopes := userScopesForCtx(ctx)
 	seen := map[core.ID]bool{}
@@ -3460,6 +3559,9 @@ func (s *MusicDiscoverService) lookupSavedMappings(ctx context.Context, itemID c
 	appendUnique := func(rows []core.TrackSourceMapping) {
 		for _, r := range rows {
 			if seen[r.ID] {
+				continue
+			}
+			if wantMT != "" && core.NormalizeTrackMediaType(r.MediaType) != wantMT {
 				continue
 			}
 			seen[r.ID] = true
@@ -3479,7 +3581,7 @@ func (s *MusicDiscoverService) lookupSavedMappings(ctx context.Context, itemID c
 	return out
 }
 
-func (s *MusicDiscoverService) hasPinnedOverride(ctx context.Context, localIDStr, pluginID, extID, title, artist string, durationMs int64, allowRescue bool) bool {
+func (s *MusicDiscoverService) hasPinnedOverride(ctx context.Context, localIDStr, pluginID, extID, title, artist string, _ int64, allowRescue bool) bool {
 	if s.store == nil {
 		return false
 	}
@@ -3487,7 +3589,7 @@ func (s *MusicDiscoverService) hasPinnedOverride(ctx context.Context, localIDStr
 	if localIDStr != "" {
 		itemID, _ = core.ParseID(localIDStr)
 	}
-	for _, sm := range s.lookupSavedMappings(ctx, itemID, title, artist, durationMs) {
+	for _, sm := range s.lookupSavedMappings(ctx, itemID, title, artist, core.TrackMediaTypeAudio) {
 		if !sm.Pinned || sm.PluginID == "" || sm.ExternalID == "" {
 			continue
 		}
@@ -3588,6 +3690,7 @@ func trackSourceMappingToProto(m core.TrackSourceMapping) *musicv1.TrackSourceMa
 		Confidence:    proto.Float64(m.Confidence),
 		Pinned:        proto.Bool(m.Pinned),
 		UpdatedAt:     timestamppb.New(m.UpdatedAt),
+		MediaType:     proto.String(core.NormalizeTrackMediaType(m.MediaType)),
 	}.Build()
 }
 
@@ -3633,12 +3736,14 @@ func (s *MusicDiscoverService) BindTrackSource(ctx context.Context, req *musicv1
 	}
 	userScope := p.User.ID.String()
 	pluginID := strings.TrimSpace(req.GetPluginId())
+	mediaType := core.NormalizeTrackMediaType(strings.TrimSpace(req.GetMediaType()))
 	if req.GetPinned() {
-		_ = s.store.TrackSourceMappings().UnpinForPlugin(ctx, userScope, ck, itemID, pluginID)
+		_ = s.store.TrackSourceMappings().UnpinForPlugin(ctx, userScope, ck, itemID, mediaType, pluginID)
 	}
 	m := core.TrackSourceMapping{
 		UserScope:     userScope,
 		CanonicalKey:  ck,
+		MediaType:     mediaType,
 		ItemID:        itemID,
 		ISRC:          strings.TrimSpace(req.GetIsrc()),
 		MusicBrainzID: strings.TrimSpace(req.GetMusicbrainzId()),
@@ -3656,7 +3761,9 @@ func (s *MusicDiscoverService) BindTrackSource(ctx context.Context, req *musicv1
 	if err := s.store.TrackSourceMappings().Upsert(ctx, &m); err != nil {
 		return nil, connectError(ctx, err)
 	}
-	s.invalidateLyricsCache(m.Title, m.PluginID, m.ExternalID)
+	if mediaType == core.TrackMediaTypeAudio {
+		s.invalidateLyricsCache(m.Title, m.PluginID, m.ExternalID)
+	}
 	return musicv1.BindTrackSourceResponse_builder{
 		Mapping: trackSourceMappingToProto(m),
 	}.Build(), nil
@@ -3693,9 +3800,16 @@ func (s *MusicDiscoverService) ListTrackSourceMappings(ctx context.Context, req 
 	if err != nil {
 		return nil, connectError(ctx, err)
 	}
-	out := make([]*musicv1.TrackSourceMapping, len(rows))
-	for i, r := range rows {
-		out[i] = trackSourceMappingToProto(r)
+	filterMT := strings.TrimSpace(req.GetMediaType())
+	if filterMT != "" {
+		filterMT = core.NormalizeTrackMediaType(filterMT)
+	}
+	out := make([]*musicv1.TrackSourceMapping, 0, len(rows))
+	for _, r := range rows {
+		if filterMT != "" && core.NormalizeTrackMediaType(r.MediaType) != filterMT {
+			continue
+		}
+		out = append(out, trackSourceMappingToProto(r))
 	}
 	return musicv1.ListTrackSourceMappingsResponse_builder{Mappings: out}.Build(), nil
 }

@@ -10,6 +10,7 @@ import (
 	"golang.org/x/sync/singleflight"
 
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/naming"
 )
 
 // Common Traditional -> Simplified Chinese character folding table for music
@@ -262,10 +263,21 @@ type indexedTrack struct {
 	DurationMs int64
 }
 
+// indexedMV is an in-memory projection of a local/cloud KindMusicVideo item
+// retaining the full core.Item so every match enforces user.CanAccess(&item)
+// (library ACLs and ContentLimits).
+type indexedMV struct {
+	Item       core.Item
+	NormTitle  string
+	NormArtist string
+	DurationMs int64
+}
+
 // LibraryMatcher maintains a short-TTL in-memory canonical index over all real
-// (non-virtual) tracks in the server's Music libraries so ResolveOnlineTrack,
-// Search, Charts, and ArchiveOnlineMusic match in O(1) without per-request full
-// table scans, even for libraries larger than 2,000 tracks.
+// (non-virtual) tracks in the server's Music libraries and music videos in
+// LibraryMusicVideos so ResolveOnlineTrack, ResolveOnlineMusicVideo, Search,
+// Charts, and ArchiveOnlineMusic match in O(1) without per-request full table
+// scans, even for libraries larger than 2,000 items.
 type LibraryMatcher struct {
 	store core.Store
 	ttl   time.Duration
@@ -276,6 +288,9 @@ type LibraryMatcher struct {
 	byISRC    map[string][]indexedTrack
 	byTA      map[string][]indexedTrack // normTitle + "|" + normArtist
 	byTitle   map[string][]indexedTrack // normTitle (for bilingual/collab artist fallback)
+	mvByTA    map[string][]indexedMV    // normTitle + "|" + normArtist
+	mvByTitle map[string][]indexedMV    // normTitle
+	allMVs    []indexedMV
 }
 
 // NewLibraryMatcher returns a LibraryMatcher backed by store.
@@ -402,6 +417,151 @@ func (m *LibraryMatcher) MatchTrack(ctx context.Context, u *core.User, isrc, tit
 	return ""
 }
 
+// MatchMusicVideo looks up the best matching non-virtual local/cloud
+// KindMusicVideo item ID that u is permitted to access (enforcing both library
+// ACLs and parental ContentLimits via u.CanAccess).
+func (m *LibraryMatcher) MatchMusicVideo(ctx context.Context, u *core.User, title, artist string, durationMs int64) string {
+	if m == nil || m.store == nil || u == nil {
+		return ""
+	}
+	if err := m.ensureIndex(ctx); err != nil {
+		return ""
+	}
+	nt := NormalizeKey(cleanMVTitleForMatch(title))
+	if nt == "" {
+		return ""
+	}
+	na := NormalizeKey(FirstArtist(artist))
+
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	pickBest := func(cands []indexedMV) string {
+		bestScore := -1000
+		var bestID string
+		for i := range cands {
+			cand := &cands[i]
+			if !u.CanAccess(&cand.Item) {
+				continue
+			}
+			sc := 20
+			if na != "" && cand.NormArtist != "" {
+				if na == cand.NormArtist {
+					sc += 30
+				} else if strings.Contains(na, cand.NormArtist) || strings.Contains(cand.NormArtist, na) {
+					sc += 18
+				} else {
+					sc -= 30
+				}
+			}
+			if durationMs > 0 && cand.DurationMs > 0 {
+				diff := absInt64(cand.DurationMs - durationMs)
+				if diff <= 15000 {
+					sc += 15
+				} else if diff > 180000 {
+					// Avoid matching a 90-minute concert to a 4-minute single MV.
+					sc -= 40
+				}
+			}
+			if sc > bestScore {
+				bestScore = sc
+				bestID = cand.Item.ID.String()
+			}
+		}
+		if bestScore < 10 {
+			return ""
+		}
+		return bestID
+	}
+
+	if na != "" {
+		if id := pickBest(m.mvByTA[nt+"|"+na]); id != "" {
+			return id
+		}
+	}
+	if titleCands := m.mvByTitle[nt]; len(titleCands) > 0 {
+		var filtered []indexedMV
+		for i := range titleCands {
+			cand := &titleCands[i]
+			if !u.CanAccess(&cand.Item) {
+				continue
+			}
+			if na != "" && cand.NormArtist != "" &&
+				!strings.Contains(na, cand.NormArtist) && !strings.Contains(cand.NormArtist, na) {
+				continue
+			}
+			filtered = append(filtered, *cand)
+		}
+		if id := pickBest(filtered); id != "" {
+			return id
+		}
+	}
+	return ""
+}
+
+// ListLocalMusicVideos returns authorized local/cloud KindMusicVideo items
+// filtered optionally by artistName and/or search query, enforcing u.CanAccess.
+func (m *LibraryMatcher) ListLocalMusicVideos(ctx context.Context, u *core.User, artistName, query string, limit int) []core.Item {
+	if m == nil || m.store == nil || u == nil {
+		return nil
+	}
+	if err := m.ensureIndex(ctx); err != nil {
+		return nil
+	}
+	if limit <= 0 {
+		limit = 50
+	}
+	normArtist := NormalizeKey(FirstArtist(artistName))
+	normQuery := NormalizeKey(query)
+
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	var out []core.Item
+	for i := range m.allMVs {
+		mv := &m.allMVs[i]
+		if !u.CanAccess(&mv.Item) {
+			continue
+		}
+		if normArtist != "" {
+			matchedArtist := false
+			if mv.NormArtist != "" && (mv.NormArtist == normArtist || strings.Contains(mv.NormArtist, normArtist) || strings.Contains(normArtist, mv.NormArtist)) {
+				matchedArtist = true
+			}
+			if !matchedArtist {
+				for _, a := range mv.Item.Artists {
+					na := NormalizeKey(a)
+					if na != "" && (na == normArtist || strings.Contains(na, normArtist) || strings.Contains(normArtist, na)) {
+						matchedArtist = true
+						break
+					}
+				}
+			}
+			if !matchedArtist {
+				continue
+			}
+		}
+		if normQuery != "" {
+			if !strings.Contains(mv.NormTitle, normQuery) && !strings.Contains(mv.NormArtist, normQuery) {
+				continue
+			}
+		}
+		out = append(out, mv.Item)
+		if len(out) >= limit {
+			break
+		}
+	}
+	return out
+}
+
+func cleanMVTitleForMatch(title string) string {
+	mv := naming.ParseMusicVideoPath(title + ".mkv")
+	if mv.Title != "" {
+		return mv.Title
+	}
+	return title
+}
+
 func absInt64(v int64) int64 {
 	if v < 0 {
 		return -v
@@ -432,15 +592,22 @@ func (m *LibraryMatcher) ensureIndex(ctx context.Context) error {
 			return nil, err
 		}
 		var musicLibIDs []core.ID
+		var mvLibIDs []core.ID
 		for _, l := range libs {
-			if l.Kind == core.LibraryMusic {
+			switch l.Kind {
+			case core.LibraryMusic:
 				musicLibIDs = append(musicLibIDs, l.ID)
+			case core.LibraryMusicVideos:
+				mvLibIDs = append(mvLibIDs, l.ID)
 			}
 		}
 
 		byISRC := make(map[string][]indexedTrack)
 		byTA := make(map[string][]indexedTrack)
 		byTitle := make(map[string][]indexedTrack)
+		mvByTA := make(map[string][]indexedMV)
+		mvByTitle := make(map[string][]indexedMV)
+		var allMVs []indexedMV
 
 		if len(musicLibIDs) > 0 {
 			const pageSize = core.MaxPageSize
@@ -494,10 +661,60 @@ func (m *LibraryMatcher) ensureIndex(ctx context.Context) error {
 			}
 		}
 
+		if len(mvLibIDs) > 0 {
+			const pageSize = core.MaxPageSize
+			for offset := 0; ; offset += pageSize {
+				page, qerr := m.store.Items().Query(ctx, core.ItemQuery{
+					Kinds:      []core.ItemKind{core.KindMusicVideo},
+					LibraryIDs: mvLibIDs,
+					Limit:      pageSize,
+					Offset:     offset,
+				})
+				if qerr != nil {
+					return nil, qerr
+				}
+				for _, it := range page.Items {
+					if it.Virtual {
+						continue
+					}
+					nt := NormalizeKey(cleanMVTitleForMatch(it.Name))
+					if nt == "" {
+						continue
+					}
+					var na string
+					if len(it.Artists) > 0 {
+						na = NormalizeKey(FirstArtist(it.Artists[0]))
+					}
+					rec := indexedMV{
+						Item:       it,
+						NormTitle:  nt,
+						NormArtist: na,
+						DurationMs: it.Runtime.Milliseconds(),
+					}
+					allMVs = append(allMVs, rec)
+					if na != "" {
+						mvByTA[nt+"|"+na] = append(mvByTA[nt+"|"+na], rec)
+					}
+					for _, a := range it.Artists {
+						if k := NormalizeKey(a); k != "" && k != na {
+							mvByTA[nt+"|"+k] = append(mvByTA[nt+"|"+k], rec)
+						}
+					}
+					mvByTitle[nt] = append(mvByTitle[nt], rec)
+				}
+				if len(page.Items) < pageSize {
+					break
+				}
+			}
+		}
+
 		m.mu.Lock()
 		m.byISRC = byISRC
 		m.byTA = byTA
 		m.byTitle = byTitle
+		m.mvByTA = mvByTA
+		m.mvByTitle = mvByTitle
+		m.allMVs = allMVs
 		m.expiresAt = time.Now().Add(m.ttl)
 		m.mu.Unlock()
 		return nil, nil

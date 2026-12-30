@@ -299,7 +299,10 @@ func (b *Browser) nextUp(ctx context.Context, scope Scope, q NextUpQuery) ([]upN
 // ContinueQuery selects what the user is in the middle of.
 type ContinueQuery struct {
 	// Since leaves out what was last played before it.
-	Since         time.Time
+	Since time.Time
+	// ExcludeKinds filters out specific item kinds (e.g. KindMusicVideo when
+	// the client renders Music Videos in Music mode).
+	ExcludeKinds  []core.ItemKind
 	Limit, Offset int
 }
 
@@ -309,7 +312,16 @@ type ContinueQuery struct {
 func (b *Browser) ContinueWatching(ctx context.Context, scope Scope, q ContinueQuery) ([]core.Item, error) {
 	want := q.Offset + q.Limit
 	iq := scope.query()
-	iq.Kinds, iq.Resumable = LatestKinds, true
+	kinds := LatestKinds
+	if len(q.ExcludeKinds) > 0 {
+		kinds = make([]core.ItemKind, 0, len(LatestKinds))
+		for _, k := range LatestKinds {
+			if !slices.Contains(q.ExcludeKinds, k) {
+				kinds = append(kinds, k)
+			}
+		}
+	}
+	iq.Kinds, iq.Resumable = kinds, true
 	iq.Sort = []core.SortSpec{{Field: core.SortLastPlayed, Desc: true}}
 	iq.Limit = min(want, core.MaxPageSize)
 	page, err := b.store.Items().Query(ctx, iq)

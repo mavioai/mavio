@@ -79,6 +79,8 @@ var UserBoundProcedures = []string{
 	musicv1connect.MusicLibraryServiceUpdateMusicPreferencesProcedure,
 	musicv1connect.MusicLibraryServiceGetMixedPlayQueueProcedure,
 	musicv1connect.MusicLibraryServiceSaveMixedPlayQueueProcedure,
+	musicv1connect.MusicDiscoverServiceListOnlineMusicVideosProcedure,
+	musicv1connect.MusicDiscoverServiceResolveOnlineMusicVideoProcedure,
 	musicv1connect.MusicStatsServiceName,
 	musicv1connect.FlowServiceName,
 	musicv1connect.MusicJamServiceName,

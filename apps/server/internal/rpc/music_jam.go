@@ -34,6 +34,8 @@ type jamQueueItem struct {
 	addedByName string
 	itemID      string
 	onlineTrack *musicv1.OnlineMusicTrack
+	mediaType   string
+	mvID        string
 	addedAt     time.Time
 }
 
@@ -142,6 +144,8 @@ func snapshotJamRoom(r *jamRoom, now time.Time) *musicv1.JamSession {
 			AddedByName:   proto.String(e.addedByName),
 			ItemId:        proto.String(e.itemID),
 			OnlineTrack:   e.onlineTrack,
+			MediaType:     proto.String(core.NormalizeTrackMediaType(e.mediaType)),
+			MvId:          proto.String(e.mvID),
 			AddedAt:       timestamppb.New(e.addedAt),
 		}.Build()
 	}
@@ -236,6 +240,8 @@ func (s *MusicJamService) CreateJamSession(ctx context.Context, req *musicv1.Cre
 			addedByName: p.User.Name,
 			itemID:      itemID,
 			onlineTrack: in.GetOnlineTrack(),
+			mediaType:   core.NormalizeTrackMediaType(strings.TrimSpace(in.GetMediaType())),
+			mvID:        strings.TrimSpace(in.GetMvId()),
 			addedAt:     now,
 		})
 	}
@@ -425,6 +431,8 @@ func (s *MusicJamService) AddJamQueueTrack(ctx context.Context, req *musicv1.Add
 		addedByName: p.User.Name,
 		itemID:      itemID,
 		onlineTrack: in.GetOnlineTrack(),
+		mediaType:   core.NormalizeTrackMediaType(strings.TrimSpace(in.GetMediaType())),
+		mvID:        strings.TrimSpace(in.GetMvId()),
 		addedAt:     now,
 	})
 	room.advanceClockLocked(now)

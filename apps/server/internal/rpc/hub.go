@@ -32,7 +32,9 @@ func (s *HubService) ListHubs(ctx context.Context, req *hubv1.ListHubsRequest) (
 	if req.HasLibraryId() {
 		hubs, err = s.hubs.Recommended(ctx, &p.User, core.MustParseID(req.GetLibraryId()), int(req.GetItemLimit()))
 	} else {
-		hubs, err = s.hubs.Home(ctx, &p.User, int(req.GetItemLimit()))
+		hubs, err = s.hubs.HomeWithOptions(ctx, &p.User, int(req.GetItemLimit()), hub.HomeOptions{
+			ExcludeMusicVideos: req.GetExcludeMusicVideos(),
+		})
 	}
 	if err != nil {
 		return nil, connectError(ctx, err)
@@ -52,7 +54,9 @@ func (s *HubService) GetHub(ctx context.Context, req *hubv1.GetHubRequest) (*hub
 	if err != nil {
 		return nil, err
 	}
-	h, err := s.hubs.Get(ctx, &p.User, req.GetId(), int(req.GetLimit()), int(req.GetOffset()))
+	h, err := s.hubs.GetWithOptions(ctx, &p.User, req.GetId(), int(req.GetLimit()), int(req.GetOffset()), hub.HomeOptions{
+		ExcludeMusicVideos: req.GetExcludeMusicVideos(),
+	})
 	if err != nil {
 		return nil, connectError(ctx, err)
 	}

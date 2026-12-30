@@ -926,11 +926,13 @@ func (s *MusicLibraryService) ListMixedPlaylistEntries(ctx context.Context, req 
 		if !e.ItemID.IsZero() {
 			if pi := pbByID[e.ItemID.String()]; pi != nil {
 				out = append(out, musicv1.MixedPlaylistEntry_builder{
-					Id:       proto.String(e.ID.String()),
-					Position: proto.Int32(int32(i)),
-					IsLocal:  proto.Bool(true),
-					Item:     pi,
-					AddedAt:  timestamppb.New(e.AddedAt),
+					Id:        proto.String(e.ID.String()),
+					Position:  proto.Int32(int32(i)),
+					IsLocal:   proto.Bool(true),
+					Item:      pi,
+					AddedAt:   timestamppb.New(e.AddedAt),
+					MediaType: proto.String(core.NormalizeTrackMediaType(e.MediaType)),
+					MvId:      proto.String(e.MvID),
 				}.Build())
 				continue
 			}
@@ -949,6 +951,8 @@ func (s *MusicLibraryService) ListMixedPlaylistEntries(ctx context.Context, req 
 				CoverUrl:      proto.String(e.CoverURL),
 				DurationMs:    proto.Int64(e.DurationMs),
 				Kind:          proto.String("track"),
+				MvId:          proto.String(e.MvID),
+				IsVideo:       proto.Bool(e.MediaType == core.TrackMediaTypeVideo),
 			}.Build()
 			out = append(out, musicv1.MixedPlaylistEntry_builder{
 				Id:          proto.String(e.ID.String()),
@@ -956,6 +960,8 @@ func (s *MusicLibraryService) ListMixedPlaylistEntries(ctx context.Context, req 
 				IsLocal:     proto.Bool(false),
 				OnlineTrack: ot,
 				AddedAt:     timestamppb.New(e.AddedAt),
+				MediaType:   proto.String(core.NormalizeTrackMediaType(e.MediaType)),
+				MvId:        proto.String(e.MvID),
 			}.Build())
 		}
 	}
@@ -979,6 +985,8 @@ func (s *MusicLibraryService) AddMixedPlaylistEntries(ctx context.Context, req *
 	for _, in := range req.GetEntries() {
 		var entry core.MixedPlaylistEntry
 		entry.AddedAt = now
+		entry.MediaType = core.NormalizeTrackMediaType(strings.TrimSpace(in.GetMediaType()))
+		entry.MvID = strings.TrimSpace(in.GetMvId())
 		if rawID := strings.TrimSpace(in.GetItemId()); rawID != "" {
 			id, err := core.ParseID(rawID)
 			if err != nil {
@@ -995,6 +1003,9 @@ func (s *MusicLibraryService) AddMixedPlaylistEntries(ctx context.Context, req *
 			}
 			entry.Album = it.Album
 			entry.DurationMs = it.Runtime.Milliseconds()
+			if it.Kind == core.KindMusicVideo && strings.TrimSpace(in.GetMediaType()) == "" {
+				entry.MediaType = core.TrackMediaTypeVideo
+			}
 		}
 		if ot := in.GetOnlineTrack(); ot != nil {
 			entry.PluginID = strings.TrimSpace(ot.GetPluginId())
@@ -1016,6 +1027,12 @@ func (s *MusicLibraryService) AddMixedPlaylistEntries(ctx context.Context, req *
 			if entry.DurationMs == 0 {
 				entry.DurationMs = ot.GetDurationMs()
 			}
+			if entry.MvID == "" {
+				entry.MvID = strings.TrimSpace(ot.GetMvId())
+			}
+			if ot.GetIsVideo() && strings.TrimSpace(in.GetMediaType()) == "" {
+				entry.MediaType = core.TrackMediaTypeVideo
+			}
 		}
 		if !entry.ItemID.IsZero() || (entry.PluginID != "" && entry.ExternalID != "") {
 			toAdd = append(toAdd, entry)
@@ -1028,10 +1045,12 @@ func (s *MusicLibraryService) AddMixedPlaylistEntries(ctx context.Context, req *
 	out := make([]*musicv1.MixedPlaylistEntry, 0, len(saved))
 	for _, e := range saved {
 		b := musicv1.MixedPlaylistEntry_builder{
-			Id:       proto.String(e.ID.String()),
-			Position: proto.Int32(int32(e.Position)),
-			IsLocal:  proto.Bool(!e.ItemID.IsZero()),
-			AddedAt:  timestamppb.New(e.AddedAt),
+			Id:        proto.String(e.ID.String()),
+			Position:  proto.Int32(int32(e.Position)),
+			IsLocal:   proto.Bool(!e.ItemID.IsZero()),
+			AddedAt:   timestamppb.New(e.AddedAt),
+			MediaType: proto.String(core.NormalizeTrackMediaType(e.MediaType)),
+			MvId:      proto.String(e.MvID),
 		}
 		if e.PluginID != "" && e.ExternalID != "" {
 			b.OnlineTrack = musicv1.OnlineMusicTrack_builder{
@@ -1701,6 +1720,19 @@ func (s *MusicStatsService) RecordPlayEvent(ctx context.Context, req *musicv1.Re
 	if req.HasDurationPlayed() {
 		durPlayed = req.GetDurationPlayed().AsDuration()
 	}
+	contentKind := strings.TrimSpace(req.GetContentKind())
+	if contentKind == "" {
+		if it.Kind == core.KindMusicVideo {
+			if it.Runtime > 15*time.Minute {
+				contentKind = core.PlayContentConcert
+			} else {
+				contentKind = core.PlayContentMV
+			}
+		} else {
+			contentKind = core.PlayContentTrack
+		}
+	}
+	contentKind = core.NormalizePlayContentKind(contentKind)
 	now := time.Now().UTC()
 	ev := core.PlayEvent{
 		UserID:         p.User.ID,
@@ -1714,13 +1746,16 @@ func (s *MusicStatsService) RecordPlayEvent(ctx context.Context, req *musicv1.Re
 		TrackDuration:  it.Runtime,
 		Completed:      req.GetCompleted(),
 		Source:         req.GetSource(),
+		ContentKind:    contentKind,
 	}
 	if err := s.store.PlayEvents().Add(ctx, &ev); err != nil {
 		return nil, connectError(ctx, err)
 	}
 	if ev.Completed {
 		s.incrementLocalUserDataPlay(ctx, p.User.ID, it.ID, now)
-		s.publishCompletedPlay(ctx, &ev, it.Name, artist, it.Album)
+		if ev.ContentKind != core.PlayContentConcert {
+			s.publishCompletedPlay(ctx, &ev, it.Name, artist, it.Album)
+		}
 	}
 	return musicv1.RecordPlayEventResponse_builder{EventId: proto.String(ev.ID.String())}.Build(), nil
 }
@@ -1752,6 +1787,19 @@ func (s *MusicStatsService) RecordOnlinePlayEvent(ctx context.Context, req *musi
 	if src == "" {
 		src = "streaming"
 	}
+	contentKind := strings.TrimSpace(req.GetContentKind())
+	if contentKind == "" {
+		if tr.GetIsVideo() {
+			if tr.GetDurationMs() > 15*60*1000 {
+				contentKind = core.PlayContentConcert
+			} else {
+				contentKind = core.PlayContentMV
+			}
+		} else {
+			contentKind = core.PlayContentTrack
+		}
+	}
+	contentKind = core.NormalizePlayContentKind(contentKind)
 	now := time.Now().UTC()
 	ev := core.PlayEvent{
 		UserID:         p.User.ID,
@@ -1762,6 +1810,7 @@ func (s *MusicStatsService) RecordOnlinePlayEvent(ctx context.Context, req *musi
 		TrackDuration:  time.Duration(tr.GetDurationMs()) * time.Millisecond,
 		Completed:      req.GetCompleted(),
 		Source:         src,
+		ContentKind:    contentKind,
 		ExternalKey:    extKey,
 		PluginID:       strings.TrimSpace(tr.GetPluginId()),
 		PluginName:     strings.TrimSpace(tr.GetPluginName()),
@@ -1780,7 +1829,9 @@ func (s *MusicStatsService) RecordOnlinePlayEvent(ctx context.Context, req *musi
 		if !itemID.IsZero() {
 			s.incrementLocalUserDataPlay(ctx, p.User.ID, itemID, now)
 		}
-		s.publishCompletedPlay(ctx, &ev, ev.Title, ev.ArtistName, ev.AlbumName)
+		if ev.ContentKind != core.PlayContentConcert {
+			s.publishCompletedPlay(ctx, &ev, ev.Title, ev.ArtistName, ev.AlbumName)
+		}
 	}
 	return musicv1.RecordOnlinePlayEventResponse_builder{EventId: proto.String(ev.ID.String())}.Build(), nil
 }
@@ -1828,14 +1879,17 @@ func (s *MusicStatsService) GetMusicStats(ctx context.Context, req *musicv1.GetM
 		if ev.Imported || ev.Source == "import" {
 			continue
 		}
-		totalPlays++
-		totalDur += ev.DurationPlayed
-		if ev.ArtistName != "" {
-			if artistAgg[ev.ArtistName] == nil {
-				artistAgg[ev.ArtistName] = &agg{}
+		isConcert := ev.ContentKind == core.PlayContentConcert
+		if !isConcert {
+			totalPlays++
+			totalDur += ev.DurationPlayed
+			if ev.ArtistName != "" {
+				if artistAgg[ev.ArtistName] == nil {
+					artistAgg[ev.ArtistName] = &agg{}
+				}
+				artistAgg[ev.ArtistName].count++
+				artistAgg[ev.ArtistName].dur += ev.DurationPlayed
 			}
-			artistAgg[ev.ArtistName].count++
-			artistAgg[ev.ArtistName].dur += ev.DurationPlayed
 		}
 		uKey := ev.ExternalKey
 		if !ev.ItemID.IsZero() {
@@ -2066,7 +2120,7 @@ func (s *MusicStatsService) rebuildTaste(ctx context.Context, u *core.User) (cor
 	// (including imported history) and personal library shelf before falling
 	// back to accessible library tracks on cold start.
 	seedWeights := map[core.ID]int{}
-	if evs, _, err := s.store.PlayEvents().List(ctx, core.PlayEventQuery{UserID: u.ID, Limit: 2000}); err == nil {
+	if evs, _, err := s.store.PlayEvents().List(ctx, core.PlayEventQuery{UserID: u.ID, ExcludeConcerts: true, Limit: 2000}); err == nil {
 		for _, ev := range evs {
 			if !ev.ItemID.IsZero() {
 				seedWeights[ev.ItemID]++

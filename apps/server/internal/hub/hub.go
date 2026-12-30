@@ -91,8 +91,16 @@ func (s *Service) logger() *slog.Logger {
 
 // spec names a hub.
 type spec struct {
-	kind core.HubKind
-	lib  *core.Library
+	kind               core.HubKind
+	lib                *core.Library
+	excludeMusicVideos bool
+}
+
+// HomeOptions customizes Home hub filtering.
+type HomeOptions struct {
+	// ExcludeMusicVideos omits LibraryKind.Music and LibraryKind.MusicVideos
+	// from Home hubs and excludes KindMusicVideo from global Continue Watching.
+	ExcludeMusicVideos bool
 }
 
 func (sp spec) id() string {
@@ -107,15 +115,23 @@ func (sp spec) id() string {
 // hubs of each pinned library, then trending titles. Hidden hubs and
 // empty ones are left out; continue watching cannot be hidden.
 func (s *Service) Home(ctx context.Context, u *core.User, limit int) ([]Hub, error) {
+	return s.HomeWithOptions(ctx, u, limit, HomeOptions{})
+}
+
+// HomeWithOptions lists Home hubs with optional client capability filtering.
+func (s *Service) HomeWithOptions(ctx context.Context, u *core.User, limit int, opts HomeOptions) ([]Hub, error) {
 	libs, err := s.libraries(ctx, u)
 	if err != nil {
 		return nil, err
 	}
-	specs := []spec{{kind: core.HubContinueWatching}, {kind: core.HubAvailableRequests}}
+	specs := []spec{{kind: core.HubContinueWatching, excludeMusicVideos: opts.ExcludeMusicVideos}, {kind: core.HubAvailableRequests}}
 	for _, lib := range libs {
+		if opts.ExcludeMusicVideos && (lib.Kind == core.LibraryMusic || lib.Kind == core.LibraryMusicVideos) {
+			continue
+		}
 		home, _ := lib.Hubs.Resolve(lib.Kind)
 		for _, k := range home {
-			specs = append(specs, spec{k, lib})
+			specs = append(specs, spec{kind: k, lib: lib})
 		}
 	}
 	specs = append(specs, spec{kind: core.HubTrending})
@@ -167,7 +183,7 @@ func (s *Service) Recommended(ctx context.Context, u *core.User, libraryID core.
 	_, recommended := lib.Hubs.Resolve(lib.Kind)
 	specs := make([]spec, len(recommended))
 	for i, k := range recommended {
-		specs[i] = spec{k, lib}
+		specs[i] = spec{kind: k, lib: lib}
 	}
 	return s.fillAll(ctx, u, specs, limit)
 }
@@ -175,10 +191,16 @@ func (s *Service) Recommended(ctx context.Context, u *core.User, libraryID core.
 // Get lists a page of a hub's items. It returns core.ErrNotFound for an
 // unknown hub or one of a library the user may not access.
 func (s *Service) Get(ctx context.Context, u *core.User, id string, limit, offset int) (Hub, error) {
+	return s.GetWithOptions(ctx, u, id, limit, offset, HomeOptions{})
+}
+
+// GetWithOptions lists a page of a hub's items with optional client capability filtering.
+func (s *Service) GetWithOptions(ctx context.Context, u *core.User, id string, limit, offset int, opts HomeOptions) (Hub, error) {
 	sp, err := s.parse(ctx, u, id)
 	if err != nil {
 		return Hub{}, err
 	}
+	sp.excludeMusicVideos = opts.ExcludeMusicVideos
 	return s.fill(ctx, u, sp, limit, offset)
 }
 
@@ -294,7 +316,11 @@ func (s *Service) fill(ctx context.Context, u *core.User, sp spec, limit, offset
 	var err error
 	switch sp.kind {
 	case core.HubContinueWatching:
-		items, err = s.browser.ContinueWatching(ctx, scope, browse.ContinueQuery{Since: now.Add(-continueWindow), Limit: n, Offset: offset})
+		cq := browse.ContinueQuery{Since: now.Add(-continueWindow), Limit: n, Offset: offset}
+		if sp.lib == nil && sp.excludeMusicVideos {
+			cq.ExcludeKinds = []core.ItemKind{core.KindMusicVideo}
+		}
+		items, err = s.browser.ContinueWatching(ctx, scope, cq)
 	case core.HubRecentlyAdded:
 		items, err = s.browser.Latest(ctx, scope, browse.LatestQuery{Group: true, Limit: offset + n})
 		items = items[min(offset, len(items)):]
