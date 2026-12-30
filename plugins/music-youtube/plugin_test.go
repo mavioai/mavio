@@ -368,8 +368,15 @@ func TestYouTubeMultiClientFallbackAndPOToken(t *testing.T) {
 }
 
 func TestYouTubeYtDlpContainerFallback(t *testing.T) {
+	var potCalls atomic.Int32
 	potSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/get_pot" {
+			potCalls.Add(1)
+			var req map[string]any
+			_ = json.NewDecoder(r.Body).Decode(&req)
+			if req["content_binding"] != "vis-bot" {
+				t.Errorf("got content_binding = %v, want vis-bot (session visitorData)", req["content_binding"])
+			}
 			_, _ = w.Write([]byte(`{"poToken":"pot-for-container"}`))
 			return
 		}
@@ -404,9 +411,6 @@ func TestYouTubeYtDlpContainerFallback(t *testing.T) {
 		if req["po_token"] != "pot-for-container" {
 			t.Errorf("got po_token = %v, want pot-for-container", req["po_token"])
 		}
-		if req["bgutil_url"] != potSrv.URL {
-			t.Errorf("got bgutil_url = %v, want %s", req["bgutil_url"], potSrv.URL)
-		}
 		if !strings.Contains(ytAsStr(req["cookies_txt"]), "SAPISID=testcookie") {
 			t.Errorf("expected cookies_txt forwarded to yt-dlp container, got %v", req["cookies_txt"])
 		}
@@ -439,6 +443,10 @@ func TestYouTubeYtDlpContainerFallback(t *testing.T) {
 	}
 	if got := resolveCalls.Load(); got != 1 {
 		t.Fatalf("got yt-dlp container /resolve calls = %d, want 1", got)
+	}
+	// Session PO Token must be reused across Tier 1 and Tier 2 without a duplicate /get_pot call.
+	if got := potCalls.Load(); got != 1 {
+		t.Fatalf("got bgutil /get_pot calls = %d, want 1", got)
 	}
 }
 

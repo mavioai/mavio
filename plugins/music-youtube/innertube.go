@@ -37,6 +37,7 @@ type ytClientProfile struct {
 	client    map[string]any
 	headers   map[string]string
 	origin    string
+	useWebEP  bool
 	anonymous bool
 }
 
@@ -91,6 +92,7 @@ func ytClientVisionOS(visitorData string, anonymous bool) ytClientProfile {
 		client:    cli,
 		headers:   hdrs,
 		origin:    ytWebOrigin,
+		useWebEP:  true,
 		anonymous: anonymous,
 	}
 }
@@ -120,6 +122,7 @@ func ytClientAndroidVR(visitorData string, anonymous bool) ytClientProfile {
 		client:    cli,
 		headers:   hdrs,
 		origin:    ytWebOrigin,
+		useWebEP:  true,
 		anonymous: anonymous,
 	}
 }
@@ -148,6 +151,7 @@ func ytClientIOS(visitorData string) ytClientProfile {
 		client:    cli,
 		headers:   hdrs,
 		origin:    ytWebOrigin,
+		useWebEP:  true,
 		anonymous: true,
 	}
 }
@@ -172,6 +176,7 @@ func ytClientTVHTML5(visitorData string) ytClientProfile {
 		client:    cli,
 		headers:   hdrs,
 		origin:    ytWebOrigin,
+		useWebEP:  true,
 		anonymous: false,
 	}
 }
@@ -186,7 +191,11 @@ func (p *plugin) callInnertube(ctx context.Context, endpoint string, body map[st
 	if err != nil {
 		return nil, err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.innertubeEP+"/"+endpoint+"?prettyPrint=false", bytes.NewReader(rawBody))
+	base := p.innertubeEP
+	if prof.useWebEP && p.youtubeWebEP != "" && (p.innertubeEP == "https://music.youtube.com/youtubei/v1" || p.youtubeWebEP != "https://www.youtube.com/youtubei/v1") {
+		base = p.youtubeWebEP
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, base+"/"+endpoint+"?prettyPrint=false", bytes.NewReader(rawBody))
 	if err != nil {
 		return nil, err
 	}
@@ -821,13 +830,6 @@ func (p *plugin) getVisitorData(ctx context.Context) (string, error) {
 	return vd, nil
 }
 
-func (p *plugin) clearVisitorData() {
-	p.mu.Lock()
-	p.visitorData = ""
-	p.visitorAt = time.Time{}
-	p.mu.Unlock()
-}
-
 // resolvePOToken returns a Proof-of-Origin token from the optional bgutil-pot
 // container (POST /get_pot).
 func (p *plugin) resolvePOToken(ctx context.Context, binding string, forceRefresh bool) string {
@@ -1024,8 +1026,9 @@ func (p *plugin) resolveDirectAudioStream(ctx context.Context, videoID string, f
 			attempt{name: "android-vr-oauth", prof: ytClientAndroidVR(vd, false), ua: ytAndroidVRUA},
 		)
 	} else if cred.CookiesTxt != "" {
+		// VISIONOS rejects web SAPISIDHASH cookies with HTTP 400; use TVHTML5
+		// on www.youtube.com for cookie-authenticated playback first.
 		attempts = append(attempts,
-			attempt{name: "visionos-auth", prof: ytClientVisionOS(vd, false), ua: ytVisionUA},
 			attempt{name: "tvhtml5-cookie", prof: ytClientTVHTML5(vd), ua: ytTVUA},
 		)
 	}
@@ -1033,13 +1036,14 @@ func (p *plugin) resolveDirectAudioStream(ctx context.Context, videoID string, f
 		attempt{name: "visionos", prof: ytClientVisionOS(vd, true), ua: ytVisionUA},
 		attempt{name: "android-vr", prof: ytClientAndroidVR(vd, true), ua: ytAndroidVRUA},
 	)
+	hasContainer := p.ytdlpURL(ctx) != ""
 	// When no optional yt-dlp container is running, also try IOS as a last pure-Go attempt.
-	if p.ytdlpURL(ctx) == "" {
+	if !hasContainer {
 		attempts = append(attempts, attempt{name: "ios", prof: ytClientIOS(vd), ua: ytIOSUA})
 	}
 
 	var lastErr error
-	botGated := 0
+	gated := 0
 	for _, a := range attempts {
 		body := map[string]any{
 			"videoId":        videoID,
@@ -1053,7 +1057,11 @@ func (p *plugin) resolveDirectAudioStream(ctx context.Context, videoID string, f
 		r, err := p.callInnertube(actx, "player", body, a.prof)
 		acancel()
 		if err != nil {
-			lastErr = err
+			lastErr = fmt.Errorf("youtube %s: %w", a.name, err)
+			gated++
+			if gated >= 2 && hasContainer {
+				break
+			}
 			continue
 		}
 		status := ytAsMap(r["playabilityStatus"])
@@ -1069,10 +1077,10 @@ func (p *plugin) resolveDirectAudioStream(ctx context.Context, videoID string, f
 			lastErr = fmt.Errorf("youtube %s: %s", a.name, reason)
 			low := strings.ToLower(reason)
 			if strings.Contains(low, "bot") || st == "LOGIN_REQUIRED" {
-				botGated++
+				gated++
 				// Once 2 clients hit the IP bot/login gate and yt-dlp container is available,
 				// hand off quickly instead of burning the stream budget on remaining clients.
-				if botGated >= 2 && p.ytdlpURL(ctx) != "" {
+				if gated >= 2 && hasContainer {
 					break
 				}
 			}
@@ -1101,7 +1109,6 @@ func (p *plugin) resolveDirectAudioStream(ctx context.Context, videoID string, f
 		return &entry, nil
 	}
 
-	p.clearVisitorData()
 	if lastErr == nil {
 		lastErr = fmt.Errorf("youtube direct InnerTube returned no playable audio")
 	}
@@ -1110,8 +1117,8 @@ func (p *plugin) resolveDirectAudioStream(ctx context.Context, videoID string, f
 }
 
 // resolveYtDlpContainer resolves a direct audio URL via the optional yt-dlp
-// container's HTTP API (POST /resolve), forwarding user cookies and PO Token /
-// bgutil-pot URL without invoking any host binaries.
+// container's HTTP API (POST /resolve), forwarding user cookies and the cached
+// session-level GVS PO Token without invoking any host binaries.
 func (p *plugin) resolveYtDlpContainer(ctx context.Context, videoID string, forceRefresh bool) (*ytCachedStream, error) {
 	base := p.ytdlpURL(ctx)
 	if base == "" {
@@ -1125,18 +1132,21 @@ func (p *plugin) resolveYtDlpContainer(ctx context.Context, videoID string, forc
 	if cred.CookiesTxt != "" {
 		payload["cookies_txt"] = cred.CookiesTxt
 	}
-	if pot := p.resolvePOToken(ctx, videoID, forceRefresh); pot != "" {
-		payload["po_token"] = pot
+	// Reuse the cached visitorData-bound session GVS PO Token (correct binding
+	// for *.gvs tokens and avoids a duplicate bgutil-pot round-trip per track).
+	binding, _ := p.getVisitorData(ctx)
+	if binding == "" {
+		binding = videoID
 	}
-	if bgPeer := p.bgutilPeerURL(ctx); bgPeer != "" {
-		payload["bgutil_url"] = bgPeer
+	if pot := p.resolvePOToken(ctx, binding, forceRefresh); pot != "" {
+		payload["po_token"] = pot
 	}
 
 	rawBody, err := json.Marshal(payload)
 	if err != nil {
 		return nil, err
 	}
-	rctx, cancel := context.WithTimeout(ctx, 45*time.Second)
+	rctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	req, err := http.NewRequestWithContext(rctx, http.MethodPost, base+"/resolve", bytes.NewReader(rawBody))
 	if err != nil {

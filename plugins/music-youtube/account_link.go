@@ -104,32 +104,6 @@ func (p *plugin) ytdlpURL(ctx context.Context) string {
 	return p.containerURL(ctx, "yt-dlp")
 }
 
-// bgutilPeerURL returns a URL reachable from inside the sibling yt-dlp
-// container. Managed containers share the "mavio" Docker network where
-// bgutil-pot is always reachable by its container name; external non-loopback
-// URLs are forwarded as-is.
-func (p *plugin) bgutilPeerURL(ctx context.Context) string {
-	addr := p.bgutilURL(ctx)
-	if addr == "" {
-		return ""
-	}
-	u, err := url.Parse(addr)
-	if err != nil {
-		return ""
-	}
-	host := strings.ToLower(u.Hostname())
-	if host == "127.0.0.1" || host == "localhost" || host == "::1" {
-		// In tests with bgutilOverride, keep the override URL so local httptest
-		// servers can verify propagation; in production host-mode Docker, sibling
-		// managed containers talk over the shared Mavio container network.
-		if p.bgutilOverride != "" {
-			return addr
-		}
-		return "http://mavio-music-youtube-bgutil-pot:4416"
-	}
-	return addr
-}
-
 func (p *plugin) ytdlpContainerVersion(ctx context.Context) (string, bool) {
 	base := p.ytdlpURL(ctx)
 	if base == "" {
