@@ -84,6 +84,11 @@ type cachedPluginCaps struct {
 	expiresAt time.Time
 }
 
+type cachedMVBrowse struct {
+	resp      *musicv1.ListOnlineMusicVideosResponse
+	expiresAt time.Time
+}
+
 type musicStreamGrant struct {
 	userKey   string
 	pluginID  string
@@ -161,6 +166,7 @@ type MusicDiscoverService struct {
 	prefetchUserSeq   map[string]uint64             // userKey -> seq that registered prefetchUserGrant
 	caps              map[string]cachedPluginCaps
 	homeCache         map[string]cachedMusicHome
+	mvBrowseCache     map[string]cachedMVBrowse
 	tints             map[string]coverRGB
 	lyricsCache       map[string]cachedOnlineLyrics
 	lyricsFlight      map[string]*lyricsFlightEntry
@@ -201,6 +207,7 @@ func NewMusicDiscoverService(plugins func() []MusicDiscoverPlugin, store ...core
 		prefetchUserSeq:   make(map[string]uint64),
 		caps:              make(map[string]cachedPluginCaps),
 		homeCache:         make(map[string]cachedMusicHome),
+		mvBrowseCache:     make(map[string]cachedMVBrowse),
 		videoGrants:       make(map[string]*musicVideoGrant),
 		deviceVideoGrants: make(map[string][]string),
 		ffmpegPath:        "ffmpeg",

@@ -10045,6 +10045,21 @@ public enum MavioStrings {
     /// Filter pill showing streaming music videos.
     public static var musicMvOnline: String { NSLocalizedString("music.mvOnline", bundle: .module, comment: "") }
 
+    /// Music video category pill for editorial featured music videos.
+    public static var musicMvFeatured: String { NSLocalizedString("music.mvFeatured", bundle: .module, comment: "") }
+
+    /// Music video category pill for top charting music videos.
+    public static var musicMvCharts: String { NSLocalizedString("music.mvCharts", bundle: .module, comment: "") }
+
+    /// Music video category pill for newly released music videos.
+    public static var musicMvNew: String { NSLocalizedString("music.mvNew", bundle: .module, comment: "") }
+
+    /// Music video category pill for live performances and concerts.
+    public static var musicMvLive: String { NSLocalizedString("music.mvLive", bundle: .module, comment: "") }
+
+    /// Section heading for local and cloud library music videos.
+    public static var musicMvLocalSection: String { NSLocalizedString("music.mvLocalSection", bundle: .module, comment: "") }
+
     /// Action button to open a long-form concert video in the full video player.
     public static var musicMvWatchConcert: String { NSLocalizedString("music.mvWatchConcert", bundle: .module, comment: "") }
 

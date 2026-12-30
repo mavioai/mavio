@@ -17,6 +17,10 @@ func TestQQMusicVideosAndStream(t *testing.T) {
 		n, _ := r.Body.Read(body[:])
 		reqStr := string(body[:n])
 		switch {
+		case strings.Contains(reqStr, "get_video_rank_list"):
+			_, _ = w.Write([]byte(`{"mv_rank":{"data":{"rank_list":[{"rank_data":{"week_play":88888},"video_info":{"vid":"rank1","name":"巅峰 MV","duration":240,"cover_pic":"http://y.gtimg.cn/rank.jpg","singers":[{"mid":"s2","name":"林俊杰"}]}}]}}}`))
+		case strings.Contains(reqStr, `"version_id":9`):
+			_, _ = w.Write([]byte(`{"mv_list":{"data":{"list":[{"vid":"live1","title":"演唱会现场","duration":310,"playcnt":555,"singers":[{"mid":"s1","name":"周杰伦"}]}]}}}`))
 		case strings.Contains(reqStr, "GetAllocMvInfo"):
 			_, _ = w.Write([]byte(`{"mv_list":{"data":{"list":[{"vid":"mv123","title":"晴天 MV","duration":269,"playcnt":9999,"singers":[{"mid":"s1","name":"周杰伦"}]}]}}}`))
 		case strings.Contains(reqStr, "GetMvUrls"):
@@ -38,7 +42,17 @@ func TestQQMusicVideosAndStream(t *testing.T) {
 
 	list, err := p.GetMusicVideos(t.Context(), pluginv1.GetMusicVideosRequest_builder{Limit: proto.Int32(10)}.Build())
 	if err != nil || len(list.GetVideos()) != 1 || list.GetVideos()[0].GetId() != "mv123" {
-		t.Fatalf("GetMusicVideos: got %v, err=%v", list, err)
+		t.Fatalf("GetMusicVideos(featured): got %v, err=%v", list, err)
+	}
+
+	charts, err := p.GetMusicVideos(t.Context(), pluginv1.GetMusicVideosRequest_builder{BrowseKind: proto.String("charts"), Limit: proto.Int32(10)}.Build())
+	if err != nil || len(charts.GetVideos()) != 1 || charts.GetVideos()[0].GetId() != "rank1" || charts.GetVideos()[0].GetPlayCount() != 88888 {
+		t.Fatalf("GetMusicVideos(charts): got %v, err=%v", charts, err)
+	}
+
+	live, err := p.GetMusicVideos(t.Context(), pluginv1.GetMusicVideosRequest_builder{BrowseKind: proto.String("live"), Limit: proto.Int32(10)}.Build())
+	if err != nil || len(live.GetVideos()) != 1 || live.GetVideos()[0].GetId() != "live1" || live.GetVideos()[0].GetKind() != "live" {
+		t.Fatalf("GetMusicVideos(live): got %v, err=%v", live, err)
 	}
 
 	stream, err := p.GetMusicVideoStream(t.Context(), pluginv1.GetMusicVideoStreamRequest_builder{

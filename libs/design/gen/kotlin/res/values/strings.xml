@@ -6202,6 +6202,16 @@
     <string name="music_mv_local">Local</string>
     <!-- Filter pill showing streaming music videos. -->
     <string name="music_mv_online">Streaming</string>
+    <!-- Music video category pill for editorial featured music videos. -->
+    <string name="music_mv_featured">Featured</string>
+    <!-- Music video category pill for top charting music videos. -->
+    <string name="music_mv_charts">Top Charts</string>
+    <!-- Music video category pill for newly released music videos. -->
+    <string name="music_mv_new">New Releases</string>
+    <!-- Music video category pill for live performances and concerts. -->
+    <string name="music_mv_live">Live &amp; Concerts</string>
+    <!-- Section heading for local and cloud library music videos. -->
+    <string name="music_mv_local_section">Local Music Videos</string>
     <!-- Action button to open a long-form concert video in the full video player. -->
     <string name="music_mv_watch_concert">Watch Concert</string>
     <!-- Fallback notice when neither local nor streaming MV is found. -->

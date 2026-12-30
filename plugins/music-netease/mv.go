@@ -21,6 +21,7 @@ type neteaseMV struct {
 	ID         int64  `json:"id"`
 	Name       string `json:"name"`
 	Cover      string `json:"cover"`
+	PicURL     string `json:"picUrl"`
 	ImgURL     string `json:"imgurl"`
 	ImgURL16v9 string `json:"imgurl16v9"`
 	Duration   int64  `json:"duration"`
@@ -40,6 +41,9 @@ func neteaseMVToProto(m neteaseMV) *pluginv1.MusicVideoRef {
 	thumb := neteaseHTTPS(m.ImgURL16v9)
 	if thumb == "" {
 		thumb = neteaseHTTPS(m.Cover)
+	}
+	if thumb == "" {
+		thumb = neteaseHTTPS(m.PicURL)
 	}
 	if thumb == "" {
 		thumb = neteaseHTTPS(m.ImgURL)
@@ -128,13 +132,115 @@ func (p *plugin) GetMusicVideos(ctx context.Context, req *pluginv1.GetMusicVideo
 		}.Build(), nil
 	}
 
+	kind := strings.ToLower(strings.TrimSpace(req.GetBrowseKind()))
+
+	switch kind {
+	case "", "featured":
+		seen := make(map[string]struct{}, limit)
+		var out []*pluginv1.MusicVideoRef
+		if offset == 0 {
+			if raw, err := p.doGetFast(ctx, "/api/personalized/mv"); err == nil {
+				var payload struct {
+					Result []neteaseMV `json:"result"`
+				}
+				if json.Unmarshal(raw, &payload) == nil {
+					for _, m := range payload.Result {
+						if v := neteaseMVToProto(m); v != nil {
+							if _, dup := seen[v.GetId()]; !dup {
+								seen[v.GetId()] = struct{}{}
+								out = append(out, v)
+							}
+						}
+					}
+				}
+			}
+		}
+		if len(out) < limit {
+			if raw, err := p.doGetFast(ctx, fmt.Sprintf("/api/mv/exclusive/rcmd?limit=%d&offset=%d", limit, offset)); err == nil {
+				var payload struct {
+					Data []neteaseMV `json:"data"`
+				}
+				if json.Unmarshal(raw, &payload) == nil {
+					for _, m := range payload.Data {
+						if v := neteaseMVToProto(m); v != nil {
+							if _, dup := seen[v.GetId()]; !dup {
+								seen[v.GetId()] = struct{}{}
+								out = append(out, v)
+								if len(out) >= limit {
+									break
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		if len(out) > 0 {
+			return pluginv1.GetMusicVideosResponse_builder{
+				Videos:  out,
+				HasMore: proto.Bool(len(out) >= limit),
+			}.Build(), nil
+		}
+
+	case "charts":
+		if raw, err := p.doGetFast(ctx, fmt.Sprintf("/api/mv/toplist?limit=%d&offset=%d", limit, offset)); err == nil {
+			var payload struct {
+				Data    []neteaseMV `json:"data"`
+				HasMore bool        `json:"hasMore"`
+			}
+			if json.Unmarshal(raw, &payload) == nil && len(payload.Data) > 0 {
+				out := make([]*pluginv1.MusicVideoRef, 0, len(payload.Data))
+				for _, m := range payload.Data {
+					if v := neteaseMVToProto(m); v != nil {
+						out = append(out, v)
+					}
+				}
+				if len(out) > 0 {
+					return pluginv1.GetMusicVideosResponse_builder{
+						Videos:  out,
+						HasMore: proto.Bool(payload.HasMore || len(out) >= limit),
+					}.Build(), nil
+				}
+			}
+		}
+
+	case "new":
+		if offset == 0 {
+			if raw, err := p.doGetFast(ctx, fmt.Sprintf("/api/mv/first?limit=%d", limit)); err == nil {
+				var payload struct {
+					Data []neteaseMV `json:"data"`
+				}
+				if json.Unmarshal(raw, &payload) == nil && len(payload.Data) > 0 {
+					out := make([]*pluginv1.MusicVideoRef, 0, len(payload.Data))
+					for _, m := range payload.Data {
+						if v := neteaseMVToProto(m); v != nil {
+							out = append(out, v)
+						}
+					}
+					if len(out) > 0 {
+						return pluginv1.GetMusicVideosResponse_builder{
+							Videos:  out,
+							HasMore: proto.Bool(len(out) >= limit),
+						}.Build(), nil
+					}
+				}
+			}
+		}
+	}
+
+	mvType := "全部"
 	order := "最热"
-	if strings.EqualFold(strings.TrimSpace(req.GetBrowseKind()), "new") {
+	mvKind := ""
+	switch kind {
+	case "new":
 		order = "最新"
+	case "live":
+		mvType = "现场版"
+		mvKind = "live"
 	}
 	params := url.Values{
 		"area":   {"全部"},
-		"type":   {"全部"},
+		"type":   {mvType},
 		"order":  {order},
 		"limit":  {strconv.Itoa(limit)},
 		"offset": {strconv.Itoa(offset)},
@@ -152,6 +258,9 @@ func (p *plugin) GetMusicVideos(ctx context.Context, req *pluginv1.GetMusicVideo
 	out := make([]*pluginv1.MusicVideoRef, 0, len(payload.Data))
 	for _, m := range payload.Data {
 		if v := neteaseMVToProto(m); v != nil {
+			if mvKind != "" {
+				v.SetKind(mvKind)
+			}
 			out = append(out, v)
 		}
 	}

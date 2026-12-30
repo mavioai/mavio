@@ -3116,6 +3116,11 @@
     <string name="music_mv_all">全部</string>
     <string name="music_mv_local">本地</string>
     <string name="music_mv_online">在线</string>
+    <string name="music_mv_featured">精选</string>
+    <string name="music_mv_charts">热门榜</string>
+    <string name="music_mv_new">最新首发</string>
+    <string name="music_mv_live">现场与演出</string>
+    <string name="music_mv_local_section">本地音乐视频</string>
     <string name="music_mv_watch_concert">观看演唱会</string>
     <string name="music_mv_unavailable">当前歌曲暂无可用 MV。</string>
     <string name="music_mv_loading">正在加载 MV…</string>

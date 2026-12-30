@@ -289,27 +289,34 @@ func (s *MusicDiscoverService) ListOnlineMusicVideos(ctx context.Context, req *m
 		return nil, err
 	}
 	filterPlugin := strings.TrimSpace(req.GetPluginId())
+	browseKind := strings.ToLower(strings.TrimSpace(req.GetBrowseKind()))
 	lang := strings.TrimSpace(req.GetLanguage())
 	limit := req.GetLimit()
 	if limit <= 0 {
 		limit = 24
 	}
+	offset := req.GetOffset()
+	artistID := strings.TrimSpace(req.GetArtistId())
+	trackID := strings.TrimSpace(req.GetTrackId())
 	query := strings.TrimSpace(strings.Join(nonEmptyStrings(req.GetTitle(), req.GetArtist()), " "))
 
-	var out []*musicv1.OnlineMusicVideo
-	seenLocal := map[string]bool{}
-
-	// 1. Include authorized local/cloud KindMusicVideo items first when not
-	// restricted to an external streaming plugin.
-	if (filterPlugin == "" || filterPlugin == core.LocalMusicVideoPluginID) && s.matcher != nil {
-		localMVs := s.matcher.ListLocalMusicVideos(ctx, &p.User, req.GetArtist(), req.GetTitle(), int(limit))
-		for _, it := range localMVs {
-			seenLocal[it.ID.String()] = true
-			out = append(out, s.localMVToOnlineProto(it))
+	// Cache browse-mode responses (no search/artist/track filter) per user for 5 minutes
+	// so switching between Featured / Charts / New / Live and platform pills is instant.
+	cacheable := query == "" && artistID == "" && trackID == "" && filterPlugin != core.LocalMusicVideoPluginID
+	var cacheKey string
+	if cacheable {
+		cacheKey = p.User.ID.String() + "|" + filterPlugin + "|" + browseKind + "|" + lang + "|" + strconv.Itoa(int(limit)) + "|" + strconv.Itoa(int(offset))
+		now := s.now()
+		s.mu.Lock()
+		if hit, ok := s.mvBrowseCache[cacheKey]; ok && now.Before(hit.expiresAt) {
+			s.mu.Unlock()
+			return proto.CloneOf(hit.resp), nil
 		}
+		s.mu.Unlock()
 	}
 
-	// 2. Query MV-capable streaming platforms in parallel.
+	// Discover MV-capable streaming platforms up front so we know whether online
+	// charts/new releases are available when deciding local MV placement.
 	var targets []MusicDiscoverPlugin
 	if filterPlugin != core.LocalMusicVideoPluginID {
 		for _, pl := range s.allPlugins() {
@@ -325,6 +332,36 @@ func (s *MusicDiscoverService) ListOnlineMusicVideos(ctx context.Context, req *m
 		}
 	}
 
+	var out []*musicv1.OnlineMusicVideo
+	seenLocal := map[string]bool{}
+
+	// 1. Include authorized local/cloud KindMusicVideo items when requested directly,
+	// searching, or browsing Featured / Live (or when no streaming MV platforms exist).
+	// On online Charts / New Releases in "All" view, omit prepending old local files
+	// so streaming rankings and fresh releases remain at the top.
+	includeLocal := filterPlugin == core.LocalMusicVideoPluginID ||
+		(filterPlugin == "" && (query != "" || artistID != "" || trackID != "" || len(targets) == 0 || browseKind == "" || browseKind == "featured" || browseKind == "live"))
+	if includeLocal && s.matcher != nil {
+		localMVs := s.matcher.ListLocalMusicVideos(ctx, &p.User, req.GetArtist(), req.GetTitle(), int(limit))
+		if browseKind == "new" {
+			slices.SortStableFunc(localMVs, func(a, b core.Item) int {
+				if a.ProductionYear != b.ProductionYear {
+					return b.ProductionYear - a.ProductionYear
+				}
+				return b.DateAdded.Compare(a.DateAdded)
+			})
+		}
+		for _, it := range localMVs {
+			mv := s.localMVToOnlineProto(it)
+			if browseKind == "live" && mv.GetVideoKind() != "live" && mv.GetVideoKind() != "concert" {
+				continue
+			}
+			seenLocal[it.ID.String()] = true
+			out = append(out, mv)
+		}
+	}
+
+	// 2. Query MV-capable streaming platforms in parallel.
 	perPlugin := make([][]*musicv1.OnlineMusicVideo, len(targets))
 	var hasMore bool
 	var mu sync.Mutex
@@ -335,11 +372,11 @@ func (s *MusicDiscoverService) ListOnlineMusicVideos(ctx context.Context, req *m
 			pctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 			defer cancel()
 			resp, rerr := pl.Platform.GetMusicVideos(pctx, pluginv1.GetMusicVideosRequest_builder{
-				ArtistId:   proto.String(strings.TrimSpace(req.GetArtistId())),
-				TrackId:    proto.String(strings.TrimSpace(req.GetTrackId())),
-				BrowseKind: proto.String(strings.TrimSpace(req.GetBrowseKind())),
+				ArtistId:   proto.String(artistID),
+				TrackId:    proto.String(trackID),
+				BrowseKind: proto.String(browseKind),
 				Query:      proto.String(query),
-				Offset:     proto.Int32(req.GetOffset()),
+				Offset:     proto.Int32(offset),
 				Limit:      proto.Int32(limit),
 				Language:   proto.String(lang),
 			}.Build())
@@ -371,10 +408,22 @@ func (s *MusicDiscoverService) ListOnlineMusicVideos(ctx context.Context, req *m
 		}
 		out = append(out, v)
 	}
-	return musicv1.ListOnlineMusicVideosResponse_builder{
+	result := musicv1.ListOnlineMusicVideosResponse_builder{
 		Videos:  out,
 		HasMore: proto.Bool(hasMore),
-	}.Build(), nil
+	}.Build()
+	if cacheable && len(out) > 0 {
+		s.mu.Lock()
+		if len(s.mvBrowseCache) >= 128 {
+			clear(s.mvBrowseCache)
+		}
+		s.mvBrowseCache[cacheKey] = cachedMVBrowse{
+			resp:      proto.CloneOf(result),
+			expiresAt: s.now().Add(musicHomeCacheTTL),
+		}
+		s.mu.Unlock()
+	}
+	return result, nil
 }
 
 // ResolveOnlineMusicVideo resolves an MV playback target with full user ACL

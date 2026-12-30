@@ -159,13 +159,15 @@ export function MusicVideoGrid({
 }
 
 type SourceFilter = "all" | "local" | "online";
-type BrowseBucket = "featured" | "new" | "charts";
+type BrowseBucket = "featured" | "charts" | "new" | "live";
+type LocalKindFilter = "all" | "mv" | "live";
 
 export function MusicVideosScreen() {
   const { server, pending } = useActiveMusicServer();
   const platformMap = useMusicPlatformMap(server);
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
   const [bucket, setBucket] = useState<BrowseBucket>("featured");
+  const [localKind, setLocalKind] = useState<LocalKindFilter>("all");
   const [pluginFilter, setPluginFilter] = useState<string>("");
 
   const mvPlatforms = useMemo(
@@ -177,96 +179,170 @@ export function MusicVideosScreen() {
     server,
     {
       pluginId: sourceFilter === "local" ? "local" : pluginFilter,
-      browseKind: bucket,
+      browseKind: sourceFilter === "local" ? (localKind === "live" ? "live" : "new") : bucket,
       limit: 48,
       language: discoverLanguage,
     },
     !!server,
   );
 
-  const videos = useMemo(() => {
+  const { localVideos, onlineVideos, videos } = useMemo(() => {
     const all = query.data?.videos ?? [];
-    if (sourceFilter === "local") return all.filter((v) => v.pluginId === "local" || !!v.localItemId);
-    if (sourceFilter === "online") return all.filter((v) => v.pluginId !== "local");
-    return all;
-  }, [query.data?.videos, sourceFilter]);
+    const localOnly = all.filter((v) => v.pluginId === "local" || (sourceFilter === "local" && !!v.localItemId));
+    const onlineOnly = all.filter((v) => v.pluginId !== "local");
+
+    if (sourceFilter === "local") {
+      const filtered =
+        localKind === "mv"
+          ? localOnly.filter((v) => v.videoKind !== "live" && v.videoKind !== "concert")
+          : localKind === "live"
+            ? localOnly.filter((v) => v.videoKind === "live" || v.videoKind === "concert")
+            : localOnly;
+      return { localVideos: filtered, onlineVideos: [] as OnlineMusicVideo[], videos: filtered };
+    }
+    if (sourceFilter === "online") {
+      return { localVideos: [] as OnlineMusicVideo[], onlineVideos: onlineOnly, videos: onlineOnly };
+    }
+    return { localVideos: localOnly, onlineVideos: onlineOnly, videos: all };
+  }, [query.data?.videos, sourceFilter, localKind]);
 
   if (!server) {
     if (pending) return <Loading />;
     return <StatusView icon="movies" title={t("music.videos")} message={t("music.noVideos")} />;
   }
 
+  const showSplitSections = sourceFilter === "all" && localVideos.length > 0 && onlineVideos.length > 0;
+
   return (
     <div className="flex flex-col gap-6 px-margin pt-6 pb-32 [main:has([data-back-row])_&]:pt-0">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-4">
-          <h1 className="type-title1">{t("music.videos")}</h1>
-          <div role="tablist" aria-label={t("music.videos")} className="flex rounded-[9px] bg-fill p-0.5">
-            {(
-              [
-                { id: "all", label: t("music.mvAll") },
-                { id: "local", label: t("music.mvLocal") },
-                { id: "online", label: t("music.mvOnline") },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={sourceFilter === tab.id}
-                onClick={() => {
-                  setSourceFilter(tab.id);
-                  if (tab.id === "local") setPluginFilter("");
-                }}
-                className={`rounded-[7px] px-3.5 py-1 type-callout font-semibold transition-colors ${
-                  sourceFilter === tab.id
-                    ? "bg-surface-overlay text-on-background shadow-level1"
-                    : "text-text-secondary hover:text-on-background"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+      <header className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <h1 className="type-title1">{t("music.videos")}</h1>
+            <div role="tablist" aria-label={t("music.videos")} className="flex shrink-0 rounded-[9px] bg-fill p-0.5">
+              {(
+                [
+                  { id: "all", label: t("music.mvAll") },
+                  { id: "local", label: t("music.mvLocal") },
+                  { id: "online", label: t("music.mvOnline") },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={sourceFilter === tab.id}
+                  onClick={() => {
+                    setSourceFilter(tab.id);
+                    if (tab.id === "local") setPluginFilter("");
+                  }}
+                  className={`shrink-0 rounded-[7px] px-3.5 py-1 type-callout font-semibold transition-colors ${
+                    sourceFilter === tab.id
+                      ? "bg-surface-overlay text-on-background shadow-level1"
+                      : "text-text-secondary hover:text-on-background"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
+
+          {sourceFilter !== "local" ? (
+            <div
+              role="tablist"
+              aria-label={t("music.mvFeatured")}
+              className="flex max-w-full items-center gap-2 overflow-x-auto no-scrollbar"
+            >
+              {(
+                [
+                  { id: "featured", label: t("music.mvFeatured") },
+                  { id: "charts", label: t("music.mvCharts") },
+                  { id: "new", label: t("music.mvNew") },
+                  { id: "live", label: t("music.mvLive") },
+                ] as const
+              ).map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={bucket === b.id}
+                  onClick={() => setBucket(b.id)}
+                  className={`shrink-0 rounded-full px-3.5 py-1.5 type-caption font-semibold transition-colors ${
+                    bucket === b.id
+                      ? "bg-accent text-on-accent"
+                      : "bg-fill text-text-secondary hover:text-on-background"
+                  }`}
+                >
+                  {b.label}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div
+              role="tablist"
+              aria-label={t("music.mvLocal")}
+              className="flex max-w-full items-center gap-2 overflow-x-auto no-scrollbar"
+            >
+              {(
+                [
+                  { id: "all", label: t("music.mvAll") },
+                  { id: "mv", label: t("music.mvBadge") },
+                  { id: "live", label: t("music.mvLive") },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={localKind === f.id}
+                  onClick={() => setLocalKind(f.id)}
+                  className={`shrink-0 rounded-full px-3.5 py-1.5 type-caption font-semibold transition-colors ${
+                    localKind === f.id
+                      ? "bg-accent text-on-accent"
+                      : "bg-fill text-text-secondary hover:text-on-background"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        {sourceFilter !== "local" && (
-          <div className="flex flex-wrap items-center gap-2">
-            {(
-              [
-                { id: "featured", label: t("music.tabExplore") },
-                { id: "charts", label: t("music.chartsHeading") },
-                { id: "new", label: t("libraries.hubRecentlyAdded") },
-              ] as const
-            ).map((b) => (
+        {sourceFilter !== "local" && mvPlatforms.length > 1 && (
+          <div
+            role="group"
+            aria-label={t("music.allPlatforms")}
+            className="flex max-w-full items-center gap-2 overflow-x-auto no-scrollbar"
+          >
+            <button
+              type="button"
+              aria-pressed={pluginFilter === ""}
+              onClick={() => setPluginFilter("")}
+              className={`shrink-0 rounded-full px-3 py-1 type-caption font-medium transition-colors ${
+                pluginFilter === ""
+                  ? "bg-on-background text-background"
+                  : "bg-fill/80 text-text-secondary hover:text-on-background"
+              }`}
+            >
+              {t("music.allPlatforms")}
+            </button>
+            {mvPlatforms.map((p) => (
               <button
-                key={b.id}
+                key={p.pluginId}
                 type="button"
-                onClick={() => setBucket(b.id)}
-                className={`rounded-full px-3 py-1 type-caption font-semibold transition-colors ${
-                  bucket === b.id
-                    ? "bg-accent text-on-accent"
-                    : "bg-fill text-text-secondary hover:text-on-background"
+                aria-pressed={pluginFilter === p.pluginId}
+                onClick={() => setPluginFilter(p.pluginId)}
+                className={`shrink-0 rounded-full px-3 py-1 type-caption font-medium transition-colors ${
+                  pluginFilter === p.pluginId
+                    ? "bg-on-background text-background"
+                    : "bg-fill/80 text-text-secondary hover:text-on-background"
                 }`}
               >
-                {b.label}
+                {p.name}
               </button>
             ))}
-            {mvPlatforms.length > 1 && (
-              <select
-                value={pluginFilter}
-                onChange={(e) => setPluginFilter(e.target.value)}
-                aria-label="Platform"
-                className="rounded-full border border-border bg-surface-overlay px-3 py-1 type-caption text-on-background"
-              >
-                <option value="">{t("music.allPlatforms")}</option>
-                {mvPlatforms.map((p) => (
-                  <option key={p.pluginId} value={p.pluginId}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            )}
           </div>
         )}
       </header>
@@ -275,6 +351,25 @@ export function MusicVideosScreen() {
         <Loading />
       ) : videos.length === 0 ? (
         <StatusView icon="movies" title={t("music.videos")} message={t("music.noVideos")} />
+      ) : showSplitSections ? (
+        <div className="flex flex-col gap-8">
+          <section className="flex flex-col gap-3">
+            <h2 className="type-title3">{t("music.mvLocalSection")}</h2>
+            <MusicVideoGrid server={server} videos={localVideos} />
+          </section>
+          <section className="flex flex-col gap-3">
+            <h2 className="type-title3">
+              {bucket === "live"
+                ? t("music.mvLive")
+                : bucket === "charts"
+                  ? t("music.mvCharts")
+                  : bucket === "new"
+                    ? t("music.mvNew")
+                    : t("music.mvFeatured")}
+            </h2>
+            <MusicVideoGrid server={server} videos={onlineVideos} />
+          </section>
+        </div>
       ) : (
         <MusicVideoGrid server={server} videos={videos} />
       )}

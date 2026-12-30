@@ -22,6 +22,7 @@ type qqMVItem struct {
 	Name       string `json:"name"`
 	MVName     string `json:"mv_name"`
 	PicURL     string `json:"picurl"`
+	CoverPic   string `json:"cover_pic"`
 	Pic        string `json:"pic"`
 	Duration   int64  `json:"duration"`
 	PlayCount  int64  `json:"playcnt"`
@@ -58,6 +59,9 @@ func qqToMusicVideo(m qqMVItem) *pluginv1.MusicVideoRef {
 		title = strings.TrimSpace(m.MVName)
 	}
 	thumb := qqHTTPS(m.PicURL)
+	if thumb == "" {
+		thumb = qqHTTPS(m.CoverPic)
+	}
 	if thumb == "" {
 		thumb = qqHTTPS(m.Pic)
 	}
@@ -182,10 +186,67 @@ func (p *plugin) GetMusicVideos(ctx context.Context, req *pluginv1.GetMusicVideo
 		}.Build(), nil
 	}
 
-	// Default / charts / trending / new: query QQ Music MV library by tag.
-	order := 1 // hot
-	if strings.EqualFold(strings.TrimSpace(req.GetBrowseKind()), "new") {
-		order = 0 // newest
+	kind := strings.ToLower(strings.TrimSpace(req.GetBrowseKind()))
+
+	// Charts: use QQ Music's dedicated MV rank list (video.VideoRankServer).
+	if kind == "charts" {
+		raw, err := p.postMusicuAuthed(ctx, map[string]any{
+			"mv_rank": map[string]any{
+				"module": "video.VideoRankServer",
+				"method": "get_video_rank_list",
+				"param": map[string]any{
+					"area_type": 0,
+					"rank_type": 0,
+					"sin":       offset,
+					"size":      limit,
+					"required":  []string{"vid", "name", "singers", "cover_pic", "pubdate", "playcnt", "duration"},
+				},
+			},
+		})
+		if err == nil {
+			var rankPayload struct {
+				MVRank struct {
+					Data struct {
+						RankList []struct {
+							RankData struct {
+								WeekPlay int64 `json:"week_play"`
+							} `json:"rank_data"`
+							VideoInfo qqMVItem `json:"video_info"`
+						} `json:"rank_list"`
+					} `json:"data"`
+				} `json:"mv_rank"`
+			}
+			if json.Unmarshal(raw, &rankPayload) == nil && len(rankPayload.MVRank.Data.RankList) > 0 {
+				out := make([]*pluginv1.MusicVideoRef, 0, len(rankPayload.MVRank.Data.RankList))
+				for _, entry := range rankPayload.MVRank.Data.RankList {
+					item := entry.VideoInfo
+					if item.PlayCount == 0 && entry.RankData.WeekPlay > 0 {
+						item.PlayCount = entry.RankData.WeekPlay
+					}
+					if v := qqToMusicVideo(item); v != nil {
+						out = append(out, v)
+					}
+				}
+				if len(out) > 0 {
+					return pluginv1.GetMusicVideosResponse_builder{
+						Videos:  out,
+						HasMore: proto.Bool(len(out) >= limit),
+					}.Build(), nil
+				}
+			}
+		}
+	}
+
+	// Featured / new / live (and charts fallback): query QQ Music MV library by version & order.
+	versionID := 7 // Official MV
+	order := 1     // Hot
+	mvKind := ""
+	switch kind {
+	case "new":
+		order = 0 // Newest
+	case "live":
+		versionID = 9 // Live performances
+		mvKind = "live"
 	}
 	raw, err := p.postMusicuAuthed(ctx, map[string]any{
 		"mv_list": map[string]any{
@@ -194,7 +255,7 @@ func (p *plugin) GetMusicVideos(ctx context.Context, req *pluginv1.GetMusicVideo
 			"param": map[string]any{
 				"start":      offset,
 				"size":       limit,
-				"version_id": 7,
+				"version_id": versionID,
 				"area_id":    15,
 				"order":      order,
 			},
@@ -214,6 +275,9 @@ func (p *plugin) GetMusicVideos(ctx context.Context, req *pluginv1.GetMusicVideo
 	out := make([]*pluginv1.MusicVideoRef, 0, len(payload.MVList.Data.List))
 	for _, m := range payload.MVList.Data.List {
 		if v := qqToMusicVideo(m); v != nil {
+			if mvKind != "" {
+				v.SetKind(mvKind)
+			}
 			out = append(out, v)
 		}
 	}

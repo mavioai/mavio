@@ -56629,6 +56629,96 @@
         }
       }
     },
+    "music.mvFeatured": {
+      "comment": "Music video category pill for editorial featured music videos.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Featured"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精选"
+          }
+        }
+      }
+    },
+    "music.mvCharts": {
+      "comment": "Music video category pill for top charting music videos.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top Charts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "热门榜"
+          }
+        }
+      }
+    },
+    "music.mvNew": {
+      "comment": "Music video category pill for newly released music videos.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Releases"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新首发"
+          }
+        }
+      }
+    },
+    "music.mvLive": {
+      "comment": "Music video category pill for live performances and concerts.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live & Concerts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现场与演出"
+          }
+        }
+      }
+    },
+    "music.mvLocalSection": {
+      "comment": "Section heading for local and cloud library music videos.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local Music Videos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地音乐视频"
+          }
+        }
+      }
+    },
     "music.mvWatchConcert": {
       "comment": "Action button to open a long-form concert video in the full video player.",
       "extractionState": "manual",

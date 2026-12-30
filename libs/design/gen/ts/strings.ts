@@ -3250,6 +3250,11 @@ export type MessageKey =
   | 'music.mvAll'
   | 'music.mvLocal'
   | 'music.mvOnline'
+  | 'music.mvFeatured'
+  | 'music.mvCharts'
+  | 'music.mvNew'
+  | 'music.mvLive'
+  | 'music.mvLocalSection'
   | 'music.mvWatchConcert'
   | 'music.mvUnavailable'
   | 'music.mvLoading'
@@ -6501,6 +6506,11 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.mvAll": "All",
     "music.mvLocal": "Local",
     "music.mvOnline": "Streaming",
+    "music.mvFeatured": "Featured",
+    "music.mvCharts": "Top Charts",
+    "music.mvNew": "New Releases",
+    "music.mvLive": "Live & Concerts",
+    "music.mvLocalSection": "Local Music Videos",
     "music.mvWatchConcert": "Watch Concert",
     "music.mvUnavailable": "No Music Video available for this track.",
     "music.mvLoading": "Loading Music Video…",
@@ -9750,6 +9760,11 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.mvAll": "全部",
     "music.mvLocal": "本地",
     "music.mvOnline": "在线",
+    "music.mvFeatured": "精选",
+    "music.mvCharts": "热门榜",
+    "music.mvNew": "最新首发",
+    "music.mvLive": "现场与演出",
+    "music.mvLocalSection": "本地音乐视频",
     "music.mvWatchConcert": "观看演唱会",
     "music.mvUnavailable": "当前歌曲暂无可用 MV。",
     "music.mvLoading": "正在加载 MV…",

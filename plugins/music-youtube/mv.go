@@ -92,29 +92,78 @@ func (p *plugin) GetMusicVideos(ctx context.Context, req *pluginv1.GetMusicVideo
 		return pluginv1.GetMusicVideosResponse_builder{Videos: out}.Build(), nil
 	}
 
-	// Default / charts / trending / new: browse FEmusic_charts and pick video shelves first.
+	kind := strings.ToLower(strings.TrimSpace(req.GetBrowseKind()))
+	seen := make(map[string]struct{}, limit)
 	var out []*pluginv1.MusicVideoRef
-	if ans, err := p.callInnertube(ctx, "browse", map[string]any{"browseId": "FEmusic_charts"}, ytClientWebRemix(lang)); err == nil {
-		for _, sec := range p.ytSectionsOf(ctx, ans) {
+	addVideo := func(v *pluginv1.MusicVideoRef, overrideKind string) {
+		if v == nil || v.GetId() == "" {
+			return
+		}
+		if _, dup := seen[v.GetId()]; dup {
+			return
+		}
+		if overrideKind != "" {
+			v.SetKind(overrideKind)
+		}
+		seen[v.GetId()] = struct{}{}
+		out = append(out, v)
+	}
+	collectBrowseVideos := func(browseID string) {
+		bctx, cancel := context.WithTimeout(ctx, 4*time.Second)
+		defer cancel()
+		ans, err := p.callInnertube(bctx, "browse", map[string]any{"browseId": browseID}, ytClientWebRemix(lang))
+		if err != nil {
+			return
+		}
+		for _, sec := range p.ytSectionsOf(bctx, ans) {
 			low := strings.ToLower(sec.GetTitle())
-			if strings.Contains(low, "video") || strings.Contains(low, "视频") || strings.Contains(low, "mv") {
-				for _, tr := range sec.GetTracks() {
-					if v := ytTrackToMusicVideo(tr); v != nil {
-						out = append(out, v)
-					}
+			isVideoShelf := strings.Contains(low, "video") || strings.Contains(low, "视频") || strings.Contains(low, "mv")
+			for _, tr := range sec.GetTracks() {
+				if !isVideoShelf && !tr.GetIsVideo() {
+					continue
 				}
+				addVideo(ytTrackToMusicVideo(tr), "")
 			}
 		}
 	}
-	if len(out) == 0 {
-		q := "official music video"
-		if strings.EqualFold(strings.TrimSpace(req.GetBrowseKind()), "new") {
-			q = "new official music video"
+
+	switch kind {
+	case "charts":
+		collectBrowseVideos("FEmusic_charts")
+		if len(out) == 0 {
+			if tracks, _, err := p.ytSearchKind(ctx, "top official music video", "videos", limit, lang); err == nil {
+				for _, tr := range tracks {
+					addVideo(ytTrackToMusicVideo(tr), "")
+				}
+			}
 		}
-		if tracks, _, err := p.ytSearchKind(ctx, q, "videos", limit, lang); err == nil {
+
+	case "new":
+		collectBrowseVideos("FEmusic_new_releases")
+		if len(out) < 6 {
+			if tracks, _, err := p.ytSearchKind(ctx, "new official music video", "videos", limit, lang); err == nil {
+				for _, tr := range tracks {
+					addVideo(ytTrackToMusicVideo(tr), "")
+				}
+			}
+		}
+
+	case "live":
+		if tracks, _, err := p.ytSearchKind(ctx, "official live performance concert", "videos", limit, lang); err == nil {
 			for _, tr := range tracks {
-				if v := ytTrackToMusicVideo(tr); v != nil {
-					out = append(out, v)
+				addVideo(ytTrackToMusicVideo(tr), "live")
+			}
+		}
+
+	default: // "featured" or ""
+		collectBrowseVideos("FEmusic_home")
+		if len(out) < 6 {
+			collectBrowseVideos("FEmusic_explore")
+		}
+		if len(out) < 6 {
+			if tracks, _, err := p.ytSearchKind(ctx, "official music video", "videos", limit, lang); err == nil {
+				for _, tr := range tracks {
+					addVideo(ytTrackToMusicVideo(tr), "")
 				}
 			}
 		}
