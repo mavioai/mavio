@@ -1470,9 +1470,29 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const togglePlay = useCallback(() => {
-    if (stateRef.current.playing) engine.pause();
-    else void engine.play();
-  }, [engine]);
+    const st = stateRef.current;
+    if (st.playing) {
+      engine.pause();
+      return;
+    }
+    const cur = st.queue[st.index];
+    if (!engine.hasLoadedSource()) {
+      if (st.server && cur) {
+        const savedSec = clockStore.getSnapshot().positionMs / 1000;
+        void loadAndPlay(st.server, cur, 0, savedSec > 1 ? { startAtSec: savedSec } : undefined);
+      }
+      return;
+    }
+    void engine.play().catch(() => {
+      // Stream grant expired (e.g. after server restart) or audio element errored — re-resolve and play.
+      const latest = stateRef.current;
+      const track = latest.queue[latest.index];
+      if (latest.server && track) {
+        const savedSec = clockStore.getSnapshot().positionMs / 1000;
+        void loadAndPlay(latest.server, track, 0, savedSec > 1 ? { startAtSec: savedSec } : undefined);
+      }
+    });
+  }, [clockStore, engine, loadAndPlay]);
 
   const seek = useCallback(
     (ms: number) => {

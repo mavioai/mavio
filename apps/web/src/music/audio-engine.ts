@@ -562,6 +562,12 @@ export class MusicAudioEngine {
     }
   }
 
+  /** Reports whether the active audio deck has a loaded, non-errored source URL. */
+  hasLoadedSource(): boolean {
+    const deck = this.decks[this.active]!;
+    return Boolean(deck.el.src) && !deck.el.error;
+  }
+
   /** Restarts the active track from its beginning (used for Repeat One fallback and CUE tracks). */
   async replay(): Promise<boolean> {
     this.endedGuard = false;
