@@ -14,7 +14,8 @@ use mavio_api::proto::mavio::library::v1::ImageKind;
 use mavio_api::proto::mavio::music::v1::{
     AddJamQueueTrackRequest, BindTrackSourceRequest, CreateJamSessionRequest, GetJamSessionRequest,
     GetMixedPlayQueueRequest, JamSession, JoinJamSessionRequest, LeaveJamSessionRequest,
-    MixedPlaylistEntry, MixedPlaylistEntryInput, OnlineMusicTrack, RemoveJamQueueTrackRequest,
+    ListOnlineMusicVideosRequest, MixedPlaylistEntry, MixedPlaylistEntryInput, OnlineMusicTrack,
+    OnlineMusicVideo, RemoveJamQueueTrackRequest, ResolveOnlineMusicVideoRequest,
     SaveMixedPlayQueueRequest, SearchOnlineMusicRequest, UpdateJamPlaybackRequest,
 };
 
@@ -22,6 +23,101 @@ use crate::client::Core;
 use crate::connection::Connection;
 use crate::error::Result;
 use crate::view;
+
+/// Active playback surface for a music queue (`audio` studio track vs `mv` video).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum MusicPlaybackMode {
+    /// Standard audio track playback.
+    #[default]
+    Audio,
+    /// Music Video playback mode (with Song <-> MV switching).
+    Mv,
+}
+
+impl MusicPlaybackMode {
+    /// Parses the wire representation (`"mv"` vs `"audio"` / `""`).
+    pub fn from_wire(s: &str) -> Self {
+        if s.eq_ignore_ascii_case("mv") {
+            Self::Mv
+        } else {
+            Self::Audio
+        }
+    }
+
+    /// Serializes to the wire representation.
+    pub fn as_wire(self) -> &'static str {
+        match self {
+            Self::Audio => "audio",
+            Self::Mv => "mv",
+        }
+    }
+}
+
+/// Music Video metadata item returned by `Core::list_online_music_videos`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct MusicVideoItem {
+    /// Owning plugin ID (`"local"` for local/cloud KindMusicVideo items).
+    pub plugin_id: String,
+    /// Display name of the platform or `"Local"`.
+    pub plugin_name: String,
+    /// Platform MV ID or local item ID.
+    pub mv_id: String,
+    /// Video title.
+    pub title: String,
+    /// Artist display string.
+    pub artist: String,
+    /// 16:9 thumbnail or artwork URL.
+    pub cover_url: String,
+    /// Duration in milliseconds.
+    pub duration_ms: i64,
+    /// Resolution badge (`"4K"`, `"1080p"`, etc.).
+    pub resolution_label: String,
+    /// Version kind (`"mv"`, `"live"`, `"concert"`).
+    pub video_kind: String,
+    /// Matched authorized local/cloud `KindMusicVideo` item ID, if any.
+    pub local_item_id: String,
+    /// Optional paired audio track ID on the same platform.
+    pub track_id: String,
+}
+
+impl MusicVideoItem {
+    fn from_proto(v: &OnlineMusicVideo) -> Self {
+        Self {
+            plugin_id: v.plugin_id.clone().unwrap_or_default(),
+            plugin_name: v.plugin_name.clone().unwrap_or_default(),
+            mv_id: v.mv_id.clone().unwrap_or_default(),
+            title: v.title.clone().unwrap_or_default(),
+            artist: v.artist.clone().unwrap_or_default(),
+            cover_url: v.cover_url.clone().unwrap_or_default(),
+            duration_ms: v.duration_ms.unwrap_or(0),
+            resolution_label: v.resolution_label.clone().unwrap_or_default(),
+            video_kind: v.video_kind.clone().unwrap_or_default(),
+            local_item_id: v.local_item_id.clone().unwrap_or_default(),
+            track_id: v.track_id.clone().unwrap_or_default(),
+        }
+    }
+}
+
+/// Resolved playback target returned by `Core::resolve_online_music_video`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ResolvedMusicVideo {
+    /// Non-empty when an authorized local/cloud item backs this playback.
+    pub local_item_id: String,
+    /// Server-relative stream path (`/music/video/<grant>` or `/music/stream/<grant>` when audio-only).
+    pub stream_path: String,
+    /// `"progressive"`, `"hls"`, `"dash_separate"`, or `"audio_only"`.
+    pub stream_kind: String,
+    /// MIME content type.
+    pub content_type: String,
+    /// Vertical resolution in pixels.
+    pub height: i32,
+    /// Resolution badge (`"1080p"`, `"4K"`, etc.).
+    pub resolution_label: String,
+    /// Duration in milliseconds.
+    pub duration_ms: i64,
+    /// Source display label.
+    pub source_name: String,
+}
 
 /// Repeat behavior of a music queue.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -93,6 +189,12 @@ pub struct MusicQueueEntry {
     pub local_item_id: String,
     /// Whether the track is currently flagged unavailable on its origin platform.
     pub unavailable: bool,
+    /// Entry media type (`"audio"` or `"video"`).
+    pub media_type: String,
+    /// Associated streaming MV ID, if known.
+    pub mv_id: String,
+    /// Matched authorized local `KindMusicVideo` item ID, if known.
+    pub local_mv_item_id: String,
 }
 
 impl MusicQueueEntry {
@@ -124,6 +226,13 @@ impl MusicQueueEntry {
             duration_ms: tr.duration_ms.unwrap_or(0),
             local_item_id: tr.local_item_id.clone().unwrap_or_default(),
             unavailable: tr.unavailable.unwrap_or(false),
+            media_type: if tr.is_video.unwrap_or(false) {
+                "video".to_owned()
+            } else {
+                "audio".to_owned()
+            },
+            mv_id: tr.mv_id.clone().unwrap_or_default(),
+            local_mv_item_id: tr.local_mv_item_id.clone().unwrap_or_default(),
         }
     }
 
@@ -147,16 +256,46 @@ impl MusicQueueEntry {
                 cover_url,
                 duration_ms: dur_ms,
                 local_item_id: id,
+                media_type: entry
+                    .media_type
+                    .clone()
+                    .unwrap_or_else(|| "audio".to_owned()),
+                mv_id: entry.mv_id.clone().unwrap_or_default(),
                 ..Default::default()
             });
         }
-        entry.online_track.as_option().map(Self::from_online_proto)
+        entry.online_track.as_option().map(|tr| {
+            let mut out = Self::from_online_proto(tr);
+            if let Some(mt) = entry.media_type.as_deref()
+                && !mt.is_empty()
+            {
+                out.media_type = mt.to_owned();
+            }
+            if let Some(mv) = entry.mv_id.as_deref()
+                && !mv.is_empty()
+            {
+                out.mv_id = mv.to_owned();
+            }
+            out
+        })
     }
 
     fn to_mixed_input(&self) -> MixedPlaylistEntryInput {
+        let media_type = if self.media_type.is_empty() {
+            None
+        } else {
+            Some(self.media_type.clone())
+        };
+        let mv_id = if self.mv_id.is_empty() {
+            None
+        } else {
+            Some(self.mv_id.clone())
+        };
         if !self.item_id.is_empty() {
             return MixedPlaylistEntryInput {
                 item_id: Some(self.item_id.clone()),
+                media_type,
+                mv_id,
                 ..Default::default()
             };
         }
@@ -173,9 +312,18 @@ impl MusicQueueEntry {
                 duration_ms: Some(self.duration_ms),
                 local_item_id: Some(self.local_item_id.clone()),
                 unavailable: Some(self.unavailable),
+                mv_id: mv_id.clone(),
+                is_video: Some(self.media_type == "video"),
+                local_mv_item_id: if self.local_mv_item_id.is_empty() {
+                    None
+                } else {
+                    Some(self.local_mv_item_id.clone())
+                },
                 ..Default::default()
             }
             .into(),
+            media_type,
+            mv_id,
             ..Default::default()
         }
     }
@@ -192,6 +340,8 @@ pub struct MusicQueueState {
     pub shuffle: bool,
     /// Active repeat behavior.
     pub repeat: MusicRepeatMode,
+    /// Active playback mode (`Audio` vs `Mv`).
+    pub playback_mode: MusicPlaybackMode,
     /// Runtime-seeded cursor for shuffle stepping.
     shuffle_seed: u64,
     /// History of played indices in shuffle mode so `previous()` rewinds cleanly.
@@ -526,6 +676,8 @@ impl Core {
             state.set_queue(entries, idx);
             state.shuffle = q.shuffle.unwrap_or(false);
             state.repeat = MusicRepeatMode::from_wire(q.repeat_mode.as_deref().unwrap_or_default());
+            state.playback_mode =
+                MusicPlaybackMode::from_wire(q.playback_mode.as_deref().unwrap_or_default());
         }
         Ok(state)
     }
@@ -558,6 +710,7 @@ impl Core {
                 position: pos.into(),
                 shuffle: Some(state.shuffle),
                 repeat_mode: Some(state.repeat.as_wire().to_owned()),
+                playback_mode: Some(state.playback_mode.as_wire().to_owned()),
                 ..Default::default()
             })
             .await?;
@@ -584,6 +737,80 @@ impl Core {
             .iter()
             .map(MusicQueueEntry::from_online_proto)
             .collect())
+    }
+
+    /// Lists local/cloud and streaming Music Videos from `server_id`.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn list_online_music_videos(
+        &self,
+        server_id: &str,
+        plugin_id: &str,
+        artist_id: &str,
+        title: &str,
+        artist: &str,
+        browse_kind: &str,
+        limit: i32,
+        language: &str,
+    ) -> Result<Vec<MusicVideoItem>> {
+        let conn = self.servers().connection(server_id)?;
+        let resp = conn
+            .music_discover()
+            .list_online_music_videos(ListOnlineMusicVideosRequest {
+                plugin_id: Some(plugin_id.to_owned()),
+                artist_id: Some(artist_id.to_owned()),
+                title: Some(title.to_owned()),
+                artist: Some(artist.to_owned()),
+                browse_kind: Some(browse_kind.to_owned()),
+                limit: Some(limit.max(1)),
+                language: Some(language.to_owned()),
+                ..Default::default()
+            })
+            .await?
+            .into_owned();
+        Ok(resp.videos.iter().map(MusicVideoItem::from_proto).collect())
+    }
+
+    /// Resolves a Music Video into a playable stream or local item.
+    /// Pass `prefer_audio_only = true` for CarPlay / Android Auto safety fallback.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn resolve_online_music_video(
+        &self,
+        server_id: &str,
+        plugin_id: &str,
+        mv_id: &str,
+        track_id: &str,
+        local_track_id: &str,
+        title: &str,
+        artist: &str,
+        max_height: i32,
+        prefer_audio_only: bool,
+    ) -> Result<ResolvedMusicVideo> {
+        let conn = self.servers().connection(server_id)?;
+        let resp = conn
+            .music_discover()
+            .resolve_online_music_video(ResolveOnlineMusicVideoRequest {
+                plugin_id: Some(plugin_id.to_owned()),
+                mv_id: Some(mv_id.to_owned()),
+                track_id: Some(track_id.to_owned()),
+                local_track_id: Some(local_track_id.to_owned()),
+                title: Some(title.to_owned()),
+                artist: Some(artist.to_owned()),
+                max_height: Some(max_height.max(0)),
+                prefer_audio_only: Some(prefer_audio_only),
+                ..Default::default()
+            })
+            .await?
+            .into_owned();
+        Ok(ResolvedMusicVideo {
+            local_item_id: resp.local_item_id.unwrap_or_default(),
+            stream_path: resp.stream_path.unwrap_or_default(),
+            stream_kind: resp.stream_kind.unwrap_or_default(),
+            content_type: resp.content_type.unwrap_or_default(),
+            height: resp.height.unwrap_or(0),
+            resolution_label: resp.resolution_label.unwrap_or_default(),
+            duration_ms: resp.duration_ms.unwrap_or(0),
+            source_name: resp.source_name.unwrap_or_default(),
+        })
     }
 
     /// Persists a pinned canonical track <-> streaming platform source binding.

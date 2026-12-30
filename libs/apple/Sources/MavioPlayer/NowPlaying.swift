@@ -17,10 +17,17 @@ public final class NowPlaying {
         public var subtitle: String?
         /// The artwork, a picture of the item.
         public var artwork: URL?
+        /// Media kind published to the system Now Playing center (`.audio` for Music/CarPlay, `.video` for Video/MV).
+        public var mediaType: MPNowPlayingInfoMediaType
 
-        /// An item with its title, the line under it and its artwork.
-        public init(title: String, subtitle: String? = nil, artwork: URL? = nil) {
-            (self.title, self.subtitle, self.artwork) = (title, subtitle, artwork)
+        /// An item with its title, the line under it, artwork, and media type.
+        public init(
+            title: String,
+            subtitle: String? = nil,
+            artwork: URL? = nil,
+            mediaType: MPNowPlayingInfoMediaType = .video
+        ) {
+            (self.title, self.subtitle, self.artwork, self.mediaType) = (title, subtitle, artwork, mediaType)
         }
     }
 
@@ -40,6 +47,12 @@ public final class NowPlaying {
     /// off without one.
     public var next: (() -> Void)? {
         didSet { MPRemoteCommandCenter.shared().nextTrackCommand.isEnabled = next != nil }
+    }
+
+    /// The previous item, which the previous track command plays; enabled for
+    /// Music and MV queues (and CarPlay / Lock Screen controls).
+    public var previous: (() -> Void)? {
+        didSet { MPRemoteCommandCenter.shared().previousTrackCommand.isEnabled = previous != nil }
     }
 
     init(player: Player) {
@@ -78,7 +91,7 @@ public final class NowPlaying {
     func end() {
         artworkTask?.cancel()
         artworkTask = nil
-        (item, image, published, next) = (nil, nil, nil, nil)
+        (item, image, published, next, previous) = (nil, nil, nil, nil, nil)
         for (command, target) in targets { command.removeTarget(target) }
         targets = []
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
@@ -91,7 +104,7 @@ public final class NowPlaying {
         guard let player, let item else { return }
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: item.title,
-            MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.video.rawValue,
+            MPNowPlayingInfoPropertyMediaType: item.mediaType.rawValue,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: player.currentTime,
             MPNowPlayingInfoPropertyPlaybackRate: player.isPlaying ? Double(player.rate) : 0,
             MPNowPlayingInfoPropertyDefaultPlaybackRate: Double(player.rate),
@@ -129,7 +142,8 @@ public final class NowPlaying {
         }
         add(center.nextTrackCommand) { [weak self] _, _ in self?.next?() }
         center.nextTrackCommand.isEnabled = next != nil
-        center.previousTrackCommand.isEnabled = false
+        add(center.previousTrackCommand) { [weak self] _, _ in self?.previous?() }
+        center.previousTrackCommand.isEnabled = previous != nil
     }
 
     /// Handles a command with the player, on the main thread, where the

@@ -114,7 +114,7 @@ type heroEntry struct {
 // heroKinds are the kinds the hero shows.
 var heroKinds = []capiv1.CardKind{
 	capiv1.CardKind_CARD_KIND_MOVIE, capiv1.CardKind_CARD_KIND_SERIES,
-	capiv1.CardKind_CARD_KIND_VIDEO, capiv1.CardKind_CARD_KIND_MUSIC_VIDEO,
+	capiv1.CardKind_CARD_KIND_VIDEO,
 }
 
 // heroEntries returns up to five titles with backdrops from Home's rows,

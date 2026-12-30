@@ -50,7 +50,10 @@ pub use error::{Error, Result};
 pub use events::{Backoff, EventSink, StreamState, spawn as stream_events};
 pub use home::{Content, Entry, Hubs, Section, ServerHubs, Trending, Version, merge as merge_home};
 pub use language::set_languages;
-pub use music::{JamRoom, MusicQueueEntry, MusicQueueState, MusicRepeatMode};
+pub use music::{
+    JamRoom, MusicPlaybackMode, MusicQueueEntry, MusicQueueState, MusicRepeatMode, MusicVideoItem,
+    ResolvedMusicVideo,
+};
 pub use reporting::{Playback, PlaybackOptions, REPORT_INTERVAL, Reporter, Session};
 pub use secondary::{SecondaryCues, TextCue};
 pub use servers::{AccountMode, DeviceInfo, QuickConnect, ServerInfo, Servers, TokenStore};

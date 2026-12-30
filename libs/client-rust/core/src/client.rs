@@ -1172,7 +1172,10 @@ impl Core {
                     calls.spawn(async move {
                         let hubs = conn.hub();
                         let (r, genres) = tokio::join!(
-                            hubs.list_hubs(ListHubsRequest::default()),
+                            hubs.list_hubs(ListHubsRequest {
+                                exclude_music_videos: Some(true),
+                                ..Default::default()
+                            }),
                             conn.load_vocabulary()
                         );
                         (i, r.map(|r| r.into_owned()).map_err(Error::from), genres)

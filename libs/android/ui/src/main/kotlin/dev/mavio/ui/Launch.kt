@@ -41,7 +41,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** The kinds of item Home's hero shows. */
-val heroKinds = setOf(CardKind.MOVIE, CardKind.SERIES, CardKind.VIDEO, CardKind.MUSIC_VIDEO)
+val heroKinds = setOf(CardKind.MOVIE, CardKind.SERIES, CardKind.VIDEO)
 
 /**
  * Keeps the system's launch screen, the mark, until Home can be drawn

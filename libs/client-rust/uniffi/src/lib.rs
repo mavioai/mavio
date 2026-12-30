@@ -1574,6 +1574,179 @@ impl Client {
         })
         .await
     }
+
+    /// Lists local/cloud and streaming Music Videos from a server.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn list_online_music_videos(
+        &self,
+        server_id: String,
+        plugin_id: String,
+        artist_id: String,
+        title: String,
+        artist: String,
+        browse_kind: String,
+        limit: i32,
+        language: String,
+    ) -> Result<Vec<MusicVideoCard>> {
+        let list = self
+            .call(|c| async move {
+                c.list_online_music_videos(
+                    &server_id,
+                    &plugin_id,
+                    &artist_id,
+                    &title,
+                    &artist,
+                    &browse_kind,
+                    limit,
+                    &language,
+                )
+                .await
+            })
+            .await?;
+        Ok(list.into_iter().map(MusicVideoCard::from).collect())
+    }
+
+    /// Resolves a Music Video into a playable stream or local item.
+    /// CarPlay and Android Auto pass `prefer_audio_only = true` to enforce audio-only safety.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn resolve_online_music_video(
+        &self,
+        server_id: String,
+        plugin_id: String,
+        mv_id: String,
+        track_id: String,
+        local_track_id: String,
+        title: String,
+        artist: String,
+        max_height: i32,
+        prefer_audio_only: bool,
+    ) -> Result<MusicVideoResolution> {
+        let res = self
+            .call(|c| async move {
+                c.resolve_online_music_video(
+                    &server_id,
+                    &plugin_id,
+                    &mv_id,
+                    &track_id,
+                    &local_track_id,
+                    &title,
+                    &artist,
+                    max_height,
+                    prefer_audio_only,
+                )
+                .await
+            })
+            .await?;
+        Ok(MusicVideoResolution::from(res))
+    }
+}
+
+/// Active playback mode of a music queue (`Audio` vs `Mv`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum MusicPlaybackSurface {
+    /// Standard studio audio playback.
+    Audio,
+    /// Music Video playback mode.
+    Mv,
+}
+
+impl From<mavio_core::MusicPlaybackMode> for MusicPlaybackSurface {
+    fn from(m: mavio_core::MusicPlaybackMode) -> Self {
+        match m {
+            mavio_core::MusicPlaybackMode::Audio => Self::Audio,
+            mavio_core::MusicPlaybackMode::Mv => Self::Mv,
+        }
+    }
+}
+
+impl From<MusicPlaybackSurface> for mavio_core::MusicPlaybackMode {
+    fn from(m: MusicPlaybackSurface) -> Self {
+        match m {
+            MusicPlaybackSurface::Audio => Self::Audio,
+            MusicPlaybackSurface::Mv => Self::Mv,
+        }
+    }
+}
+
+/// Music Video metadata card exposed to native Apple/Android clients.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct MusicVideoCard {
+    /// Owning plugin ID (`"local"` for local library MVs).
+    pub plugin_id: String,
+    /// Platform display name.
+    pub plugin_name: String,
+    /// Video identifier.
+    pub mv_id: String,
+    /// Video title.
+    pub title: String,
+    /// Artist display string.
+    pub artist: String,
+    /// Thumbnail URL.
+    pub cover_url: String,
+    /// Duration in milliseconds.
+    pub duration_ms: i64,
+    /// Resolution label (`"4K"`, `"1080p"`, etc.).
+    pub resolution_label: String,
+    /// Version kind (`"mv"`, `"live"`, `"concert"`).
+    pub video_kind: String,
+    /// Matched authorized local item ID.
+    pub local_item_id: String,
+    /// Optional paired audio track ID.
+    pub track_id: String,
+}
+
+impl From<mavio_core::MusicVideoItem> for MusicVideoCard {
+    fn from(v: mavio_core::MusicVideoItem) -> Self {
+        Self {
+            plugin_id: v.plugin_id,
+            plugin_name: v.plugin_name,
+            mv_id: v.mv_id,
+            title: v.title,
+            artist: v.artist,
+            cover_url: v.cover_url,
+            duration_ms: v.duration_ms,
+            resolution_label: v.resolution_label,
+            video_kind: v.video_kind,
+            local_item_id: v.local_item_id,
+            track_id: v.track_id,
+        }
+    }
+}
+
+/// Resolved Music Video playback target exposed to native clients.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct MusicVideoResolution {
+    /// Matched local/cloud item ID when available.
+    pub local_item_id: String,
+    /// Server-relative stream path (`/music/video/<grant>` or `/music/stream/<grant>`).
+    pub stream_path: String,
+    /// `"progressive"`, `"hls"`, `"dash_separate"`, or `"audio_only"`.
+    pub stream_kind: String,
+    /// MIME content type.
+    pub content_type: String,
+    /// Vertical resolution height in pixels.
+    pub height: i32,
+    /// Resolution label.
+    pub resolution_label: String,
+    /// Duration in milliseconds.
+    pub duration_ms: i64,
+    /// Source display label.
+    pub source_name: String,
+}
+
+impl From<mavio_core::ResolvedMusicVideo> for MusicVideoResolution {
+    fn from(r: mavio_core::ResolvedMusicVideo) -> Self {
+        Self {
+            local_item_id: r.local_item_id,
+            stream_path: r.stream_path,
+            stream_kind: r.stream_kind,
+            content_type: r.content_type,
+            height: r.height,
+            resolution_label: r.resolution_label,
+            duration_ms: r.duration_ms,
+            source_name: r.source_name,
+        }
+    }
 }
 
 /// Repeat mode of a native music queue.
@@ -1618,6 +1791,8 @@ pub struct MusicQueueSnapshot {
     pub shuffle: bool,
     /// Repeat mode.
     pub repeat: MusicRepeat,
+    /// Active playback mode (`Audio` vs `Mv`).
+    pub playback_mode: MusicPlaybackSurface,
 }
 
 impl From<mavio_core::MusicQueueState> for MusicQueueSnapshot {
@@ -1627,6 +1802,7 @@ impl From<mavio_core::MusicQueueState> for MusicQueueSnapshot {
             current_index: s.current_index as u32,
             shuffle: s.shuffle,
             repeat: s.repeat.into(),
+            playback_mode: s.playback_mode.into(),
         }
     }
 }
@@ -1640,6 +1816,7 @@ impl From<MusicQueueSnapshot> for mavio_core::MusicQueueState {
         );
         st.shuffle = s.shuffle;
         st.repeat = s.repeat.into();
+        st.playback_mode = s.playback_mode.into();
         st
     }
 }
@@ -1673,6 +1850,12 @@ pub struct MusicTrackItem {
     pub local_item_id: String,
     /// Whether the track is unavailable on its origin platform.
     pub unavailable: bool,
+    /// Entry media type (`"audio"` or `"video"`).
+    pub media_type: String,
+    /// Streaming MV identifier when available.
+    pub mv_id: String,
+    /// Matched authorized local `KindMusicVideo` item ID when available.
+    pub local_mv_item_id: String,
 }
 
 impl From<mavio_core::MusicQueueEntry> for MusicTrackItem {
@@ -1691,6 +1874,9 @@ impl From<mavio_core::MusicQueueEntry> for MusicTrackItem {
             duration_ms: e.duration_ms,
             local_item_id: e.local_item_id,
             unavailable: e.unavailable,
+            media_type: e.media_type,
+            mv_id: e.mv_id,
+            local_mv_item_id: e.local_mv_item_id,
         }
     }
 }
@@ -1711,6 +1897,9 @@ impl From<MusicTrackItem> for mavio_core::MusicQueueEntry {
             duration_ms: e.duration_ms,
             local_item_id: e.local_item_id,
             unavailable: e.unavailable,
+            media_type: e.media_type,
+            mv_id: e.mv_id,
+            local_mv_item_id: e.local_mv_item_id,
         }
     }
 }

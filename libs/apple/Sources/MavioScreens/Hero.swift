@@ -10,7 +10,7 @@ public struct HeroEntry: Identifiable {
     /// The server and item.
     public var id: String { "\(card.serverId)/\(card.itemId)" }
 
-    private static let kinds: Set<CardKind> = [.movie, .series, .video, .musicVideo]
+    private static let kinds: Set<CardKind> = [.movie, .series, .video]
 
     /// Up to five titles with backdrops from Home's rows, Continue Watching
     /// aside, as the web UI's.
