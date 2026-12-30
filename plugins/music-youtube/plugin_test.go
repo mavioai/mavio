@@ -205,7 +205,7 @@ func TestYouTubeUserLibrarySplitsOwnedAndSavedPlaylists(t *testing.T) {
 	p := newPlugin()
 	p.httpClient = srv.Client()
 	p.innertubeEP = srv.URL
-	p.cfg.CookiesTxt = "SAPISID=test; SID=1"
+	p.credOverride = &youtubeCredential{Kind: "cookies", CookiesTxt: "SAPISID=test; SID=1"}
 
 	lib, err := p.GetMusicUserLibrary(t.Context(), &pluginv1.GetMusicUserLibraryRequest{})
 	if err != nil {
@@ -420,7 +420,7 @@ func TestYouTubeYtDlpContainerFallback(t *testing.T) {
 	p.innertubeEP = ytSrv.URL
 	p.bgutilOverride = potSrv.URL
 	p.ytdlpOverride = ytdlpSrv.URL
-	p.cfg.CookiesTxt = "SAPISID=testcookie"
+	p.credOverride = &youtubeCredential{Kind: "cookies", CookiesTxt: "SAPISID=testcookie"}
 
 	st, err := p.GetMusicStream(t.Context(), pluginv1.GetMusicStreamRequest_builder{
 		TrackId: proto.String("W503lY7Clsg"),

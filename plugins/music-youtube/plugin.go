@@ -13,7 +13,6 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -55,12 +54,8 @@ func main() {
 }
 
 type config struct {
-	Proxy                  string `json:"proxy"`
-	CookiesTxt             string `json:"cookies_txt"`
-	POToken                string `json:"po_token"`
-	OAuthClientID          string `json:"oauth_client_id"`
-	OAuthClientSecret      string `json:"oauth_client_secret"`
-	EnableFallbackDownload bool   `json:"enable_fallback_download"`
+	OAuthClientID     string `json:"oauth_client_id"`
+	OAuthClientSecret string `json:"oauth_client_secret"`
 }
 
 type ytLikedCache struct {
@@ -84,6 +79,7 @@ type plugin struct {
 	oauthEP          string
 	bgutilOverride   string
 	ytdlpOverride    string
+	credOverride     *youtubeCredential
 	betterLyricsEP   string
 	visitorData      string
 	visitorAt        time.Time
@@ -133,23 +129,8 @@ func (p *plugin) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*
 			return nil, connect.Errorf(connect.CodeInvalidArgument, "configuration: %v", err).WithCause(err)
 		}
 	}
-	var nextClient *http.Client
-	if proxyRaw := strings.TrimSpace(cfg.Proxy); proxyRaw != "" {
-		u, err := url.Parse(proxyRaw)
-		if err != nil || u.Scheme == "" || u.Host == "" {
-			return nil, connect.Errorf(connect.CodeInvalidArgument, "invalid proxy URL %q", proxyRaw)
-		}
-		tr := http.DefaultTransport.(*http.Transport).Clone()
-		tr.Proxy = http.ProxyURL(u)
-		nextClient = &http.Client{Transport: tr}
-	} else {
-		nextClient = &http.Client{}
-	}
 	p.mu.Lock()
 	p.cfg = cfg
-	if p.innertubeEP == "https://music.youtube.com/youtubei/v1" {
-		p.httpClient = nextClient
-	}
 	p.streamCache = make(map[string]ytCachedStream)
 	p.poTokenCache = make(map[string]ytCachedPOToken)
 	p.mu.Unlock()

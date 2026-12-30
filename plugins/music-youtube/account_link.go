@@ -62,10 +62,10 @@ func (p *plugin) resolvedCred(ctx context.Context) youtubeCredential {
 		return cred
 	}
 	p.mu.RLock()
-	cookiesTxt := p.cfg.CookiesTxt
+	override := p.credOverride
 	p.mu.RUnlock()
-	if strings.TrimSpace(cookiesTxt) != "" {
-		return youtubeCredential{Kind: "cookies", CookiesTxt: cookiesTxt}
+	if override != nil && (override.AccessToken != "" || override.CookiesTxt != "") {
+		return *override
 	}
 	return youtubeCredential{}
 }
@@ -726,10 +726,6 @@ func (p *plugin) finishYouTubeCookieLogin(ctx context.Context, cookiesTxt, fallb
 }
 
 func (p *plugin) buildDiagnostics(ctx context.Context, cred youtubeCredential) []*pluginv1.AccountDiagnostic {
-	p.mu.RLock()
-	cfg := p.cfg
-	p.mu.RUnlock()
-
 	var diags []*pluginv1.AccountDiagnostic
 	diags = append(diags, pluginv1.AccountDiagnostic_builder{
 		Key: proto.String("innertube"), Label: proto.String("Direct InnerTube"), Value: proto.String("Active (pure Go)"), Ok: proto.Bool(true),
@@ -753,18 +749,14 @@ func (p *plugin) buildDiagnostics(ctx context.Context, cred youtubeCredential) [
 		diags = append(diags, pluginv1.AccountDiagnostic_builder{
 			Key: proto.String("po_token"), Label: proto.String("PO Token"), Value: proto.String("Automatic (bgutil-pot container)"), Ok: proto.Bool(true),
 		}.Build())
-	} else if cfg.POToken != "" {
-		diags = append(diags, pluginv1.AccountDiagnostic_builder{
-			Key: proto.String("po_token"), Label: proto.String("PO Token"), Value: proto.String("Configured manually"), Ok: proto.Bool(true),
-		}.Build())
 	} else {
 		diags = append(diags, pluginv1.AccountDiagnostic_builder{
-			Key: proto.String("po_token"), Label: proto.String("PO Token"), Value: proto.String("Not configured (optional bgutil-pot container recommended)"), Ok: proto.Bool(false),
+			Key: proto.String("po_token"), Label: proto.String("PO Token"), Value: proto.String("Not enabled (optional bgutil-pot container recommended)"), Ok: proto.Bool(false),
 		}.Build())
 	}
-	// Proxy status
+	// Proxy status (managed by Mavio host proxy settings)
 	proxyVal := "Direct"
-	if cfg.Proxy != "" || os.Getenv("HTTP_PROXY") != "" || os.Getenv("HTTPS_PROXY") != "" {
+	if os.Getenv("HTTP_PROXY") != "" || os.Getenv("HTTPS_PROXY") != "" {
 		proxyVal = "Configured"
 	}
 	diags = append(diags, pluginv1.AccountDiagnostic_builder{

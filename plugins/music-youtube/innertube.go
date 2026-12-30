@@ -828,69 +828,71 @@ func (p *plugin) clearVisitorData() {
 }
 
 // resolvePOToken returns a Proof-of-Origin token from the optional bgutil-pot
-// container (POST /get_pot) or the manually configured po_token setting.
+// container (POST /get_pot).
 func (p *plugin) resolvePOToken(ctx context.Context, binding string, forceRefresh bool) string {
-	if bg := p.bgutilURL(ctx); bg != "" {
-		cacheKey := binding
-		if cacheKey == "" {
-			cacheKey = "_default"
-		}
-		if !forceRefresh {
-			p.mu.RLock()
-			if entry, ok := p.poTokenCache[cacheKey]; ok && time.Now().Before(entry.expires) && entry.token != "" {
-				p.mu.RUnlock()
-				return entry.token
-			}
+	bg := p.bgutilURL(ctx)
+	if bg == "" {
+		return ""
+	}
+	cacheKey := binding
+	if cacheKey == "" {
+		cacheKey = "_default"
+	}
+	if !forceRefresh {
+		p.mu.RLock()
+		if entry, ok := p.poTokenCache[cacheKey]; ok && time.Now().Before(entry.expires) && entry.token != "" {
 			p.mu.RUnlock()
+			return entry.token
 		}
-		bodyMap := map[string]any{"bypass_cache": forceRefresh}
-		if binding != "" {
-			bodyMap["content_binding"] = binding
-		}
-		rawReq, _ := json.Marshal(bodyMap)
-		tctx, cancel := context.WithTimeout(ctx, 8*time.Second)
-		defer cancel()
-		req, err := http.NewRequestWithContext(tctx, http.MethodPost, bg+"/get_pot", bytes.NewReader(rawReq))
-		if err == nil {
-			req.Header.Set("Content-Type", "application/json")
-			resp, err := p.localHTTP().Do(req)
-			if err == nil {
-				defer resp.Body.Close()
-				if resp.StatusCode == http.StatusOK {
-					var out struct {
-						POToken   string `json:"poToken"`
-						ExpiresAt string `json:"expiresAt"`
-					}
-					if json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(&out) == nil && strings.TrimSpace(out.POToken) != "" {
-						tok := strings.TrimSpace(out.POToken)
-						exp := time.Now().Add(ytPOTokenTTL)
-						if ts, err := time.Parse(time.RFC3339, strings.TrimSpace(out.ExpiresAt)); err == nil {
-							if d := time.Until(ts) - 2*time.Minute; d > time.Minute {
-								if d > 6*time.Hour {
-									d = 6 * time.Hour
-								}
-								exp = time.Now().Add(d)
-							}
-						}
-						p.mu.Lock()
-						if p.poTokenCache == nil {
-							p.poTokenCache = make(map[string]ytCachedPOToken)
-						}
-						if len(p.poTokenCache) >= 64 {
-							clear(p.poTokenCache)
-						}
-						p.poTokenCache[cacheKey] = ytCachedPOToken{token: tok, binding: binding, expires: exp}
-						p.mu.Unlock()
-						return tok
-					}
-				}
+		p.mu.RUnlock()
+	}
+	bodyMap := map[string]any{"bypass_cache": forceRefresh}
+	if binding != "" {
+		bodyMap["content_binding"] = binding
+	}
+	rawReq, _ := json.Marshal(bodyMap)
+	tctx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(tctx, http.MethodPost, bg+"/get_pot", bytes.NewReader(rawReq))
+	if err != nil {
+		return ""
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := p.localHTTP().Do(req)
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return ""
+	}
+	var out struct {
+		POToken   string `json:"poToken"`
+		ExpiresAt string `json:"expiresAt"`
+	}
+	if json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(&out) != nil || strings.TrimSpace(out.POToken) == "" {
+		return ""
+	}
+	tok := strings.TrimSpace(out.POToken)
+	exp := time.Now().Add(ytPOTokenTTL)
+	if ts, err := time.Parse(time.RFC3339, strings.TrimSpace(out.ExpiresAt)); err == nil {
+		if d := time.Until(ts) - 2*time.Minute; d > time.Minute {
+			if d > 6*time.Hour {
+				d = 6 * time.Hour
 			}
+			exp = time.Now().Add(d)
 		}
 	}
-	p.mu.RLock()
-	manual := strings.TrimSpace(p.cfg.POToken)
-	p.mu.RUnlock()
-	return manual
+	p.mu.Lock()
+	if p.poTokenCache == nil {
+		p.poTokenCache = make(map[string]ytCachedPOToken)
+	}
+	if len(p.poTokenCache) >= 64 {
+		clear(p.poTokenCache)
+	}
+	p.poTokenCache[cacheKey] = ytCachedPOToken{token: tok, binding: binding, expires: exp}
+	p.mu.Unlock()
+	return tok
 }
 
 func isDefinitiveUnavailable(status, reason string) bool {
@@ -1090,15 +1092,6 @@ func (p *plugin) resolveDirectAudioStream(ctx context.Context, videoID string, f
 	return nil, lastErr
 }
 
-func isLoopbackURL(raw string) bool {
-	u, err := url.Parse(strings.TrimSpace(raw))
-	if err != nil {
-		return false
-	}
-	h := strings.ToLower(u.Hostname())
-	return h == "127.0.0.1" || h == "localhost" || h == "::1"
-}
-
 // resolveYtDlpContainer resolves a direct audio URL via the optional yt-dlp
 // container's HTTP API (POST /resolve), forwarding user cookies and PO Token /
 // bgutil-pot URL without invoking any host binaries.
@@ -1107,9 +1100,6 @@ func (p *plugin) resolveYtDlpContainer(ctx context.Context, videoID string, forc
 	if base == "" {
 		return nil, fmt.Errorf("optional yt-dlp container is not enabled")
 	}
-	p.mu.RLock()
-	cfg := p.cfg
-	p.mu.RUnlock()
 	cred := p.resolvedCred(ctx)
 
 	payload := map[string]any{
@@ -1123,11 +1113,6 @@ func (p *plugin) resolveYtDlpContainer(ctx context.Context, videoID string, forc
 	}
 	if bgPeer := p.bgutilPeerURL(ctx); bgPeer != "" {
 		payload["bgutil_url"] = bgPeer
-	}
-	// Only forward an explicit non-loopback proxy; Mavio's container supervisor
-	// already injects the host-reachable proxy gateway into HTTP_PROXY/HTTPS_PROXY.
-	if prx := strings.TrimSpace(cfg.Proxy); prx != "" && !isLoopbackURL(prx) {
-		payload["proxy"] = prx
 	}
 
 	rawBody, err := json.Marshal(payload)
