@@ -87,7 +87,8 @@ func kindsOf(kinds ...libraryv1.LibraryKind) func(libraryv1.LibraryKind) bool {
 var (
 	videoKinds = kindsOf(libraryv1.LibraryKind_LIBRARY_KIND_MOVIES, libraryv1.LibraryKind_LIBRARY_KIND_SHOWS,
 		libraryv1.LibraryKind_LIBRARY_KIND_MUSIC_VIDEOS, libraryv1.LibraryKind_LIBRARY_KIND_HOME_VIDEOS, libraryv1.LibraryKind_LIBRARY_KIND_MIXED)
-	musicKinds = kindsOf(libraryv1.LibraryKind_LIBRARY_KIND_MUSIC, libraryv1.LibraryKind_LIBRARY_KIND_MIXED)
+	musicKinds = kindsOf(libraryv1.LibraryKind_LIBRARY_KIND_MUSIC, libraryv1.LibraryKind_LIBRARY_KIND_MUSIC_VIDEOS,
+		libraryv1.LibraryKind_LIBRARY_KIND_MIXED)
 	movieKinds = kindsOf(libraryv1.LibraryKind_LIBRARY_KIND_MOVIES, libraryv1.LibraryKind_LIBRARY_KIND_MIXED)
 	showKinds  = kindsOf(libraryv1.LibraryKind_LIBRARY_KIND_SHOWS, libraryv1.LibraryKind_LIBRARY_KIND_MIXED)
 )

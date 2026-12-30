@@ -321,6 +321,14 @@ func (a *App) startPlayback(p *player) {
 			if pb.HasStartPositionMs() {
 				start = time.Duration(pb.GetStartPositionMs()) * time.Millisecond
 			}
+			if a.musicMV != nil && p.details.value != nil {
+				switch p.details.value.GetCard().GetKind() {
+				case capiv1.CardKind_CARD_KIND_TRACK:
+					a.musicMV.Surface = MusicSurfaceAudio
+				case capiv1.CardKind_CARD_KIND_MUSIC_VIDEO:
+					a.musicMV.Surface = MusicSurfaceMV
+				}
+			}
 			if err := a.loadVideo(p, pb.GetUrl(), start); err != nil {
 				p.err = err
 			}

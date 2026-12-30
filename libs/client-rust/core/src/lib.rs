@@ -52,7 +52,7 @@ pub use home::{Content, Entry, Hubs, Section, ServerHubs, Trending, Version, mer
 pub use language::set_languages;
 pub use music::{
     JamRoom, MusicPlaybackMode, MusicQueueEntry, MusicQueueState, MusicRepeatMode, MusicVideoItem,
-    ResolvedMusicVideo,
+    MusicVideoQualityOption, ResolvedMusicVideo,
 };
 pub use reporting::{Playback, PlaybackOptions, REPORT_INTERVAL, Reporter, Session};
 pub use secondary::{SecondaryCues, TextCue};

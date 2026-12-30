@@ -30,9 +30,12 @@ enum TopShelf {
         TVTopShelfContentProvider.topShelfContentDidChange()
     }
 
+    /// Flipped to true once tvOS ships its dedicated Music Space UI, so
+    /// un-upgraded Apple TV builds never lose MV/Concert Continue Watching entries.
+    static var supportsMusicSpace = false
+
     private static func item(_ card: Card) -> TopShelfShelf.Item? {
-        // Music Videos live in the Music space and never leak into Apple TV Video Top Shelf.
-        guard card.kind != .musicVideo else { return nil }
+        if supportsMusicSpace && card.kind == .musicVideo { return nil }
         let path = "\(card.serverId)/\(card.itemId)"
         guard let display = URL(string: "mavio://item/\(path)"), let play = URL(string: "mavio://play/\(path)")
         else { return nil }

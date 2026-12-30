@@ -40,8 +40,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** The kinds of item Home's hero shows. */
-val heroKinds = setOf(CardKind.MOVIE, CardKind.SERIES, CardKind.VIDEO)
+/** The kinds of item Home's hero shows, gating Music Videos on [supportsMusicSpace]. */
+fun heroKinds(supportsMusicSpace: Boolean = false): Set<CardKind> =
+    if (supportsMusicSpace) setOf(CardKind.MOVIE, CardKind.SERIES, CardKind.VIDEO)
+    else setOf(CardKind.MOVIE, CardKind.SERIES, CardKind.VIDEO, CardKind.MUSIC_VIDEO)
+
+/** Default hero kinds until Android ships its dedicated Music Space UI. */
+val heroKinds = heroKinds(supportsMusicSpace = false)
 
 /**
  * Keeps the system's launch screen, the mark, until Home can be drawn

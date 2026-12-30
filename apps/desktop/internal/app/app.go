@@ -174,6 +174,11 @@ type App struct {
 	// players are what play: in windows of their own, or one in the
 	// app's window.
 	players []*player
+	// musicMV coordinates Desktop audio vs inline MV surfaces and Concert routing.
+	musicMV *MusicVideoCoordinator
+	// supportsMusicSpace gates Video Home/Hero Music Video exclusion (false until
+	// Desktop ships its dedicated Music Space UI).
+	supportsMusicSpace bool
 	// subtitleLooks are the playback preferences of the accounts on the
 	// servers, with their subtitle appearances, by server, once read.
 	subtitleLooks map[string]*userv1.PlaybackPreferences
@@ -246,6 +251,7 @@ func New(ctx context.Context, opts Options) *App {
 		opts:          opts,
 		rev:           ui.NewSignal[uint64](0),
 		router:        ui.NewRouter("/home"),
+		musicMV:       NewMusicVideoCoordinator(),
 		state:         map[string]capiv1.StreamState_State{},
 		libraries:     map[string]*task[*capiv1.Libraries]{},
 		scrolls:       map[string]*ui.ScrollState{},

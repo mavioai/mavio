@@ -92,7 +92,7 @@ func (a *App) home() {
 	}
 	ui.ScrollView().TrackScroll(a.pageScroll(a.pagePath)).Style(mygostyle.Width(mygostyle.Fill), mygostyle.Height(mygostyle.Fill)).Children(func() {
 		ui.Column().Style(mygostyle.Gap(32), mygostyle.Padding(0, 0, 40)).Children(func() {
-			if hero := heroEntries(h.rows); len(hero) > 0 {
+			if hero := a.heroEntries(h.rows); len(hero) > 0 {
 				a.hero(hero)
 			} else {
 				header(style.T("nav.home"))
@@ -111,15 +111,28 @@ type heroEntry struct {
 	eyebrow string
 }
 
-// heroKinds are the kinds the hero shows.
-var heroKinds = []capiv1.CardKind{
-	capiv1.CardKind_CARD_KIND_MOVIE, capiv1.CardKind_CARD_KIND_SERIES,
-	capiv1.CardKind_CARD_KIND_VIDEO,
+// heroKindsFor returns the card kinds eligible for Home's hero; Music Videos
+// remain eligible until the app opts into a dedicated Music Space UI.
+func heroKindsFor(supportsMusicSpace bool) []capiv1.CardKind {
+	if supportsMusicSpace {
+		return []capiv1.CardKind{
+			capiv1.CardKind_CARD_KIND_MOVIE, capiv1.CardKind_CARD_KIND_SERIES,
+			capiv1.CardKind_CARD_KIND_VIDEO,
+		}
+	}
+	return []capiv1.CardKind{
+		capiv1.CardKind_CARD_KIND_MOVIE, capiv1.CardKind_CARD_KIND_SERIES,
+		capiv1.CardKind_CARD_KIND_VIDEO, capiv1.CardKind_CARD_KIND_MUSIC_VIDEO,
+	}
 }
 
 // heroEntries returns up to five titles with backdrops from Home's rows,
 // Continue Watching aside, as the web UI's.
-func heroEntries(rows []*capiv1.Row) []heroEntry {
+func (a *App) heroEntries(rows []*capiv1.Row) []heroEntry {
+	return heroEntriesWithKinds(rows, heroKindsFor(a.supportsMusicSpace))
+}
+
+func heroEntriesWithKinds(rows []*capiv1.Row, kinds []capiv1.CardKind) []heroEntry {
 	var out []heroEntry
 	seen := map[string]bool{}
 	for _, r := range rows {
@@ -128,7 +141,7 @@ func heroEntries(rows []*capiv1.Row) []heroEntry {
 		}
 		for _, card := range r.GetItems().GetCards() {
 			k := key(card.GetServerId(), card.GetItemId())
-			if seen[k] || !slices.Contains(heroKinds, card.GetKind()) || card.GetBackdrop().GetUrl() == "" {
+			if seen[k] || !slices.Contains(kinds, card.GetKind()) || card.GetBackdrop().GetUrl() == "" {
 				continue
 			}
 			seen[k] = true

@@ -10,16 +10,19 @@ public struct HeroEntry: Identifiable {
     /// The server and item.
     public var id: String { "\(card.serverId)/\(card.itemId)" }
 
-    private static let kinds: Set<CardKind> = [.movie, .series, .video]
+    private static func kinds(supportsMusicSpace: Bool) -> Set<CardKind> {
+        supportsMusicSpace ? [.movie, .series, .video] : [.movie, .series, .video, .musicVideo]
+    }
 
     /// Up to five titles with backdrops from Home's rows, Continue Watching
-    /// aside, as the web UI's.
-    public static func from(_ rows: [Row]) -> [HeroEntry] {
+    /// aside, as the web UI's. Music Videos stay eligible until `supportsMusicSpace` is true.
+    public static func from(_ rows: [Row], supportsMusicSpace: Bool = false) -> [HeroEntry] {
+        let allowed = kinds(supportsMusicSpace: supportsMusicSpace)
         var out: [HeroEntry] = []
         var seen: Set<String> = []
         for row in rows where row.kind != .continueWatching {
             guard case let .items(cards) = row.content else { continue }
-            for card in cards where kinds.contains(card.kind) && card.backdrop != nil {
+            for card in cards where allowed.contains(card.kind) && card.backdrop != nil {
                 let entry = HeroEntry(card: card, eyebrow: rowTitle(row))
                 guard seen.insert(entry.id).inserted else { continue }
                 out.append(entry)

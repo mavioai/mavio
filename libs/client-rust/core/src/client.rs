@@ -3,6 +3,7 @@
 //! they answer and from the offline store when they do not.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 
@@ -462,11 +463,27 @@ async fn search_on(
     conn: &Connection,
     server_id: &str,
     query: &str,
+    exclude_music: bool,
 ) -> Result<(Vec<Card>, Vec<FoundPerson>)> {
     let query = query.trim().to_owned();
+    let kinds = SEARCH_KINDS
+        .iter()
+        .copied()
+        .filter(|k| {
+            !exclude_music
+                || !matches!(
+                    k,
+                    ItemKind::ITEM_KIND_MUSIC_ARTIST
+                        | ItemKind::ITEM_KIND_MUSIC_ALBUM
+                        | ItemKind::ITEM_KIND_TRACK
+                        | ItemKind::ITEM_KIND_MUSIC_VIDEO
+                )
+        })
+        .map(Into::into)
+        .collect();
     let items = ListItemsRequest {
         search: Some(query.clone()),
-        kinds: SEARCH_KINDS.iter().map(|&k| k.into()).collect(),
+        kinds,
         limit: Some(SEARCH_LIMIT),
         ..Default::default()
     };
@@ -542,6 +559,10 @@ pub struct Core {
     streams: Arc<Streams>,
     /// Syncs the account again before the tickets of relays expire.
     renewals: Mutex<Option<JoinHandle<()>>>,
+    /// Whether this client renders a dedicated Music Space UI (docs/music.md §7.2 / §9.2).
+    /// Defaults to false so native clients that have not shipped Music Space yet
+    /// keep Music, MV, and Concert rows on Video Home and Continue Watching.
+    supports_music_space: AtomicBool,
 }
 
 /// The event streams followed, by server.
@@ -647,7 +668,21 @@ impl Core {
             reporter,
             streams: Arc::default(),
             renewals: Mutex::default(),
+            supports_music_space: AtomicBool::new(false),
         }
+    }
+
+    /// Reports whether this client opts into dedicated Music Space filtering
+    /// (excluding Music / Music Video libraries and MVs from Video Home,
+    /// Continue Watching, and Video Search).
+    pub fn supports_music_space(&self) -> bool {
+        self.supports_music_space.load(Ordering::Relaxed)
+    }
+
+    /// Enables or disables Music Space filtering for Video Home, Continue
+    /// Watching hubs, and Video Search.
+    pub fn set_supports_music_space(&self, enabled: bool) {
+        self.supports_music_space.store(enabled, Ordering::Relaxed);
     }
 
     /// The servers.
@@ -1163,6 +1198,7 @@ impl Core {
             observer.rows(view::rows(home::merge(slots), |id| bases.get(id).cloned()));
         };
 
+        let exclude_music_videos = self.supports_music_space().then_some(true);
         let mut slots = Vec::with_capacity(list.len());
         let mut calls = JoinSet::new();
         for (i, s) in list.iter().enumerate() {
@@ -1173,7 +1209,7 @@ impl Core {
                         let hubs = conn.hub();
                         let (r, genres) = tokio::join!(
                             hubs.list_hubs(ListHubsRequest {
-                                exclude_music_videos: Some(true),
+                                exclude_music_videos,
                                 ..Default::default()
                             }),
                             conn.load_vocabulary()
@@ -1228,11 +1264,14 @@ impl Core {
     ) -> Result<Page> {
         let conn = self.servers.connection(server_id)?;
         let hubs = conn.hub();
+        let exclude_music_videos =
+            (self.supports_music_space() && hub_id == "continue_watching").then_some(true);
         let (hub, genres) = tokio::join!(
             hubs.get_hub(GetHubRequest {
                 id: Some(hub_id.to_owned()),
                 offset: Some(offset as i32),
                 limit: Some(limit as i32),
+                exclude_music_videos,
                 ..Default::default()
             }),
             self.load_genres(server_id, &conn)
@@ -1287,7 +1326,7 @@ impl Core {
             error: None,
         };
         let found = match self.servers.connection(server_id) {
-            Ok(conn) => search_on(&conn, server_id, query).await,
+            Ok(conn) => search_on(&conn, server_id, query, self.supports_music_space()).await,
             Err(e) => Err(e),
         };
         match found {
@@ -1301,6 +1340,7 @@ impl Core {
     /// order of servers.
     pub async fn search(&self, query: &str) -> Result<Vec<SearchResults>> {
         let list = self.servers.list()?;
+        let exclude_music = self.supports_music_space();
         let mut calls = JoinSet::new();
         let mut out: Vec<SearchResults> = Vec::with_capacity(list.len());
         for (i, s) in list.into_iter().enumerate() {
@@ -1308,7 +1348,9 @@ impl Core {
                 Ok(conn) => {
                     let query = query.to_owned();
                     let server_id = s.id.clone();
-                    calls.spawn(async move { (i, search_on(&conn, &server_id, &query).await) });
+                    calls.spawn(async move {
+                        (i, search_on(&conn, &server_id, &query, exclude_music).await)
+                    });
                     None
                 }
                 Err(e) => Some(e.to_string()),

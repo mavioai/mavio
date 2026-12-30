@@ -183,3 +183,25 @@ fun isHdrVideo(tracks: Tracks): Boolean? {
     }
     return if (sawVideo) false else null
 }
+
+/**
+ * Shared coordinator keeping Android audio-only and inline Music Video surfaces
+ * mutually exclusive, computing ±5s handoff seek offsets, and routing >=15 min
+ * Concerts to the full video player.
+ */
+val defaultMusicPlaybackCoordinator = MusicPlaybackCoordinator()
+
+/**
+ * Computes the starting position in milliseconds when transitioning between
+ * studio audio and inline MV on Android, updating [coordinator]'s active surface.
+ */
+fun musicSurfaceHandoffMs(
+    targetSurface: MusicPlaybackCoordinator.Surface,
+    positionMs: Long,
+    fromDurationMs: Long,
+    toDurationMs: Long,
+    coordinator: MusicPlaybackCoordinator = defaultMusicPlaybackCoordinator,
+): Long {
+    coordinator.setSurface(targetSurface)
+    return MusicPlaybackCoordinator.handoffPositionMs(positionMs, fromDurationMs, toDurationMs)
+}

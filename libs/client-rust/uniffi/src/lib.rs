@@ -1606,6 +1606,17 @@ impl Client {
         Ok(list.into_iter().map(MusicVideoCard::from).collect())
     }
 
+    /// Enables or disables dedicated Music Space filtering for Video Home,
+    /// Continue Watching hubs, and Video Search.
+    pub fn set_supports_music_space(&self, enabled: bool) {
+        self.0.set_supports_music_space(enabled);
+    }
+
+    /// Reports whether dedicated Music Space filtering is enabled.
+    pub fn supports_music_space(&self) -> bool {
+        self.0.supports_music_space()
+    }
+
     /// Resolves a Music Video into a playable stream or local item.
     /// CarPlay and Android Auto pass `prefer_audio_only = true` to enforce audio-only safety.
     #[allow(clippy::too_many_arguments)]
@@ -1713,6 +1724,19 @@ impl From<mavio_core::MusicVideoItem> for MusicVideoCard {
     }
 }
 
+/// One selectable quality tier of a resolved Music Video.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct MusicVideoQuality {
+    /// Vertical height in pixels.
+    pub height: i32,
+    /// Display label (`"1080p"`, `"4K"`, etc.).
+    pub label: String,
+    /// Video codec hint.
+    pub codec: String,
+    /// Bitrate in kbps.
+    pub bitrate_kbps: i32,
+}
+
 /// Resolved Music Video playback target exposed to native clients.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct MusicVideoResolution {
@@ -1732,6 +1756,10 @@ pub struct MusicVideoResolution {
     pub duration_ms: i64,
     /// Source display label.
     pub source_name: String,
+    /// Separate audio stream path for `dash_separate` streams.
+    pub audio_stream_path: String,
+    /// Available quality tiers for resolution switching.
+    pub qualities: Vec<MusicVideoQuality>,
 }
 
 impl From<mavio_core::ResolvedMusicVideo> for MusicVideoResolution {
@@ -1745,6 +1773,17 @@ impl From<mavio_core::ResolvedMusicVideo> for MusicVideoResolution {
             resolution_label: r.resolution_label,
             duration_ms: r.duration_ms,
             source_name: r.source_name,
+            audio_stream_path: r.audio_stream_path,
+            qualities: r
+                .qualities
+                .into_iter()
+                .map(|q| MusicVideoQuality {
+                    height: q.height,
+                    label: q.label,
+                    codec: q.codec,
+                    bitrate_kbps: q.bitrate_kbps,
+                })
+                .collect(),
         }
     }
 }

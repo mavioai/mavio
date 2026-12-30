@@ -98,6 +98,19 @@ impl MusicVideoItem {
     }
 }
 
+/// One selectable quality tier of a resolved Music Video.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct MusicVideoQualityOption {
+    /// Vertical height in pixels (e.g., 480, 720, 1080, 2160).
+    pub height: i32,
+    /// Display label (`"1080p"`, `"4K"`, etc.).
+    pub label: String,
+    /// Video codec hint (`"h264"`, `"vp9"`, `"av1"`).
+    pub codec: String,
+    /// Approximate bitrate in kbps.
+    pub bitrate_kbps: i32,
+}
+
 /// Resolved playback target returned by `Core::resolve_online_music_video`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ResolvedMusicVideo {
@@ -117,6 +130,10 @@ pub struct ResolvedMusicVideo {
     pub duration_ms: i64,
     /// Source display label.
     pub source_name: String,
+    /// Separate audio track path for `dash_separate` streams (`/music/video/<grant>/audio`).
+    pub audio_stream_path: String,
+    /// Available quality tiers for resolution switching.
+    pub qualities: Vec<MusicVideoQualityOption>,
 }
 
 /// Repeat behavior of a music queue.
@@ -810,6 +827,17 @@ impl Core {
             resolution_label: resp.resolution_label.unwrap_or_default(),
             duration_ms: resp.duration_ms.unwrap_or(0),
             source_name: resp.source_name.unwrap_or_default(),
+            audio_stream_path: resp.audio_stream_path.unwrap_or_default(),
+            qualities: resp
+                .qualities
+                .iter()
+                .map(|q| MusicVideoQualityOption {
+                    height: q.height.unwrap_or(0),
+                    label: q.label.clone().unwrap_or_default(),
+                    codec: q.codec.clone().unwrap_or_default(),
+                    bitrate_kbps: q.bitrate_kbps.unwrap_or(0),
+                })
+                .collect(),
         })
     }
 

@@ -79,6 +79,24 @@ public final class Player {
     public private(set) var still: CGImage?
     /// AetherEngine's picture size, in square pixels; zero until known.
     public private(set) var videoSize: CGSize = .zero
+    /// Coordinates mutually exclusive Music audio and inline MV playback surfaces,
+    /// ±5s handoff timestamps, and >=15 min Concert full-player routing.
+    public let musicCoordinator = MusicPlaybackCoordinator()
+
+    /// Switches the coordinated Music surface (`audio` <-> `mv`) and returns the
+    /// synced handoff timestamp in seconds (`0` when duration differs by >5s).
+    public func switchMusicSurface(
+        to surface: MusicPlaybackCoordinator.Surface,
+        fromDuration: TimeInterval,
+        toDuration: TimeInterval
+    ) -> TimeInterval {
+        musicCoordinator.setSurface(surface)
+        return MusicPlaybackCoordinator.handoffPosition(
+            fromPosition: currentTime,
+            fromDuration: fromDuration,
+            toDuration: toDuration
+        )
+    }
     /// The secondary subtitle's line at the time drawn, shifted as the
     /// subtitles are; nil for none.
     public var secondaryLine: String? {
