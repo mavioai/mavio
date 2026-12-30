@@ -3,7 +3,6 @@ package rpc
 import (
 	"context"
 	"crypto/rand"
-	"crypto/tls"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -182,11 +181,15 @@ var _ musicv1connect.MusicDiscoverServiceHandler = (*MusicDiscoverService)(nil)
 func NewMusicDiscoverService(plugins func() []MusicDiscoverPlugin, store ...core.Store) *MusicDiscoverService {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.ResponseHeaderTimeout = 15 * time.Second
-	// Force HTTP/1.1 for media stream downloads: prevents HTTP/2 from multiplexing
-	// parallel Range workers or next-track prefetches onto a single CDN-throttled
-	// TCP connection (e.g. Tencent Lego Server on isure.stream.qqmusic.qq.com).
-	transport.ForceAttemptHTTP2 = false
-	transport.TLSNextProto = make(map[string]func(authority string, c *tls.Conn) http.RoundTripper)
+	// Force HTTP/1.1 via http.Protocols (and clear any cloned TLSClientConfig
+	// whose NextProtos may already include "h2" from http.DefaultTransport) so
+	// HTTPS CDNs like m701.music.126.net negotiate HTTP/1.1 cleanly rather than
+	// sending an HTTP/2 SETTINGS frame over an HTTP/1.x parser, while still
+	// preventing HTTP/2 multiplexing on per-connection throttled CDNs.
+	var protos http.Protocols
+	protos.SetHTTP1(true)
+	transport.Protocols = &protos
+	transport.TLSClientConfig = nil
 	transport.MaxIdleConnsPerHost = 16
 	var st core.Store
 	if len(store) > 0 {
