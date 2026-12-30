@@ -13,11 +13,13 @@ import (
 	"io"
 	"log/slog"
 	"maps"
+	"math"
+	"net"
 	"net/http"
 	"net/url"
-	"os"
 	"os/exec"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -49,6 +51,7 @@ type musicVideoGrant struct {
 	audioURL         string
 	contentType      string
 	audioContentType string
+	durationMs       int64
 	headers          map[string]string
 	hmacKey          [32]byte
 	expiresAt        time.Time
@@ -559,6 +562,7 @@ func (s *MusicDiscoverService) ResolveOnlineMusicVideo(ctx context.Context, req 
 		streamResp.GetAudioContentType(),
 		headers,
 	)
+	grant.durationMs = streamResp.GetDurationMs()
 
 	var streamPath, audioPath, kindStr string
 	respCT := streamResp.GetContentType()
@@ -1111,22 +1115,26 @@ func (s *MusicDiscoverService) serveSplitDASHManifest(w http.ResponseWriter, r *
 	if aMime == "" {
 		aMime = "audio/mp4"
 	}
+	durAttr := ""
+	if grant.durationMs > 0 {
+		durAttr = fmt.Sprintf(` mediaPresentationDuration="PT%.3fS"`, float64(grant.durationMs)/1000.0)
+	}
 	mpd := fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
-<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" profiles="urn:mpeg:dash:profile:isoff-on-demand:2011">
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static"%s profiles="urn:mpeg:dash:profile:isoff-on-demand:2011">
   <Period id="0">
     <AdaptationSet mimeType="%s" contentType="video">
-      <Representation id="v0" mimeType="%s">
+      <Representation id="v0" mimeType="%s" bandwidth="4000000">
         <BaseURL>%s%s/video</BaseURL>
       </Representation>
     </AdaptationSet>
     <AdaptationSet mimeType="%s" contentType="audio">
-      <Representation id="a0" mimeType="%s">
+      <Representation id="a0" mimeType="%s" bandwidth="192000">
         <BaseURL>%s%s/audio</BaseURL>
       </Representation>
     </AdaptationSet>
   </Period>
 </MPD>
-`, vMime, vMime, MusicVideoPrefix, grant.token, aMime, aMime, MusicVideoPrefix, grant.token)
+`, durAttr, vMime, vMime, MusicVideoPrefix, grant.token, aMime, aMime, MusicVideoPrefix, grant.token)
 	w.Header().Set("Content-Type", "application/dash+xml")
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(http.StatusOK)
@@ -1136,10 +1144,72 @@ func (s *MusicDiscoverService) serveSplitDASHManifest(w http.ResponseWriter, r *
 	_, _ = io.WriteString(w, mpd)
 }
 
-// serveFFmpegSplitDASHRemux fetches both upstream video and audio streams
-// inside Go via s.httpClient (enforcing safeMusicDialContext SSRF protection
-// and plugin egress proxy routing) and feeds them through OS pipes into a
-// zero-transcode (-c copy) ffmpeg remuxer.
+// startInternalVideoFeed spins up an ephemeral per-request 127.0.0.1:0 loopback
+// HTTP server gated by a random 128-bit path secret. Every request from ffmpeg
+// flows through s.proxyVideoDirect -> s.httpClient, preserving safeMusicDialContext
+// SSRF protection, redirect validation, cross-origin sensitive header stripping,
+// plugin proxy routing, full HTTP Range seeking (critical for trailing-moov MP4s
+// and ?start= fast seeking), and full Windows/macOS/Linux portability without
+// relying on Unix-only cmd.ExtraFiles.
+func (s *MusicDiscoverService) startInternalVideoFeed(ctx context.Context, grant *musicVideoGrant) (videoURL, audioURL string, closeFn func(), err error) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return "", "", nil, err
+	}
+	var raw [16]byte
+	_, _ = rand.Read(raw[:])
+	secret := hex.EncodeToString(raw[:])
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/"+secret+"/video", func(w http.ResponseWriter, r *http.Request) {
+		feedCtx, cancel := grant.contextFor(r.Context())
+		defer cancel()
+		feedCtx = withStreamPlugin(feedCtx, grant.pluginID)
+		s.proxyVideoDirect(feedCtx, w, r, grant, grant.videoURL, grant.contentType)
+	})
+	mux.HandleFunc("/"+secret+"/audio", func(w http.ResponseWriter, r *http.Request) {
+		if grant.audioURL == "" {
+			http.NotFound(w, r)
+			return
+		}
+		feedCtx, cancel := grant.contextFor(r.Context())
+		defer cancel()
+		feedCtx = withStreamPlugin(feedCtx, grant.pluginID)
+		s.proxyVideoDirect(feedCtx, w, r, grant, grant.audioURL, grant.audioContentType)
+	})
+	srv := &http.Server{
+		Handler:           mux,
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+	go func() {
+		_ = srv.Serve(ln)
+	}()
+	stop := context.AfterFunc(ctx, func() {
+		_ = srv.Close()
+	})
+	base := "http://" + ln.Addr().String() + "/" + secret
+	return base + "/video", base + "/audio", func() {
+		stop()
+		_ = srv.Close()
+		_ = ln.Close()
+	}, nil
+}
+
+func parseStartOffsetSec(raw string) float64 {
+	if raw == "" {
+		return 0
+	}
+	v, err := strconv.ParseFloat(strings.TrimSpace(raw), 64)
+	if err != nil || math.IsNaN(v) || math.IsInf(v, 0) || v <= 0 {
+		return 0
+	}
+	return v
+}
+
+// serveFFmpegSplitDASHRemux feeds both upstream video and audio streams to a
+// zero-transcode (-c copy) ffmpeg remuxer through an ephemeral loopback HTTP
+// proxy backed by s.httpClient (enforcing SSRF & plugin proxy controls, HTTP
+// Range seeking for ?start=<sec>, and Windows/macOS/Linux portability).
 func (s *MusicDiscoverService) serveFFmpegSplitDASHRemux(ctx context.Context, w http.ResponseWriter, r *http.Request, grant *musicVideoGrant) {
 	muxer, outCT, extraArgs := splitDASHOutputContainer(grant.contentType, grant.audioContentType)
 	if r.Method == http.MethodHead {
@@ -1150,132 +1220,49 @@ func (s *MusicDiscoverService) serveFFmpegSplitDASHRemux(ctx context.Context, w 
 		return
 	}
 
-	vReq, err := s.buildUpstreamVideoRequest(ctx, http.MethodGet, grant.videoURL, grant, "")
+	vFeed, aFeed, closeFeed, err := s.startInternalVideoFeed(ctx, grant)
 	if err != nil {
-		http.Error(w, "invalid upstream video URL", http.StatusBadGateway)
+		http.Error(w, "failed to prepare split DASH feed", http.StatusInternalServerError)
 		return
 	}
-	aReq, err := s.buildUpstreamVideoRequest(ctx, http.MethodGet, grant.audioURL, grant, "")
-	if err != nil {
-		http.Error(w, "invalid upstream audio URL", http.StatusBadGateway)
-		return
-	}
+	defer closeFeed()
 
-	var vResp, aResp *http.Response
-	var eg errgroup.Group
-	eg.Go(func() error {
-		resp, doErr := s.httpClient.Do(vReq)
-		if doErr != nil {
-			return doErr
-		}
-		if resp.StatusCode >= 400 {
-			resp.Body.Close()
-			return fmt.Errorf("upstream video status %d", resp.StatusCode)
-		}
-		vResp = resp
-		return nil
-	})
-	eg.Go(func() error {
-		resp, doErr := s.httpClient.Do(aReq)
-		if doErr != nil {
-			return doErr
-		}
-		if resp.StatusCode >= 400 {
-			resp.Body.Close()
-			return fmt.Errorf("upstream audio status %d", resp.StatusCode)
-		}
-		aResp = resp
-		return nil
-	})
-	if err := eg.Wait(); err != nil {
-		if vResp != nil {
-			vResp.Body.Close()
-		}
-		if aResp != nil {
-			aResp.Body.Close()
-		}
-		if !errors.Is(err, context.Canceled) {
-			http.Error(w, "upstream split DASH error", http.StatusBadGateway)
-		}
-		return
+	startSec := parseStartOffsetSec(r.URL.Query().Get("start"))
+	args := []string{"-nostdin", "-hide_banner", "-loglevel", "error"}
+	if startSec > 0 {
+		ss := fmt.Sprintf("%.3f", startSec)
+		args = append(args, "-ss", ss, "-i", vFeed, "-ss", ss, "-i", aFeed)
+	} else {
+		args = append(args, "-i", vFeed, "-i", aFeed)
 	}
-	defer vResp.Body.Close()
-	defer aResp.Body.Close()
-
-	vR, vW, err := os.Pipe()
-	if err != nil {
-		http.Error(w, "failed to create video pipe", http.StatusInternalServerError)
-		return
-	}
-	aR, aW, err := os.Pipe()
-	if err != nil {
-		vR.Close()
-		vW.Close()
-		http.Error(w, "failed to create audio pipe", http.StatusInternalServerError)
-		return
-	}
-
-	args := []string{
-		"-nostdin", "-hide_banner", "-loglevel", "error",
-		"-i", "pipe:3",
-		"-i", "pipe:4",
-		"-map", "0:v:0",
-		"-map", "1:a:0",
-		"-c", "copy",
-	}
+	args = append(args, "-map", "0:v:0", "-map", "1:a:0", "-c", "copy")
 	args = append(args, extraArgs...)
 	args = append(args, "-f", muxer, "pipe:1")
 
 	cmd := exec.CommandContext(ctx, s.ffmpegBinary(), args...)
-	cmd.ExtraFiles = []*os.File{vR, aR}
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
-		vR.Close()
-		vW.Close()
-		aR.Close()
-		aW.Close()
 		http.Error(w, "failed to prepare remux", http.StatusInternalServerError)
 		return
 	}
 	if err := cmd.Start(); err != nil {
-		vR.Close()
-		vW.Close()
-		aR.Close()
-		aW.Close()
 		http.Error(w, "ffmpeg unavailable for split DASH remux", http.StatusBadGateway)
 		return
 	}
-	// Close child read ends in parent so EOF propagates cleanly.
-	vR.Close()
-	aR.Close()
-
-	var pumpWG sync.WaitGroup
-	pumpWG.Add(2)
-	go func() {
-		defer pumpWG.Done()
-		defer vW.Close()
-		_, _ = io.Copy(vW, vResp.Body)
-	}()
-	go func() {
-		defer pumpWG.Done()
-		defer aW.Close()
-		_, _ = io.Copy(aW, aResp.Body)
-	}()
 
 	w.Header().Set("Content-Type", outCT)
 	w.Header().Set("Accept-Ranges", "none")
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(http.StatusOK)
 	_, _ = io.Copy(w, stdout)
-	_ = vResp.Body.Close()
-	_ = aResp.Body.Close()
-	pumpWG.Wait()
 	_ = cmd.Wait()
 }
 
-// serveFFmpegAudioOnlyDemux fetches the upstream MV stream via s.httpClient
-// (enforcing SSRF & plugin proxy controls) and strips video (-vn -c:a copy)
-// over stdin pipe for CarPlay / Android Auto audio-only fallback.
+// serveFFmpegAudioOnlyDemux feeds the upstream MV stream through an ephemeral
+// loopback HTTP proxy backed by s.httpClient (enforcing SSRF & plugin proxy
+// controls plus HTTP Range seeking so non-faststart MP4s with trailing moov
+// atoms demux reliably) and strips video (-vn -c:a copy) for CarPlay / Android
+// Auto audio-only fallback.
 func (s *MusicDiscoverService) serveFFmpegAudioOnlyDemux(ctx context.Context, w http.ResponseWriter, r *http.Request, grant *musicVideoGrant) {
 	if r.Method == http.MethodHead {
 		w.Header().Set("Content-Type", "audio/mp4")
@@ -1284,27 +1271,16 @@ func (s *MusicDiscoverService) serveFFmpegAudioOnlyDemux(ctx context.Context, w 
 		w.WriteHeader(http.StatusOK)
 		return
 	}
-	upReq, err := s.buildUpstreamVideoRequest(ctx, http.MethodGet, grant.videoURL, grant, "")
+	vFeed, _, closeFeed, err := s.startInternalVideoFeed(ctx, grant)
 	if err != nil {
-		http.Error(w, "invalid upstream video URL", http.StatusBadGateway)
+		http.Error(w, "failed to prepare audio demux feed", http.StatusInternalServerError)
 		return
 	}
-	resp, err := s.httpClient.Do(upReq)
-	if err != nil {
-		if !errors.Is(err, context.Canceled) {
-			http.Error(w, "upstream music video error", http.StatusBadGateway)
-		}
-		return
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode >= 400 {
-		http.Error(w, "upstream music video error", resp.StatusCode)
-		return
-	}
+	defer closeFeed()
 
 	args := []string{
-		"-hide_banner", "-loglevel", "error",
-		"-i", "pipe:0",
+		"-nostdin", "-hide_banner", "-loglevel", "error",
+		"-i", vFeed,
 		"-vn",
 		"-c:a", "copy",
 		"-movflags", "frag_keyframe+empty_moov+delay_moov",
@@ -1312,7 +1288,6 @@ func (s *MusicDiscoverService) serveFFmpegAudioOnlyDemux(ctx context.Context, w 
 		"pipe:1",
 	}
 	cmd := exec.CommandContext(ctx, s.ffmpegBinary(), args...)
-	cmd.Stdin = resp.Body
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		http.Error(w, "failed to prepare audio demux", http.StatusInternalServerError)
@@ -1327,6 +1302,5 @@ func (s *MusicDiscoverService) serveFFmpegAudioOnlyDemux(ctx context.Context, w 
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(http.StatusOK)
 	_, _ = io.Copy(w, stdout)
-	_ = resp.Body.Close()
 	_ = cmd.Wait()
 }

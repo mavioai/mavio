@@ -36,7 +36,13 @@ import { MusicCommentsPane } from "./comments-pane.tsx";
 import { CoverWallPane } from "./cover-wall.tsx";
 import { useTrackLyricsOffset } from "./lyrics-offset.ts";
 import { BorderlessLyricsPane } from "./lyrics-pane.tsx";
-import { isOnlineTrackId, type NowPlayingPane, useMusicClock, useMusicPlayer } from "./music-context.tsx";
+import {
+  hasPairedAudioTrack,
+  isOnlineTrackId,
+  type NowPlayingPane,
+  useMusicClock,
+  useMusicPlayer,
+} from "./music-context.tsx";
 import {
   MusicHeartIcon,
   MusicMoreIcon,
@@ -281,7 +287,7 @@ export function FullPlayer({ onOpaqueChange }: { onOpaqueChange?: (opaque: boole
   }, [current, hasDirectMv, mvProbeQuery.isPending, probedMv, setVerifiedMv]);
 
   const hasMvOption = hasDirectMv || !!probedMv;
-  const hasPairedAudio = current?.kind !== ItemKind.MUSIC_VIDEO;
+  const hasPairedAudio = hasPairedAudioTrack(current, meta);
   const jamBlocksStoryMv =
     !!jam &&
     !isMvMode &&

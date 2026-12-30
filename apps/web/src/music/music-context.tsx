@@ -103,7 +103,22 @@ export function isOnlineTrackId(id: string | undefined): boolean {
 }
 
 export function onlineTrackId(track: OnlineMusicTrack): string {
-  return `${ONLINE_PREFIX}${track.pluginId}:${track.externalIdKey}:${track.externalId}`;
+  const key = track.externalId || (track.mvId ? `mv:${track.mvId}` : "");
+  return `${ONLINE_PREFIX}${track.pluginId}:${track.externalIdKey}:${key}`;
+}
+
+/** Reports whether a queue entry has a directly resolvable studio audio track
+ *  (local Track, paired online Song, or YouTube/linked MV with a valid audio track ID). */
+export function hasPairedAudioTrack(item: Item | undefined, meta: OnlineTrackMeta | undefined): boolean {
+  if (!item || item.kind === ItemKind.MUSIC_VIDEO) return false;
+  if (!isOnlineTrackId(item.id)) return true;
+  const tr = meta?.track;
+  if (!tr) return false;
+  if (meta?.localItemId || tr.localItemId) return true;
+  if (tr.isVideo || tr.kind === "video") {
+    return tr.externalId !== "" && (tr.externalId !== tr.mvId || tr.pluginId === "dev.mavio.music-youtube");
+  }
+  return tr.externalId !== "";
 }
 
 export function onlineTrackToItem(track: OnlineMusicTrack): Item {
@@ -312,6 +327,15 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const playbackModeRef = useRef<MusicPlaybackMode>("audio");
   playbackModeRef.current = playbackMode;
   const queuePlaybackModeRef = useRef<MusicPlaybackMode>("audio");
+  // Gates mounting <MusicVideoStage> so cold-start/reload restoring a saved
+  // playbackMode==="mv" queue shows a paused MiniPlayer without popping up an
+  // unsolicited floating PiP video window or fetching video streams before user gesture (R2-3).
+  const [mvSessionActive, setMvSessionActiveState] = useState(false);
+  const mvSessionActiveRef = useRef(false);
+  const setMvSessionActive = useCallback((active: boolean) => {
+    mvSessionActiveRef.current = active;
+    setMvSessionActiveState(active);
+  }, []);
   const mvControllerRef = useRef<MvVideoController | null>(null);
   const mvSnapRef = useRef<MvPlaybackSnapshot>({ positionSec: 0, durationSec: 0, playing: false, buffering: false });
   const [verifiedMvMap, setVerifiedMvMap] = useState<Record<string, VerifiedMvMatch>>({});
@@ -391,11 +415,15 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     setSignInPrompt({ server: srv, pluginId });
   }, []);
 
-  const openNowPlaying = useCallback((pane?: NowPlayingPane) => {
-    if (pane) setNowPlayingPane(pane);
-    setDrawerTab("none");
-    setViewMode("full");
-  }, []);
+  const openNowPlaying = useCallback(
+    (pane?: NowPlayingPane) => {
+      if (pane) setNowPlayingPane(pane);
+      setDrawerTab("none");
+      if (playbackModeRef.current === "mv") setMvSessionActive(true);
+      setViewMode("full");
+    },
+    [setMvSessionActive],
+  );
 
   const exitStation = useCallback(() => {
     setActiveStation(undefined);
@@ -716,6 +744,9 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         queuePlaybackModeRef.current = restoredMode;
         playbackModeRef.current = restoredMode;
         setPlaybackModeState(restoredMode);
+        // Cold-start queue restoration never auto-mounts <MusicVideoStage> or fetches
+        // video streams before an explicit user playback gesture (R2-3).
+        setMvSessionActive(false);
         setServer(activeSrv);
         setQueue(items);
         setIndex(safeIdx);
@@ -845,6 +876,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         loadedAudioTrackIdRef.current = "";
         setPlaybackModeState("mv");
         playbackModeRef.current = "mv";
+        setMvSessionActive(true);
         setMvAudioHandoffSec(0);
         setResolving(false);
         clockStore.update({ buffering: false });
@@ -863,11 +895,13 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
           !!meta?.track.mvId || !!meta?.track.localMvItemId || !!verified?.mvId || !!verified?.localItemId;
         if (queuePlaybackModeRef.current === "mv" && hasMv) {
           loadedAudioTrackIdRef.current = "";
+          setMvSessionActive(true);
           setMvAudioHandoffSec(0);
           setResolving(false);
           clockStore.update({ buffering: false });
           return;
         }
+        setMvSessionActive(false);
         setPlaybackModeState("audio");
         playbackModeRef.current = "audio";
       }
@@ -1270,6 +1304,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       queuePlaybackModeRef.current = mode;
       playbackModeRef.current = mode;
       setPlaybackModeState(mode);
+      setMvSessionActive(mode === "mv");
       setServer(srv);
       setQueue(tracks);
       setIndex(clamped);
@@ -1640,6 +1675,10 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
 
   const togglePlay = useCallback(() => {
     if (playbackModeRef.current === "mv") {
+      if (!mvSessionActiveRef.current) {
+        setMvSessionActive(true);
+        return;
+      }
       const mv = mvControllerRef.current;
       if (!mv) return;
       if (mv.isPaused()) void mv.play().catch(() => {});
@@ -1818,6 +1857,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (nextQ.length === 0) {
         mvControllerRef.current?.pause();
         engine.stop();
+        setMvSessionActive(false);
         queuePlaybackModeRef.current = "audio";
         playbackModeRef.current = "audio";
         setPlaybackModeState("audio");
@@ -1889,6 +1929,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       playbackRef.current = null;
       void old.stop();
     }
+    setMvSessionActive(false);
     queuePlaybackModeRef.current = "audio";
     playbackModeRef.current = "audio";
     setPlaybackModeState("audio");
@@ -1906,8 +1947,10 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   // Prefetch the next track in the queue once the current track is playing
   // steadily (modeled on mygo-music/internal/player/ahead.go), so skipping or
   // advancing to the next track starts instantaneously from the warm buffer.
+  // Strictly disabled during MV queue playback and for any MV entry (docs/music.md §6.4 / R2-5).
   useEffect(() => {
     if (!playing || resolving || !server || queue.length <= 1 || shuffle || repeat === RepeatMode.ONE) return;
+    if (playbackMode === "mv" && queuePlaybackModeRef.current === "mv") return;
     let nextIdx = index + 1;
     while (nextIdx < queue.length) {
       const cand = queue[nextIdx]!;
@@ -1923,7 +1966,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       else return;
     }
     const nextTrack = queue[nextIdx];
-    if (!nextTrack) return;
+    if (!nextTrack || nextTrack.kind === ItemKind.MUSIC_VIDEO) return;
     if (!isOnlineTrackId(nextTrack.id)) {
       // Unified pre-buffering for local/cloud next tracks in mixed queues.
       const timer = window.setTimeout(() => {
@@ -1932,7 +1975,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       return () => window.clearTimeout(timer);
     }
     const meta = onlineMetaRef.current[nextTrack.id];
-    if (!meta) return;
+    if (!meta || meta.track.isVideo || meta.track.kind === "video" || !meta.track.externalId) return;
     const prefQual = musicPrefs.audioQuality;
     const qualityParam = prefQual === "original" ? "lossless" : prefQual === "high" ? "high" : "standard";
     if (prefetchRef.current?.trackId === nextTrack.id && prefetchRef.current.quality === qualityParam) return;
@@ -2006,7 +2049,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       unsub();
       window.clearTimeout(timer);
     };
-  }, [clockStore, index, musicPrefs.audioQuality, playing, queue, repeat, resolving, server, shuffle, servers]);
+  }, [clockStore, index, musicPrefs.audioQuality, playbackMode, playing, queue, repeat, resolving, server, shuffle, servers]);
 
   // Preload covers for the current track and nearby queue neighbors (+3 / -2)
   // at both 160px (mini-player / tint / progressive preview) and 800px (full
@@ -2112,6 +2155,10 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     });
     navigator.mediaSession.setActionHandler("play", () => {
       if (playbackModeRef.current === "mv") {
+        if (!mvSessionActiveRef.current) {
+          setMvSessionActive(true);
+          return;
+        }
         void mvControllerRef.current?.play().catch(() => {});
       } else {
         void engine.play();
@@ -2433,8 +2480,9 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       if (mode === playbackModeRef.current) return;
       const stCur = stateRef.current;
       const curItem = stCur.index >= 0 && stCur.index < stCur.queue.length ? stCur.queue[stCur.index] : undefined;
-      if (mode === "audio" && curItem?.kind === ItemKind.MUSIC_VIDEO) {
-        // Standalone local KindMusicVideo has no separate studio audio track.
+      const curMeta = curItem && isOnlineTrackId(curItem.id) ? onlineMetaRef.current[curItem.id] : undefined;
+      if (mode === "audio" && !hasPairedAudioTrack(curItem, curMeta)) {
+        // Standalone local or platform MV without a paired audio track cannot switch to studio audio.
         return;
       }
       if (mode === "mv") {
@@ -2444,10 +2492,12 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         setPlaying(false);
         setPlaybackModeState("mv");
         playbackModeRef.current = "mv";
+        setMvSessionActive(true);
         setViewMode("full");
       } else {
         void mvControllerRef.current?.exitPiP();
         mvControllerRef.current?.pause();
+        setMvSessionActive(false);
         setPlaybackModeState("audio");
         playbackModeRef.current = "audio";
         const audioDurSec = curItem?.runtime ? durationMs(curItem.runtime) / 1000 : clockStore.getSnapshot().durationMs / 1000;
@@ -2473,23 +2523,28 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         persistQueue(st.server, st.queue, st.index, st.shuffle, st.repeat, clockStore.getSnapshot().positionMs);
       }
     },
-    [clockStore, engine, getLivePositionMs, loadAndPlay, persistQueue],
+    [clockStore, engine, getLivePositionMs, loadAndPlay, persistQueue, setMvSessionActive],
   );
 
-  // Smart FullPlayer collapse (docs/music.md §6.4 / P1-2):
-  // - Paired ±5s synced MV: hand back to AudioEngine seamlessly at current timestamp.
-  // - >5s story MV or standalone local KindMusicVideo: keep MV playing uninterrupted
-  //   in background / compact floating PiP (and request native browser PiP when available)
-  //   until the user explicitly taps the "歌曲" tab.
+  // Smart FullPlayer collapse (docs/music.md §6.4 / P1-2 / R2-1):
+  // - Paired ±5s synced MV switched from an audio track: hand back to AudioEngine seamlessly.
+  // - Standalone MV (local KindMusicVideo or launched from /music/videos / MV shelf) OR
+  //   >5s story MV cut: keep MV playing uninterrupted in compact floating PiP (+ native PiP)
+  //   without ever comparing MV duration against itself or hijacking audio playback.
   const dismissFullPlayer = useCallback(() => {
     if (playbackModeRef.current === "mv") {
       const st = stateRef.current;
       const curItem = st.index >= 0 && st.index < st.queue.length ? st.queue[st.index] : undefined;
-      const hasPairedAudio = !!curItem && curItem.kind !== ItemKind.MUSIC_VIDEO;
+      const curMeta = curItem && isOnlineTrackId(curItem.id) ? onlineMetaRef.current[curItem.id] : undefined;
+      const isStandaloneMv =
+        queuePlaybackModeRef.current === "mv" ||
+        !hasPairedAudioTrack(curItem, curMeta) ||
+        !!curMeta?.track.isVideo ||
+        curMeta?.track.kind === "video";
       const snap = mvSnapRef.current;
       const audioDurSec = curItem?.runtime ? durationMs(curItem.runtime) / 1000 : 0;
       const mvDurSec = snap.durationSec;
-      if (hasPairedAudio && mvDurSec > 0 && audioDurSec > 0 && Math.abs(mvDurSec - audioDurSec) <= 5) {
+      if (!isStandaloneMv && mvDurSec > 0 && audioDurSec > 0 && Math.abs(mvDurSec - audioDurSec) <= 5) {
         setPlaybackMode("audio", { mvPositionSec: snap.positionSec, mvDurationSec: mvDurSec });
       } else {
         void mvControllerRef.current?.requestPiP().catch(() => {});
@@ -2518,16 +2573,20 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         queuePlaybackModeRef.current = "mv";
         setPlaybackModeState("mv");
         playbackModeRef.current = "mv";
+        setMvSessionActive(true);
         setDrawerTab("none");
         setViewMode("full");
         persistQueue(srv, [localItem], 0, stateRef.current.shuffle, stateRef.current.repeat, 0);
         return;
       }
+      // Never stuff QQ/NetEase MV IDs into audio externalId (different ID namespace; R2-1).
+      // Only YouTube shares videoId == audio track ID when video.trackId is unset.
+      const resolvedAudioId = video.trackId || (video.pluginId === "dev.mavio.music-youtube" ? video.mvId : "");
       const track = create(OnlineMusicTrackSchema, {
         pluginId: video.pluginId,
         pluginName: video.pluginName,
         externalIdKey: video.pluginId.replace(/^dev\.mavio\.music-/, ""),
-        externalId: video.trackId || video.mvId,
+        externalId: resolvedAudioId,
         title: video.title,
         artist: video.artist,
         coverUrl: video.coverUrl,
@@ -2554,11 +2613,12 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       queuePlaybackModeRef.current = "mv";
       setPlaybackModeState("mv");
       playbackModeRef.current = "mv";
+      setMvSessionActive(true);
       setDrawerTab("none");
       setViewMode("full");
       persistQueue(srv, [item], 0, stateRef.current.shuffle, stateRef.current.repeat, 0);
     },
-    [engine, persistQueue],
+    [engine, persistQueue, setMvSessionActive],
   );
 
   const value = useMemo<MusicPlayerValue>(
@@ -2730,7 +2790,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
         {!hideOverlay && current && server && (
           <>
             {viewMode === "full" ? <FullPlayer onOpaqueChange={setFullOpaque} /> : <MiniPlayer />}
-            {playbackMode === "mv" && (
+            {playbackMode === "mv" && mvSessionActive && (
               <MusicVideoStage
                 target={{
                   server,
@@ -2748,7 +2808,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
                   initialAudioSec: mvAudioHandoffSec,
                 }}
                 compact={viewMode !== "full"}
-                hasPairedAudio={current.kind !== ItemKind.MUSIC_VIDEO}
+                hasPairedAudio={hasPairedAudioTrack(current, activeMvMeta)}
                 inJam={!!jam}
                 volume={volume}
                 muted={muted}

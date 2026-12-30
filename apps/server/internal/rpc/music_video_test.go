@@ -1,10 +1,13 @@
 package rpc_test
 
 import (
+	"bytes"
 	"context"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -513,6 +516,7 @@ func TestMusicVideoSecurityDASHContainerScoringAndHLS(t *testing.T) {
 			AudioContentType: proto.String("audio/webm"),
 			Height:           proto.Int32(2160),
 			ResolutionLabel:  proto.String("2160p"),
+			DurationMs:       proto.Int64(245500),
 		}.Build(),
 	}
 	dashSvc := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
@@ -541,8 +545,13 @@ func TestMusicVideoSecurityDASHContainerScoringAndHLS(t *testing.T) {
 	}
 	mpdRec := httptest.NewRecorder()
 	dashMux.ServeHTTP(mpdRec, httptest.NewRequest(http.MethodGet, dashRes.GetStreamPath()+"/manifest.mpd", nil))
-	if mpdRec.Code != http.StatusOK || !strings.Contains(mpdRec.Body.String(), "<MPD") || !strings.Contains(mpdRec.Body.String(), "/video</BaseURL>") || !strings.Contains(mpdRec.Body.String(), "/audio</BaseURL>") {
-		t.Errorf("unexpected MPD response: HTTP %d body=%s", mpdRec.Code, mpdRec.Body.String())
+	mpdBody := mpdRec.Body.String()
+	if mpdRec.Code != http.StatusOK ||
+		!strings.Contains(mpdBody, `mediaPresentationDuration="PT245.500S"`) ||
+		!strings.Contains(mpdBody, `bandwidth="4000000"`) ||
+		!strings.Contains(mpdBody, "/video</BaseURL>") ||
+		!strings.Contains(mpdBody, "/audio</BaseURL>") {
+		t.Errorf("unexpected MPD response: HTTP %d body=%s", mpdRec.Code, mpdBody)
 	}
 	// P1-5: Close() revokes active video grants.
 	dashSvc.Close()
@@ -613,5 +622,135 @@ func TestMusicVideoSecurityDASHContainerScoringAndHLS(t *testing.T) {
 	}
 	if crossHostCookie != "" || crossHostAuth != "" {
 		t.Errorf("cross-host sensitive headers leaked: Cookie=%q Auth=%q", crossHostCookie, crossHostAuth)
+	}
+}
+
+func TestMusicVideoLoopbackFFmpegTrailingMoovAndSplitDASHSeek(t *testing.T) {
+	ffmpegPath, err := exec.LookPath("ffmpeg")
+	if err != nil {
+		t.Skip("ffmpeg not in PATH")
+	}
+	ctx := t.Context()
+	tmp := t.TempDir()
+
+	// Generate a non-faststart MP4 (moov atom at the end, >64 KiB) to prove
+	// serveFFmpegAudioOnlyDemux handles trailing-moov MP4s via Range-capable
+	// loopback HTTP feed (which previously failed on unseekable pipe:0).
+	mp4Path := filepath.Join(tmp, "trailing_moov.mp4")
+	genMP4 := exec.CommandContext(ctx, ffmpegPath,
+		"-y", "-hide_banner", "-loglevel", "error",
+		"-f", "lavfi", "-i", "testsrc2=duration=3:size=320x240:rate=15",
+		"-f", "lavfi", "-i", "sine=frequency=440:duration=3",
+		"-c:v", "libx264", "-b:v", "350k", "-c:a", "aac", "-b:a", "64k",
+		mp4Path,
+	)
+	if out, gerr := genMP4.CombinedOutput(); gerr != nil {
+		t.Skipf("ffmpeg test mp4 generation unavailable: %v (%s)", gerr, string(out))
+	}
+	mp4Bytes, err := os.ReadFile(mp4Path)
+	if err != nil || len(mp4Bytes) < 40_000 {
+		t.Fatalf("unexpected test mp4 size=%d err=%v", len(mp4Bytes), err)
+	}
+
+	// Generate separate video-only and audio-only MP4s for split DASH + ?start=1.0 seek.
+	vidOnly := filepath.Join(tmp, "v.mp4")
+	audOnly := filepath.Join(tmp, "a.m4a")
+	if out, gerr := exec.CommandContext(ctx, ffmpegPath, "-y", "-hide_banner", "-loglevel", "error", "-i", mp4Path, "-an", "-c:v", "copy", vidOnly).CombinedOutput(); gerr != nil {
+		t.Fatalf("split video: %v (%s)", gerr, string(out))
+	}
+	if out, gerr := exec.CommandContext(ctx, ffmpegPath, "-y", "-hide_banner", "-loglevel", "error", "-i", mp4Path, "-vn", "-c:a", "copy", audOnly).CombinedOutput(); gerr != nil {
+		t.Fatalf("split audio: %v (%s)", gerr, string(out))
+	}
+	vBytes, _ := os.ReadFile(vidOnly)
+	aBytes, _ := os.ReadFile(audOnly)
+
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/trailing.mp4":
+			http.ServeContent(w, r, "trailing.mp4", time.Now(), bytes.NewReader(mp4Bytes))
+		case "/v.mp4":
+			http.ServeContent(w, r, "v.mp4", time.Now(), bytes.NewReader(vBytes))
+		case "/a.m4a":
+			http.ServeContent(w, r, "a.m4a", time.Now(), bytes.NewReader(aBytes))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer upstream.Close()
+
+	st, err := store.Open(ctx, "sqlite:"+filepath.Join(tmp, "mv_ffmpeg.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	u := core.User{ID: core.NewID(), Name: "ff", Kind: core.UserAdmin}
+	uctx := auth.WithPrincipal(ctx, auth.Principal{
+		User:    u,
+		Session: core.AuthSession{ID: core.NewID(), DeviceID: "dev-ff"},
+	})
+
+	// 1. Trailing-moov MP4 audio-only demux.
+	progPlat := &stubMVPlatform{
+		caps: pluginv1.MusicPlatformCapabilities_builder{MusicVideo: proto.Bool(true)}.Build(),
+		videoStream: pluginv1.GetMusicVideoStreamResponse_builder{
+			StreamKind:  pluginv1.MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_PROGRESSIVE.Enum(),
+			Url:         proto.String(upstream.URL + "/trailing.mp4"),
+			ContentType: proto.String("video/mp4"),
+		}.Build(),
+	}
+	progSvc := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
+		return []rpc.MusicDiscoverPlugin{{ID: "dev.mavio.music-qq", Name: "QQ", Platform: progPlat}}
+	}, st)
+	progSvc.SetFFmpegPath(ffmpegPath)
+	rpc.AllowLoopbackForTest(progSvc)
+	defer progSvc.Close()
+
+	res1, err := progSvc.ResolveOnlineMusicVideo(uctx, musicv1.ResolveOnlineMusicVideoRequest_builder{
+		PluginId: proto.String("dev.mavio.music-qq"),
+		MvId:     proto.String("mv-moov"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("ResolveOnlineMusicVideo progressive: %v", err)
+	}
+	mux1 := http.NewServeMux()
+	mux1.Handle("GET /music/video/{token}/{rest...}", progSvc.VideoHandler())
+	rec1 := httptest.NewRecorder()
+	mux1.ServeHTTP(rec1, httptest.NewRequest(http.MethodGet, res1.GetStreamPath()+"/audio-only", nil))
+	if rec1.Code != http.StatusOK || rec1.Body.Len() < 4096 {
+		t.Fatalf("audio-only trailing-moov demux failed: HTTP %d bytes=%d", rec1.Code, rec1.Body.Len())
+	}
+
+	// 2. Split DASH remux with ?start=1.0 seek via loopback HTTP feed.
+	dashPlat := &stubMVPlatform{
+		caps: pluginv1.MusicPlatformCapabilities_builder{MusicVideo: proto.Bool(true)}.Build(),
+		videoStream: pluginv1.GetMusicVideoStreamResponse_builder{
+			StreamKind:       pluginv1.MusicVideoStreamKind_MUSIC_VIDEO_STREAM_KIND_DASH_SEPARATE.Enum(),
+			Url:              proto.String(upstream.URL + "/v.mp4"),
+			AudioUrl:         proto.String(upstream.URL + "/a.m4a"),
+			ContentType:      proto.String("video/mp4"),
+			AudioContentType: proto.String("audio/mp4"),
+			DurationMs:       proto.Int64(3000),
+		}.Build(),
+	}
+	dashSvc := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
+		return []rpc.MusicDiscoverPlugin{{ID: "dev.mavio.music-youtube", Name: "YT", Platform: dashPlat}}
+	}, st)
+	dashSvc.SetFFmpegPath(ffmpegPath)
+	rpc.AllowLoopbackForTest(dashSvc)
+	defer dashSvc.Close()
+
+	res2, err := dashSvc.ResolveOnlineMusicVideo(uctx, musicv1.ResolveOnlineMusicVideoRequest_builder{
+		PluginId: proto.String("dev.mavio.music-youtube"),
+		MvId:     proto.String("mv-dash"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("ResolveOnlineMusicVideo dash: %v", err)
+	}
+	mux2 := http.NewServeMux()
+	mux2.Handle("GET /music/video/{token}", dashSvc.VideoHandler())
+	rec2 := httptest.NewRecorder()
+	mux2.ServeHTTP(rec2, httptest.NewRequest(http.MethodGet, res2.GetStreamPath()+"?start=1.000", nil))
+	if rec2.Code != http.StatusOK || rec2.Body.Len() < 4096 {
+		t.Fatalf("split-DASH ?start=1.0 remux failed: HTTP %d bytes=%d", rec2.Code, rec2.Body.Len())
 	}
 }

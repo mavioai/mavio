@@ -135,6 +135,12 @@ export function MusicVideoStage({
   const [qualityOpen, setQualityOpen] = useState(false);
 
   const appliedInitialSeekRef = useRef(false);
+  // For split-DASH piped streams (/music/video/{token}?start=<sec>), track the
+  // server-side start offset and full known duration so ±5s audio->MV handoff
+  // and arbitrary forward/backward seeking work cleanly (R2-4).
+  const dashBaseUrlRef = useRef<string | null>(null);
+  const streamOffsetSecRef = useRef<number>(0);
+  const knownTotalDurSecRef = useRef<number>(0);
   const listenRef = useRef<{
     lastPosSec: number;
     watchedSec: number;
@@ -181,12 +187,38 @@ export function MusicVideoStage({
       seek: (sec: number) => {
         const v = videoRef.current;
         if (!v) return;
-        const clamped = Math.max(0, Number.isFinite(v.duration) && v.duration > 0 ? Math.min(sec, v.duration) : sec);
-        v.currentTime = clamped;
-        setCurSec(clamped);
+        const totalDur =
+          knownTotalDurSecRef.current > 0
+            ? knownTotalDurSecRef.current
+            : Number.isFinite(v.duration) && v.duration > 0
+              ? streamOffsetSecRef.current + v.duration
+              : listenRef.current.durSec;
+        const clamped = Math.max(0, totalDur > 0 ? Math.min(sec, totalDur) : sec);
+        const dashBase = dashBaseUrlRef.current;
+        if (dashBase) {
+          const rel = clamped - streamOffsetSecRef.current;
+          const bufferedEnd = v.buffered.length > 0 ? v.buffered.end(v.buffered.length - 1) : 0;
+          if (rel >= 0 && rel <= bufferedEnd - 0.1) {
+            v.currentTime = rel;
+            setCurSec(clamped);
+          } else {
+            streamOffsetSecRef.current = clamped;
+            listenRef.current.lastPosSec = clamped;
+            setCurSec(clamped);
+            setLoading(true);
+            const sep = dashBase.includes("?") ? "&" : "?";
+            v.src = clamped > 0.25 ? `${dashBase}${sep}start=${clamped.toFixed(3)}` : dashBase;
+            v.volume = Math.max(0, Math.min(1, latestPropsRef.current.volume));
+            v.muted = latestPropsRef.current.muted;
+            void v.play().catch(() => {});
+          }
+        } else {
+          v.currentTime = clamped;
+          setCurSec(clamped);
+        }
         latestPropsRef.current.onSnapshot({
           positionSec: clamped,
-          durationSec: Number.isFinite(v.duration) && v.duration > 0 ? v.duration : listenRef.current.durSec,
+          durationSec: totalDur,
           playing: !v.paused,
           buffering: false,
         });
@@ -199,10 +231,13 @@ export function MusicVideoStage({
         const v = videoRef.current;
         if (v) v.muted = m;
       },
-      getPositionMs: () => Math.round((videoRef.current?.currentTime ?? 0) * 1000),
+      getPositionMs: () => Math.round((streamOffsetSecRef.current + (videoRef.current?.currentTime ?? 0)) * 1000),
       getDurationMs: () => {
+        if (knownTotalDurSecRef.current > 0) return Math.round(knownTotalDurSecRef.current * 1000);
         const d = videoRef.current?.duration;
-        if (d !== undefined && Number.isFinite(d) && d > 0) return Math.round(d * 1000);
+        if (d !== undefined && Number.isFinite(d) && d > 0) {
+          return Math.round((streamOffsetSecRef.current + d) * 1000);
+        }
         return Math.round(listenRef.current.durSec * 1000);
       },
       isPaused: () => videoRef.current?.paused ?? true,
@@ -334,6 +369,9 @@ export function MusicVideoStage({
     setCurSec(0);
     setDurSec(0);
     appliedInitialSeekRef.current = false;
+    dashBaseUrlRef.current = null;
+    streamOffsetSecRef.current = 0;
+    knownTotalDurSecRef.current = 0;
     listenRef.current = { lastPosSec: 0, watchedSec: 0, durSec: 0, reported: false };
     latestPropsRef.current.onSnapshot({ positionSec: 0, durationSec: 0, playing: false, buffering: true });
 
@@ -439,7 +477,33 @@ export function MusicVideoStage({
           ? res.streamPath
           : `${target.server.url.replace(/\/$/, "")}${res.streamPath}`;
         const isHls = res.streamKind === "hls" || res.contentType.includes("mpegurl") || fullUrl.includes(".m3u8");
-        await attachStream(fullUrl, isHls);
+        const isDashSeparate = res.streamKind === "dash_separate";
+        if (resDurSec > 0) {
+          knownTotalDurSecRef.current = resDurSec;
+          listenRef.current.durSec = resDurSec;
+          setDurSec(resDurSec);
+        }
+        let attachUrl = fullUrl;
+        if (isDashSeparate) {
+          dashBaseUrlRef.current = fullUrl;
+          // Apply ±5s synced audio->MV handoff via server-side ?start=<sec>
+          // so split-DASH streams land at the exact timestamp immediately (R2-4).
+          if (
+            target.initialAudioSec > 0.5 &&
+            target.audioDurationSec > 0 &&
+            resDurSec > 0 &&
+            Math.abs(resDurSec - target.audioDurationSec) <= 5 &&
+            target.initialAudioSec < resDurSec - 1
+          ) {
+            streamOffsetSecRef.current = target.initialAudioSec;
+            listenRef.current.lastPosSec = target.initialAudioSec;
+            appliedInitialSeekRef.current = true;
+            setCurSec(target.initialAudioSec);
+            const sep = fullUrl.includes("?") ? "&" : "?";
+            attachUrl = `${fullUrl}${sep}start=${target.initialAudioSec.toFixed(3)}`;
+          }
+        }
+        await attachStream(attachUrl, isHls);
       } catch (e) {
         if (!cancelled) {
           setError(e instanceof Error ? e.message : t("music.mvUnavailable"));
@@ -505,7 +569,13 @@ export function MusicVideoStage({
     const v = videoRef.current;
     if (!v) return;
     setLoading(false);
-    const d = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : Number(resolved?.durationMs ?? 0n) / 1000;
+    const offset = streamOffsetSecRef.current;
+    const d =
+      knownTotalDurSecRef.current > 0
+        ? knownTotalDurSecRef.current
+        : Number.isFinite(v.duration) && v.duration > 0
+          ? offset + v.duration
+          : Number(resolved?.durationMs ?? 0n) / 1000;
     setDurSec(d);
     listenRef.current.durSec = d;
 
@@ -523,7 +593,13 @@ export function MusicVideoStage({
     }
 
     // Smart handoff: if MV duration is within ±5s of studio audio, sync timestamp!
-    if (!appliedInitialSeekRef.current && target.initialAudioSec > 0.5 && target.audioDurationSec > 0 && d > 0) {
+    if (
+      !dashBaseUrlRef.current &&
+      !appliedInitialSeekRef.current &&
+      target.initialAudioSec > 0.5 &&
+      target.audioDurationSec > 0 &&
+      d > 0
+    ) {
       if (Math.abs(d - target.audioDurationSec) <= 5 && target.initialAudioSec < d - 1) {
         v.currentTime = target.initialAudioSec;
         setCurSec(target.initialAudioSec);
@@ -531,14 +607,20 @@ export function MusicVideoStage({
       }
       appliedInitialSeekRef.current = true;
     }
-    onSnapshot({ positionSec: v.currentTime || 0, durationSec: d, playing: !v.paused, buffering: false });
+    onSnapshot({ positionSec: offset + (v.currentTime || 0), durationSec: d, playing: !v.paused, buffering: false });
   };
 
   const handleTimeUpdate = () => {
     const v = videoRef.current;
     if (!v) return;
-    const tSec = v.currentTime || 0;
-    const dSec = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : durSec;
+    const offset = streamOffsetSecRef.current;
+    const tSec = offset + (v.currentTime || 0);
+    const dSec =
+      knownTotalDurSecRef.current > 0
+        ? knownTotalDurSecRef.current
+        : Number.isFinite(v.duration) && v.duration > 0
+          ? offset + v.duration
+          : durSec;
     const delta = tSec - listenRef.current.lastPosSec;
     if (delta > 0 && delta < 5) {
       listenRef.current.watchedSec += delta;
@@ -592,9 +674,10 @@ export function MusicVideoStage({
           }}
           onCanPlay={() => {
             setLoading(false);
+            const pos = videoRef.current ? streamOffsetSecRef.current + (videoRef.current.currentTime || 0) : curSec;
             onSnapshot({
-              positionSec: videoRef.current?.currentTime ?? curSec,
-              durationSec: durSec,
+              positionSec: pos,
+              durationSec: knownTotalDurSecRef.current || durSec,
               playing: !(videoRef.current?.paused ?? true),
               buffering: false,
             });
@@ -602,18 +685,20 @@ export function MusicVideoStage({
           onPlay={() => {
             setIsPlaying(true);
             setLoading(false);
+            const pos = videoRef.current ? streamOffsetSecRef.current + (videoRef.current.currentTime || 0) : curSec;
             onSnapshot({
-              positionSec: videoRef.current?.currentTime ?? curSec,
-              durationSec: durSec,
+              positionSec: pos,
+              durationSec: knownTotalDurSecRef.current || durSec,
               playing: true,
               buffering: false,
             });
           }}
           onPause={() => {
             setIsPlaying(false);
+            const pos = videoRef.current ? streamOffsetSecRef.current + (videoRef.current.currentTime || 0) : curSec;
             onSnapshot({
-              positionSec: videoRef.current?.currentTime ?? curSec,
-              durationSec: durSec,
+              positionSec: pos,
+              durationSec: knownTotalDurSecRef.current || durSec,
               playing: false,
               buffering: false,
             });
