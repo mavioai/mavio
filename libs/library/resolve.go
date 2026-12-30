@@ -65,7 +65,11 @@ type Node struct {
 	// and track numbers; IndexEnd ends a multi-episode file.
 	ParentIndex, Index, IndexEnd *int
 	// Aired is the air date of a daily show's episode.
-	Aired       *time.Time
+	Aired *time.Time
+	// Artists and Tags carry parsed music video artists and version hints
+	// (e.g. "mv", "live", "lyric", "concert").
+	Artists     []string
+	Tags        []string
 	ExternalIDs map[core.Provider]string
 	// Parts are further files of a stacked video, after Path.
 	Parts []string
@@ -138,7 +142,7 @@ func (r *Resolver) Resolve(scope Scope, dir string, entries []Entry, l Lister) (
 	case core.LibraryMovies:
 		res, err = r.resolveMovies(scope, dir, entries, l, core.KindMovie, true)
 	case core.LibraryMusicVideos:
-		res, err = r.resolveMovies(scope, dir, entries, l, core.KindMusicVideo, false)
+		res, err = r.resolveMovies(scope, dir, entries, l, core.KindMusicVideo, true)
 	case core.LibraryHomeVideos, core.LibraryPhotos:
 		res, err = r.resolveHomeVideos(scope, dir, entries)
 	case core.LibraryShows:

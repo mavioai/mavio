@@ -181,14 +181,18 @@ func (j *Jobs) extrasJobs(lib core.Library, it core.Item, video *core.MediaSourc
 	var out []core.Job
 	switch {
 	case video != nil:
+		// On network/cloud storage, skip background Trickplay sheets and
+		// chapter frame extraction for Music Videos to avoid multi-GB
+		// bandwidth storms on 4K MVs and full concert discs.
+		isRemoteMV := it.Kind == core.KindMusicVideo && j.isRemoteStorage(&lib, it.Path)
 		// Trickplay of a file without an index reads it whole where the
 		// storage policy allows.
-		if j.Thumbnails != nil && lib.ExtractTrickplay {
+		if j.Thumbnails != nil && lib.ExtractTrickplay && !isRemoteMV {
 			out = append(out, ItemJob(JobTrickplay, it.ID, now))
 		}
 		// Chapter images of one seek to each chapter where it allows
 		// samples.
-		if j.Thumbnails != nil && lib.ExtractChapterImages && len(video.Chapters) > 0 {
+		if j.Thumbnails != nil && lib.ExtractChapterImages && len(video.Chapters) > 0 && !isRemoteMV {
 			out = append(out, ItemJob(JobChapterImages, it.ID, now))
 		}
 		if j.Segments != nil && it.Extra == "" && (it.Kind == core.KindMovie || it.Kind == core.KindEpisode) {

@@ -389,7 +389,10 @@ func (p *nfoParser) kindElement(n *node, r *Result) bool {
 			}
 		case "artist":
 			if p.kind == core.KindMusicVideo {
-				addValue(&it.Artists, n.value())
+				for _, name := range stringArray(n.text.String()) {
+					addValue(&it.Artists, name)
+					addPerson(&r.People, Person{Name: name, Kind: core.CreditArtist})
+				}
 			}
 		case "album":
 			if v := n.value(); v != "" && p.kind == core.KindMusicVideo {

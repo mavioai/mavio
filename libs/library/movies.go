@@ -3,8 +3,10 @@ package library
 import (
 	"path"
 	"slices"
+	"strings"
 
 	"github.com/mavioai/mavio/libs/core"
+	"github.com/mavioai/mavio/libs/naming"
 )
 
 // resolveMovies resolves a folder of a movies or music videos library. A
@@ -36,6 +38,11 @@ func (r *Resolver) resolveMovies(scope Scope, dir string, entries []Entry, l Lis
 		}
 	}
 	movies := r.videos(dir, files, kind, parseName, top)
+	if kind == core.KindMusicVideo {
+		for i := range movies {
+			applyMusicVideoNaming(&movies[i], scope.Root)
+		}
+	}
 	if !top && len(movies) == 1 && len(others) == 0 {
 		n := movies[0]
 		n.InMixedFolder = false
@@ -133,4 +140,29 @@ func (r *Resolver) multiDisc(dirs []Entry, kind core.ItemKind, l Lister) (Node, 
 		return Node{}, false, nil
 	}
 	return Node{Kind: kind, Path: paths[0], Parts: paths[1:], Disc: discType, Name: stacks[0].Name}, true, nil
+}
+
+// applyMusicVideoNaming enriches a resolved music video node with artists,
+// cleaned title, year and version kind ("mv", "live", "lyric", "concert")
+// parsed from its path relative to root.
+func applyMusicVideoNaming(n *Node, root string) {
+	rel := strings.TrimPrefix(n.Path, strings.TrimRight(root, "/")+"/")
+	if rel == n.Path {
+		rel = path.Base(n.Path)
+	}
+	mv := naming.ParseMusicVideoPath(rel)
+	if mv.Title != "" {
+		n.Name = mv.Title
+	}
+	if mv.Year != nil && n.Year == nil {
+		n.Year = mv.Year
+	}
+	if len(mv.Artists) > 0 {
+		n.Artists = mv.Artists
+	}
+	if mv.Kind != "" && mv.Kind != "mv" {
+		if !slices.Contains(n.Tags, mv.Kind) {
+			n.Tags = append(n.Tags, mv.Kind)
+		}
+	}
 }

@@ -11,7 +11,8 @@
   "capabilities": ["CAPABILITY_METADATA_PROVIDER"],
   "metadataKinds": [
     "MEDIA_KIND_MUSIC_ARTIST",
-    "MEDIA_KIND_MUSIC_ALBUM"
+    "MEDIA_KIND_MUSIC_ALBUM",
+    "MEDIA_KIND_MUSIC_VIDEO"
   ],
   "permissions": { "httpHosts": ["www.theaudiodb.com", "r2.theaudiodb.com"] },
   "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"api_key\":{\"title\":\"API key\",\"type\":\"string\",\"description\":\"Optional personal TheAudioDB API key (leave blank to use Mavio's built-in key)\"}},\"additionalProperties\":false}",

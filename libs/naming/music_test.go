@@ -1,6 +1,9 @@
 package naming
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func TestParseDiscNumber(t *testing.T) {
 	tests := []struct {
@@ -80,6 +83,42 @@ func TestParseMusicAlbumFolder(t *testing.T) {
 		if got.Name != tt.want.Name || got.Edition != tt.want.Edition || got.Format != tt.want.Format ||
 			got.CatalogNumber != tt.want.CatalogNumber || compareOptional(got.Year, tt.want.Year) != 0 {
 			t.Errorf("ParseMusicAlbumFolder(%q): got = %+v, want = %+v", tt.dir, got, tt.want)
+		}
+	}
+}
+
+func TestParseMusicVideoPath(t *testing.T) {
+	intPtr := func(v int) *int { return &v }
+	tests := []struct {
+		path string
+		want MusicVideo
+	}{
+		{
+			path: "Jay Chou/晴天 (Official MV) [4K].mkv",
+			want: MusicVideo{Artists: []string{"Jay Chou"}, Title: "晴天", Kind: "mv", Resolution: "4K", Container: "mkv"},
+		},
+		{
+			path: "Taylor Swift - Blank Space (Official Music Video) (2014) [1080p].mp4",
+			want: MusicVideo{Artists: []string{"Taylor Swift"}, Title: "Blank Space", Year: intPtr(2014), Kind: "mv", Resolution: "1080p", Container: "mp4"},
+		},
+		{
+			path: "Daft Punk/Alive 2007 (Concert) [BluRay].mkv",
+			want: MusicVideo{Artists: []string{"Daft Punk"}, Title: "Alive 2007", Kind: "concert", Container: "mkv"},
+		},
+		{
+			path: "Jay Chou feat. A-Mei - 不该 (Official MV) [4K].mkv",
+			want: MusicVideo{Artists: []string{"Jay Chou", "A-Mei"}, Title: "不该", Kind: "mv", Resolution: "4K", Container: "mkv"},
+		},
+		{
+			path: "Radiohead - Creep (Live) (1994)/video.mkv",
+			want: MusicVideo{Artists: []string{"Radiohead"}, Title: "Creep", Year: intPtr(1994), Kind: "live", Container: "mkv"},
+		},
+	}
+	for _, tt := range tests {
+		got := ParseMusicVideoPath(tt.path)
+		if !slices.Equal(got.Artists, tt.want.Artists) || got.Title != tt.want.Title || got.Kind != tt.want.Kind ||
+			got.Resolution != tt.want.Resolution || got.Container != tt.want.Container || compareOptional(got.Year, tt.want.Year) != 0 {
+			t.Errorf("ParseMusicVideoPath(%q): got = %+v, want = %+v", tt.path, got, tt.want)
 		}
 	}
 }

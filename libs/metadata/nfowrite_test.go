@@ -53,7 +53,13 @@ func TestWriteNFORoundTrip(t *testing.T) {
 			},
 			SeriesName: "Show",
 		}},
-		{"music video", Result{Item: core.Item{Kind: core.KindMusicVideo, Name: "Song", Artists: []string{"A", "B"}, Album: "LP"}}},
+		{"music video", Result{
+			Item: core.Item{Kind: core.KindMusicVideo, Name: "Song", Artists: []string{"A", "B"}, Album: "LP"},
+			People: []Person{
+				{Name: "A", Kind: core.CreditArtist},
+				{Name: "B", Kind: core.CreditArtist},
+			},
+		}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

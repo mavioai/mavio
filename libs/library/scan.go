@@ -19,6 +19,7 @@ import (
 
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/library/storage"
+	"github.com/mavioai/mavio/libs/metadata"
 )
 
 // JobProbe is the kind of jobs that probe an item's new or changed media
@@ -789,6 +790,12 @@ func (p *saver) node(ctx context.Context, n Node, parent, owner core.ID) (core.I
 		if n.Year != nil {
 			it.ProductionYear = *n.Year
 		}
+		if len(n.Artists) > 0 {
+			it.Artists = slices.Clone(n.Artists)
+		}
+		if len(n.Tags) > 0 {
+			it.Tags = slices.Clone(n.Tags)
+		}
 		it.IndexNumber, it.ParentIndexNumber, it.IndexNumberEnd = n.Index, n.ParentIndex, n.IndexEnd
 		it.PremiereDate = n.Aired
 		it.Video3DFormat = n.Format3D
@@ -844,6 +851,21 @@ func (p *saver) node(ctx context.Context, n Node, parent, owner core.ID) (core.I
 			return core.NilID, fmt.Errorf("save %s: %w", n.Path, err)
 		}
 		p.saved++
+		// Register artist CreditArtist Person edges for newly scanned Music Videos
+		// so Artist pages can immediately query local MVs by PersonID.
+		if isNew && it.Kind == core.KindMusicVideo && len(it.Artists) > 0 {
+			people := make([]metadata.Person, 0, len(it.Artists))
+			for _, a := range it.Artists {
+				if a = strings.TrimSpace(a); a != "" {
+					people = append(people, metadata.Person{Name: a, Kind: core.CreditArtist})
+				}
+			}
+			if len(people) > 0 {
+				if _, cerr := replaceCredits(ctx, p.tx, it.ID, people); cerr != nil {
+					return core.NilID, cerr
+				}
+			}
+		}
 	} else if err := p.tx.Items().Touch(ctx, sc.lib.ID, sc.gen, it.Path); err != nil {
 		return core.NilID, err
 	}

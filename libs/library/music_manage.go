@@ -7,6 +7,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -104,7 +105,8 @@ func (m *MusicManager) Preview(ctx context.Context, itemIDs []core.ID, writeTags
 		if err != nil {
 			return nil, err
 		}
-		if it.Kind != core.KindTrack || it.Path == "" || strings.Contains(it.Path, "#track=") {
+		isMV := it.Kind == core.KindMusicVideo
+		if (it.Kind != core.KindTrack && !isMV) || it.Path == "" || strings.Contains(it.Path, "#track=") {
 			continue
 		}
 		lib, ok := libsCache[it.LibraryID]
@@ -125,7 +127,10 @@ func (m *MusicManager) Preview(ctx context.Context, itemIDs []core.ID, writeTags
 			root:   root,
 			rel:    rel,
 		}
-		if writeTags {
+		// Video containers (.mkv/.m2ts/.ts/.mp4) are never rewritten with
+		// audio tagwasm; Music Videos support dry-run folder/filename
+		// organization and sidecar .nfo maintenance only.
+		if writeTags && !isMV {
 			raw, readErr := m.readFileBytes(ctx, root, rel)
 			if readErr != nil {
 				return nil, fmt.Errorf("read %q: %w", it.Path, readErr)
@@ -499,7 +504,7 @@ func (m *MusicManager) moveSidecarLyrics(ctx context.Context, root, oldRel, targ
 	if oldStem == newStem {
 		return
 	}
-	for _, ext := range metadata.LyricExtensions {
+	for _, ext := range append(slices.Clone(metadata.LyricExtensions), ".nfo") {
 		src := oldStem + ext
 		dst := newStem + ext
 		raw, err := m.readFileBytes(ctx, root, src)
@@ -675,6 +680,21 @@ func organizedMusicRelPath(it core.Item, ext string) string {
 	} else if len(it.Artists) > 0 && it.Artists[0] != "" {
 		artist = it.Artists[0]
 	}
+	title := sanitizePathPart(it.Name)
+	if title == "" {
+		if it.Kind == core.KindMusicVideo {
+			title = "Music Video"
+		} else {
+			title = "Track"
+		}
+	}
+	if it.Kind == core.KindMusicVideo {
+		fileName := title
+		if it.ProductionYear > 0 {
+			fileName = fmt.Sprintf("%s (%d)", fileName, it.ProductionYear)
+		}
+		return path.Join(sanitizePathPart(artist), fileName+ext)
+	}
 	album := it.Album
 	if album == "" {
 		album = "Unknown Album"
@@ -689,10 +709,6 @@ func organizedMusicRelPath(it core.Item, ext string) string {
 	}
 	if it.IndexNumber != nil && *it.IndexNumber > 0 {
 		trackPrefix += fmt.Sprintf("%02d - ", *it.IndexNumber)
-	}
-	title := sanitizePathPart(it.Name)
-	if title == "" {
-		title = "Track"
 	}
 	return path.Join(sanitizePathPart(artist), albumDir, trackPrefix+title+ext)
 }

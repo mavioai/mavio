@@ -176,6 +176,183 @@ func ParseMusicAlbumFolder(dir string) MusicAlbumFolder {
 	return out
 }
 
+// MusicVideo holds the metadata parsed from a music video file or folder path.
+type MusicVideo struct {
+	Artists []string
+	Title   string
+	Year    *int
+	// Kind is "mv", "live", "lyric", or "concert".
+	Kind       string
+	Resolution string
+	Container  string
+}
+
+var (
+	mvResolutionRe  = regexp.MustCompile(`(?i)\b(4k|2160p|1440p|1080p|720p|480p|uhd|fhd|hd|hdr10\+?|hdr|dolby\s*vision|dv|blu-?ray|bdremux|remux|web-?dl|webrip|60fps|hevc|x265|x264|av1|vp9)\b`)
+	mvConcertRe     = regexp.MustCompile(`(?i)\b(concert|tour|world\s+tour|live\s+at|live\s+in|live\s+from|unplugged|mtv\s+unplugged|blu-?ray\s+live|演唱会|巡回演唱会|巡演|现场版完整)\b`)
+	mvLiveRe        = regexp.MustCompile(`(?i)\b(live|acoustic\s+session|tiny\s+desk|stage|performance|现场|舞台)\b`)
+	mvLyricRe       = regexp.MustCompile(`(?i)\b(lyric\s+video|lyrics?|官方歌词版?|歌词版|pv)\b`)
+	mvTagStripRe    = regexp.MustCompile(`(?i)\b(official\s+music\s+video|official\s+video|official\s+mv|official\s+hd\s+video|official\s+4k\s+video|music\s+video|mv|official\s+lyric\s+video|lyric\s+video|official\s+audio|official\s+visualizer|visualizer|官方\s*mv|官方完整版|完整版|高清版|修复版)\b`)
+	mvArtistSplitRe = regexp.MustCompile(`(?i)(?:\s*(?:&|,|、|/)\s*|\s+(?:feat\.?|ft\.?|featuring|with|x)\s+)`)
+)
+
+// ParseMusicVideoPath extracts artists, cleaned title, release year, version
+// kind ("mv", "live", "lyric", or "concert") and resolution label from a
+// slash-separated music video path relative to the library root (for example
+// "Artist/Title (Official MV) [4K].mkv", "Artist - Title (Official Music Video) [4K].mkv",
+// or "Taylor Swift - Blank Space (2014)/video.mkv").
+func ParseMusicVideoPath(relPath string) MusicVideo {
+	norm := strings.TrimPrefix(strings.ReplaceAll(strings.TrimSpace(relPath), "\\", "/"), "/")
+	var out MusicVideo
+	if norm == "" {
+		return out
+	}
+	base := path.Base(norm)
+	ext := path.Ext(base)
+	if ext != "" {
+		out.Container = strings.TrimPrefix(strings.ToLower(ext), ".")
+	}
+	stem := strings.TrimSpace(strings.TrimSuffix(base, ext))
+	parentDir := path.Dir(norm)
+	parentName := ""
+	if parentDir != "." && parentDir != "/" && parentDir != "" {
+		parentName = strings.TrimSpace(path.Base(parentDir))
+	}
+
+	// If the filename is generic (e.g. "video.mkv", "movie.mkv") and its parent
+	// folder carries "Artist - Title", parse the folder name instead.
+	work := stem
+	if parentName != "" && isGenericVideoStem(stem) && strings.Contains(parentName, " - ") {
+		work = parentName
+		parentDir = path.Dir(parentDir)
+		if parentDir != "." && parentDir != "/" && parentDir != "" {
+			parentName = strings.TrimSpace(path.Base(parentDir))
+		} else {
+			parentName = ""
+		}
+	}
+
+	out.Kind = "mv"
+	// Extract year from bracketed annotations or leading prefix.
+	if m := albumYearBracketRe.FindStringSubmatchIndex(work); m != nil {
+		if y, err := strconv.Atoi(work[m[2]:m[3]]); err == nil {
+			out.Year = &y
+		}
+		work = strings.TrimSpace(work[:m[0]] + " " + work[m[1]:])
+	}
+
+	// Strip bracketed MV/resolution/kind annotations while classifying Kind & Resolution.
+	work = albumBracketRe.ReplaceAllStringFunc(work, func(tok string) string {
+		inner := strings.TrimSpace(tok[1 : len(tok)-1])
+		if inner == "" {
+			return ""
+		}
+		classifyMVTag(inner, &out)
+		if mvResolutionRe.MatchString(inner) || mvTagStripRe.MatchString(inner) ||
+			mvLyricRe.MatchString(inner) || mvLiveRe.MatchString(inner) || mvConcertRe.MatchString(inner) {
+			return ""
+		}
+		return tok
+	})
+
+	// Also inspect unbracketed trailing tokens for resolution/kind hints.
+	classifyMVTag(work, &out)
+
+	// Split "Artist - Title" when clearly separated.
+	var artistRaw string
+	if a, t, ok := strings.Cut(work, " - "); ok {
+		a = strings.TrimSpace(a)
+		t = strings.TrimSpace(t)
+		if a != "" && t != "" {
+			artistRaw = a
+			work = t
+		}
+	} else if parentName != "" && !strings.EqualFold(parentName, work) {
+		// Common "Artist/Title (Official MV).mkv" layout.
+		if pa, pt, ok := strings.Cut(parentName, " - "); ok && strings.TrimSpace(pa) != "" && strings.TrimSpace(pt) != "" {
+			artistRaw = strings.TrimSpace(pa)
+		} else {
+			artistRaw = parentName
+		}
+	}
+
+	// Strip trailing bare MV/resolution suffixes from the title.
+	cleaned := mvTagStripRe.ReplaceAllString(work, " ")
+	cleaned = mvResolutionRe.ReplaceAllString(cleaned, " ")
+	cleaned = strings.TrimSpace(collapseSpaces(cleaned))
+	cleaned = strings.TrimRightFunc(cleaned, func(r rune) bool {
+		return r == '-' || r == '_' || unicode.IsSpace(r)
+	})
+	if cleaned == "" {
+		cleaned = stem
+	}
+	out.Title = cleaned
+
+	if artistRaw != "" {
+		out.Artists = splitMVArtists(artistRaw)
+	}
+	return out
+}
+
+func isGenericVideoStem(stem string) bool {
+	s := strings.ToLower(strings.TrimSpace(stem))
+	switch s {
+	case "", "video", "movie", "mv", "clip", "main", "concert", "live", "index", "disc1", "disc 1":
+		return true
+	default:
+		return false
+	}
+}
+
+func classifyMVTag(s string, out *MusicVideo) {
+	if out.Resolution == "" {
+		if m := mvResolutionRe.FindStringSubmatch(s); m != nil {
+			res := strings.ToUpper(strings.TrimSpace(m[1]))
+			switch res {
+			case "2160P", "UHD":
+				out.Resolution = "4K"
+			case "1080P", "FHD":
+				out.Resolution = "1080p"
+			case "1440P":
+				out.Resolution = "1440p"
+			case "720P", "HD":
+				out.Resolution = "720p"
+			case "480P":
+				out.Resolution = "480p"
+			case "4K":
+				out.Resolution = "4K"
+			}
+		}
+	}
+	switch {
+	case mvConcertRe.MatchString(s):
+		out.Kind = "concert"
+	case mvLyricRe.MatchString(s) && out.Kind != "concert":
+		out.Kind = "lyric"
+	case mvLiveRe.MatchString(s) && out.Kind == "mv":
+		out.Kind = "live"
+	}
+}
+
+func splitMVArtists(raw string) []string {
+	parts := mvArtistSplitRe.Split(strings.TrimSpace(raw), -1)
+	var out []string
+	seen := map[string]bool{}
+	for _, p := range parts {
+		p = strings.TrimSpace(p)
+		if p == "" {
+			continue
+		}
+		key := strings.ToLower(p)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, p)
+	}
+	return out
+}
+
 func collapseSpaces(s string) string {
 	return strings.Join(strings.Fields(s), " ")
 }

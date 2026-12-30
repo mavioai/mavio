@@ -21,6 +21,8 @@ var responses = map[string]string{
 	"/key/search.php?s=Nobody":                       `{"artists":null}`,
 	"/key/album-mb.php?i=mb-g1":                      `{"album":null}`,
 	"/key/searchalbum.php?a=OK+Computer&s=Radiohead": `{"album":[{"idAlbum":"222","idArtist":"111","strAlbum":"OK Computer","strArtist":"Radiohead","intYearReleased":"1997","intScore":"8.7","strDescriptionEN":"Third album.","strAlbumThumb":"https://img/album.jpg","strAlbumCDart":"https://img/cd.png","strMusicBrainzID":"mb-g1","strMusicBrainzArtistID":"mb-a1"}]}`,
+	"/key/searchtrack.php?s=Radiohead&t=Creep":       `{"track":[{"idTrack":"333","idAlbum":"222","idArtist":"111","strTrack":"Creep","strAlbum":"Pablo Honey","strArtist":"Radiohead","strMusicVid":"https://www.youtube.com/watch?v=XFkzRNyygfk","strMusicVidDirector":"Brett Turnbull","strTrackThumb":"https://img/creep.jpg","strDescriptionEN":"Iconic debut MV.","intScore":"9.1","strGenre":"Alternative Rock","strMusicBrainzID":"mb-t1"}]}`,
+	"/key/mvid.php?i=111":                            `{"mvids":[{"idTrack":"333","idAlbum":"222","idArtist":"111","strTrack":"Creep","strMusicVid":"https://www.youtube.com/watch?v=XFkzRNyygfk","strTrackThumb":"https://img/creep.jpg","strDescriptionEN":"Iconic debut MV."}]}`,
 }
 
 func newTestPlugin(t *testing.T) *plugin {
@@ -112,5 +114,25 @@ func TestUnconfigured(t *testing.T) {
 	}
 	if h, _ := p.Health(t.Context(), nil); h.GetHealthy() {
 		t.Error("healthy without an API key")
+	}
+}
+
+func TestMusicVideo(t *testing.T) {
+	p := newTestPlugin(t)
+	md := get(t, p, pluginv1.Lookup_builder{
+		Kind: pluginv1.MediaKind_MEDIA_KIND_MUSIC_VIDEO.Enum(), Name: proto.String("Creep"), Artists: []string{"Radiohead"},
+	}.Build())
+	if md.GetName() != "Creep" || md.GetOverview() != "Iconic debut MV." || md.GetCommunityRating() != 9.1 ||
+		md.GetExternalIds()[keyTrack] != "333" || md.GetExternalIds()[keyArtist] != "111" {
+		t.Fatalf("music video metadata: %v", md)
+	}
+	if len(md.GetPeople()) != 2 || md.GetPeople()[0].GetKind() != pluginv1.CreditKind_CREDIT_KIND_ARTIST || md.GetPeople()[1].GetKind() != pluginv1.CreditKind_CREDIT_KIND_DIRECTOR {
+		t.Errorf("people = %v, want CREDIT_KIND_ARTIST and CREDIT_KIND_DIRECTOR", md.GetPeople())
+	}
+	resp, err := p.Search(t.Context(), pluginv1.SearchRequest_builder{Lookup: pluginv1.Lookup_builder{
+		Kind: pluginv1.MediaKind_MEDIA_KIND_MUSIC_VIDEO.Enum(), Name: proto.String("Creep"), Artists: []string{"Radiohead"},
+	}.Build()}.Build())
+	if err != nil || len(resp.GetResults()) != 1 || resp.GetResults()[0].GetName() != "Radiohead – Creep" {
+		t.Errorf("Search MV = %v, %v", resp, err)
 	}
 }

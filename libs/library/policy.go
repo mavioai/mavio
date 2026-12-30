@@ -48,12 +48,23 @@ func PolicyOf(class core.StorageClass) StoragePolicy {
 	return StoragePolicy{WholeFiles: true, Samples: true, Speculative: true, PruneFolders: true, DeferGrowing: true}
 }
 
+// storageClass returns the classified storage class for path inside lib.
+func (j *Jobs) storageClass(lib *core.Library, path string) core.StorageClass {
+	if j.Scanner != nil {
+		return j.Scanner.classify(lib, path)
+	}
+	return lib.StorageClassOf(path)
+}
+
+// isRemoteStorage reports whether path lies on network or cloud storage.
+func (j *Jobs) isRemoteStorage(lib *core.Library, path string) bool {
+	c := j.storageClass(lib, path)
+	return c == core.StorageCloud || c == core.StorageNetwork
+}
+
 // policy returns the storage policy of a file of lib.
 func (j *Jobs) policy(lib *core.Library, path string) StoragePolicy {
-	if j.Scanner != nil {
-		return PolicyOf(j.Scanner.classify(lib, path))
-	}
-	return PolicyOf(lib.StorageClassOf(path))
+	return PolicyOf(j.storageClass(lib, path))
 }
 
 // itemPolicy returns the storage policy of a file of the library of an

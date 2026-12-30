@@ -140,3 +140,50 @@ func (c *client) albums(ctx context.Context, endpoint string, query url.Values) 
 	}
 	return out.Album, c.get(ctx, endpoint, query, &out)
 }
+
+// adbTrack is a track returned by searchtrack.php (carrying optional MV URL & art).
+type adbTrack struct {
+	ID          string `json:"idTrack"`
+	ArtistID    string `json:"idArtist"`
+	AlbumID     string `json:"idAlbum"`
+	Name        string `json:"strTrack"`
+	Artist      string `json:"strArtist"`
+	Album       string `json:"strAlbum"`
+	Genre       string `json:"strGenre"`
+	Mood        string `json:"strMood"`
+	Description string `json:"strDescriptionEN"`
+	Thumb       string `json:"strTrackThumb"`
+	MusicVid    string `json:"strMusicVid"`
+	Director    string `json:"strMusicVidDirector"`
+	Company     string `json:"strMusicVidCompany"`
+	Screen1     string `json:"strMusicVidScreen1"`
+	Screen2     string `json:"strMusicVidScreen2"`
+	Screen3     string `json:"strMusicVidScreen3"`
+	Score       string `json:"intScore"`
+	MBTrackID   string `json:"strMusicBrainzID"`
+}
+
+// adbMusicVideo is an entry returned by mvid.php?i={artist_id}.
+type adbMusicVideo struct {
+	ID          string `json:"idTrack"`
+	ArtistID    string `json:"idArtist"`
+	AlbumID     string `json:"idAlbum"`
+	Name        string `json:"strTrack"`
+	Thumb       string `json:"strTrackThumb"`
+	MusicVid    string `json:"strMusicVid"`
+	Description string `json:"strDescriptionEN"`
+}
+
+func (c *client) tracks(ctx context.Context, endpoint string, query url.Values) ([]adbTrack, error) {
+	var out struct {
+		Track []adbTrack `json:"track"`
+	}
+	return out.Track, c.get(ctx, endpoint, query, &out)
+}
+
+func (c *client) musicVideos(ctx context.Context, artistID string) ([]adbMusicVideo, error) {
+	var out struct {
+		MVids []adbMusicVideo `json:"mvids"`
+	}
+	return out.MVids, c.get(ctx, "mvid.php", url.Values{"i": {artistID}}, &out)
+}

@@ -343,6 +343,21 @@ func (r *Refresher) RefreshWith(ctx context.Context, lib core.Library, itemID co
 				candidates, credited = append(candidates, ambiguous...), true
 			}
 		}
+		if !credited && it.Kind == core.KindMusicVideo && len(it.Artists) > 0 {
+			people := make([]metadata.Person, 0, len(it.Artists))
+			for _, a := range it.Artists {
+				if a = strings.TrimSpace(a); a != "" {
+					people = append(people, metadata.Person{Name: a, Kind: core.CreditArtist})
+				}
+			}
+			if len(people) > 0 {
+				ambiguous, err := replaceCredits(ctx, tx, it.ID, people)
+				if err != nil {
+					return err
+				}
+				candidates, credited = append(candidates, ambiguous...), true
+			}
+		}
 		if it.Extra == "" && !it.Locked {
 			if err := tx.MetadataCandidates().ReplacePending(ctx, it.ID, candidatesOf(results, candidates...)); err != nil {
 				return err

@@ -16,9 +16,11 @@ import (
 const (
 	keyArtist        = "audiodb_artist"
 	keyAlbum         = "audiodb_album"
+	keyTrack         = "audiodb_track"
 	keyMBArtist      = "musicbrainz_artist"
 	keyMBAlbumArtist = "musicbrainz_album_artist"
 	keyMBGroup       = "musicbrainz_release_group"
+	keyMBTrack       = "musicbrainz_track"
 )
 
 // languageSuffixes are TheAudioDB's suffixes of texts by ISO 639-1 code,
@@ -69,6 +71,60 @@ func (p *plugin) findAlbums(ctx context.Context, c *client, l *pluginv1.Lookup) 
 	return c.albums(ctx, "searchalbum.php", url.Values{"s": {l.GetArtists()[0]}, "a": {l.GetName()}})
 }
 
+func (p *plugin) findMusicVideos(ctx context.Context, c *client, l *pluginv1.Lookup) ([]adbTrack, error) {
+	artistName := ""
+	if len(l.GetArtists()) > 0 {
+		artistName = strings.TrimSpace(l.GetArtists()[0])
+	}
+	title := strings.TrimSpace(l.GetName())
+	// Primary path: searchtrack.php?s={artist}&t={track} (requires scanner-populated Lookup.Artists).
+	if artistName != "" && title != "" {
+		tracks, err := c.tracks(ctx, "searchtrack.php", url.Values{"s": {artistName}, "t": {title}})
+		if err != nil {
+			return nil, err
+		}
+		if len(tracks) > 0 {
+			return tracks, nil
+		}
+	}
+	// Secondary path: resolve artist ID then query mvid.php?i={artist_id}.
+	artistID := l.GetExternalIds()[keyArtist]
+	if artistID == "" && artistName != "" {
+		artists, err := c.artists(ctx, "search.php", url.Values{"s": {artistName}})
+		if err != nil {
+			return nil, err
+		}
+		if len(artists) > 0 {
+			artistID = artists[0].ID
+		}
+	}
+	if artistID == "" {
+		return nil, nil
+	}
+	mvids, err := c.musicVideos(ctx, artistID)
+	if err != nil {
+		return nil, err
+	}
+	normWant := strings.ToLower(title)
+	var out []adbTrack
+	for _, mv := range mvids {
+		if normWant != "" && !strings.Contains(strings.ToLower(mv.Name), normWant) && !strings.Contains(normWant, strings.ToLower(mv.Name)) {
+			continue
+		}
+		out = append(out, adbTrack{
+			ID:          mv.ID,
+			ArtistID:    mv.ArtistID,
+			AlbumID:     mv.AlbumID,
+			Name:        mv.Name,
+			Artist:      artistName,
+			Description: mv.Description,
+			Thumb:       mv.Thumb,
+			MusicVid:    mv.MusicVid,
+		})
+	}
+	return out, nil
+}
+
 func (p *plugin) Search(ctx context.Context, req *pluginv1.SearchRequest) (*pluginv1.SearchResponse, error) {
 	c, err := p.client()
 	if err != nil {
@@ -101,6 +157,21 @@ func (p *plugin) Search(ctx context.Context, req *pluginv1.SearchRequest) (*plug
 				ImageUrl: proto.String(a.Thumb), Score: proto.Float64(1),
 			}.Build())
 		}
+	case pluginv1.MediaKind_MEDIA_KIND_MUSIC_VIDEO:
+		tracks, err := p.findMusicVideos(ctx, c, l)
+		if err != nil {
+			return nil, err
+		}
+		for _, t := range tracks {
+			img := cmp.Or(t.Thumb, t.Screen1)
+			results = append(results, pluginv1.SearchResult_builder{
+				Name:        proto.String(strings.TrimPrefix(t.Artist+" – ", " – ") + t.Name),
+				Overview:    proto.String(strings.TrimSpace(t.Description)),
+				ExternalIds: trackIDs(t),
+				ImageUrl:    proto.String(img),
+				Score:       proto.Float64(1),
+			}.Build())
+		}
 	}
 	if limit := int(req.GetLimit()); limit > 0 && len(results) > limit {
 		results = results[:limit]
@@ -131,6 +202,14 @@ func (p *plugin) GetMetadata(ctx context.Context, req *pluginv1.GetMetadataReque
 		}
 		if len(albums) > 0 {
 			md = albumMetadata(albums[0], l.GetLanguage())
+		}
+	case pluginv1.MediaKind_MEDIA_KIND_MUSIC_VIDEO:
+		tracks, err := p.findMusicVideos(ctx, c, l)
+		if err != nil {
+			return nil, err
+		}
+		if len(tracks) > 0 {
+			md = musicVideoMetadata(tracks[0])
 		}
 	}
 	if md == nil {
@@ -212,6 +291,63 @@ func albumMetadata(a adbAlbum, language string) *pluginv1.Metadata {
 	md.SetImages(images(
 		image{pluginv1.ImageKind_IMAGE_KIND_PRIMARY, a.Thumb},
 		image{pluginv1.ImageKind_IMAGE_KIND_DISC, a.CDArt},
+	))
+	return md
+}
+
+func trackIDs(t adbTrack) map[string]string {
+	ids := map[string]string{}
+	if t.ID != "" {
+		ids[keyTrack] = t.ID
+	}
+	if t.ArtistID != "" {
+		ids[keyArtist] = t.ArtistID
+	}
+	if t.AlbumID != "" {
+		ids[keyAlbum] = t.AlbumID
+	}
+	if t.MBTrackID != "" {
+		ids[keyMBTrack] = t.MBTrackID
+	}
+	return ids
+}
+
+func musicVideoMetadata(t adbTrack) *pluginv1.Metadata {
+	md := pluginv1.Metadata_builder{
+		Name:        proto.String(t.Name),
+		Overview:    proto.String(strings.TrimSpace(t.Description)),
+		Genres:      list(t.Genre),
+		Tags:        list(t.Mood),
+		Studios:     list(t.Company),
+		ExternalIds: trackIDs(t),
+	}.Build()
+	if strings.TrimSpace(t.Artist) != "" {
+		md.SetArtists([]string{strings.TrimSpace(t.Artist)})
+	}
+	var people []*pluginv1.PersonCredit
+	if strings.TrimSpace(t.Artist) != "" {
+		people = append(people, pluginv1.PersonCredit_builder{
+			Name: proto.String(strings.TrimSpace(t.Artist)),
+			Kind: pluginv1.CreditKind_CREDIT_KIND_ARTIST.Enum(),
+		}.Build())
+	}
+	if strings.TrimSpace(t.Director) != "" {
+		people = append(people, pluginv1.PersonCredit_builder{
+			Name: proto.String(strings.TrimSpace(t.Director)),
+			Kind: pluginv1.CreditKind_CREDIT_KIND_DIRECTOR.Enum(),
+		}.Build())
+	}
+	if len(people) > 0 {
+		md.SetPeople(people)
+	}
+	if score, err := strconv.ParseFloat(t.Score, 64); err == nil && score > 0 && score <= 10 {
+		md.SetCommunityRating(score)
+	}
+	md.SetImages(images(
+		image{pluginv1.ImageKind_IMAGE_KIND_PRIMARY, cmp.Or(t.Thumb, t.Screen1)},
+		image{pluginv1.ImageKind_IMAGE_KIND_THUMB, cmp.Or(t.Screen1, t.Thumb)},
+		image{pluginv1.ImageKind_IMAGE_KIND_BACKDROP, cmp.Or(t.Screen2, t.Screen1)},
+		image{pluginv1.ImageKind_IMAGE_KIND_BACKDROP, t.Screen3},
 	))
 	return md
 }
