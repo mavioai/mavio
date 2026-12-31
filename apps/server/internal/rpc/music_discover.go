@@ -3623,6 +3623,8 @@ func localizedMusicCatalogName(catalogID, fallback, lang string) string {
 		return "Spotify 新发行专辑"
 	case "spotify_top_tracks":
 		return "Spotify 个人热曲"
+	case "lb_top_tracks":
+		return "ListenBrainz 全球热歌榜"
 	case "lb_fresh_releases":
 		return "ListenBrainz 新发行"
 	case "lastfm_top_artists":

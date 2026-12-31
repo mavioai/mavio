@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -129,6 +130,12 @@ func (p *plugin) ListCatalogs(_ context.Context, _ *pluginv1.ListCatalogsRequest
 	return pluginv1.ListCatalogsResponse_builder{
 		Catalogs: []*pluginv1.Catalog{
 			pluginv1.Catalog_builder{
+				Id:         proto.String("lb_top_tracks"),
+				Name:       proto.String("Top Tracks (ListenBrainz)"),
+				Kind:       pluginv1.CatalogKind_CATALOG_KIND_TRENDING.Enum(),
+				MediaKinds: []pluginv1.MediaKind{pluginv1.MediaKind_MEDIA_KIND_TRACK},
+			}.Build(),
+			pluginv1.Catalog_builder{
 				Id:         proto.String("lb_fresh_releases"),
 				Name:       proto.String("Fresh Releases (ListenBrainz)"),
 				Kind:       pluginv1.CatalogKind_CATALOG_KIND_UPCOMING.Enum(),
@@ -139,16 +146,88 @@ func (p *plugin) ListCatalogs(_ context.Context, _ *pluginv1.ListCatalogsRequest
 }
 
 func (p *plugin) Discover(ctx context.Context, req *pluginv1.DiscoverRequest) (*pluginv1.DiscoverResponse, error) {
-	if req.GetCatalog() != "lb_fresh_releases" {
+	switch req.GetCatalog() {
+	case "lb_top_tracks":
+		return p.topTracks(ctx)
+	case "lb_fresh_releases":
+		return p.freshReleases(ctx)
+	default:
 		return nil, connect.Errorf(connect.CodeNotFound, "unknown catalog %q", req.GetCatalog())
 	}
-	return p.freshReleases(ctx)
+}
+
+func (p *plugin) topTracks(ctx context.Context) (*pluginv1.DiscoverResponse, error) {
+	fctx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	defer cancel()
+	u := p.lbBase + "/1/stats/sitewide/recordings?range=week&count=30"
+	req, err := http.NewRequestWithContext(fctx, http.MethodGet, u, nil)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := p.client().Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("listenbrainz top tracks: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return &pluginv1.DiscoverResponse{}, nil
+	}
+	var payload struct {
+		Payload struct {
+			Recordings []struct {
+				TrackName      string `json:"track_name"`
+				ArtistName     string `json:"artist_name"`
+				ReleaseName    string `json:"release_name"`
+				RecordingMBID  string `json:"recording_mbid"`
+				ReleaseMBID    string `json:"release_mbid"`
+				CAAReleaseMBID string `json:"caa_release_mbid"`
+				ListenCount    int    `json:"listen_count"`
+			} `json:"recordings"`
+		} `json:"payload"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&payload); err != nil {
+		return nil, err
+	}
+	titles := make([]*pluginv1.DiscoveredTitle, 0, len(payload.Payload.Recordings))
+	for _, r := range payload.Payload.Recordings {
+		if strings.TrimSpace(r.TrackName) == "" {
+			continue
+		}
+		ids := map[string]string{}
+		if r.RecordingMBID != "" {
+			ids["musicbrainz_track"] = r.RecordingMBID
+		}
+		if r.ReleaseMBID != "" {
+			ids["musicbrainz_album"] = r.ReleaseMBID
+		}
+		poster := ""
+		if r.CAAReleaseMBID != "" {
+			poster = "https://coverartarchive.org/release/" + r.CAAReleaseMBID + "/front-500"
+		}
+		name := r.TrackName
+		if r.ArtistName != "" {
+			name = r.ArtistName + " - " + r.TrackName
+		}
+		titles = append(titles, pluginv1.DiscoveredTitle_builder{
+			MediaKind:   pluginv1.MediaKind_MEDIA_KIND_TRACK.Enum(),
+			Name:        proto.String(name),
+			ExternalIds: ids,
+			PosterUrl:   proto.String(poster),
+			Popularity:  proto.Float64(float64(r.ListenCount)),
+		}.Build())
+	}
+	return pluginv1.DiscoverResponse_builder{
+		Titles:       titles,
+		Page:         proto.Int32(1),
+		TotalPages:   proto.Int32(1),
+		TotalResults: proto.Int32(int32(len(titles))),
+	}.Build(), nil
 }
 
 func (p *plugin) freshReleases(ctx context.Context) (*pluginv1.DiscoverResponse, error) {
-	fctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	fctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
-	u := p.lbBase + "/1/explore/fresh-releases/?days=14&sort=total_listen_count&future=false"
+	u := p.lbBase + "/1/explore/fresh-releases/?days=7&sort=release_date&future=false"
 	req, err := http.NewRequestWithContext(fctx, http.MethodGet, u, nil)
 	if err != nil {
 		return nil, err
@@ -161,25 +240,41 @@ func (p *plugin) freshReleases(ctx context.Context) (*pluginv1.DiscoverResponse,
 	if resp.StatusCode != http.StatusOK {
 		return &pluginv1.DiscoverResponse{}, nil
 	}
+	type lbRelease struct {
+		ReleaseMBID      string `json:"release_mbid"`
+		ReleaseGroupMBID string `json:"release_group_mbid"`
+		ReleaseName      string `json:"release_name"`
+		ArtistCreditName string `json:"artist_credit_name"`
+		ReleaseDate      string `json:"release_date"`
+		CAAReleaseMBID   string `json:"caa_release_mbid"`
+		ListenCount      int    `json:"listen_count"`
+		TotalListenCount int    `json:"total_listen_count"`
+	}
 	var payload struct {
 		Payload struct {
-			Releases []struct {
-				ReleaseMBID      string `json:"release_mbid"`
-				ReleaseGroupMBID string `json:"release_group_mbid"`
-				ReleaseName      string `json:"release_name"`
-				ArtistCreditName string `json:"artist_credit_name"`
-				ReleaseDate      string `json:"release_date"`
-				CAAReleaseMBID   string `json:"caa_release_mbid"`
-				ListenCount      int    `json:"total_listen_count"`
-			} `json:"releases"`
+			Releases []lbRelease `json:"releases"`
 		} `json:"payload"`
 	}
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&payload); err != nil {
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 12<<20)).Decode(&payload); err != nil {
 		return nil, err
 	}
-	limit := min(len(payload.Payload.Releases), 40)
+	listensOf := func(r lbRelease) int {
+		if r.ListenCount > 0 {
+			return r.ListenCount
+		}
+		return r.TotalListenCount
+	}
+	releases := payload.Payload.Releases
+	slices.SortStableFunc(releases, func(a, b lbRelease) int {
+		la, lb := listensOf(a), listensOf(b)
+		if la != lb {
+			return lb - la
+		}
+		return strings.Compare(b.ReleaseDate, a.ReleaseDate)
+	})
+	limit := min(len(releases), 40)
 	titles := make([]*pluginv1.DiscoveredTitle, 0, limit)
-	for _, r := range payload.Payload.Releases[:limit] {
+	for _, r := range releases[:limit] {
 		ids := map[string]string{}
 		if r.ReleaseMBID != "" {
 			ids["musicbrainz_album"] = r.ReleaseMBID
@@ -202,7 +297,7 @@ func (p *plugin) freshReleases(ctx context.Context) (*pluginv1.DiscoverResponse,
 			Year:         proto.Int32(int32(parseYear(r.ReleaseDate))),
 			ExternalIds:  ids,
 			PosterUrl:    proto.String(poster),
-			Popularity:   proto.Float64(float64(r.ListenCount)),
+			Popularity:   proto.Float64(float64(listensOf(r))),
 		}.Build())
 	}
 	return pluginv1.DiscoverResponse_builder{
