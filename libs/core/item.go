@@ -196,6 +196,7 @@ const (
 	ProviderAcoustID       Provider = "acoustid"
 	ProviderDiscogsRelease Provider = "discogs_release"
 	ProviderDeezer         Provider = "deezer_id"
+	ProviderTidal          Provider = "tidal_id"
 	ProviderSpotify        Provider = "spotify_id"
 	ProviderNetEase        Provider = "netease"
 	ProviderQQMusic        Provider = "qqmusic"

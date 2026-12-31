@@ -28,19 +28,34 @@ var responses = map[string]string{
 	`/ws/2/release-group/g1`: `{"id":"g1","title":"OK Computer","first-release-date":"1997-05",
 		"genres":[{"name":"rock","count":5},{"name":"alternative rock","count":9}],"tags":[{"name":"90s","count":1}],
 		"releases":[{"id":"r1","title":"OK Computer"},{"id":"r2","title":"OK Computer"}]}`,
-	`/ws/2/artist/a1`: `{"id":"a1","name":"Radiohead","sort-name":"Radiohead","type":"Group",
-		"life-span":{"begin":"1991","ended":false},"genres":[{"name":"rock","count":1}]}`,
+	`/ws/2/artist/a1`: `{"id":"a1","name":"Radiohead","sort-name":"Radiohead","type":"Group","country":"GB","area":{"name":"Oxford"},
+		"life-span":{"begin":"1991","ended":false},"genres":[{"name":"rock","count":1}],
+		"aliases":[{"name":"电台司令","locale":"zh","primary":true},{"name":"レディオヘッド","locale":"ja","primary":true}],
+		"relations":[
+			{"type":"streaming","url":{"resource":"https://www.deezer.com/artist/399"}},
+			{"type":"streaming","url":{"resource":"https://listen.tidal.com/artist/1122"}},
+			{"type":"streaming","url":{"resource":"https://open.spotify.com/artist/4Z8W4fKeB5YxbusRsdQVPb"}},
+			{"type":"youtube","url":{"resource":"https://www.youtube.com/channel/UCq19-LqvG35A-30oyAiPiqA"}},
+			{"type":"member of band","artist":{"id":"m1","name":"Thom Yorke"}}
+		],
+		"release-groups":[
+			{"id":"g1","title":"OK Computer","primary-type":"Album","first-release-date":"1997-05-21"},
+			{"id":"g2","title":"Kid A","primary-type":"Album","first-release-date":"2000-10-02"}
+		]}`,
 	`/ws/2/artist?query=artist:"AC\/DC"`: `{"artists":[{"id":"a2","score":98,"name":"AC/DC","disambiguation":"Australian band",
 		"life-span":{"begin":"1973-11-05"}}]}`,
 	`/ws/2/recording?query=recording:"Airbag" AND artist:"Radiohead"`: `{"recordings":[{"id":"t1","score":90,"title":"Airbag"}]}`,
-	`/ws/2/recording/t1`: `{"id":"t1","title":"Airbag","length":284000,"first-release-date":"1997-05-21",
-		"artist-credit":[{"name":"Radiohead","artist":{"id":"a1","name":"Radiohead"}}],"releases":[{"id":"r1","title":"OK Computer"}]}`,
+	`/ws/2/recording/t1`: `{"id":"t1","title":"Airbag","length":284000,"first-release-date":"1997-05-21","isrcs":["GBAYE9701371"],
+		"artist-credit":[{"name":"Radiohead","artist":{"id":"a1","name":"Radiohead"}}],"releases":[{"id":"r1","title":"OK Computer"}],
+		"relations":[{"type":"producer","artist":{"id":"p1","name":"Nigel Godrich"}}]}`,
+	`/ws/2/isrc/GBAYE9701371`: `{"recordings":[{"id":"t1","title":"Airbag"}]}`,
+	`/1/metadata/lookup/`:     `{"recording_mbid":"t1","release_mbid":"r1"}`,
 }
 
 func newTestPlugin(t *testing.T) *plugin {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("User-Agent") != userAgent || r.URL.Query().Get("fmt") != "json" {
+		if strings.HasPrefix(r.URL.Path, "/ws/2/") && (r.Header.Get("User-Agent") != userAgent || r.URL.Query().Get("fmt") != "json") {
 			t.Errorf("request %s: user agent %q", r.URL, r.Header.Get("User-Agent"))
 		}
 		key := r.URL.Path
@@ -56,6 +71,7 @@ func newTestPlugin(t *testing.T) *plugin {
 	}))
 	t.Cleanup(srv.Close)
 	p := newPlugin(srv.URL, "https://covers.example")
+	p.mbidMapperURL = srv.URL
 	p.limiter.setInterval(0)
 	return p
 }
@@ -119,6 +135,29 @@ func TestArtist(t *testing.T) {
 	if md.GetName() != "Radiohead" || md.GetPremiereDate() != "1991-01-01" || md.GetExternalIds()[keyArtist] != "a1" || md.HasEndDate() {
 		t.Errorf("artist: %v", md)
 	}
+	if !slices.Contains(md.GetAlternativeTitles(), "电台司令") || !slices.Contains(md.GetTranslatedTitles(), "电台司令") {
+		t.Errorf("aliases missing: alt=%v translated=%v", md.GetAlternativeTitles(), md.GetTranslatedTitles())
+	}
+	for k, want := range map[string]string{
+		keyDeezerArtist:   "399",
+		keyTidalArtist:    "1122",
+		keySpotifyArtist:  "4Z8W4fKeB5YxbusRsdQVPb",
+		keyYouTubeChannel: "UCq19-LqvG35A-30oyAiPiqA",
+	} {
+		if got := md.GetExternalIds()[k]; got != want {
+			t.Errorf("external_ids[%q] = %q, want = %q", k, got, want)
+		}
+	}
+	if len(md.GetPeople()) != 1 || md.GetPeople()[0].GetName() != "Thom Yorke" {
+		t.Errorf("band members = %v", md.GetPeople())
+	}
+	// Artist discography search by artist MBID returns sorted release groups.
+	disco, err := p.Search(t.Context(), pluginv1.SearchRequest_builder{
+		Lookup: lookup(pluginv1.MediaKind_MEDIA_KIND_MUSIC_ALBUM, "", map[string]string{keyArtist: "a1"}),
+	}.Build())
+	if err != nil || len(disco.GetResults()) != 2 || disco.GetResults()[0].GetExternalIds()[keyReleaseGroup] != "g2" {
+		t.Errorf("artist discography = %v (err=%v)", disco, err)
+	}
 	resp, err := p.Search(t.Context(), pluginv1.SearchRequest_builder{
 		Lookup: lookup(pluginv1.MediaKind_MEDIA_KIND_MUSIC_ARTIST, "AC/DC", nil),
 	}.Build())
@@ -138,8 +177,16 @@ func TestTrack(t *testing.T) {
 	p := newTestPlugin(t)
 	md := metadata(t, p, lookup(pluginv1.MediaKind_MEDIA_KIND_TRACK, "Airbag", nil, "Radiohead"))
 	if md.GetName() != "Airbag" || md.GetRuntime().AsDuration() != 284*time.Second || !slices.Equal(md.GetArtists(), []string{"Radiohead"}) ||
-		md.GetExternalIds()[keyTrack] != "t1" || md.GetExternalIds()[keyArtist] != "a1" {
+		md.GetExternalIds()[keyTrack] != "t1" || md.GetExternalIds()[keyArtist] != "a1" || md.GetExternalIds()[keyISRC] != "GBAYE9701371" {
 		t.Errorf("track: %v", md)
+	}
+	if len(md.GetPeople()) != 1 || md.GetPeople()[0].GetName() != "Nigel Godrich" || md.GetPeople()[0].GetKind() != pluginv1.CreditKind_CREDIT_KIND_PRODUCER {
+		t.Errorf("track credits = %v", md.GetPeople())
+	}
+	// Exact ISRC lookup also resolves the recording.
+	byISRC := metadata(t, p, lookup(pluginv1.MediaKind_MEDIA_KIND_TRACK, "", map[string]string{keyISRC: "GBAYE9701371"}))
+	if byISRC == nil || byISRC.GetExternalIds()[keyTrack] != "t1" {
+		t.Errorf("track by ISRC = %v", byISRC)
 	}
 	// Other kinds are not MusicBrainz's.
 	if md := metadata(t, p, lookup(pluginv1.MediaKind_MEDIA_KIND_MOVIE, "Airbag", nil)); md != nil {

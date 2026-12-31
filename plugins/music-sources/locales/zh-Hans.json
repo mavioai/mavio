@@ -5,6 +5,8 @@
   "slskd URL": "slskd 地址",
   "Managed or external slskd URL": "托管或外部 slskd 服务地址",
   "slskd API Key": "slskd API 密钥",
+  "slskd Download Directory": "slskd 下载目录",
+  "Local path where slskd writes completed downloads": "slskd 写入已完成下载文件的本地路径",
   "Tidarr URL": "Tidarr 地址",
   "Tidarr Token": "Tidarr 令牌",
   "Enable 30s Previews": "启用 30 秒试听",

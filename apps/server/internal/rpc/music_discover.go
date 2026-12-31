@@ -677,6 +677,25 @@ func (s *MusicDiscoverService) GetOnlineMusicHome(ctx context.Context, req *musi
 	}
 	_ = g.Wait()
 
+	// Hide personal-only platforms (e.g. ListenBrainz) from the platform bar
+	// when the user has not linked an account and no personal sections exist.
+	hasSections := make(map[string]bool, len(targets))
+	for i, pl := range targets {
+		if len(perPlugin[i]) > 0 {
+			hasSections[pl.ID] = true
+		}
+	}
+	if filterPlugin == "" {
+		visiblePlatforms := make([]*musicv1.OnlineMusicPlatform, 0, len(platforms))
+		for _, pf := range platforms {
+			if pf.GetPluginId() == "dev.mavio.music-listenbrainz" && !hasSections[pf.GetPluginId()] {
+				continue
+			}
+			visiblePlatforms = append(visiblePlatforms, pf)
+		}
+		platforms = visiblePlatforms
+	}
+
 	// Organize sections by kind: daily_picks -> playlists -> albums -> music_videos -> stations -> links -> artists -> tracks.
 	kindOrder := []string{"daily_picks", "playlists", "albums", "music_videos", "stations", "links", "artists", "tracks"}
 	var ordered []*musicv1.OnlineMusicSection
@@ -2826,12 +2845,20 @@ func (s *MusicDiscoverService) annotateLocalMatches(ctx context.Context, tracks 
 		if tr == nil {
 			continue
 		}
-		var isrc string
-		if strings.EqualFold(tr.GetExternalIdKey(), "isrc") {
-			isrc = tr.GetExternalId()
+		extKey := strings.ToLower(strings.TrimSpace(tr.GetExternalIdKey()))
+		var localID string
+		if extKey == "musicbrainz_track" || extKey == "musicbrainz" {
+			localID = s.matcher.MatchTrackByMBID(ctx, &p.User, tr.GetExternalId())
 		}
-		if id := s.matcher.MatchTrack(ctx, &p.User, isrc, tr.GetTitle(), tr.GetArtist(), tr.GetDurationMs()); id != "" {
-			tr.SetLocalItemId(id)
+		if localID == "" {
+			var isrc string
+			if extKey == "isrc" {
+				isrc = tr.GetExternalId()
+			}
+			localID = s.matcher.MatchTrack(ctx, &p.User, isrc, tr.GetTitle(), tr.GetArtist(), tr.GetDurationMs())
+		}
+		if localID != "" {
+			tr.SetLocalItemId(localID)
 		}
 		if mvID := s.matcher.MatchMusicVideo(ctx, &p.User, tr.GetTitle(), tr.GetArtist(), tr.GetDurationMs()); mvID != "" {
 			tr.SetLocalMvItemId(mvID)
@@ -3282,14 +3309,16 @@ func defaultExtKeyForPlugin(pluginID string) string {
 		return "netease"
 	case "dev.mavio.music-youtube":
 		return "youtube"
+	case "dev.mavio.music-tidal":
+		return "tidal"
+	case "dev.mavio.music-deezer":
+		return "deezer"
 	case "dev.mavio.music-apple":
 		return "apple_music"
 	case "dev.mavio.music-spotify":
 		return "spotify"
 	case "dev.mavio.music-listenbrainz":
 		return "musicbrainz"
-	case "dev.mavio.music-lastfm":
-		return "lastfm"
 	default:
 		return pluginID
 	}
@@ -3624,14 +3653,16 @@ func localizedMusicPluginName(id, fallback, lang string) string {
 		return "网易云音乐"
 	case "dev.mavio.music-youtube":
 		return "YouTube Music"
+	case "dev.mavio.music-tidal":
+		return "TIDAL"
+	case "dev.mavio.music-deezer":
+		return "Deezer"
 	case "dev.mavio.music-apple":
 		return "Apple Music"
 	case "dev.mavio.music-spotify":
 		return "Spotify"
 	case "dev.mavio.music-listenbrainz":
 		return "ListenBrainz"
-	case "dev.mavio.music-lastfm":
-		return "Last.fm"
 	default:
 		return fallback
 	}
@@ -3656,6 +3687,14 @@ func localizedMusicCatalogName(catalogID, fallback, lang string) string {
 		return "网易云飙升榜"
 	case "netease_original":
 		return "网易云原创榜"
+	case "deezer_top_tracks":
+		return "Deezer 全球热歌榜"
+	case "deezer_top_albums":
+		return "Deezer 热门专辑"
+	case "tidal_top_tracks":
+		return "TIDAL 热门歌曲"
+	case "tidal_new_albums":
+		return "TIDAL 新碟发行"
 	case "apple_top_songs":
 		return "Apple Music 热门歌曲"
 	case "apple_top_albums":
@@ -3664,12 +3703,12 @@ func localizedMusicCatalogName(catalogID, fallback, lang string) string {
 		return "Spotify 新发行专辑"
 	case "spotify_top_tracks":
 		return "Spotify 个人热曲"
-	case "lb_top_tracks":
-		return "ListenBrainz 全球热歌榜"
-	case "lb_fresh_releases":
-		return "ListenBrainz 新发行"
-	case "lastfm_top_artists":
-		return "Last.fm 热门艺人"
+	case "lb_weekly_jams":
+		return "ListenBrainz 每周常听"
+	case "lb_weekly_exploration":
+		return "ListenBrainz 每周探索"
+	case "lb_music_neighbors":
+		return "ListenBrainz 音乐邻居"
 	case "yt_trending_music":
 		return "YouTube Music 热门趋势"
 	default:

@@ -1,4 +1,4 @@
-module github.com/mavioai/mavio/plugins/music-lastfm
+module github.com/mavioai/mavio/plugins/music-deezer
 
 go 1.27.5
 

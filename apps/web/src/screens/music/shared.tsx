@@ -262,6 +262,36 @@ const STATION_VISUALS: Record<string, StationVisual> = {
     icon: "shuffle",
     tag: "MIX",
   },
+  "dev.mavio.music-listenbrainz:weekly-jams": {
+    gradient: "from-[#eb743b] via-[#d9534f] to-[#353070]",
+    orb: "bg-[#fdba74]/35",
+    icon: "music",
+    tag: "JAMS",
+  },
+  "dev.mavio.music-listenbrainz:weekly-exploration": {
+    gradient: "from-[#353070] via-[#6d28d9] to-[#eb743b]",
+    orb: "bg-[#c4b5fd]/35",
+    icon: "discover",
+    tag: "EXPLORE",
+  },
+  "dev.mavio.music-listenbrainz:neighbor": {
+    gradient: "from-[#f97316] via-[#ec4899] to-[#4f46e5]",
+    orb: "bg-[#fbcfe8]/35",
+    icon: "profile",
+    tag: "NEIGHBOR",
+  },
+  "dev.mavio.music-deezer:chart": {
+    gradient: "from-[#a238ff] via-[#ec4899] to-[#3b82f6]",
+    orb: "bg-[#e879f9]/35",
+    icon: "discover",
+    tag: "DEEZER",
+  },
+  "dev.mavio.music-tidal:radio": {
+    gradient: "from-[#18181b] via-[#0ea5e9] to-[#0284c7]",
+    orb: "bg-[#7dd3fc]/35",
+    icon: "audio",
+    tag: "HI-RES",
+  },
 };
 
 const FALLBACK_STATION_VISUALS: StationVisual[] = [

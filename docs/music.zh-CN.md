@@ -4,7 +4,7 @@
 
 > 相关文档：[架构](architecture.zh-CN.md) · [领域模型](domain.zh-CN.md) · [插件平台](plugins.zh-CN.md) · [客户端](clients.zh-CN.md) · [电视端](tv.zh-CN.md) · [助手](assistant.zh-CN.md) · [mavio.dev](mavio-dev.zh-CN.md) · [路线图](roadmap.zh-CN.md)
 
-> 音乐是与电影、剧集、JAV 并列的一等媒体领域：采用**以“音乐作品”为中心、以“数据源”为管道（Entity-First, Source-Agnostic）**的融合架构，将本地与 `rclone` 网盘无损曲库、本地音乐视频（MV）库和第三方流媒体平台（`music-qq`、`music-netease`、`music-youtube`、`music-apple`、`music-spotify`、`music-listenbrainz`、`music-lastfm`）统一为一体。流媒体负责发现、长尾音频/MV 播放与社区热评，本地与网盘承载永久无损音频与高清音乐视频资产——由跨源作品归并（同一作品的「音频 ↔ 视频」双形态呈现）、智能音源路由与灰歌换源、统一听歌历史、多源音乐获取与验货入库、核心内嵌 Rust WASM 音频 DSP 与可选神经声学分析、专业跨平台音频播放引擎，以及深度融入现有全部 Mavio 客户端的原生听歌体验（常驻 Mini Player、支持无缝「歌曲 ↔ MV」切换的全屏沉浸听歌模式、CarPlay、Android Auto 与电视客厅全屏逐字歌词）完整串联。本设计融合了 Roon 的统一实体模型、Music Assistant 的多源路由、Apple Music 的云端/本地融合体验、Aurral 的发现质感与 DroppedNeedle 的严谨曲库工程，在 [路线图](roadmap.zh-CN.md) 的 P38 至 P41 阶段落地。
+> 音乐是与电影、剧集、JAV 并列的一等媒体领域：采用**以“音乐作品”为中心、以“数据源”为管道（Entity-First, Source-Agnostic）**的融合架构，将本地与 `rclone` 网盘无损曲库、本地音乐视频（MV）库和第三方流媒体平台（`music-qq`、`music-netease`、`music-youtube`、`music-tidal`、`music-deezer`、`music-apple`、`music-spotify`、`music-listenbrainz`）统一为一体。流媒体负责发现、长尾音频/MV/Hi-Res 播放与社区热评，MusicBrainz 提供权威实体图谱与多语言别名，ListenBrainz 承担个人听歌同步与个性化发现，本地与网盘承载永久无损音频与高清音乐视频资产——由跨源作品归并（同一作品的「音频 ↔ 视频」双形态呈现）、智能音源路由与灰歌换源、统一听歌历史、多源音乐获取与验货入库、核心内嵌 Rust WASM 音频 DSP 与可选神经声学分析、专业跨平台音频播放引擎，以及深度融入现有全部 Mavio 客户端的原生听歌体验（常驻 Mini Player、支持无缝「歌曲 ↔ MV」切换的全屏沉浸听歌模式、CarPlay、Android Auto 与电视客厅全屏逐字歌词）完整串联。本设计融合了 Roon 的统一实体模型、Music Assistant 的多源路由、Apple Music 的云端/本地融合体验、Aurral 的发现质感与 DroppedNeedle 的严谨曲库工程，在 [路线图](roadmap.zh-CN.md) 的 P38 至 P41 阶段落地。
 
 ---
 
@@ -12,7 +12,7 @@
 
 * **以作品为中心，数据源无关，音画一体。** 用户始终围绕*音乐本身*（曲目、专辑、艺人、歌单以及音乐视频 / 演唱会）进行搜索、收藏、编排与播放，而不是在“本地”和“在线”两套孤岛之间切换，也不把音乐视频割裂遗留在影视模式中。音乐作品的规范身份与可播放音源、媒体形态彻底解耦：音频与 MV 是同一作品的双形态呈现；流媒体提供即时发现、MV、热评与长尾覆盖，本地磁盘与 `rclone` 网盘提供永久无损音频与高清/4K MV 所有权，并通过自动音源路由、灰歌跨平台救活与一键归档入库形成闭环。
 * **一套底座，零重复模块。** 音乐直接扩展 Mavio 既有的 `Item` 树、`core.Storage`（本地磁盘与 `rclone` 云盘）、`libs/naming`、`libs/release`、`libs/metadata`、`libs/media/dsp`、`libs/imaging/imgdsp`、`libs/acquire` 获取引擎、`ImportList` 关注机制、`MetadataCandidate` 复核、`RequestService` 审批与配额、`libs/plugin` 双运行时、`mavio.dev` 好友与中继，以及 `libs/client-rust` 全端共享核心，不另起平行服务端，也不新建职责重叠的顶层库。
-* **轻量零 CGO 核心 + Rust WASM SIMD128 加速。** 服务端与全部第一方插件均保持 `CGO_ENABLED=0` 的纯 Go 二进制交付。音视频/图像 DSP 热路径与跨格式无损音频标签解析以 Rust WASM 模块运行在 `wazero` 中（`libs/media/dsp`、`libs/imaging/imgdsp`、`libs/metadata/tagwasm`）；外部站点、可选神经网络推理与第三方生态（镜像元数据、开放歌词、ListenBrainz/Last.fm 发现与 Scrobble、YouTube Music / 网易云音乐 / QQ 音乐独立平台插件、slskd/deemix/Tidarr 音源、`purego` 零 CGO ONNX MusiCNN 声学嵌入、OpenSubsonic 兼容网关）通过高内聚的 Go 插件与可选容器依赖交付。
+* **轻量零 CGO 核心 + Rust WASM SIMD128 加速。** 服务端与全部第一方插件均保持 `CGO_ENABLED=0` 的纯 Go 二进制交付。音视频/图像 DSP 热路径与跨格式无损音频标签解析以 Rust WASM 模块运行在 `wazero` 中（`libs/media/dsp`、`libs/imaging/imgdsp`、`libs/metadata/tagwasm`）；外部站点、可选神经网络推理与第三方生态（MusicBrainz 实体图谱与别名、开放歌词、ListenBrainz 个人听歌引擎与 Scrobble、Deezer/Apple/Spotify 全球发现、YouTube Music / TIDAL / 网易云音乐 / QQ 音乐独立平台插件、slskd/deemix/Tidarr 音源、`purego` 零 CGO ONNX MusiCNN 声学嵌入、OpenSubsonic 兼容网关）通过高内聚的 Go 插件与可选容器依赖交付。
 * **默认不改动用户文件。** 音乐库扫描以只读方式识别内嵌标签、目录结构、封面、歌词与 `.cue` 分轨；带预览和撤销的 Picard 风格标签与命名整理默认关闭，仅由管理员显式开启。
 * **流媒体级发现 + 严谨入库验货。** 用每日混音、每周精选、榜单、Flows 自动轮换歌单与可选无缝试听降低使用门槛；同时用候选打分、人工复核、坏源隔离与 AcoustID 声纹保证曲库质量。
 * **深度融入现有全端主应用。** 不另建独立音乐 App 或独立托管域名，所有音乐能力（专属音乐空间、常驻 Mini Player、全屏沉浸听歌模式、CarPlay / Android Auto / Live Activity / 菜单栏与托盘控制、电视客厅听歌模式）均在现有各端主应用中一体交付。
@@ -41,8 +41,8 @@ flowchart TB
     end
 
     subgraph Plugins["第一方音乐插件（WASM 优先 / 必要时 Go 进程 / 容器依赖）"]
-        P_MB["已有 WASM 刮削器（音乐 metadataKinds）<br/>scraper-musicbrainz（镜像池） · scraper-theaudiodb（艺人/专辑/MV） · scraper-fanart（IMAGE_PROVIDER）"]
-        P_WASM["WASM 插件（CATEGORY_MUSIC，零常驻进程）<br/>lyrics（LRCLIB） · music-apple · music-spotify（榜单/歌单发现 · 跨源播放路由）<br/>music-listenbrainz · music-lastfm（榜单 · 列表 · Scrobble）<br/>music-netease · music-qq（ACCOUNT_LINK 扫码/短信/Cookie · 元数据 · 发现 · 歌单 · 歌词 · MV）"]
+        P_MB["已有 WASM 刮削器（音乐 metadataKinds）<br/>scraper-musicbrainz（权威图谱：aliases/url-rels/release-groups/credits） · scraper-theaudiodb（艺人/专辑/MV） · scraper-fanart（IMAGE_PROVIDER）"]
+        P_WASM["WASM 插件（CATEGORY_MUSIC，零常驻进程）<br/>lyrics（LRCLIB） · music-deezer · music-apple · music-spotify（全球榜单/编辑歌单发现 · 跨源播放路由）<br/>music-listenbrainz（个人引擎：Weekly Jams/Exploration · 音乐邻居 · 红心/播放双向同步 · MBID Mapper · 支持 Koito 兼容地址）<br/>music-tidal（设备码 OAuth · Hi-Res/FLAC 直连播放 · 歌单与收藏）<br/>music-netease · music-qq（ACCOUNT_LINK 扫码/短信/Cookie · 元数据 · 发现 · 歌单 · 歌词 · MV）"]
         P_Proc["Go 进程插件（CATEGORY_MUSIC，仅流式/任意地址/purego 刚需）<br/>music-youtube（纯 Go InnerTube · ACCOUNT_LINK 设备码/Cookies · 可选 yt-dlp [音频/MV] 与 bgutil-pot 容器）<br/>music-sources（slskd[容器] / deemix / Tidarr） · audio-analysis（purego ONNX） · subsonic"]
     end
 
@@ -67,13 +67,14 @@ flowchart TB
 | `libs/imaging` 与 `libs/imaging/imgdsp` | 扩展图像管线（+ Rust WASM SIMD128） | 在 `imgdsp.wasm` 缩放封面图时同步提取封面主色与 WCAG AA 安全前景色板并缓存，供全端直接消费 |
 | `libs/acquire/music` | 扩展现有获取引擎 | 专辑与单曲候选匹配打分、音频质量配置与自动升级、挂起复核、坏源隔离、Drop Imports 与音乐文件命名归档 |
 | `libs/proto/mavio/{playback,library,music,plugin}/v1/` | Protobuf 契约（`edition = "2023"`） | 音频 `PlayQueueService` 归入 `playback/v1`；智能歌单 `SmartPlaylistService` 归入 `library/v1`；`FlowService`、`MusicStatsService`、`MusicLibraryService`（含 `MixedPlayQueue`）、`MusicJamService` 与 `MusicDiscoverService`（含面向客户端的 `OnlineMusicVideo`、`ListOnlineMusicVideos`、`ResolveOnlineMusicVideo` 及 `"music_videos"` 发现页区块）归入 `music/v1`；`plugin/v1` 新增 `CATEGORY_MUSIC` 及 `MusicPlatformService` 增量 MV 字段与 RPC（`music_video`、`mv_id` / `is_video`、`GetMusicVideos`、`GetMusicVideoStream` 支持 Progressive / HLS / Split DASH） |
-| `plugins/scraper-musicbrainz` | 升级现有 WASM 插件（`CATEGORY_METADATA`，音乐 `metadataKinds`） | 默认接入公共只读镜像池，支持切换官方服务、自建镜像或自定义静态目录，内置全局请求预算控制 |
+| `plugins/scraper-musicbrainz` | 升级现有 WASM 插件（`CATEGORY_METADATA`，音乐 `metadataKinds`） | 权威音乐实体图谱与跨平台身份中枢：默认接入公共只读镜像池（支持切换官方服务或自建镜像），单次请求拉取多语言别名（`aliases`）、跨平台外链（`url-rels`：Deezer/TIDAL/Spotify/Apple/YouTube）、完整唱片目录（`release-groups`）、演职员与乐队关系（`artist-rels`/`work-rels`）及规范流派标签，支持 Release Group 封面兜底与全局限速预算 |
 | `plugins/scraper-theaudiodb` | 升级现有 WASM 插件（`CATEGORY_METADATA`，`MUSIC_ARTIST`、`MUSIC_ALBUM`、`MUSIC_VIDEO`） | 补齐艺人简介、专辑评论以及本地音乐视频的元数据与封面图（依赖 `libs/naming/music.go` 预填的 `Lookup.Artists` 与清洗后曲名） |
 | `plugins/lyrics` | 新增 WASM 插件（`CATEGORY_MUSIC`，`LYRICS_PROVIDER`） | 开放、免登录同步/逐字歌词源（LRCLIB 及其他公开歌词源），按媒体库设置自动落盘 `.lrc` / `.elrc` |
+| `plugins/music-deezer` | 新增 WASM 插件（`CATEGORY_MUSIC`，`DISCOVERY_PROVIDER`、`MUSIC_PLATFORM`，`stream=false`） | 基于 `api.deezer.com` 官方公开免登接口：全球热歌榜、热门专辑榜、编辑精选歌单、艺人热门单曲、相似艺人、全套高清封面与目录检索（播放由 Mavio 跨源路由器无缝接管，不做加密流破解） |
 | `plugins/music-apple` | 新增 WASM 插件（`CATEGORY_MUSIC`，`DISCOVERY_PROVIDER`、`MUSIC_PLATFORM`，`stream=false`） | Apple Music RSS / iTunes 热门专辑榜、单曲榜与曲库搜索（播放自动路由至本地无损或其它可用音源） |
 | `plugins/music-spotify` | 新增 WASM 插件（`CATEGORY_MUSIC`，`DISCOVERY_PROVIDER`、`MUSIC_PLATFORM`，`stream=false`、`ACCOUNT_LINK`） | Spotify Web API（OAuth PKCE 与 Client Credentials）：同步个人歌单、红心歌曲、收藏专辑、新碟与曲库搜索（播放自动路由至 Mavio 跨源引擎） |
-| `plugins/music-listenbrainz` | 新增 WASM 插件（`CATEGORY_MUSIC`，`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`EVENT_CONSUMER`、`ACCOUNT_LINK`） | ListenBrainz 新发行发现、导入榜单、实时校验的用户令牌绑定与按用户 `playback.completed` Scrobble |
-| `plugins/music-lastfm` | 新增 WASM 插件（`CATEGORY_MUSIC`，`DISCOVERY_PROVIDER`、`EVENT_CONSUMER`、`ACCOUNT_LINK`） | Last.fm 热门艺人榜发现、OAuth / Session Key 账号绑定与按用户 `playback.completed` Scrobble |
+| `plugins/music-listenbrainz` | 升级 WASM 插件（`CATEGORY_MUSIC`，`MUSIC_PLATFORM`[个人化]、`LIST_PROVIDER`、`EVENT_CONSUMER`、`ACCOUNT_LINK`） | 个人听歌画像与同步引擎（不展示噪音大的公共冷门新发行，支持自定义兼容 `baseUrl` 如 Koito/Maloja）：Token 实时校验登录；`playing_now` + 完播 Scrobble（携带完整 MBIDs）+ 红心回写（`/1/feedback/recording-feedback`）；个人每周专属歌单（**Weekly Jams** / **Weekly Exploration**）与用户歌单同步；**音乐邻居（Music Neighbors）**（`/similar-users` + 对方近月常听去重）；个人 Top Artists 推荐种子；以及免登录 **MBID Mapper**（`/1/metadata/lookup/`）与相似艺人查询 |
+| `plugins/music-tidal` | 新增 WASM 插件（`CATEGORY_MUSIC`，`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`ACCOUNT_LINK`、`MEDIA_SOURCE_PROVIDER`、`MUSIC_PLATFORM`） | TIDAL 独立 Hi-Res 播放平台插件：原生 `ACCOUNT_LINK` 设备码 OAuth 登录（含 `refresh_token` 自动续期）；支持全库搜索、榜单、新碟、个人收藏歌曲/专辑与自建/收藏歌单同步；通过 `playbackinfopostpaywall` 直接流式播放 **16-bit FLAC 与 24-bit/192kHz Hi-Res FLAC**（支持单流直链与 DASH 分段流代理），与 QQ/网易云/YouTube Music 形成高音质互补 |
 | `plugins/music-netease` | 可选 WASM 插件（`CATEGORY_MUSIC`，`METADATA_PROVIDER`、`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`LYRICS_PROVIDER`、`ACCOUNT_LINK`，可选 `MEDIA_SOURCE_PROVIDER`、`MUSIC_PLATFORM`） | 网易云音乐独立平台插件（零常驻进程，固定 `http_hosts` + 宿主代理）：默认自动游客态免登；原生 `ACCOUNT_LINK` 登录支持真实**二维码扫码**（实时展示待扫码/已扫码头像昵称/确认完成）、**短信验证码登录**与折叠的手动 `MUSIC_U` Cookie 导入，凭据由服务端按用户加密托管并支持家庭共享兜底；一站式提供中文元数据/别名、榜单、歌单同步、原生 `yrc` 逐字 + `tlyric` 翻译 + `romalrc` 罗马音歌词、原生 `mvid` MV 发现/播放流与试听直链 |
 | `plugins/music-qq` | 可选 WASM 插件（`CATEGORY_MUSIC`，`METADATA_PROVIDER`、`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`LYRICS_PROVIDER`、`ACCOUNT_LINK`，可选 `MEDIA_SOURCE_PROVIDER`、`MUSIC_PLATFORM`） | QQ 音乐独立平台插件（零常驻进程，固定 `http_hosts` + 宿主代理）：默认公开接口免登；原生 `ACCOUNT_LINK` 登录支持 **QQ 扫码 / 微信扫码**双通道、后台凭据自动续期与智能 Cookie 粘贴回退，凭据由服务端按用户加密托管并支持家庭共享兜底；一站式提供中文元数据/别名、榜单、歌单同步、`.lrc`/`qrc` 逐字翻译歌词、原生 `vid` MV 发现/播放流与试听直链 |
 | `plugins/music-youtube` | 可选 Go 进程插件（`CATEGORY_MUSIC`，`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`LYRICS_PROVIDER`、`MEDIA_SOURCE_PROVIDER`、`ACCOUNT_LINK`、`MUSIC_PLATFORM`） | YouTube Music 独立平台插件：InnerTube 榜单、搜索、单曲关联电台与公开歌单默认免登；提供歌词、纯 Go 多客户端 InnerTube 音频直出（支持 OAuth/Cookie 认证客户端与 VISIONOS / ANDROID_VR / IOS 降级链）与基础 InnerTube HLS MV 播放（零宿主机二进制依赖）；原生 `ACCOUNT_LINK` 支持 **粘贴 cURL / Cookie** 与 **YouTube TV 设备码 OAuth**（含 `refresh_token` 自动续期），并提供两个可选容器依赖（解锁 1080p/4K 音画分离 DASH MV 流与抗风控音频兜底的 `yt-dlp` + Deno 容器，以及同时为 InnerTube 与 `yt-dlp` 自动注入 PO Token 的 `bgutil-pot` 容器）及实时健康诊断 |
@@ -81,7 +82,7 @@ flowchart TB
 | `plugins/audio-analysis` | 可选 Go 进程插件（`CATEGORY_MUSIC`，`EVENT_CONSUMER`、`TASK_RUNNER` + 宿主 API） | `CGO_ENABLED=0` Go 子进程插件（因需 `purego` 加载 ONNX Runtime 而采用进程运行时，复用 `plugins/speech/ort.go` 模式），运行本地 MusiCNN 声学嵌入模型，驱动 Song Radio、Bridge Two Songs、By Ear 与 Smart Repeat |
 | `plugins/subsonic` | 可选 Go 进程插件（`CATEGORY_MUSIC`，`HTTP_HANDLER` + 宿主 API） | 提供 OpenSubsonic 兼容 API（因需流式转发超过 WASM 16 MiB 缓冲上限的无损音频而采用进程运行时，与 `plugins/dlna` 对称） |
 
-> **WASM 优先原则**：凡是只依赖固定外部域名与 JSON/扫码页的音乐插件一律采用 `RUNTIME_WASM`（零常驻子进程）；仅在必须调用外部进程/流式音频代理（`music-youtube`）、连接管理员自定义任意主机地址（`music-sources`）、通过 `purego` 加载原生共享库（`audio-analysis`）或突破 WASM 16 MiB 流式响应限制（`subsonic`）时才使用进程插件。命名上，单源元数据/图片刮削器沿用 `scraper-<source>`，独立音乐平台与服务插件采用 `music-<platform>`（`music-netease`、`music-qq`、`music-youtube`、`music-apple`、`music-spotify`、`music-listenbrainz`、`music-lastfm`），通用能力插件采用领域名词（`lyrics`、`music-sources`、`audio-analysis`、`subsonic`）。
+> **WASM 优先原则**：凡是只依赖固定外部域名与 JSON/扫码页的音乐插件一律采用 `RUNTIME_WASM`（零常驻子进程）；仅在必须调用外部进程/流式音频代理（`music-youtube`）、连接管理员自定义任意主机地址（`music-sources`）、通过 `purego` 加载原生共享库（`audio-analysis`）或突破 WASM 16 MiB 流式响应限制（`subsonic`）时才使用进程插件。命名上，单源元数据/图片刮削器沿用 `scraper-<source>`，独立音乐平台与服务插件采用 `music-<platform>`（`music-netease`、`music-qq`、`music-youtube`、`music-tidal`、`music-deezer`、`music-apple`、`music-spotify`、`music-listenbrainz`），通用能力插件采用领域名词（`lyrics`、`music-sources`、`audio-analysis`、`subsonic`）。已彻底移除 Last.fm 集成以消除开发者 API Key 门槛与冗余维护成本。
 
 ---
 
@@ -92,7 +93,7 @@ flowchart TB
 ### 3.1 复用现有领域模型
 * **媒体库与层级**：沿用 `LibraryKind.Music` 与 `music_artist → music_album → track` 层级（`ParentIndexNumber` 为碟号，`IndexNumber` 为曲号）；`LibraryKind.MusicVideos` 与 `KindMusicVideo` 直接归属音乐领域——复用现有 `Item` 表、`<musicvideo>` NFO（`<artist>`、`<album>`、`<director>`、`<premiered>`）、本地海报与外挂字幕，零平行 MV 建表——既作为艺人或曲目的音画伴生形态，也承载独立的 MV / 现场 / 演唱会作品。
 * **厂牌与署名**：唱片厂牌复用 `Studio` 实体（`StudioKind = label`）；主艺人、专辑艺人、作曲、作词、指挥、演奏、制作人复用 `Person` 与 `Credit`。
-* **外部 ID**：沿用 `musicbrainz_artist`、`musicbrainz_album_artist`、`musicbrainz_album`、`musicbrainz_release_group`、`musicbrainz_track`，新增 `isrc`、`acoustid`、`discogs_release`、`deezer_id`、`spotify_id`。
+* **外部 ID**：沿用 `musicbrainz_artist`、`musicbrainz_album_artist`、`musicbrainz_album`、`musicbrainz_release_group`、`musicbrainz_track`，新增 `isrc`、`acoustid`、`discogs_release`、`deezer_id`、`tidal_id`、`spotify_id`。
 
 ### 3.2 增量实体与字段
 
@@ -103,7 +104,7 @@ flowchart TB
 | **`AudioAnalysis`** | 关联 `Item`：`Loudness`（LUFS）、`TruePeak`（dBTP）、`FadeInAt`、`FadeOutAt`（智能淡入淡出边界）、`BPM`、`Energy`、`MusicalKey`、`WaveformPeaks`（进度条波形峰值数组）、`Beats`（可选节拍点摘要）——均由核心内嵌 `libs/media/dsp`（`dsp.wasm`）计算；以及由可选 `plugins/audio-analysis` 填充的 `Embedding`（定长 `float32` 声学向量）与 `AnalyzedAt` |
 | **`TrackSourceMapping` 与 `TrackRef`** | 将曲目的规范身份（优先按 `ISRC` 精确对齐，其次按规范化 `(主艺人别名集, 规范曲名, 专辑名, 时长 ±3s)` 与繁简归一匹配）与其全部可播放音源解耦，以结构化列 `(user_scope, canonical_key, media_type, plugin_id, external_id)` 存储并建立**五元组唯一索引**（`media_type: "audio" \| "video"`，默认 `"audio"`）。`item_id` 恒指代源端音频 `KindTrack`（如已拥有）；本地/网盘 `KindMusicVideo` 绑定统一约定内置保留标识 `plugin_id = "local"`、`external_id = "<mv_item_id>"`（随 `item.removed` 自动清理），平台 MV 则存其插件 ID 与 `vid`/`mvid`/视频 ID——彻底避免 YouTube 同一 `videoId` 同时承担音频与 MV 时的覆盖碰撞。所有查询（`UnpinForPlugin`、`resolveStreamURL`、`resolveLyrics`、`ListTrackSources`）均强制按 `media_type` 严格分区，防止置顶剧情版 MV 串扰纯音频换源或歌词拉取；所有本地 MV 命中均先执行 `user.CanAccess(&mvItem)`（媒体库 ACL 与 `ContentLimits` 分级校验）再暴露。统一的 `TrackRef` 同时携带本地 `localItemId`（如已拥有）与外部音源映射，使播放队列、歌单、搜索结果与播放状态全源统一 |
 | **`UserLibraryEntry`** | `(UserID, ItemID, Kind[music_artist/music_album/track/music_video], Source, AddedAt)`，配合 `User.MusicLibraryScope`（`server` 全服曲库 / `personal` 仅个人曲库）：底层仅存一份媒体文件，同时每位听众独立维护个人书架（含独立本地 MV 与演唱会）。严格区分**单曲级收藏/红心**与**完整专辑收藏**，收藏单曲不会把残缺的 1 首单曲专辑塞进“我的专辑”视图 |
-| **`PlayEvent`** | `(ID, UserID, ItemID?, ExternalTrackKey?, ContentKind[track/mv/concert], CanonicalMeta, PlayedAt, DurationPlayed, Completed, Source, ExcludeFromTaste)`：**同时覆盖本地/网盘与流媒体播放**（含音频与 MV）的统一听歌流水表，驱动跨源最近播放、近 30 天常听、On Repeat、时段混音、年度总结（Year in Review）、Flows、排味开关与 Scrobble 投递。长篇 `concert`（>15 分钟演唱会）计入音乐模式最近播放，但不参与单曲 ListenBrainz / Last.fm Scrobble、年度听歌时长统计与 BPM 声学品味聚类 |
+| **`PlayEvent`** | `(ID, UserID, ItemID?, ExternalTrackKey?, ContentKind[track/mv/concert], CanonicalMeta, PlayedAt, DurationPlayed, Completed, Source, ExcludeFromTaste)`：**同时覆盖本地/网盘与流媒体播放**（含音频与 MV）的统一听歌流水表，驱动跨源最近播放、近 30 天常听、On Repeat、时段混音、年度总结（Year in Review）、Flows、排味开关与 Scrobble 投递。长篇 `concert`（>15 分钟演唱会）计入音乐模式最近播放，但不参与单曲 ListenBrainz Scrobble、年度听歌时长统计与 BPM 声学品味聚类 |
 | **`Playlist` 与 `PlaylistEntry` 扩展** | 新增 `PlaylistMode`：`static`（Mavio 托管的手动/导入歌单）、`smart`（规则驱动的动态智能歌单，兼容导入 Navidrome `.nsp`）、`flow`（按周期自动刷新轮换的发现歌单）。`PlaylistEntry`（`MixedPlaylistEntry`）存储数据源无关的 `TrackRef` 并携带可选 `media_type`（`audio \| video`）与 `mv_id`，使 Mavio 原生歌单支持**本地 FLAC、网盘、独立 MV 与 QQ / 网易云 / YouTube Music 跨源混编**；第三方平台歌单保持原平台归属、标注清晰来源角标并直接透传编辑（避免脆弱的多平台双向合并冲突） |
 | **`FlowConfig`** | 关联 `flow` 歌单：各来源曲目配比（推荐 / 曲库 / 榜单 / 艺人标签 / 新发行）、包含与排除标签、发行年份范围、Deeper Cuts 开关、刷新计划（星期与小时）、是否自动下载、是否在曲库中临时可见、是否排除出品味画像 |
 | **`PlayQueue`** | `(UserID, DeviceID, Entries[QueueEntry{TrackRef, MediaType, MvID}], PlaybackMode[audio/mv], CurrentIndex, PositionMs, Shuffle, RepeatMode[off/all/one/smart], Revision, UpdatedAt)`：持久化服务端混合队列，支持本地/网盘/流媒体音频与 MV 混播队列的跨设备无缝接力（Pick up / Move playback，完整保留队列来自 MV 频道/列表还是普通音频队列的上下文）与 OpenSubsonic 队列同步 |
@@ -113,15 +114,18 @@ flowchart TB
 
 ## 4. 元数据、扫描与曲库管理
 
-### 4.1 元数据与限流预算
-* **镜像优先的 MusicBrainz 查询**：`plugins/scraper-musicbrainz` 默认连接公共只读镜像池，并允许管理员切换为官方 `musicbrainz.org`、自建 MusicBrainz 镜像或兼容的静态元数据服务。服务端对后台元数据和发现请求实施每日预算（随近 7 天活跃用户数动态封顶），交互式用户搜索始终优先于后台同步。
-* **应用级密钥默认免配置**：应用/项目级 API Key（`MAVIO_FANART_KEY`、`MAVIO_THEAUDIODB_KEY`、`MAVIO_ACOUSTID_KEY`、`MAVIO_LASTFM_KEY` / `MAVIO_LASTFM_SECRET`）沿用与 `MAVIO_TMDB_KEY` 相同的发布期注入机制（[开发指南 §7](development.zh-CN.md#7-发布与版本管理)）——源码不提交密钥，在官方发布构建时注入，使用户开箱即用无需申请开发者密钥，同时在插件设置中保留可选覆盖项。
-* **多插件协同补齐**：
-  1. `scraper-musicbrainz`（`METADATA_PROVIDER`，`metadataKinds: [MUSIC_ARTIST, MUSIC_ALBUM, TRACK]`）负责权威曲目表、发行组、版本、厂牌、ISRC 与 Cover Art Archive 封面；
-  2. `scraper-theaudiodb`（`METADATA_PROVIDER`，`metadataKinds: [MUSIC_ARTIST, MUSIC_ALBUM, MUSIC_VIDEO]`）补齐艺人简介、专辑评论以及本地音乐视频元数据与封面图（前置要求本地 MV 扫描器先将解析出的 `Item.Artists` 与清洗后 `Item.Name` 写入条目并透传至 `Lookup.Artists`，因 TheAudioDB 需按艺人 ID 或 `(艺人, 曲名)` 查询 MV），`scraper-fanart`（`IMAGE_PROVIDER`，`metadataKinds` 含 `MUSIC_ARTIST` 与 `MUSIC_ALBUM`）依据 MBID 补齐背景图、Logo 与光盘图——三者均通过 `metadataKinds` 与影视/图书/JAV 库自动隔离；
-  3. 可选独立平台插件 `music-netease` 与 `music-qq` 补齐华语/东亚元数据、歌手别名、曲目热度、原生逐字双语歌词（`yrc`/`tlyric`/`romalrc`、`qrc`）与原生 MV（`mvid`/`vid`），`music-youtube` 提供 YouTube Music 榜单、关联电台、歌词、音频流与 MV——各平台在自身插件内共享同一代理与统一的 `CAPABILITY_ACCOUNT_LINK` 登录能力（[插件平台 §8.18](plugins.zh-CN.md#818-外部账号关联capability_account_link)），由每位用户在专属「设置 → 音乐」（`/settings/music`，[客户端 §6.3.37](clients.zh-CN.md#6337-音乐设置)）中连同音质、EQ、歌词、品味、历史导入及管理员插件/曲库整理统一管理（同时管理音乐库与音乐视频库）；
-  4. `music-apple` 与 `music-spotify` 提供全球榜单、新碟发行与 Spotify 个人歌单/曲库发现（通过 Mavio 跨源路由播放，不做受 DRM 限制的直连播放），`music-listenbrainz` 与 `music-lastfm` 各自独立提供新发行/热门艺人榜与按用户 Scrobble；
-  5. `lyrics` 从 LRCLIB 等开放源免登检索同步/逐字歌词（并与已安装平台插件的 `LYRICS_PROVIDER` 按媒体库提供者顺序协同），按设置写回 `.lrc` / `.elrc`；跨平台歌词拉取内置时长差异保护机制，防止录音室版本歌词误配到含剧情前奏/尾声的 MV（反之亦然），同时提供单曲级歌词时间偏移微调；当用户开启歌词翻译时，复用服务端的 `SUBTITLE_TRANSLATOR` / `AI_GATEWAY`（`plugins/ai`）为外语歌词生成双语翻译行。
+### 4.1 元数据、MusicBrainz 实体图谱与四层数据源分工
+* **MusicBrainz 权威实体图谱（严格异步 + 长周期缓存 + 快慢分层）**：
+  * **严禁前台同步阻塞**：MusicBrainz 官方 API 存在 1 req/s 限速，`plugins/scraper-musicbrainz` 仅在后台作业队列运行并持久化缓存结果（默认连接公共只读镜像池，可切官方或自建镜像，受服务端每日预算约束）；
+  * **快慢分层补齐 MBID**：为本地曲目或高频在线曲目补齐 `recording_mbid` 时，优先走免登录、无 1 req/s 瓶颈的 **ListenBrainz MBID Mapper**（`GET /1/metadata/lookup/`），未命中或需要完整关系图谱时再回退 `scraper-musicbrainz`；
+  * **单次请求拉全图谱字段**：刮削艺人、专辑与单曲时附带 `inc=aliases+url-rels+artist-rels+tags+release-groups`，一次拿齐**多语言官方别名**（`周杰伦` ↔ `Jay Chou`、`米津玄師` ↔ `Kenshi Yonezu`，直接赋能跨平台搜索与 `LibraryMatcher`）、**跨平台官方外链 ID**（Deezer / TIDAL / Spotify / Apple Music / YouTube，艺人页免搜索直连全网内容）、**完整唱片目录（Discography）**（区分 Studio Album / EP / Single / Live / Compilation，驱动艺人页完整年表与缺专采集）、**演职员/乐队关系**与**规范流派标签**；
+  * **Release Group 逻辑归并与封面兜底**：以 `musicbrainz_release_group` 归并同专辑多版本（港版/日版/Deluxe/Remaster），当具体 Release 在 Cover Art Archive 缺失封面时自动回退 `release-group/{rgid}/front`。
+* **应用级密钥默认免配置**：应用/项目级 API Key（`MAVIO_FANART_KEY`、`MAVIO_THEAUDIODB_KEY`、`MAVIO_ACOUSTID_KEY`）沿用与 `MAVIO_TMDB_KEY` 相同的发布期注入机制（[开发指南 §7](development.zh-CN.md#7-发布与版本管理)）——源码不提交密钥，在官方发布构建时注入，使用户开箱即用无需申请开发者密钥，同时在插件设置中保留可选覆盖项。
+* **四层数据源清晰分工**：
+  1. **权威实体骨架（`scraper-musicbrainz` + `scraper-theaudiodb` + `scraper-fanart`）**：MusicBrainz 提供 MBID、多语言别名、完整 Discography、发行类型、演职员关系、跨平台 `url-rels`、ISRC 与标准流派；TheAudioDB 补齐艺人简介、专辑评论及本地 MV 元数据；Fanart 依据 MBID 补齐背景图、Logo 与光盘图；
+  2. **个人听歌引擎（`music-listenbrainz`）**：聚焦登录用户的双向同步（`playing_now`、完播 Scrobble、红心回写 `recording-feedback`）、每周专属歌单（**Weekly Jams** / **Weekly Exploration**）、**音乐邻居（Music Neighbors）**、个人 Top Artists 推荐种子与免登录 MBID Mapper / 相似艺人查询（并支持自托管 Koito / Maloja 兼容地址）；
+  3. **全球免登发现与歌单生态（`music-deezer` + `music-apple` + `music-spotify`）**：`music-deezer`（免登官方 API）提供全球热歌榜、编辑精选歌单、新碟、高清封面与相似艺人；`music-apple` 提供 Apple Music / iTunes 榜单与检索；`music-spotify` 同步个人歌单与曲库——三者均聚焦发现与编排，播放由 Mavio 跨源路由引擎无缝接管；
+  4. **完整曲库与直连播放（`music-qq` + `music-netease` + `music-youtube` + `music-tidal` + `lyrics`）**：`music-netease` 与 `music-qq` 提供华语主力曲库、原生逐字双语歌词（`yrc`/`tlyric`/`romalrc`、`qrc`）、热评、原生 MV 与音频流；`music-youtube` 提供全球泛覆盖音频与 MV（纯 Go InnerTube + 可选 `yt-dlp` / `bgutil-pot` 容器）；`music-tidal` 提供设备码 OAuth 登录与 **16-bit FLAC / 24-bit Hi-Res FLAC** 无损直连播放；`lyrics`（LRCLIB）提供开放免登歌词兜底并配合 AI 翻译与时长防错配保护。各平台统一在专属「设置 → 音乐」（`/settings/music`）中管理。
 
 ### 4.2 扫描、CUE 与云盘优化
 * **只读扫描与非破坏识别**：扫描器遵循 `libs/library` 全量对账 + 目录 mtime 剪枝机制，读取内嵌标签、目录层级、同目录图片（`cover.*`、`folder.*`）、歌词文件（`.ttml`、`.elrc`、`.lrc`、`.txt`）与 `.cue` 分轨表，绝不擅自修改文件名或音频标签。
@@ -133,7 +137,7 @@ flowchart TB
 
 ### 4.3 跨源曲目归并、智能音源路由与曲库整理
 * **Library Management（默认关闭）**：管理员可在媒体库设置中启用 Picard 风格整理，由 `libs/metadata/tagwasm`（`wazero` Rust `lofty`）保障跨格式无损音频标签写回。任何重命名、目录归档或标签写回操作均先生成完整的 Dry-Run 差异预览并要求确认，保留可撤销日志；对包含无法无损保真的特殊帧的文件自动拒绝写入并说明原因。针对 `LibraryKind.MusicVideos`，整理功能仅支持 Dry-Run 目录/文件重命名与侧车 `.nfo` 维护，绝不对 `.mkv` / `.m2ts` / `.ts` 视频容器执行 `tagwasm` 标签写回。
-* **插件零互调与服务端跨平台曲目归并**：遵循[插件平台 §8.12](plugins.zh-CN.md#812-资源获取提供者)，各音乐插件彼此不直接调用，均由服务端按能力槽位（`METADATA_PROVIDER`、`IMAGE_PROVIDER`、`LYRICS_PROVIDER`、`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`MEDIA_SOURCE_PROVIDER`、`INDEXER_PROVIDER`、`DOWNLOAD_CLIENT_PROVIDER`）编排聚合。统一的曲目归并层将本地/网盘曲库、流媒体平台（`music-netease`、`music-qq`、`music-youtube`、`music-apple`、`music-spotify`）与下载源（`music-sources`、`indexers`）中的同一作品对齐——优先按 **`ISRC`** 精确匹配，无 ISRC 时按规范化 **`(主艺人别名集, 规范曲名, 专辑名, 时长 ±3s)`**（含繁简归一）对齐，防止重复并关联同一作品的全部版本。`LibraryMatcher` 同时维护独立的 `KindMusicVideo` 倒排索引（`MatchLocalMusicVideos`），与 `TrackSourceMapping`（`media_type = "video"`，匹配标题时自动剔除 MV/分辨率后缀）协同供 `FullPlayer` 与曲目列表 O(1) 探测本地高清伴生 MV；每次本地 MV 命中均强制经过 `user.CanAccess(&mvItem)` 校验以严防越过媒体库 ACL 或家长分级 `ContentLimits`，同时支持用户手动绑定与纠偏。
+* **插件零互调与服务端跨平台曲目归并**：遵循[插件平台 §8.12](plugins.zh-CN.md#812-资源获取提供者)，各音乐插件彼此不直接调用，均由服务端按能力槽位（`METADATA_PROVIDER`、`IMAGE_PROVIDER`、`LYRICS_PROVIDER`、`DISCOVERY_PROVIDER`、`LIST_PROVIDER`、`MEDIA_SOURCE_PROVIDER`、`INDEXER_PROVIDER`、`DOWNLOAD_CLIENT_PROVIDER`）编排聚合。统一的曲目归并层将本地/网盘曲库、流媒体平台（`music-netease`、`music-qq`、`music-youtube`、`music-tidal`、`music-deezer`、`music-apple`、`music-spotify`）与下载源（`music-sources`、`indexers`）中的同一作品对齐——优先按 **`recording_mbid` / `ISRC`** 精确匹配，无 MBID/ISRC 时按规范化 **`(主艺人别名集[含 MusicBrainz aliases], 规范曲名, 专辑名, 时长 ±3s)`**（含繁简归一）对齐，防止重复并关联同一作品的全部版本。`LibraryMatcher` 同时维护独立的 `KindMusicVideo` 倒排索引（`MatchLocalMusicVideos`），与 `TrackSourceMapping`（`media_type = "video"`，匹配标题时自动剔除 MV/分辨率后缀）协同供 `FullPlayer` 与曲目列表 O(1) 探测本地高清伴生 MV；每次本地 MV 命中均强制经过 `user.CanAccess(&mvItem)` 校验以严防越过媒体库 ACL 或家长分级 `ContentLimits`，同时支持用户手动绑定与纠偏。
 * **智能音源路由与可配置优先级策略**：播放时由服务端根据用户在「设置 → 音乐」（`/settings/music`）中设定的音源策略动态解析 `TrackRef`，默认优先级链为 **`本地无损 → 网盘无损 → 已登录高音质流媒体 → 备选流媒体 → 本地有损 → 30 秒官方试听`**（支持切换本地优先 / 音质优先 / 指定平台优先）；用户可在曲目菜单或播放页查看并手动切换同一首歌的全部**可用音源版本（Versions / Sources）**。
 * **灰歌跨平台救活与附属资产双向互补**：
   * **灰歌自动换源**：当流媒体歌单或榜单中的曲目因版权置灰、地区限制或解析失败无法播放时，音源路由器自动在本地/网盘曲库或其他已启用流媒体插件中匹配可用音源无缝接管播放（界面低调提示补源平台）；
@@ -248,7 +252,7 @@ flowchart LR
   * **Flows 编辑器与 Bridge 构建器**：滑块调节配比、实时预览与一键保存。
 
 ### 7.2 各端主应用中的独立音乐空间
-每个 Mavio 主应用均在导航栏左上角采用紧凑方形 **M** 图标，并在语音助手左侧提供一键 **影视 ↔ 音乐模式切换按钮**（影视视图显示音乐图标，音乐视图显示影视图标）。只要服务端存在音乐库（`LibraryKind.MUSIC`）、音乐视频库（`LibraryKind.MUSIC_VIDEOS`）或任意已启用的音乐流媒体插件，该切换入口即解锁可用。切入音乐模式后，侧边栏（及手机端底部标签栏）完整切换为独立音乐空间，无需维护第二套 App；与此同时，影视模式的侧边栏、首页推荐行、全局 `HubContinueWatching`、影视 `Hero` 巨幕轮播、影视搜索与 Apple TV `Top Shelf` 统一排除 `LibraryKind.MUSIC` 与 `LibraryKind.MUSIC_VIDEOS`（分阶段迁移期间按客户端能力位渐进启用，确保尚未升级的原生端不丢失本地 MV 入口），将未看完的演唱会与 MV 断点续播收口至音乐模式的 `/music/videos` 与 `/music` 最近播放行：
+每个 Mavio 主应用均在导航栏左上角采用紧凑方形 **M** 图标，并在语音助手左侧提供 **模式切换弹出菜单按钮（`影视` · `音乐` · `相册`）**（点开三选一菜单切换当前服务端可用的媒体空间；[相册 §7.1](photos.zh-CN.md#71-三选一空间弹出菜单与相册导航)）。只要服务端存在音乐库（`LibraryKind.MUSIC`）、音乐视频库（`LibraryKind.MUSIC_VIDEOS`）或任意已启用的音乐流媒体插件，音乐入口即解锁可用。切入音乐模式后，侧边栏（及手机端底部标签栏）完整切换为独立音乐空间，无需维护第二套 App；与此同时，影视模式的侧边栏、首页推荐行、全局 `HubContinueWatching`、影视 `Hero` 巨幕轮播、影视搜索与 Apple TV `Top Shelf` 统一排除 `LibraryKind.MUSIC` 与 `LibraryKind.MUSIC_VIDEOS`（分阶段迁移期间按客户端能力位渐进启用，确保尚未升级的原生端不丢失本地 MV 入口），将未看完的演唱会与 MV 断点续播收口至音乐模式的 `/music/videos` 与 `/music` 最近播放行：
 
 * **全源统一音乐搜索（`⌘K` / `/music/search`）**：并行检索本地/网盘音乐与 MV 曲库及全部已启用流媒体插件，覆盖单曲、艺人、专辑、歌单与音乐视频五维结果；顶部来源胶囊可在 **全部 / 本地与网盘 / QQ 音乐 / 网易云 / YouTube Music** 间切换，同一曲目自动去重聚合，已入库曲目标注**本地**无损徽章，存在伴生视频时标注 **MV** 徽章。
 * **发现首页（`/music`）与通用频道浏览（`/music/browse/$pluginId/$page`）**：经由 `CAPABILITY_MUSIC_PLATFORM`（`MusicPlatformService`）聚合流媒体发现与统一听歌历史——涵盖封面动态取色的**每日推荐黑胶 Hero 大卡**、全源**最近播放**（合并本地/网盘与流媒体 `PlayEvent`）、**推荐歌单**、**新碟上架**、16:9 **热门 MV 与新发视频**货架（点击直接进入 MV 模式播放）、**精选频道**（通过 `links` 与 `more_page` 承载插件自定义频道页，无需改动客户端路由）、**电台与私人 FM**（支持 `StationNext` 无限连播）与轮换 **Flows**。封面 URL 支持 `{size}` 动态尺寸模板，客户端按卡片/列表/全屏尺寸按需填充（对 `y.gtimg.cn` 自动吸附到 `150/300/500/800` 合法档位）。
@@ -274,7 +278,7 @@ flowchart LR
   * **AI 路径（`plugins/ai`）**：新增服务端音乐工具 `search_music`、`create_smart_playlist`、`create_flow`、`bridge_tracks`、`get_listening_stats`，支持自然语言编排歌单与 Flows。
 * **OpenSubsonic 与 Scrobble**：
   * 可选 `plugins/subsonic` 通过 `HTTP_HANDLER` 暴露 OpenSubsonic API（含 `sonicSimilarity` 声学相似、`getLyricsBySongId` 逐字歌词、`savePlayQueue`/`getPlayQueue` 跨设备队列与智能歌单），兼容 Symfonium、Feishin、Amperfy、Music Assistant 等成熟生态；
-  * `plugins/music-listenbrainz` 与 `plugins/music-lastfm` 各自独立订阅 `playback.completed` 事件，按用户凭据异步投递 ListenBrainz / Last.fm Scrobble。
+  * `plugins/music-listenbrainz` 订阅播放事件与红心反馈，按用户凭据（支持自定义兼容 `baseUrl`）异步投递 ListenBrainz `playing_now`、完播 Scrobble 与 `recording-feedback`。
 
 ---
 
@@ -285,7 +289,7 @@ flowchart LR
 | 阶段 | 主题 | 核心范围 |
 | :--- | :--- | :--- |
 | **P38** | 音乐领域、扫描与基础播放 | 扩展 `libs/naming`、`libs/release`、`libs/metadata`（CUE 整轨、TTML/ELRC 歌词、`wazero` Rust `lofty` 无损标签读写）；领域与双数据库迁移；`CATEGORY_MUSIC`；`scraper-musicbrainz` 镜像池升级；`plugins/lyrics`；核心内嵌 `libs/media/dsp`（响度/`LoudnessEdges`/BPM/Chromaprint/波形峰值）；`libs/imaging/imgdsp` 封面取色；`playback.v1` 持久队列、`library.v1` 智能歌单、`mavio.music.v1`；音频直放与实时转码 |
-| **P39** | 发现、Flows、Scrobble 与获取 | `plugins/music-apple`、`plugins/music-spotify`、`plugins/music-listenbrainz` 与 `plugins/music-lastfm`（Apple Music RSS / iTunes 榜单、Spotify 歌单与曲库、ListenBrainz 新发行与 Scrobble、Last.fm 榜单与 Scrobble）、可选独立平台插件（`plugins/music-youtube`、`plugins/music-netease`、`plugins/music-qq`——每平台统一代理与扫码/Cookie 登录，覆盖发现、歌单、中文元数据、逐字双语歌词与试听）、`libs/acquire/music`（音质配置、打分/复核/隔离、Drop Imports、关注艺人）、`plugins/music-sources`（slskd 容器 / deemix / Tidarr / Prowlarr 与官方片段试听）、Flows 与智能歌单（`.nsp`/M3U/多平台导入） |
+| **P39** | 发现、Flows、Scrobble 与获取 | `plugins/music-deezer`、`plugins/music-apple`、`plugins/music-spotify`（Deezer 免登全球榜单/编辑歌单、Apple Music / iTunes 榜单、Spotify 歌单与曲库发现，跨源路由播放）、`plugins/music-listenbrainz`（个人听歌引擎：Weekly Jams / Exploration、音乐邻居、红心/播放双向同步与 MBID Mapper）、独立播放平台插件（`plugins/music-tidal` Hi-Res FLAC 直连播放、`plugins/music-youtube`、`plugins/music-netease`、`plugins/music-qq`——每平台统一代理与扫码/设备码/Cookie 登录，覆盖发现、歌单、中文元数据、逐字双语歌词、MV 与播放流）、`scraper-musicbrainz` 图谱深化（aliases / url-rels / release-groups / credits）、`libs/acquire/music`（音质配置、打分/复核/隔离、Drop Imports、关注艺人）、`plugins/music-sources`（slskd 容器 / deemix / Tidarr / Prowlarr 与官方片段试听）、Flows 与智能歌单（`.nsp`/M3U/多平台导入） |
 | **P40** | 全端主应用音乐融合 | `libs/client-rust` & `libs/client-ts` 音乐核心（持久队列、预缓存、离线、歌词）、`libs/design` 音乐 tokens（直接消费服务端封面色板）、全端 `AudioEngine`（Gapless/智能 Crossfade/响度/10 段 EQ）、主应用音乐空间、常驻 Mini Player、全屏沉浸听歌模式、CarPlay / Android Auto / Live Activity / 小组件 / 托盘控制与电视客厅全屏歌词 |
 | **P41** | 声学智能、社交与开放生态 | 可选 `plugins/audio-analysis`（`CGO_ENABLED=0` Go + `purego` ONNX MusiCNN：Song Radio、Bridge Two Songs、By Ear、可选 Smart Repeat）、`Music Jam`、`mavio.dev` 好友在听与 Blend、`libs/intent`、`plugins/speech` & `plugins/ai` 音乐工具、可选 `plugins/subsonic` |
 

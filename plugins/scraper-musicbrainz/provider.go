@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -17,11 +18,23 @@ import (
 
 // External ID keys, as the host names providers.
 const (
-	keyArtist       = "musicbrainz_artist"
-	keyAlbumArtist  = "musicbrainz_album_artist"
-	keyAlbum        = "musicbrainz_album"
-	keyReleaseGroup = "musicbrainz_release_group"
-	keyTrack        = "musicbrainz_track"
+	keyArtist          = "musicbrainz_artist"
+	keyAlbumArtist     = "musicbrainz_album_artist"
+	keyAlbum           = "musicbrainz_album"
+	keyReleaseGroup    = "musicbrainz_release_group"
+	keyTrack           = "musicbrainz_track"
+	keyISRC            = "isrc"
+	keyDeezerArtist    = "deezer_artist"
+	keyDeezerAlbum     = "deezer_album"
+	keyTidalArtist     = "tidal_artist"
+	keyTidalAlbum      = "tidal_album"
+	keySpotifyArtist   = "spotify_artist"
+	keySpotifyAlbum    = "spotify_album"
+	keyAppleArtist     = "apple_music_artist"
+	keyYouTubeChannel  = "youtube_channel"
+	keyDiscogsArtist   = "discogs_artist"
+	keyDiscogsRelease  = "discogs_release"
+	keyMusicBrainzLabl = "musicbrainz_label"
 )
 
 // defaultLimit is the number of search results without a limit.
@@ -58,6 +71,25 @@ func (p *plugin) Search(ctx context.Context, req *pluginv1.SearchRequest) (*plug
 			results = append(results, artistResult(a))
 		}
 	case pluginv1.MediaKind_MEDIA_KIND_MUSIC_ALBUM:
+		// Artist discography lookup: when caller passes artist MBID without an
+		// album name, return the artist's full MusicBrainz release groups so
+		// callers can display a complete discography and spot missing albums.
+		if l.GetName() == "" && ids[keyAlbum] == "" && ids[keyReleaseGroup] == "" {
+			if artistID := cmp.Or(ids[keyAlbumArtist], ids[keyArtist]); artistID != "" {
+				a, err := c.artist(ctx, artistID)
+				if err := ignoreNotFound(err); err != nil {
+					return nil, err
+				}
+				rgs := slices.Clone(a.ReleaseGroups)
+				slices.SortStableFunc(rgs, func(x, y mbReleaseGroup) int {
+					return strings.Compare(y.FirstReleaseDate, x.FirstReleaseDate)
+				})
+				for _, rg := range rgs {
+					results = append(results, releaseGroupResult(c, a.ID, a.Name, rg))
+				}
+				break
+			}
+		}
 		releases, err := p.findReleases(ctx, c, l, limit)
 		if err != nil {
 			return nil, err
@@ -75,6 +107,18 @@ func (p *plugin) Search(ctx context.Context, req *pluginv1.SearchRequest) (*plug
 				results = append(results, recordingResult(r))
 			}
 			break
+		}
+		if isrc := strings.TrimSpace(ids[keyISRC]); isrc != "" {
+			recs, err := c.lookupISRC(ctx, isrc)
+			if err := ignoreNotFound(err); err != nil {
+				return nil, err
+			}
+			for _, r := range recs {
+				results = append(results, recordingResult(r))
+			}
+			if len(results) > 0 {
+				break
+			}
 		}
 		if l.GetName() == "" {
 			break
@@ -164,13 +208,28 @@ func (p *plugin) artistMetadata(ctx context.Context, c *client, l *pluginv1.Look
 	if err != nil {
 		return nil, err
 	}
+	extIDs := map[string]string{keyArtist: a.ID}
+	extractURLRelationIDs(a.Relations, "artist", extIDs)
+
+	altTitles, translated := collectAliases(a.Name, a.Aliases)
+	people := collectRelationCredits(a.Relations)
+
 	md := pluginv1.Metadata_builder{
-		Name:        proto.String(a.Name),
-		SortName:    proto.String(a.SortName),
-		Genres:      ranked(a.Genres),
-		Tags:        ranked(a.Tags),
-		ExternalIds: map[string]string{keyArtist: a.ID},
+		Name:              proto.String(a.Name),
+		SortName:          proto.String(a.SortName),
+		Genres:            ranked(a.Genres),
+		Tags:              ranked(a.Tags),
+		ExternalIds:       extIDs,
+		AlternativeTitles: altTitles,
+		TranslatedTitles:  translated,
+		People:            people,
 	}.Build()
+	if a.Country != "" {
+		md.SetProductionCountries([]string{a.Country})
+	}
+	if a.Area != nil && a.Area.Name != "" {
+		md.SetProductionLocations([]string{a.Area.Name})
+	}
 	if d, year, ok := date(a.LifeSpan.Begin); ok {
 		md.SetPremiereDate(d)
 		md.SetProductionYear(year)
@@ -197,18 +256,41 @@ func (p *plugin) albumMetadata(ctx context.Context, c *client, l *pluginv1.Looku
 			return nil, err
 		}
 	}
+	extIDs := map[string]string{keyAlbum: r.ID}
+	extractURLRelationIDs(r.Relations, "album", extIDs)
+	extractURLRelationIDs(g.Relations, "album", extIDs)
+
+	tags := ranked(either(g.Tags, r.Tags))
+	for _, rt := range append([]string{g.PrimaryType}, g.SecondaryTypes...) {
+		if rt = strings.TrimSpace(rt); rt != "" && !slices.Contains(tags, rt) {
+			tags = append(tags, rt)
+		}
+	}
+
 	md := pluginv1.Metadata_builder{
 		Name:         proto.String(r.Title),
 		AlbumArtists: creditNames(either(r.ArtistCredit, g.ArtistCredit)),
 		Genres:       ranked(either(g.Genres, r.Genres)),
-		Tags:         ranked(either(g.Tags, r.Tags)),
-		ExternalIds:  map[string]string{keyAlbum: r.ID},
+		Tags:         tags,
+		ExternalIds:  extIDs,
 	}.Build()
 	md.SetArtists(md.GetAlbumArtists())
+	var studioCredits []*pluginv1.StudioCredit
 	for _, li := range r.LabelInfo {
 		if li.Label != nil && li.Label.Name != "" && !slices.Contains(md.GetStudios(), li.Label.Name) {
 			md.SetStudios(append(md.GetStudios(), li.Label.Name))
+			sc := pluginv1.StudioCredit_builder{
+				Name: proto.String(li.Label.Name),
+				Kind: pluginv1.StudioKind_STUDIO_KIND_LABEL.Enum(),
+			}.Build()
+			if li.Label.ID != "" {
+				sc.SetExternalIds(map[string]string{keyMusicBrainzLabl: li.Label.ID})
+			}
+			studioCredits = append(studioCredits, sc)
 		}
+	}
+	if len(studioCredits) > 0 {
+		md.SetStudioCredits(studioCredits)
 	}
 	if g.ID != "" {
 		md.GetExternalIds()[keyReleaseGroup] = g.ID
@@ -234,6 +316,20 @@ func (p *plugin) albumMetadata(ctx context.Context, c *client, l *pluginv1.Looku
 func (p *plugin) trackMetadata(ctx context.Context, c *client, l *pluginv1.Lookup) (*pluginv1.Metadata, error) {
 	id := l.GetExternalIds()[keyTrack]
 	if id == "" {
+		// 1. Exact ISRC lookup when available.
+		if isrc := strings.TrimSpace(l.GetExternalIds()[keyISRC]); isrc != "" {
+			if recs, err := c.lookupISRC(ctx, isrc); err == nil && len(recs) > 0 {
+				id = recs[0].ID
+			}
+		}
+	}
+	if id == "" && l.GetName() != "" {
+		// 2. Fast-path ListenBrainz MBID Mapper (bypasses 1 req/s MusicBrainz search).
+		if mappedRec, _ := c.lookupMBIDMapper(ctx, first(l.GetArtists()), l.GetName(), l.GetAlbum()); mappedRec != "" {
+			id = mappedRec
+		}
+	}
+	if id == "" {
 		if l.GetName() == "" {
 			return nil, nil
 		}
@@ -247,12 +343,20 @@ func (p *plugin) trackMetadata(ctx context.Context, c *client, l *pluginv1.Looku
 	if err != nil {
 		return nil, err
 	}
+	extIDs := map[string]string{keyTrack: r.ID}
+	if len(r.ISRCs) > 0 && strings.TrimSpace(r.ISRCs[0]) != "" {
+		extIDs[keyISRC] = strings.TrimSpace(r.ISRCs[0])
+	}
+	if len(r.ArtistCredit) > 0 && r.ArtistCredit[0].Artist.ID != "" {
+		extIDs[keyArtist] = r.ArtistCredit[0].Artist.ID
+	}
 	md := pluginv1.Metadata_builder{
 		Name:        proto.String(r.Title),
 		Artists:     creditNames(r.ArtistCredit),
 		Genres:      ranked(r.Genres),
 		Tags:        ranked(r.Tags),
-		ExternalIds: map[string]string{keyTrack: r.ID},
+		ExternalIds: extIDs,
+		People:      collectRelationCredits(r.Relations),
 	}.Build()
 	if r.Length > 0 {
 		md.SetRuntime(durationpb.New(time.Duration(r.Length) * time.Millisecond))
@@ -261,10 +365,176 @@ func (p *plugin) trackMetadata(ctx context.Context, c *client, l *pluginv1.Looku
 		md.SetPremiereDate(d)
 		md.SetProductionYear(year)
 	}
-	if len(r.ArtistCredit) > 0 && r.ArtistCredit[0].Artist.ID != "" {
-		md.GetExternalIds()[keyArtist] = r.ArtistCredit[0].Artist.ID
-	}
 	return md, nil
+}
+
+// collectAliases extracts distinct multilingual aliases from MusicBrainz.
+func collectAliases(canonical string, aliases []mbAlias) (altTitles, translated []string) {
+	seen := map[string]struct{}{}
+	if c := strings.ToLower(strings.TrimSpace(canonical)); c != "" {
+		seen[c] = struct{}{}
+	}
+	for _, a := range aliases {
+		name := strings.TrimSpace(a.Name)
+		if name == "" {
+			continue
+		}
+		key := strings.ToLower(name)
+		if _, dup := seen[key]; dup {
+			continue
+		}
+		seen[key] = struct{}{}
+		altTitles = append(altTitles, name)
+		if a.Primary || a.Locale != "" {
+			translated = append(translated, name)
+		}
+	}
+	return altTitles, translated
+}
+
+// extractURLRelationIDs parses canonical streaming platform IDs out of
+// MusicBrainz url-rels (Deezer, TIDAL, Spotify, Apple Music, YouTube, Discogs).
+func extractURLRelationIDs(rels []mbRelation, entity string, dst map[string]string) {
+	for _, rel := range rels {
+		if rel.URL == nil || strings.TrimSpace(rel.URL.Resource) == "" {
+			continue
+		}
+		u, err := url.Parse(strings.TrimSpace(rel.URL.Resource))
+		if err != nil {
+			continue
+		}
+		host := strings.ToLower(u.Hostname())
+		segs := splitPath(u.Path)
+		switch {
+		case strings.HasSuffix(host, "deezer.com"):
+			switch entity {
+			case "artist":
+				if id := pathAfter(segs, "artist"); id != "" {
+					setIfEmpty(dst, keyDeezerArtist, id)
+				}
+			case "album":
+				if id := pathAfter(segs, "album"); id != "" {
+					setIfEmpty(dst, keyDeezerAlbum, id)
+				}
+			}
+		case strings.HasSuffix(host, "tidal.com"):
+			switch entity {
+			case "artist":
+				if id := pathAfter(segs, "artist"); id != "" {
+					setIfEmpty(dst, keyTidalArtist, id)
+				}
+			case "album":
+				if id := pathAfter(segs, "album"); id != "" {
+					setIfEmpty(dst, keyTidalAlbum, id)
+				}
+			}
+		case strings.HasSuffix(host, "spotify.com"):
+			switch entity {
+			case "artist":
+				if id := pathAfter(segs, "artist"); id != "" {
+					setIfEmpty(dst, keySpotifyArtist, id)
+				}
+			case "album":
+				if id := pathAfter(segs, "album"); id != "" {
+					setIfEmpty(dst, keySpotifyAlbum, id)
+				}
+			}
+		case strings.HasSuffix(host, "music.apple.com") || strings.HasSuffix(host, "itunes.apple.com"):
+			if entity == "artist" && len(segs) >= 2 {
+				last := segs[len(segs)-1]
+				if _, err := strconv.ParseInt(last, 10, 64); err == nil {
+					setIfEmpty(dst, keyAppleArtist, last)
+				}
+			}
+		case strings.HasSuffix(host, "youtube.com"):
+			if entity == "artist" {
+				if id := pathAfter(segs, "channel"); id != "" {
+					setIfEmpty(dst, keyYouTubeChannel, id)
+				}
+			}
+		case strings.HasSuffix(host, "discogs.com"):
+			switch entity {
+			case "artist":
+				if id := pathAfter(segs, "artist"); id != "" {
+					setIfEmpty(dst, keyDiscogsArtist, id)
+				}
+			case "album":
+				if id := cmp.Or(pathAfter(segs, "release"), pathAfter(segs, "master")); id != "" {
+					setIfEmpty(dst, keyDiscogsRelease, id)
+				}
+			}
+		}
+	}
+}
+
+func splitPath(p string) []string {
+	var out []string
+	for _, s := range strings.Split(p, "/") {
+		if s = strings.TrimSpace(s); s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+func pathAfter(segs []string, marker string) string {
+	for i := 0; i < len(segs)-1; i++ {
+		if strings.EqualFold(segs[i], marker) && segs[i+1] != "" {
+			return segs[i+1]
+		}
+	}
+	return ""
+}
+
+func setIfEmpty(m map[string]string, k, v string) {
+	if _, exists := m[k]; !exists && v != "" {
+		m[k] = v
+	}
+}
+
+// collectRelationCredits converts MusicBrainz artist-rels into PersonCredits
+// (band members, composers, lyricists, producers, conductors).
+func collectRelationCredits(rels []mbRelation) []*pluginv1.PersonCredit {
+	var out []*pluginv1.PersonCredit
+	seen := map[string]struct{}{}
+	for _, rel := range rels {
+		if rel.Artist == nil || strings.TrimSpace(rel.Artist.Name) == "" {
+			continue
+		}
+		var kind pluginv1.CreditKind
+		role := rel.Type
+		switch strings.ToLower(strings.TrimSpace(rel.Type)) {
+		case "member of band":
+			kind = pluginv1.CreditKind_CREDIT_KIND_ARTIST
+			role = "Member"
+		case "composer":
+			kind = pluginv1.CreditKind_CREDIT_KIND_COMPOSER
+		case "lyricist":
+			kind = pluginv1.CreditKind_CREDIT_KIND_LYRICIST
+		case "producer", "co-producer":
+			kind = pluginv1.CreditKind_CREDIT_KIND_PRODUCER
+		case "conductor":
+			kind = pluginv1.CreditKind_CREDIT_KIND_CONDUCTOR
+		default:
+			continue
+		}
+		dedupeKey := rel.Artist.ID + "\x00" + kind.String()
+		if _, dup := seen[dedupeKey]; dup {
+			continue
+		}
+		seen[dedupeKey] = struct{}{}
+		pc := pluginv1.PersonCredit_builder{
+			Name:  proto.String(strings.TrimSpace(rel.Artist.Name)),
+			Kind:  kind.Enum(),
+			Role:  proto.String(role),
+			Order: proto.Int32(int32(len(out))),
+		}.Build()
+		if rel.Artist.ID != "" {
+			pc.SetExternalIds(map[string]string{keyArtist: rel.Artist.ID})
+		}
+		out = append(out, pc)
+	}
+	return out
 }
 
 func artistResult(a mbArtist) *pluginv1.SearchResult {
@@ -278,6 +548,29 @@ func artistResult(a mbArtist) *pluginv1.SearchResult {
 		Score:       proto.Float64(score(a.Score)),
 	}.Build()
 	if _, year, ok := date(a.LifeSpan.Begin); ok {
+		r.SetYear(year)
+	}
+	return r
+}
+
+func releaseGroupResult(c *client, artistID, artistName string, rg mbReleaseGroup) *pluginv1.SearchResult {
+	ids := map[string]string{keyReleaseGroup: rg.ID}
+	if artistID != "" {
+		ids[keyAlbumArtist] = artistID
+	}
+	overview := strings.TrimSpace(strings.Join(append([]string{rg.PrimaryType}, rg.SecondaryTypes...), " · "))
+	name := rg.Title
+	if artistName != "" {
+		name = artistName + " – " + rg.Title
+	}
+	r := pluginv1.SearchResult_builder{
+		Name:        proto.String(name),
+		Overview:    proto.String(overview),
+		ExternalIds: ids,
+		ImageUrl:    proto.String(c.coverURL("release-group", rg.ID)),
+		Score:       proto.Float64(1),
+	}.Build()
+	if _, year, ok := date(rg.FirstReleaseDate); ok {
 		r.SetYear(year)
 	}
 	return r

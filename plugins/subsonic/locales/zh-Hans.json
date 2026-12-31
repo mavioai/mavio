@@ -3,5 +3,8 @@
   "Exposes Mavio's music libraries via the OpenSubsonic HTTP API for third-party players (Symfonium, Feishin, Amperfy, Substreamer, Supersonic).": "通过 OpenSubsonic HTTP API 将 Mavio 音乐库暴露给第三方播放器（Symfonium、Feishin、Amperfy、Substreamer、Supersonic）。",
   "Default User": "默认用户",
   "Fallback Mavio username when Subsonic auth matches": "Subsonic 鉴权匹配时使用的兜底 Mavio 用户名",
+  "Subsonic username mapped to Mavio": "映射到 Mavio 的 Subsonic 用户名",
+  "Subsonic Password / Token": "Subsonic 密码 / 令牌",
+  "Required password for Subsonic clients (supports both plain/enc password and salt+MD5 token auth)": "Subsonic 客户端所需的密码（同时支持明文/enc 密码和 salt+MD5 令牌认证）",
   "Allow Transcoding": "允许转码"
 }

@@ -1,0 +1,22 @@
+{
+  "id": "dev.mavio.music-deezer",
+  "name": "Deezer",
+  "version": "0.1.0",
+  "description": "Login-free global charts, editorial playlists, genre channels, artist radio, and catalog discovery from Deezer (cross-source playback).",
+  "author": "Mavio",
+  "homepage": "https://github.com/mavioai/mavio",
+  "license": "GPL-3.0-only",
+  "runtime": "RUNTIME_WASM",
+  "category": "CATEGORY_MUSIC",
+  "capabilities": [
+    "CAPABILITY_DISCOVERY_PROVIDER",
+    "CAPABILITY_MUSIC_PLATFORM"
+  ],
+  "permissions": {
+    "httpHosts": [
+      "api.deezer.com"
+    ]
+  },
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}",
+  "apiVersion": "1.0"
+}

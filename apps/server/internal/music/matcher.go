@@ -285,8 +285,9 @@ type LibraryMatcher struct {
 	sf        singleflight.Group
 	mu        sync.RWMutex
 	expiresAt time.Time
+	byMBID    map[string][]indexedTrack // recording MBID (musicbrainz_track)
 	byISRC    map[string][]indexedTrack
-	byTA      map[string][]indexedTrack // normTitle + "|" + normArtist
+	byTA      map[string][]indexedTrack // normTitle + "|" + normArtist (including MusicBrainz artist aliases)
 	byTitle   map[string][]indexedTrack // normTitle (for bilingual/collab artist fallback)
 	mvByTA    map[string][]indexedMV    // normTitle + "|" + normArtist
 	mvByTitle map[string][]indexedMV    // normTitle
@@ -310,6 +311,41 @@ func (m *LibraryMatcher) Invalidate() {
 	m.mu.Lock()
 	m.expiresAt = time.Time{}
 	m.mu.Unlock()
+}
+
+// MatchTrackByMBID looks up a local/cloud track directly by its canonical
+// MusicBrainz recording MBID (musicbrainz_track), respecting u's library ACLs.
+func (m *LibraryMatcher) MatchTrackByMBID(ctx context.Context, u *core.User, recordingMBID string) string {
+	if m == nil || m.store == nil || u == nil {
+		return ""
+	}
+	clean := strings.ToLower(strings.TrimSpace(recordingMBID))
+	if clean == "" {
+		return ""
+	}
+	if err := m.ensureIndex(ctx); err != nil {
+		return ""
+	}
+	access := u.EffectiveAccess()
+	allowed := func(libID core.ID) bool {
+		if access.Libraries == nil {
+			return true
+		}
+		for _, id := range access.Libraries {
+			if id == libID {
+				return true
+			}
+		}
+		return false
+	}
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	for _, cand := range m.byMBID[clean] {
+		if allowed(cand.LibraryID) {
+			return cand.ID.String()
+		}
+	}
+	return ""
 }
 
 // MatchTrack looks up the best matching non-virtual local/cloud track ID that
@@ -602,12 +638,60 @@ func (m *LibraryMatcher) ensureIndex(ctx context.Context) error {
 			}
 		}
 
+		byMBID := make(map[string][]indexedTrack)
 		byISRC := make(map[string][]indexedTrack)
 		byTA := make(map[string][]indexedTrack)
 		byTitle := make(map[string][]indexedTrack)
 		mvByTA := make(map[string][]indexedMV)
 		mvByTitle := make(map[string][]indexedMV)
 		var allMVs []indexedMV
+
+		// Build multilingual artist alias graph from local KindMusicArtist items
+		// (populated via MusicBrainz aliases / OriginalTitle / AlternativeTitles)
+		// so cross-language queries like "Jay Chou" <-> "周杰伦" hit O(1).
+		artistAliases := make(map[string][]string)
+		if len(musicLibIDs) > 0 {
+			const pageSize = core.MaxPageSize
+			for offset := 0; ; offset += pageSize {
+				page, qerr := m.store.Items().Query(ctx, core.ItemQuery{
+					Kinds:      []core.ItemKind{core.KindMusicArtist},
+					LibraryIDs: musicLibIDs,
+					Limit:      pageSize,
+					Offset:     offset,
+				})
+				if qerr != nil {
+					break
+				}
+				for _, art := range page.Items {
+					keys := make([]string, 0, 2+len(art.AlternativeTitles))
+					addKey := func(raw string) {
+						k := NormalizeKey(raw)
+						if k == "" {
+							return
+						}
+						for _, existing := range keys {
+							if existing == k {
+								return
+							}
+						}
+						keys = append(keys, k)
+					}
+					addKey(art.Name)
+					addKey(art.OriginalTitle)
+					for _, alt := range art.AlternativeTitles {
+						addKey(alt)
+					}
+					if len(keys) > 1 {
+						for _, k := range keys {
+							artistAliases[k] = append(artistAliases[k], keys...)
+						}
+					}
+				}
+				if len(page.Items) < pageSize {
+					break
+				}
+			}
+		}
 
 		if len(musicLibIDs) > 0 {
 			const pageSize = core.MaxPageSize
@@ -646,12 +730,23 @@ func (m *LibraryMatcher) ensureIndex(ctx context.Context) error {
 						Variant:    VersionTag(it.Name),
 						DurationMs: it.Runtime.Milliseconds(),
 					}
+					if it.ExternalIDs != nil {
+						if mbid := strings.ToLower(strings.TrimSpace(it.ExternalIDs[core.ProviderMusicBrainzTrack])); mbid != "" {
+							byMBID[mbid] = append(byMBID[mbid], rec)
+						}
+					}
 					if isrc != "" {
 						byISRC[isrc] = append(byISRC[isrc], rec)
 					}
 					if na != "" {
-						k := nt + "|" + na
-						byTA[k] = append(byTA[k], rec)
+						seenA := map[string]struct{}{na: {}}
+						byTA[nt+"|"+na] = append(byTA[nt+"|"+na], rec)
+						for _, alias := range artistAliases[na] {
+							if _, dup := seenA[alias]; !dup {
+								seenA[alias] = struct{}{}
+								byTA[nt+"|"+alias] = append(byTA[nt+"|"+alias], rec)
+							}
+						}
 					}
 					byTitle[nt] = append(byTitle[nt], rec)
 				}
@@ -709,6 +804,7 @@ func (m *LibraryMatcher) ensureIndex(ctx context.Context) error {
 		}
 
 		m.mu.Lock()
+		m.byMBID = byMBID
 		m.byISRC = byISRC
 		m.byTA = byTA
 		m.byTitle = byTitle

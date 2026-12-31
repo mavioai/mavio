@@ -1,0 +1,22 @@
+{
+  "TIDAL": "TIDAL",
+  "TIDAL Hi-Res and Lossless FLAC streaming, device-code OAuth linking, personal playlists, favorites, and catalog search.": "TIDAL Hi-Res 与无损 FLAC 直连播放、设备码 OAuth 登录、个人歌单收藏与全库搜索。",
+  "OAuth Client ID": "OAuth 客户端 ID",
+  "TIDAL OAuth device-code Client ID (required for device login)": "TIDAL 设备码登录所需的 OAuth Client ID",
+  "OAuth Client Secret": "OAuth 客户端密钥",
+  "TIDAL OAuth device-code Client Secret": "TIDAL 设备码登录所需的 OAuth Client Secret",
+  "Country Code": "国家/地区代码",
+  "Default ISO country code (overridden automatically by linked TIDAL account)": "默认 ISO 国家代码（绑定 TIDAL 账号后自动以账号地区为准）",
+  "Maximum Audio Quality": "最高音质",
+  "Maximum audio quality requested from TIDAL": "向 TIDAL 请求的最高音频质量档位",
+  "Link your TIDAL subscription for lossless/Hi-Res FLAC playback, personal playlists, and favorites.": "绑定你的 TIDAL 订阅账号，解锁无损/Hi-Res FLAC 播放、个人歌单与收藏同步。",
+  "Device Code (OAuth)": "设备码登录（OAuth）",
+  "Sign in in your browser using a short device code (supports auto-refresh)": "在浏览器中输入设备码授权登录（支持令牌自动续期）",
+  "Access Token (Manual)": "访问令牌（手动粘贴）",
+  "Paste an existing TIDAL OAuth access token and optional user ID": "粘贴已有的 TIDAL OAuth Access Token",
+  "Open the link in your browser and enter the code to authorize TIDAL.": "在浏览器中打开链接并输入设备码完成 TIDAL 授权。",
+  "Waiting for authorization on TIDAL...": "等待在 TIDAL 页面确认授权…",
+  "Not linked": "未绑定",
+  "Connected": "已连接",
+  "TIDAL session expired — sign in again": "TIDAL 会话已过期，请重新登录"
+}

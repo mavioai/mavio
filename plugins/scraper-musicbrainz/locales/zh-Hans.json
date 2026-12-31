@@ -1,11 +1,12 @@
 {
   "MusicBrainz": "MusicBrainz",
-  "Metadata for music artists, albums and tracks from MusicBrainz, with album covers from the Cover Art Archive.": "来自 MusicBrainz 的音乐艺人、专辑和曲目元数据，专辑封面来自 Cover Art Archive。",
+  "Authoritative MusicBrainz entity graph for music artists, albums and tracks: multilingual aliases, cross-platform URL links, credits, discographies, ISRCs, MBID Mapper fast lookup, and Cover Art Archive covers.": "来自 MusicBrainz 的权威音乐实体图谱：多语言别名、跨平台官方外链、演职员关系、完整唱片目录、ISRC、MBID Mapper 快速反查与 Cover Art Archive 专辑封面。",
   "Base URL": "基础 URL",
-  "MusicBrainz server, for mirrors": "MusicBrainz 服务器，用于镜像",
   "Primary MusicBrainz server or mirror": "主 MusicBrainz 服务器或镜像地址",
   "Mirror URLs": "镜像地址列表",
   "Optional read-only mirror pool tried in order before falling back to Base URL": "可选只读镜像池，按顺序尝试后再回退到基础 URL",
   "Requests per second": "每秒请求数",
-  "At most 1 on musicbrainz.org": "在 musicbrainz.org 上最多为 1"
+  "At most 1 on musicbrainz.org": "在 musicbrainz.org 上最多为 1",
+  "MBID Mapper URL": "MBID Mapper 地址",
+  "Optional ListenBrainz MBID Mapper endpoint for fast recording lookups": "可选的 ListenBrainz MBID Mapper 地址，用于高速反查曲目 MBID"
 }

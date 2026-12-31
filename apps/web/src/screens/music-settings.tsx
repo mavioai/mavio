@@ -613,7 +613,7 @@ function HistoryImportPage({ server, back }: { server: ServerEntry; back: React.
           icon="profile"
           color="#FA2D48"
           label={t("settings.musicAccounts")}
-          detail="ListenBrainz · Last.fm"
+          detail="ListenBrainz"
         />
       </Group>
 

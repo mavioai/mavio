@@ -1,0 +1,26 @@
+{
+  "id": "dev.mavio.music-tidal",
+  "name": "TIDAL",
+  "version": "0.1.0",
+  "description": "TIDAL Hi-Res and Lossless FLAC streaming, device-code OAuth linking, personal playlists, favorites, and catalog search.",
+  "author": "Mavio",
+  "homepage": "https://github.com/mavioai/mavio",
+  "license": "GPL-3.0-only",
+  "runtime": "RUNTIME_WASM",
+  "category": "CATEGORY_MUSIC",
+  "capabilities": [
+    "CAPABILITY_DISCOVERY_PROVIDER",
+    "CAPABILITY_MUSIC_PLATFORM",
+    "CAPABILITY_MEDIA_SOURCE_PROVIDER",
+    "CAPABILITY_ACCOUNT_LINK"
+  ],
+  "permissions": {
+    "httpHosts": [
+      "auth.tidal.com",
+      "api.tidal.com",
+      "resources.tidal.com"
+    ]
+  },
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"client_id\":{\"title\":\"OAuth Client ID\",\"type\":\"string\",\"description\":\"TIDAL OAuth device-code Client ID (required for device login)\"},\"client_secret\":{\"title\":\"OAuth Client Secret\",\"type\":\"string\",\"description\":\"TIDAL OAuth device-code Client Secret\"},\"country_code\":{\"title\":\"Country Code\",\"type\":\"string\",\"default\":\"US\",\"description\":\"Default ISO country code (overridden automatically by linked TIDAL account)\"},\"max_quality\":{\"title\":\"Maximum Audio Quality\",\"type\":\"string\",\"default\":\"HI_RES_LOSSLESS\",\"enum\":[\"HI_RES_LOSSLESS\",\"LOSSLESS\",\"HIGH\",\"LOW\"],\"description\":\"Maximum audio quality requested from TIDAL\"}},\"additionalProperties\":false}",
+  "apiVersion": "1.0"
+}

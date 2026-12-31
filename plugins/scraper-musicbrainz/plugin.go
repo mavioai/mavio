@@ -39,9 +39,10 @@ var shipped = func() *pluginv1.Manifest {
 
 // Defaults of the configuration.
 const (
-	defaultBaseURL     = "https://musicbrainz.org"
-	defaultCoverArtURL = "https://coverartarchive.org"
-	defaultRate        = 1.0
+	defaultBaseURL       = "https://musicbrainz.org"
+	defaultCoverArtURL   = "https://coverartarchive.org"
+	defaultMBIDMapperURL = "https://api.listenbrainz.org"
+	defaultRate          = 1.0
 )
 
 func init() {
@@ -56,6 +57,7 @@ type config struct {
 	BaseURL           string   `json:"base_url"`
 	MirrorURLs        []string `json:"mirror_urls"`
 	RequestsPerSecond float64  `json:"requests_per_second"`
+	MBIDMapperURL     string   `json:"mbid_mapper_url"`
 }
 
 // plugin implements the lifecycle and metadata provider services.
@@ -63,14 +65,20 @@ type plugin struct {
 	coverArtURL string
 	limiter     *limiter
 
-	mu         sync.RWMutex
-	baseURL    string
-	mirrorURLs []string
-	mirrorIdx  uint64
+	mu            sync.RWMutex
+	baseURL       string
+	mirrorURLs    []string
+	mirrorIdx     uint64
+	mbidMapperURL string
 }
 
 func newPlugin(baseURL, coverArtURL string) *plugin {
-	return &plugin{baseURL: baseURL, coverArtURL: coverArtURL, limiter: &limiter{interval: time.Second}}
+	return &plugin{
+		baseURL:       baseURL,
+		coverArtURL:   coverArtURL,
+		mbidMapperURL: defaultMBIDMapperURL,
+		limiter:       &limiter{interval: time.Second},
+	}
 }
 
 func (p *plugin) Describe(context.Context, *pluginv1.DescribeRequest) (*pluginv1.DescribeResponse, error) {
@@ -98,6 +106,11 @@ func (p *plugin) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*
 			p.mirrorURLs = append(p.mirrorURLs, trimmed)
 		}
 	}
+	if m := strings.TrimSuffix(strings.TrimSpace(cfg.MBIDMapperURL), "/"); m != "" {
+		p.mbidMapperURL = m
+	} else {
+		p.mbidMapperURL = defaultMBIDMapperURL
+	}
 	p.mu.Unlock()
 	return &pluginv1.ConfigureResponse{}, nil
 }
@@ -117,8 +130,9 @@ func (p *plugin) client() *client {
 		base = p.mirrorURLs[p.mirrorIdx%uint64(len(p.mirrorURLs))]
 		p.mirrorIdx++
 	}
+	mapper := p.mbidMapperURL
 	p.mu.Unlock()
-	return &client{http: guest.HTTPClient(), baseURL: base, coverArtURL: p.coverArtURL, limiter: p.limiter}
+	return &client{http: guest.HTTPClient(), baseURL: base, coverArtURL: p.coverArtURL, mapperURL: mapper, limiter: p.limiter}
 }
 
 // limiter spaces requests by an interval.

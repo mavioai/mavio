@@ -1515,27 +1515,21 @@ func TestMusicHomeCacheAndNonPlatformDiscoveryExclusion(t *testing.T) {
 			caps: pluginv1.MusicPlatformCapabilities_builder{Browse: proto.Bool(true)}.Build(),
 		},
 	}
-	lbDisc := &stubMusicDiscovery{
+	deezerDisc := &stubMusicDiscovery{
 		catalogs: []*pluginv1.Catalog{
-			pluginv1.Catalog_builder{Id: proto.String("lb_fresh_releases"), Name: proto.String("Fresh Releases (ListenBrainz)")}.Build(),
-		},
-	}
-	lfmDisc := &stubMusicDiscovery{
-		catalogs: []*pluginv1.Catalog{
-			pluginv1.Catalog_builder{Id: proto.String("lastfm_top_artists"), Name: proto.String("Charting Artists (Last.fm)")}.Build(),
+			pluginv1.Catalog_builder{Id: proto.String("deezer_top_tracks"), Name: proto.String("Top Tracks (Deezer)")}.Build(),
 		},
 	}
 	svc := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
 		return []rpc.MusicDiscoverPlugin{
 			{ID: "dev.mavio.music-apple", Name: "Apple Music", Platform: plat},
-			{ID: "dev.mavio.music-listenbrainz", Name: "ListenBrainz", Discovery: lbDisc},
-			{ID: "dev.mavio.music-lastfm", Name: "Last.fm", Discovery: lfmDisc},
+			{ID: "dev.mavio.music-deezer", Name: "Deezer", Discovery: deezerDisc},
 		}
 	})
 	t.Cleanup(svc.Close)
 	ctx := authedMusicCtx()
 
-	// 1. GetOnlineMusicHome excludes discovery-only plugins (ListenBrainz / Last.fm) from platform pills.
+	// 1. GetOnlineMusicHome excludes discovery-only plugins without Platform from platform pills.
 	home1, err := svc.GetOnlineMusicHome(ctx, musicv1.GetOnlineMusicHomeRequest_builder{Language: proto.String("zh-CN")}.Build())
 	if err != nil {
 		t.Fatalf("GetOnlineMusicHome #1: %v", err)
@@ -1562,19 +1556,16 @@ func TestMusicHomeCacheAndNonPlatformDiscoveryExclusion(t *testing.T) {
 		t.Fatalf("expected cache hit with 1 total home call, got %d", got)
 	}
 
-	// 3. ListMusicCatalogs still exposes ListenBrainz and Last.fm as separate chart providers.
+	// 3. ListMusicCatalogs exposes discovery chart providers.
 	cats, err := svc.ListMusicCatalogs(ctx, musicv1.ListMusicCatalogsRequest_builder{Language: proto.String("zh-CN")}.Build())
 	if err != nil {
 		t.Fatalf("ListMusicCatalogs: %v", err)
 	}
-	if got, want := len(cats.GetCatalogs()), 2; got != want {
+	if got, want := len(cats.GetCatalogs()), 1; got != want {
 		t.Fatalf("got %d catalogs, want %d", got, want)
 	}
-	if got, want := cats.GetCatalogs()[0].GetPluginName(), "ListenBrainz"; got != want {
+	if got, want := cats.GetCatalogs()[0].GetPluginName(), "Deezer"; got != want {
 		t.Fatalf("got catalog[0].plugin_name = %q, want %q", got, want)
-	}
-	if got, want := cats.GetCatalogs()[1].GetPluginName(), "Last.fm"; got != want {
-		t.Fatalf("got catalog[1].plugin_name = %q, want %q", got, want)
 	}
 }
 

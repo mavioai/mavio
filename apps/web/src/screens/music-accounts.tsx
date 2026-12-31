@@ -32,8 +32,9 @@ const providerBrand: Record<string, { bg: string; badge: string }> = {
   netease: { bg: "#E60026", badge: "云" },
   qq: { bg: "#31C27C", badge: "QQ" },
   youtube: { bg: "#FF0000", badge: "YT" },
+  tidal: { bg: "#111111", badge: "TD" },
+  spotify: { bg: "#1DB954", badge: "SP" },
   listenbrainz: { bg: "#EB743B", badge: "LB" },
-  lastfm: { bg: "#D51007", badge: "fm" },
 };
 
 /** External music accounts sub-page (visible to all signed-in users). */
@@ -596,7 +597,7 @@ export function AccountLoginSheet({
             </div>
           )}
 
-          {/* External Link View (ListenBrainz settings / Last.fm OAuth) */}
+          {/* External Link View (ListenBrainz settings / OAuth) */}
           {!starting && current?.url && status !== AccountLoginStepStatus.SUCCEEDED && (
             <div className="flex flex-col gap-2.5 px-4 py-4">
               {current.url.instructions && <p className="type-callout text-text-secondary">{current.url.instructions}</p>}
@@ -609,7 +610,7 @@ export function AccountLoginSheet({
                 >
                   {t("ai.openPage")} ↗
                 </a>
-                {admin && (providerId === "lastfm" || providerId === "youtube") && (
+                {admin && (providerId === "youtube" || providerId === "tidal" || providerId === "spotify") && (
                   <Link
                     to="/settings/$section"
                     params={{ section: "plugins" }}

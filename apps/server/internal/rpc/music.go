@@ -1573,7 +1573,7 @@ func NewMusicStatsService(store core.Store) *MusicStatsService {
 }
 
 // SetActivity connects the server activity/event bus so completed music plays
-// emit playback.completed events to scrobble plugins (Last.fm / ListenBrainz).
+// emit playback.completed events to ListenBrainz scrobbling.
 func (s *MusicStatsService) SetActivity(pub interface{ Publish(core.Activity) }) {
 	s.activity = pub
 }
@@ -1592,25 +1592,64 @@ func (s *MusicStatsService) incrementLocalUserDataPlay(ctx context.Context, user
 	_ = s.store.UserData().Put(ctx, &d)
 }
 
-func (s *MusicStatsService) publishCompletedPlay(_ context.Context, ev *core.PlayEvent, title, artist, album string) {
+func (s *MusicStatsService) buildPlayActivityAttrs(ctx context.Context, ev *core.PlayEvent, title, artist, album string) map[string]string {
+	attrs := map[string]string{
+		"kind":          "track",
+		"title":         title,
+		"artist":        artist,
+		"album":         album,
+		"play_event_id": ev.ID.String(),
+	}
+	if ev.TrackDuration > 0 {
+		attrs["duration_ms"] = strconv.FormatInt(ev.TrackDuration.Milliseconds(), 10)
+	}
+	if !ev.ItemID.IsZero() && s.store != nil {
+		if it, err := s.store.Items().Get(ctx, ev.ItemID); err == nil && len(it.ExternalIDs) > 0 {
+			for _, k := range []core.Provider{
+				core.ProviderMusicBrainzTrack,
+				core.ProviderMusicBrainzAlbum,
+				core.ProviderMusicBrainzReleaseGroup,
+				core.ProviderMusicBrainzArtist,
+			} {
+				if v := strings.TrimSpace(it.ExternalIDs[k]); v != "" {
+					attrs[string(k)] = v
+				}
+			}
+		}
+	}
+	if attrs["musicbrainz_track"] == "" && (ev.ExternalIDKey == "musicbrainz_track" || ev.ExternalIDKey == "musicbrainz") && strings.TrimSpace(ev.ExternalID) != "" {
+		attrs["musicbrainz_track"] = strings.TrimSpace(ev.ExternalID)
+	}
+	return attrs
+}
+
+func (s *MusicStatsService) publishStartedPlay(ctx context.Context, ev *core.PlayEvent, title, artist, album string) {
+	if s.activity == nil || ev == nil || ev.Imported || title == "" || artist == "" {
+		return
+	}
+	s.activity.Publish(core.Activity{
+		ID:         core.NewID(),
+		Type:       "playback.started",
+		UserID:     ev.UserID,
+		Time:       ev.PlayedAt,
+		Title:      artist + " - " + title,
+		Attributes: s.buildPlayActivityAttrs(ctx, ev, title, artist, album),
+	})
+}
+
+func (s *MusicStatsService) publishCompletedPlay(ctx context.Context, ev *core.PlayEvent, title, artist, album string) {
 	if s.activity == nil || ev == nil || !ev.Completed || ev.Imported || title == "" || artist == "" {
 		return
 	}
 	// MarkScrobbled is deferred until an event consumer plugin confirms
 	// delivery via Manager's OnEventsDelivered hook (matched by play_event_id).
 	s.activity.Publish(core.Activity{
-		ID:     core.NewID(),
-		Type:   "playback.completed",
-		UserID: ev.UserID,
-		Time:   ev.PlayedAt,
-		Title:  artist + " - " + title,
-		Attributes: map[string]string{
-			"kind":          "track",
-			"title":         title,
-			"artist":        artist,
-			"album":         album,
-			"play_event_id": ev.ID.String(),
-		},
+		ID:         core.NewID(),
+		Type:       "playback.completed",
+		UserID:     ev.UserID,
+		Time:       ev.PlayedAt,
+		Title:      artist + " - " + title,
+		Attributes: s.buildPlayActivityAttrs(ctx, ev, title, artist, album),
 	})
 }
 
@@ -1628,7 +1667,7 @@ func (s *MusicStatsService) RetryUnscrobbled(ctx context.Context) int {
 	hasShared := false
 	seen := map[core.ID]bool{}
 	queriedOK := false
-	for _, scrobblePlugin := range []string{"dev.mavio.music-listenbrainz", "dev.mavio.music-lastfm"} {
+	for _, scrobblePlugin := range []string{"dev.mavio.music-listenbrainz"} {
 		creds, cerr := s.store.PluginAccounts().ListByPlugin(ctx, scrobblePlugin)
 		if cerr != nil {
 			continue
@@ -1767,6 +1806,8 @@ func (s *MusicStatsService) RecordPlayEvent(ctx context.Context, req *musicv1.Re
 		if ev.ContentKind != core.PlayContentConcert {
 			s.publishCompletedPlay(ctx, &ev, it.Name, artist, it.Album)
 		}
+	} else if ev.ContentKind == core.PlayContentTrack && durPlayed < 5*time.Second {
+		s.publishStartedPlay(ctx, &ev, it.Name, artist, it.Album)
 	}
 	return musicv1.RecordPlayEventResponse_builder{EventId: proto.String(ev.ID.String())}.Build(), nil
 }
@@ -1843,6 +1884,8 @@ func (s *MusicStatsService) RecordOnlinePlayEvent(ctx context.Context, req *musi
 		if ev.ContentKind != core.PlayContentConcert {
 			s.publishCompletedPlay(ctx, &ev, ev.Title, ev.ArtistName, ev.AlbumName)
 		}
+	} else if ev.ContentKind == core.PlayContentTrack && durPlayed < 5*time.Second {
+		s.publishStartedPlay(ctx, &ev, ev.Title, ev.ArtistName, ev.AlbumName)
 	}
 	return musicv1.RecordOnlinePlayEventResponse_builder{EventId: proto.String(ev.ID.String())}.Build(), nil
 }

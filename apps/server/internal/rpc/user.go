@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"strconv"
+	"strings"
 	"time"
 
 	"connectrpc.com/connect/v2"
@@ -422,8 +424,9 @@ func (s *UserService) UpdateSubtitleAppearance(ctx context.Context, req *userv1.
 
 // UserDataService implements mavio.user.v1.UserDataService.
 type UserDataService struct {
-	store core.Store
-	now   func() time.Time
+	store    core.Store
+	now      func() time.Time
+	activity interface{ Publish(core.Activity) }
 }
 
 var _ userv1connect.UserDataServiceHandler = (*UserDataService)(nil)
@@ -431,6 +434,12 @@ var _ userv1connect.UserDataServiceHandler = (*UserDataService)(nil)
 // NewUserDataService returns a UserDataService backed by store.
 func NewUserDataService(store core.Store) *UserDataService {
 	return &UserDataService{store: store, now: time.Now}
+}
+
+// SetActivity connects the server activity bus so track favorite toggles emit
+// music.favorite events (e.g. for two-way ListenBrainz recording feedback).
+func (s *UserDataService) SetActivity(pub interface{ Publish(core.Activity) }) {
+	s.activity = pub
 }
 
 // GetUserData returns the caller's state of the items that have some.
@@ -465,6 +474,7 @@ func (s *UserDataService) UpdateUserData(ctx context.Context, req *userv1.Update
 		return nil, err
 	}
 	var data core.UserData
+	var favoredTrack *core.Item
 	err = s.store.InTx(ctx, func(tx core.Store) error {
 		item, err := tx.Items().Get(ctx, core.MustParseID(req.GetItemId()))
 		if err != nil {
@@ -472,6 +482,10 @@ func (s *UserDataService) UpdateUserData(ctx context.Context, req *userv1.Update
 		}
 		if !p.User.CanAccess(&item) {
 			return core.ErrNotFound
+		}
+		if req.HasFavorite() && item.Kind == core.KindTrack {
+			cp := item
+			favoredTrack = &cp
 		}
 		update := func(it *core.Item, fields bool) (core.UserData, error) {
 			d, err := tx.UserData().Get(ctx, p.User.ID, it.ID)
@@ -521,6 +535,32 @@ func (s *UserDataService) UpdateUserData(ctx context.Context, req *userv1.Update
 	})
 	if err != nil {
 		return nil, connectError(ctx, err)
+	}
+	if s.activity != nil && favoredTrack != nil {
+		artist := ""
+		if len(favoredTrack.Artists) > 0 {
+			artist = favoredTrack.Artists[0]
+		}
+		attrs := map[string]string{
+			"kind":     "track",
+			"title":    favoredTrack.Name,
+			"artist":   artist,
+			"album":    favoredTrack.Album,
+			"favorite": strconv.FormatBool(data.Favorite),
+		}
+		if favoredTrack.ExternalIDs != nil {
+			if mbid := strings.TrimSpace(favoredTrack.ExternalIDs[core.ProviderMusicBrainzTrack]); mbid != "" {
+				attrs["musicbrainz_track"] = mbid
+			}
+		}
+		s.activity.Publish(core.Activity{
+			ID:         core.NewID(),
+			Type:       "music.favorite",
+			UserID:     p.User.ID,
+			Time:       s.now(),
+			Title:      artist + " - " + favoredTrack.Name,
+			Attributes: attrs,
+		})
 	}
 	return userv1.UpdateUserDataResponse_builder{UserData: events.UserDataToProto(&data)}.Build(), nil
 }
