@@ -94,6 +94,7 @@ type spec struct {
 	kind               core.HubKind
 	lib                *core.Library
 	excludeMusicVideos bool
+	excludePhotos      bool
 }
 
 // HomeOptions customizes Home hub filtering.
@@ -101,6 +102,10 @@ type HomeOptions struct {
 	// ExcludeMusicVideos omits LibraryKind.Music and LibraryKind.MusicVideos
 	// from Home hubs and excludes KindMusicVideo from global Continue Watching.
 	ExcludeMusicVideos bool
+	// ExcludePhotos omits LibraryKind.Photos and LibraryKind.HomeVideos from
+	// Home hubs and excludes their items from global Continue Watching (set by
+	// clients that ship the dedicated Photos space).
+	ExcludePhotos bool
 }
 
 func (sp spec) id() string {
@@ -124,8 +129,11 @@ func (s *Service) HomeWithOptions(ctx context.Context, u *core.User, limit int, 
 	if err != nil {
 		return nil, err
 	}
-	specs := []spec{{kind: core.HubContinueWatching, excludeMusicVideos: opts.ExcludeMusicVideos}, {kind: core.HubAvailableRequests}}
+	specs := []spec{{kind: core.HubContinueWatching, excludeMusicVideos: opts.ExcludeMusicVideos, excludePhotos: opts.ExcludePhotos}, {kind: core.HubAvailableRequests}}
 	for _, lib := range libs {
+		if opts.ExcludePhotos && (lib.Kind == core.LibraryPhotos || lib.Kind == core.LibraryHomeVideos) {
+			continue
+		}
 		if opts.ExcludeMusicVideos && (lib.Kind == core.LibraryMusic || lib.Kind == core.LibraryMusicVideos) {
 			continue
 		}
@@ -201,6 +209,7 @@ func (s *Service) GetWithOptions(ctx context.Context, u *core.User, id string, l
 		return Hub{}, err
 	}
 	sp.excludeMusicVideos = opts.ExcludeMusicVideos
+	sp.excludePhotos = opts.ExcludePhotos
 	return s.fill(ctx, u, sp, limit, offset)
 }
 
@@ -318,9 +327,30 @@ func (s *Service) fill(ctx context.Context, u *core.User, sp spec, limit, offset
 	case core.HubContinueWatching:
 		cq := browse.ContinueQuery{Since: now.Add(-continueWindow), Limit: n, Offset: offset}
 		if sp.lib == nil && sp.excludeMusicVideos {
-			cq.ExcludeKinds = []core.ItemKind{core.KindMusicVideo}
+			cq.ExcludeKinds = append(cq.ExcludeKinds, core.KindMusicVideo)
 		}
-		items, err = s.browser.ContinueWatching(ctx, scope, cq)
+		skipContinue := false
+		if sp.lib == nil && sp.excludePhotos {
+			cq.ExcludeKinds = append(cq.ExcludeKinds, core.KindPhoto)
+			if libs, lerr := s.store.Libraries().List(ctx); lerr == nil {
+				access := u.EffectiveAccess()
+				var nonPhoto []core.ID
+				for i := range libs {
+					l := &libs[i]
+					if l.Kind != core.LibraryPhotos && l.Kind != core.LibraryHomeVideos && access.CanSeeLibrary(l) {
+						nonPhoto = append(nonPhoto, l.ID)
+					}
+				}
+				if len(nonPhoto) == 0 {
+					skipContinue = true
+				} else {
+					scope.LibraryIDs = nonPhoto
+				}
+			}
+		}
+		if !skipContinue {
+			items, err = s.browser.ContinueWatching(ctx, scope, cq)
+		}
 	case core.HubRecentlyAdded:
 		items, err = s.browser.Latest(ctx, scope, browse.LatestQuery{Group: true, Limit: offset + n})
 		items = items[min(offset, len(items)):]

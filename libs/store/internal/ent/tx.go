@@ -16,6 +16,12 @@ type Tx struct {
 	APIKey *APIKeyClient
 	// Activity is the client for interacting with the Activity builders.
 	Activity *ActivityClient
+	// AssetEdit is the client for interacting with the AssetEdit builders.
+	AssetEdit *AssetEditClient
+	// AssetExif is the client for interacting with the AssetExif builders.
+	AssetExif *AssetExifClient
+	// AssetOcr is the client for interacting with the AssetOcr builders.
+	AssetOcr *AssetOcrClient
 	// AudioAnalysis is the client for interacting with the AudioAnalysis builders.
 	AudioAnalysis *AudioAnalysisClient
 	// AuthSession is the client for interacting with the AuthSession builders.
@@ -92,6 +98,58 @@ type Tx struct {
 	Person *PersonClient
 	// PersonAlias is the client for interacting with the PersonAlias builders.
 	PersonAlias *PersonAliasClient
+	// PhotoActivity is the client for interacting with the PhotoActivity builders.
+	PhotoActivity *PhotoActivityClient
+	// PhotoAlbum is the client for interacting with the PhotoAlbum builders.
+	PhotoAlbum *PhotoAlbumClient
+	// PhotoAlbumAsset is the client for interacting with the PhotoAlbumAsset builders.
+	PhotoAlbumAsset *PhotoAlbumAssetClient
+	// PhotoAlbumMember is the client for interacting with the PhotoAlbumMember builders.
+	PhotoAlbumMember *PhotoAlbumMemberClient
+	// PhotoAsset is the client for interacting with the PhotoAsset builders.
+	PhotoAsset *PhotoAssetClient
+	// PhotoAssetMetadata is the client for interacting with the PhotoAssetMetadata builders.
+	PhotoAssetMetadata *PhotoAssetMetadataClient
+	// PhotoClusterGroup is the client for interacting with the PhotoClusterGroup builders.
+	PhotoClusterGroup *PhotoClusterGroupClient
+	// PhotoClusterGroupMember is the client for interacting with the PhotoClusterGroupMember builders.
+	PhotoClusterGroupMember *PhotoClusterGroupMemberClient
+	// PhotoEmbedding is the client for interacting with the PhotoEmbedding builders.
+	PhotoEmbedding *PhotoEmbeddingClient
+	// PhotoFace is the client for interacting with the PhotoFace builders.
+	PhotoFace *PhotoFaceClient
+	// PhotoIntegrityReport is the client for interacting with the PhotoIntegrityReport builders.
+	PhotoIntegrityReport *PhotoIntegrityReportClient
+	// PhotoMemory is the client for interacting with the PhotoMemory builders.
+	PhotoMemory *PhotoMemoryClient
+	// PhotoPartner is the client for interacting with the PhotoPartner builders.
+	PhotoPartner *PhotoPartnerClient
+	// PhotoPerson is the client for interacting with the PhotoPerson builders.
+	PhotoPerson *PhotoPersonClient
+	// PhotoPersonShare is the client for interacting with the PhotoPersonShare builders.
+	PhotoPersonShare *PhotoPersonShareClient
+	// PhotoSharedLink is the client for interacting with the PhotoSharedLink builders.
+	PhotoSharedLink *PhotoSharedLinkClient
+	// PhotoStack is the client for interacting with the PhotoStack builders.
+	PhotoStack *PhotoStackClient
+	// PhotoStorageMove is the client for interacting with the PhotoStorageMove builders.
+	PhotoStorageMove *PhotoStorageMoveClient
+	// PhotoSyncCursor is the client for interacting with the PhotoSyncCursor builders.
+	PhotoSyncCursor *PhotoSyncCursorClient
+	// PhotoTag is the client for interacting with the PhotoTag builders.
+	PhotoTag *PhotoTagClient
+	// PhotoTagAsset is the client for interacting with the PhotoTagAsset builders.
+	PhotoTagAsset *PhotoTagAssetClient
+	// PhotoTombstone is the client for interacting with the PhotoTombstone builders.
+	PhotoTombstone *PhotoTombstoneClient
+	// PhotoUploadSession is the client for interacting with the PhotoUploadSession builders.
+	PhotoUploadSession *PhotoUploadSessionClient
+	// PhotoUserSettings is the client for interacting with the PhotoUserSettings builders.
+	PhotoUserSettings *PhotoUserSettingsClient
+	// PhotoWorkflow is the client for interacting with the PhotoWorkflow builders.
+	PhotoWorkflow *PhotoWorkflowClient
+	// PhotoWorkflowLog is the client for interacting with the PhotoWorkflowLog builders.
+	PhotoWorkflowLog *PhotoWorkflowLogClient
 	// PlayEvent is the client for interacting with the PlayEvent builders.
 	PlayEvent *PlayEventClient
 	// PlayQueue is the client for interacting with the PlayQueue builders.
@@ -279,6 +337,9 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.APIKey = NewAPIKeyClient(tx.config)
 	tx.Activity = NewActivityClient(tx.config)
+	tx.AssetEdit = NewAssetEditClient(tx.config)
+	tx.AssetExif = NewAssetExifClient(tx.config)
+	tx.AssetOcr = NewAssetOcrClient(tx.config)
 	tx.AudioAnalysis = NewAudioAnalysisClient(tx.config)
 	tx.AuthSession = NewAuthSessionClient(tx.config)
 	tx.BlockedTitle = NewBlockedTitleClient(tx.config)
@@ -317,6 +378,32 @@ func (tx *Tx) init() {
 	tx.PendingRelease = NewPendingReleaseClient(tx.config)
 	tx.Person = NewPersonClient(tx.config)
 	tx.PersonAlias = NewPersonAliasClient(tx.config)
+	tx.PhotoActivity = NewPhotoActivityClient(tx.config)
+	tx.PhotoAlbum = NewPhotoAlbumClient(tx.config)
+	tx.PhotoAlbumAsset = NewPhotoAlbumAssetClient(tx.config)
+	tx.PhotoAlbumMember = NewPhotoAlbumMemberClient(tx.config)
+	tx.PhotoAsset = NewPhotoAssetClient(tx.config)
+	tx.PhotoAssetMetadata = NewPhotoAssetMetadataClient(tx.config)
+	tx.PhotoClusterGroup = NewPhotoClusterGroupClient(tx.config)
+	tx.PhotoClusterGroupMember = NewPhotoClusterGroupMemberClient(tx.config)
+	tx.PhotoEmbedding = NewPhotoEmbeddingClient(tx.config)
+	tx.PhotoFace = NewPhotoFaceClient(tx.config)
+	tx.PhotoIntegrityReport = NewPhotoIntegrityReportClient(tx.config)
+	tx.PhotoMemory = NewPhotoMemoryClient(tx.config)
+	tx.PhotoPartner = NewPhotoPartnerClient(tx.config)
+	tx.PhotoPerson = NewPhotoPersonClient(tx.config)
+	tx.PhotoPersonShare = NewPhotoPersonShareClient(tx.config)
+	tx.PhotoSharedLink = NewPhotoSharedLinkClient(tx.config)
+	tx.PhotoStack = NewPhotoStackClient(tx.config)
+	tx.PhotoStorageMove = NewPhotoStorageMoveClient(tx.config)
+	tx.PhotoSyncCursor = NewPhotoSyncCursorClient(tx.config)
+	tx.PhotoTag = NewPhotoTagClient(tx.config)
+	tx.PhotoTagAsset = NewPhotoTagAssetClient(tx.config)
+	tx.PhotoTombstone = NewPhotoTombstoneClient(tx.config)
+	tx.PhotoUploadSession = NewPhotoUploadSessionClient(tx.config)
+	tx.PhotoUserSettings = NewPhotoUserSettingsClient(tx.config)
+	tx.PhotoWorkflow = NewPhotoWorkflowClient(tx.config)
+	tx.PhotoWorkflowLog = NewPhotoWorkflowLogClient(tx.config)
 	tx.PlayEvent = NewPlayEventClient(tx.config)
 	tx.PlayQueue = NewPlayQueueClient(tx.config)
 	tx.PluginAccount = NewPluginAccountClient(tx.config)

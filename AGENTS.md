@@ -21,6 +21,7 @@ This is the repository working guide for AI coding agents (and new developers). 
 | [docs/jav.md](docs/jav.md) | JAV: codes, scanning and grouping, the scraper-jav plugin, acquisition, adult isolation, and the general Studio, import list, review and variant capabilities it brings |
 | [docs/chinese.md](docs/chinese.md) | Chinese releases and metadata: Chinese release names, sites' descriptions and release groups, title rules, selecting the files of packs, library rules, Douban and Bangumi, MoviePilot as an upstream |
 | [docs/music.md](docs/music.md) | Music: domain, scanning and CUE, metadata and lyrics, discovery and Flows, acquisition, audio analysis and playback engine, integrated multi-platform clients, social and OpenSubsonic |
+| [docs/photos.md](docs/photos.md) | Photos and home videos: domain, modern formats and Live/Motion Photos, offline geodata, columnar timeline, mobile auto-backup and delta sync, family sharing, TV photo cinema and optional visual intelligence |
 | [docs/jellyfin-compat.md](docs/jellyfin-compat.md) | Evaluation of a Jellyfin API compatibility shim (not adopted) |
 
 ## Project Overview
@@ -50,21 +51,24 @@ libs/rclone/          rclone rcd: rc client, storage on remotes, media proxy, rc
 libs/containers/      Container engines: detection, Engine API client, plugins' container dependencies (from P30)
 libs/jav/             JAV codes: parsing, normalization, systems, variants, parts (from P34, pure functions)
 libs/ime/             Pinyin input: Chinese candidates for the on-screen keyboard from AOSP PinyinIME's embedded dictionary (pure functions)
+libs/geodata/         Offline reverse geocoding from compact GeoNames cities and multilingual aliases (from P42)
 plugins/<name>/       Plugins (built as wasip1 WASM by default)
 plugins/ai/           AI gateway and agent sessions: a Go process plugin built on PiG (AI providers, durable sessions, QuickJS WASM code mode)
 plugins/speech/       Voice sessions on Pipego (embedded Rust WASM Silero VAD & SmartTurn v3.2) and subtitle transcription on speaches + zero-CGO ONNX: a Go process plugin (from P29)
 plugins/solvers/      Challenge solvers, FlareSolverr as a container dependency: a Go process plugin (from P31)
 plugins/scraper-jav/  JAV metadata, lists and discovery across sites, providing the JAV capability: a Go process plugin (from P34)
 plugins/lyrics/       Multi-source synced lyrics (LRCLIB): a WASM plugin (from P38)
+plugins/music-deezer/      Deezer login-free global charts, editorial playlists, related artists and catalog discovery (cross-source playback): a WASM plugin (from P39)
 plugins/music-apple/       Apple Music & iTunes charts, new albums, songs and catalog discovery (cross-source playback): a WASM plugin (from P39)
 plugins/music-spotify/     Spotify Web API playlists, personal library, new releases and catalog discovery (cross-source playback): a WASM plugin (from P39)
-plugins/music-listenbrainz/  ListenBrainz fresh releases, import lists and per-user scrobbling: a WASM plugin (from P39)
-plugins/music-lastfm/      Last.fm charting artists, OAuth linking and per-user scrobbling: a WASM plugin (from P39)
+plugins/music-listenbrainz/  ListenBrainz personal listening engine (Weekly Jams/Exploration, Music Neighbors, two-way scrobble & love feedback, MBID Mapper): a WASM plugin (from P39)
+plugins/music-tidal/       TIDAL device-code OAuth, playlists, favorites and direct Hi-Res/FLAC streaming: a WASM plugin (from P39)
 plugins/music-netease/   NetEase Cloud Music metadata, charts, playlists, word-timed lyrics and per-user Cookie config: a WASM plugin (from P39)
 plugins/music-qq/        QQ Music metadata, charts, playlists, word-timed lyrics and per-user Cookie config: a WASM plugin (from P39)
 plugins/music-youtube/   YouTube Music pure-Go InnerTube discovery & streaming, plus optional yt-dlp and bgutil-pot container dependencies: a Go process plugin (from P39)
 plugins/music-sources/   Music acquisition sources (slskd container, Tidarr, official 30s previews): a Go process plugin (from P39)
 plugins/audio-analysis/  Optional MusiCNN neural acoustic embeddings and similarity search: a Go process plugin (from P41)
+plugins/photo-analysis/  Optional local visual intelligence (InsightFace clustering, multilingual SigLIP2 search, PP-OCRv5) via purego ONNX Runtime: a Go process plugin (from P45)
 plugins/subsonic/        Optional OpenSubsonic API gateway (/rest/*.view): a Go process plugin (from P41)
 libs/intent/          The assistant's grammar in Rust: linked by libs/client-rust, built as WASM (intent:wasm) for the server (from P29)
 apps/web/             Web UI (React + Vite), built into apps/server/internal/webui/dist and embedded by the server
@@ -122,7 +126,7 @@ Every Go project has these inferred Nx targets: `build` (`CGO_ENABLED=0`), `test
   ```
 - New module: create the directory → `go mod init github.com/mavioai/mavio/<dir>` → change the `go` directive to `1.27.5` → add it to `use` in `go.work`. Nx picks it up automatically with no `project.json`; add one only to override default targets (see `plugins/scraper-tmdb/project.json`).
 - `libs/proto` and `libs/plugin` are imported by third-party plugins and are tagged independently (e.g. `libs/proto/v0.1.0`); before releasing `libs/plugin`, release the `libs/proto` version it depends on and update its `require`. Other modules promise no stable external API.
-- The dependency direction is enforced by the depguard rules in `.golangci.yml` (architecture document §3.2): `core` and `ime` depend only on the standard library; `naming`, `subtitle`, `release`, `jav`, `rclone` and `containers` depend only on `core`; `media`, `imaging`, `metadata` and `store` do not depend on `library`, `streaming` or `plugin`; `library`, `streaming` and `acquire` access storage only through ports in `core`; `plugin` depends only on `proto`; no lib depends on `apps/*` or `plugins/*`. **Only `apps/server` does wiring.** To change the dependency direction, update the architecture document first.
+- The dependency direction is enforced by the depguard rules in `.golangci.yml` (architecture document §3.2): `core` and `ime` depend only on the standard library; `naming`, `subtitle`, `release`, `jav`, `geodata`, `rclone` and `containers` depend only on `core`; `media`, `imaging`, `metadata` and `store` do not depend on `library`, `streaming` or `plugin`; `library`, `streaming` and `acquire` access storage only through ports in `core`; `plugin` depends only on `proto`; no lib depends on `apps/*` or `plugins/*`. **Only `apps/server` does wiring.** To change the dependency direction, update the architecture document first.
 
 ### Third-party Dependency Guidelines
 - **No CGO**: the server is built with `CGO_ENABLED=0`. When native capabilities are needed, prefer an ffmpeg child process or a WASM module running on wazero.

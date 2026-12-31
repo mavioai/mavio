@@ -147,6 +147,12 @@ func (m *memStore) Flows() core.FlowRepository                              { pa
 func (m *memStore) MusicTaste() core.MusicTasteRepository                   { panic("unused") }
 func (m *memStore) MixedPlaylists() core.MixedPlaylistRepository            { panic("unused") }
 func (m *memStore) TrackSourceMappings() core.TrackSourceMappingRepository  { panic("unused") }
+func (m *memStore) PhotoAssets() core.PhotoAssetRepository                  { panic("unused") }
+func (m *memStore) PhotoAlbums() core.PhotoAlbumRepository                  { panic("unused") }
+func (m *memStore) PhotoPeople() core.PhotoPersonRepository                 { panic("unused") }
+func (m *memStore) PhotoShares() core.PhotoShareRepository                  { panic("unused") }
+func (m *memStore) PhotoMemories() core.PhotoMemoryRepository               { panic("unused") }
+func (m *memStore) PhotoSync() core.PhotoSyncRepository                     { panic("unused") }
 func (m *memStore) InTx(_ context.Context, fn func(core.Store) error) error { return fn(m) }
 
 // present returns the items not missing, by path.

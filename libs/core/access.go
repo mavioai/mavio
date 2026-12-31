@@ -22,6 +22,10 @@ type LibraryAccess struct {
 	// libraries: Home's hubs and search. It is derived by
 	// User.EffectiveAccess, never stored.
 	MixAdult bool `json:"-"`
+	// UserID and IsAdmin are derived by User.EffectiveAccess to enforce
+	// per-user personal library isolation (Library.OwnerUserID).
+	UserID  ID   `json:"-"`
+	IsAdmin bool `json:"-"`
 }
 
 // ContentLimits hide items by content rating and by label. Labels are
@@ -53,8 +57,12 @@ func (a *LibraryAccess) CanAccessLibrary(id ID) bool {
 }
 
 // CanSeeLibrary reports whether the record allows the library, hiding
-// adult libraries under HideAdult.
+// adult libraries under HideAdult and personal OwnerUserID libraries from
+// non-owners. Personal upload libraries are strictly private to their owner.
 func (a *LibraryAccess) CanSeeLibrary(lib *Library) bool {
+	if lib.OwnerUserID != nil && !lib.OwnerUserID.IsZero() && !a.UserID.IsZero() && *lib.OwnerUserID != a.UserID {
+		return false
+	}
 	return a.CanAccessLibrary(lib.ID) && (!a.HideAdult || !lib.Kind.Adult())
 }
 

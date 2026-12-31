@@ -107,6 +107,7 @@ mavio/
 │   ├── release/                 # [Go] release 标题解析：编号、质量、语言、版本、发布组
 │   ├── jav/                     # (P34) [Go] JAV 番号：解析、归一化、体系、版本属性、分段（见 jav.zh-CN.md）
 │   ├── ime/                     # [Go] 拼音输入：基于 AOSP PinyinIME 词库为屏幕键盘给出中文候选
+│   ├── geodata/                 # (P42) [Go] 离线逆地理编码：精简 GeoNames 城市与多语言别名（见 photos.zh-CN.md）
 │   ├── acquire/                 # [Go] 资源获取引擎：档案、决策、搜索、队列、入库（movie、series、jav）
 │   ├── rclone/                  # [Go] rclone rcd：rc 客户端、远端上的存储、媒体代理、rcd 托管
 │   ├── containers/              # (P30) [Go] 容器引擎：检测、Engine API 客户端、插件的容器依赖
@@ -134,6 +135,7 @@ mavio/
 │   ├── ai/                      # [Go → 子进程] AI 网关与智能体会话（PiG）
 │   ├── speech/                  # [Go → 子进程] 语音会话（Pipego）与字幕转写（speaches + 零 CGO ONNX）
 │   ├── solvers/                 # （P31）[Go → 子进程] 质询求解器：以容器依赖运行的 FlareSolverr
+│   ├── photo-analysis/          # （P45）[Go → 子进程] 可选视觉智能：经 purego ONNX 运行人脸聚类、SigLIP2 与 OCR（见 photos.zh-CN.md）
 │   ├── notifier-webhook/        # [Go → wasm] Webhook 通知
 │   └── auth-ldap/               # [Go → 子进程] LDAP 认证（需要原生 TCP 长连接）
 │
@@ -154,6 +156,7 @@ apps/server ──▶ streaming ──▶ media ──▶ core
      ├──────▶ library ──▶ naming / metadata / subtitle / imaging ──▶ core
      │             │
      ├──────▶ library ──▶ jav ──▶ core
+     ├──────▶ library ──▶ geodata ──▶ core
      ├──────▶ acquire ──▶ release / naming / jav ──▶ core
      ├──────▶ store ──▶ core
      ├──────▶ rclone ──▶ core
@@ -163,7 +166,7 @@ apps/server ──▶ streaming ──▶ media ──▶ core
 
 plugins/* ──▶ plugin ──▶ proto
 ```
-* `core` 不依赖任何其他库；`naming`、`subtitle`、`release`、`jav` 是纯函数库。
+* `core` 不依赖任何其他库；`naming`、`subtitle`、`release`、`jav` 与 `geodata` 仅依赖 `core`（纯函数 / 无外部服务依赖）。
 * 第一方插件也可以使用纯函数库：字幕插件用 `release` 解析发布名，`scraper-jav` 用 `jav` 解析番号。
 * `acquire` 与 `library` 一样，只通过 `core` 中的端口访问存储、扫描与插件，这些端口由 `apps/server` 实现。
 * `media` 只依赖 `core`，不感知数据库与插件。

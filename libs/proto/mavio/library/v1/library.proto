@@ -125,6 +125,12 @@ message Library {
   // their default order on its Recommended tab; all but continue watching
   // can be on Home too.
   HubList offered_hubs = 24;
+  // Marks a photos or home_videos library that accepts client uploads.
+  bool managed_upload = 25;
+  // Optional owner user ID for a personal photo/video backup library.
+  string owner_user_id = 26;
+  // Path template used to organize uploaded files below the library's first path.
+  string storage_template = 27;
 }
 
 // ScanProgress tells how far a library's scan and the work it queued
@@ -317,6 +323,9 @@ message LibrarySpec {
       }
     }
   }];
+  bool managed_upload = 17;
+  string owner_user_id = 18;
+  string storage_template = 19 [(buf.validate.field).string.max_len = 256];
 }
 
 message ListLibrariesRequest {}

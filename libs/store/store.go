@@ -12,6 +12,8 @@ import (
 	"net/url"
 	"runtime"
 	"strings"
+	"sync"
+	"time"
 
 	entdialect "entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
@@ -28,6 +30,23 @@ const (
 	DialectPostgres = "postgres"
 )
 
+// photoSeqGen serializes monotonic update_seq allocation across photo write
+// transactions on a Store so concurrent commits cannot publish sequences out of order.
+type photoSeqGen struct {
+	mu   sync.Mutex
+	last int64
+}
+
+func (g *photoSeqGen) next() int64 {
+	now := time.Now().UnixMicro()
+	next := g.last + 1
+	if now > next {
+		next = now
+	}
+	g.last = next
+	return next
+}
+
 // Store implements core.Store.
 type Store struct {
 	dialect string
@@ -39,6 +58,8 @@ type Store struct {
 	tx *sql.Tx
 	// dbs are closed by Close; nil for transaction-bound stores.
 	dbs []*sql.DB
+	// photoSeq serializes photo write sequences per Store instance.
+	photoSeq *photoSeqGen
 }
 
 var _ core.Store = (*Store)(nil)
@@ -92,10 +113,11 @@ func openSQLite(ctx context.Context, file string) (*Store, error) {
 	rdb.SetMaxOpenConns(max(4, runtime.NumCPU()))
 
 	s := &Store{
-		dialect: DialectSQLite,
-		write:   ent.NewClient(ent.Driver(entsql.OpenDB(entdialect.SQLite, wdb))),
-		read:    ent.NewClient(ent.Driver(entsql.OpenDB(entdialect.SQLite, rdb))),
-		dbs:     []*sql.DB{wdb, rdb},
+		dialect:  DialectSQLite,
+		write:    ent.NewClient(ent.Driver(entsql.OpenDB(entdialect.SQLite, wdb))),
+		read:     ent.NewClient(ent.Driver(entsql.OpenDB(entdialect.SQLite, rdb))),
+		dbs:      []*sql.DB{wdb, rdb},
+		photoSeq: &photoSeqGen{},
 	}
 	if err := s.migrate(ctx); err != nil {
 		s.Close()
@@ -114,7 +136,7 @@ func openPostgres(ctx context.Context, dsn string) (*Store, error) {
 		return nil, err
 	}
 	client := ent.NewClient(ent.Driver(entsql.OpenDB(entdialect.Postgres, db)))
-	s := &Store{dialect: DialectPostgres, write: client, read: client, dbs: []*sql.DB{db}}
+	s := &Store{dialect: DialectPostgres, write: client, read: client, dbs: []*sql.DB{db}, photoSeq: &photoSeqGen{}}
 	if err := s.migrate(ctx); err != nil {
 		s.Close()
 		return nil, err
@@ -162,7 +184,7 @@ func (s *Store) InTx(ctx context.Context, fn func(tx core.Store) error) error {
 		entDialect = entdialect.Postgres
 	}
 	client := ent.NewClient(ent.Driver(txDriver{entsql.NewDriver(entDialect, entsql.Conn{ExecQuerier: sqlTx})}))
-	txStore := &Store{dialect: s.dialect, write: client, read: client, tx: sqlTx}
+	txStore := &Store{dialect: s.dialect, write: client, read: client, tx: sqlTx, photoSeq: s.photoSeq}
 	if err := fn(txStore); err != nil {
 		return errors.Join(err, sqlTx.Rollback())
 	}
@@ -234,6 +256,31 @@ func (s *Store) MixedPlaylists() core.MixedPlaylistRepository { return mixedPlay
 func (s *Store) TrackSourceMappings() core.TrackSourceMappingRepository {
 	return trackSourceMappingsRepo{s}
 }
+
+// PhotoAssets returns the photo asset, EXIF, edit, stack, duplicate and OCR repository.
+func (s *Store) PhotoAssets() core.PhotoAssetRepository { return photoAssetsRepo{s} }
+
+// PhotoAlbums returns the curated photo album repository.
+func (s *Store) PhotoAlbums() core.PhotoAlbumRepository { return photoAlbumsRepo{s} }
+
+// PhotoPeople returns the photo person and face repository.
+func (s *Store) PhotoPeople() core.PhotoPersonRepository { return photoPeopleRepo{s} }
+
+// PhotoShares returns the partner sharing and external shared link repository.
+func (s *Store) PhotoShares() core.PhotoShareRepository { return photoSharesRepo{s} }
+
+// PhotoMemories returns the curated photo memories repository.
+func (s *Store) PhotoMemories() core.PhotoMemoryRepository { return photoMemoriesRepo{s} }
+
+// PhotoSync returns the incremental photo sync cursor and delta repository.
+func (s *Store) PhotoSync() core.PhotoSyncRepository { return photoSyncRepo{s} }
+
+// PhotoTags returns the hierarchical photo tag repository.
+func (s *Store) PhotoTags() core.PhotoTagRepository { return photoTagsRepo{s} }
+
+// PhotoExtras returns the upload sessions, user settings, workflows, integrity
+// audit, storage moves and family face sharing repository.
+func (s *Store) PhotoExtras() core.PhotoExtrasRepository { return photoExtrasRepo{s} }
 
 // writeTx runs fn in a transaction, reusing the current one if any.
 func (s *Store) writeTx(ctx context.Context, fn func(tx *Store) error) error {

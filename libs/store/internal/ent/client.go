@@ -18,6 +18,9 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/mavioai/mavio/libs/store/internal/ent/activity"
 	"github.com/mavioai/mavio/libs/store/internal/ent/apikey"
+	"github.com/mavioai/mavio/libs/store/internal/ent/assetedit"
+	"github.com/mavioai/mavio/libs/store/internal/ent/assetexif"
+	"github.com/mavioai/mavio/libs/store/internal/ent/assetocr"
 	"github.com/mavioai/mavio/libs/store/internal/ent/audioanalysis"
 	"github.com/mavioai/mavio/libs/store/internal/ent/authsession"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blockedtitle"
@@ -56,6 +59,32 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
 	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoactivity"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoalbum"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoalbumasset"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoalbummember"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoasset"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoassetmetadata"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoclustergroup"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoclustergroupmember"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoembedding"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoface"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photointegrityreport"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photomemory"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photopartner"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoperson"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photopersonshare"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photosharedlink"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photostack"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photostoragemove"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photosynccursor"
+	"github.com/mavioai/mavio/libs/store/internal/ent/phototag"
+	"github.com/mavioai/mavio/libs/store/internal/ent/phototagasset"
+	"github.com/mavioai/mavio/libs/store/internal/ent/phototombstone"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photouploadsession"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photousersettings"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoworkflow"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoworkflowlog"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginaccount"
@@ -94,6 +123,12 @@ type Client struct {
 	APIKey *APIKeyClient
 	// Activity is the client for interacting with the Activity builders.
 	Activity *ActivityClient
+	// AssetEdit is the client for interacting with the AssetEdit builders.
+	AssetEdit *AssetEditClient
+	// AssetExif is the client for interacting with the AssetExif builders.
+	AssetExif *AssetExifClient
+	// AssetOcr is the client for interacting with the AssetOcr builders.
+	AssetOcr *AssetOcrClient
 	// AudioAnalysis is the client for interacting with the AudioAnalysis builders.
 	AudioAnalysis *AudioAnalysisClient
 	// AuthSession is the client for interacting with the AuthSession builders.
@@ -170,6 +205,58 @@ type Client struct {
 	Person *PersonClient
 	// PersonAlias is the client for interacting with the PersonAlias builders.
 	PersonAlias *PersonAliasClient
+	// PhotoActivity is the client for interacting with the PhotoActivity builders.
+	PhotoActivity *PhotoActivityClient
+	// PhotoAlbum is the client for interacting with the PhotoAlbum builders.
+	PhotoAlbum *PhotoAlbumClient
+	// PhotoAlbumAsset is the client for interacting with the PhotoAlbumAsset builders.
+	PhotoAlbumAsset *PhotoAlbumAssetClient
+	// PhotoAlbumMember is the client for interacting with the PhotoAlbumMember builders.
+	PhotoAlbumMember *PhotoAlbumMemberClient
+	// PhotoAsset is the client for interacting with the PhotoAsset builders.
+	PhotoAsset *PhotoAssetClient
+	// PhotoAssetMetadata is the client for interacting with the PhotoAssetMetadata builders.
+	PhotoAssetMetadata *PhotoAssetMetadataClient
+	// PhotoClusterGroup is the client for interacting with the PhotoClusterGroup builders.
+	PhotoClusterGroup *PhotoClusterGroupClient
+	// PhotoClusterGroupMember is the client for interacting with the PhotoClusterGroupMember builders.
+	PhotoClusterGroupMember *PhotoClusterGroupMemberClient
+	// PhotoEmbedding is the client for interacting with the PhotoEmbedding builders.
+	PhotoEmbedding *PhotoEmbeddingClient
+	// PhotoFace is the client for interacting with the PhotoFace builders.
+	PhotoFace *PhotoFaceClient
+	// PhotoIntegrityReport is the client for interacting with the PhotoIntegrityReport builders.
+	PhotoIntegrityReport *PhotoIntegrityReportClient
+	// PhotoMemory is the client for interacting with the PhotoMemory builders.
+	PhotoMemory *PhotoMemoryClient
+	// PhotoPartner is the client for interacting with the PhotoPartner builders.
+	PhotoPartner *PhotoPartnerClient
+	// PhotoPerson is the client for interacting with the PhotoPerson builders.
+	PhotoPerson *PhotoPersonClient
+	// PhotoPersonShare is the client for interacting with the PhotoPersonShare builders.
+	PhotoPersonShare *PhotoPersonShareClient
+	// PhotoSharedLink is the client for interacting with the PhotoSharedLink builders.
+	PhotoSharedLink *PhotoSharedLinkClient
+	// PhotoStack is the client for interacting with the PhotoStack builders.
+	PhotoStack *PhotoStackClient
+	// PhotoStorageMove is the client for interacting with the PhotoStorageMove builders.
+	PhotoStorageMove *PhotoStorageMoveClient
+	// PhotoSyncCursor is the client for interacting with the PhotoSyncCursor builders.
+	PhotoSyncCursor *PhotoSyncCursorClient
+	// PhotoTag is the client for interacting with the PhotoTag builders.
+	PhotoTag *PhotoTagClient
+	// PhotoTagAsset is the client for interacting with the PhotoTagAsset builders.
+	PhotoTagAsset *PhotoTagAssetClient
+	// PhotoTombstone is the client for interacting with the PhotoTombstone builders.
+	PhotoTombstone *PhotoTombstoneClient
+	// PhotoUploadSession is the client for interacting with the PhotoUploadSession builders.
+	PhotoUploadSession *PhotoUploadSessionClient
+	// PhotoUserSettings is the client for interacting with the PhotoUserSettings builders.
+	PhotoUserSettings *PhotoUserSettingsClient
+	// PhotoWorkflow is the client for interacting with the PhotoWorkflow builders.
+	PhotoWorkflow *PhotoWorkflowClient
+	// PhotoWorkflowLog is the client for interacting with the PhotoWorkflowLog builders.
+	PhotoWorkflowLog *PhotoWorkflowLogClient
 	// PlayEvent is the client for interacting with the PlayEvent builders.
 	PlayEvent *PlayEventClient
 	// PlayQueue is the client for interacting with the PlayQueue builders.
@@ -237,6 +324,9 @@ func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.APIKey = NewAPIKeyClient(c.config)
 	c.Activity = NewActivityClient(c.config)
+	c.AssetEdit = NewAssetEditClient(c.config)
+	c.AssetExif = NewAssetExifClient(c.config)
+	c.AssetOcr = NewAssetOcrClient(c.config)
 	c.AudioAnalysis = NewAudioAnalysisClient(c.config)
 	c.AuthSession = NewAuthSessionClient(c.config)
 	c.BlockedTitle = NewBlockedTitleClient(c.config)
@@ -275,6 +365,32 @@ func (c *Client) init() {
 	c.PendingRelease = NewPendingReleaseClient(c.config)
 	c.Person = NewPersonClient(c.config)
 	c.PersonAlias = NewPersonAliasClient(c.config)
+	c.PhotoActivity = NewPhotoActivityClient(c.config)
+	c.PhotoAlbum = NewPhotoAlbumClient(c.config)
+	c.PhotoAlbumAsset = NewPhotoAlbumAssetClient(c.config)
+	c.PhotoAlbumMember = NewPhotoAlbumMemberClient(c.config)
+	c.PhotoAsset = NewPhotoAssetClient(c.config)
+	c.PhotoAssetMetadata = NewPhotoAssetMetadataClient(c.config)
+	c.PhotoClusterGroup = NewPhotoClusterGroupClient(c.config)
+	c.PhotoClusterGroupMember = NewPhotoClusterGroupMemberClient(c.config)
+	c.PhotoEmbedding = NewPhotoEmbeddingClient(c.config)
+	c.PhotoFace = NewPhotoFaceClient(c.config)
+	c.PhotoIntegrityReport = NewPhotoIntegrityReportClient(c.config)
+	c.PhotoMemory = NewPhotoMemoryClient(c.config)
+	c.PhotoPartner = NewPhotoPartnerClient(c.config)
+	c.PhotoPerson = NewPhotoPersonClient(c.config)
+	c.PhotoPersonShare = NewPhotoPersonShareClient(c.config)
+	c.PhotoSharedLink = NewPhotoSharedLinkClient(c.config)
+	c.PhotoStack = NewPhotoStackClient(c.config)
+	c.PhotoStorageMove = NewPhotoStorageMoveClient(c.config)
+	c.PhotoSyncCursor = NewPhotoSyncCursorClient(c.config)
+	c.PhotoTag = NewPhotoTagClient(c.config)
+	c.PhotoTagAsset = NewPhotoTagAssetClient(c.config)
+	c.PhotoTombstone = NewPhotoTombstoneClient(c.config)
+	c.PhotoUploadSession = NewPhotoUploadSessionClient(c.config)
+	c.PhotoUserSettings = NewPhotoUserSettingsClient(c.config)
+	c.PhotoWorkflow = NewPhotoWorkflowClient(c.config)
+	c.PhotoWorkflowLog = NewPhotoWorkflowLogClient(c.config)
 	c.PlayEvent = NewPlayEventClient(c.config)
 	c.PlayQueue = NewPlayQueueClient(c.config)
 	c.PluginAccount = NewPluginAccountClient(c.config)
@@ -396,6 +512,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		config:                    cfg,
 		APIKey:                    NewAPIKeyClient(cfg),
 		Activity:                  NewActivityClient(cfg),
+		AssetEdit:                 NewAssetEditClient(cfg),
+		AssetExif:                 NewAssetExifClient(cfg),
+		AssetOcr:                  NewAssetOcrClient(cfg),
 		AudioAnalysis:             NewAudioAnalysisClient(cfg),
 		AuthSession:               NewAuthSessionClient(cfg),
 		BlockedTitle:              NewBlockedTitleClient(cfg),
@@ -434,6 +553,32 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		PendingRelease:            NewPendingReleaseClient(cfg),
 		Person:                    NewPersonClient(cfg),
 		PersonAlias:               NewPersonAliasClient(cfg),
+		PhotoActivity:             NewPhotoActivityClient(cfg),
+		PhotoAlbum:                NewPhotoAlbumClient(cfg),
+		PhotoAlbumAsset:           NewPhotoAlbumAssetClient(cfg),
+		PhotoAlbumMember:          NewPhotoAlbumMemberClient(cfg),
+		PhotoAsset:                NewPhotoAssetClient(cfg),
+		PhotoAssetMetadata:        NewPhotoAssetMetadataClient(cfg),
+		PhotoClusterGroup:         NewPhotoClusterGroupClient(cfg),
+		PhotoClusterGroupMember:   NewPhotoClusterGroupMemberClient(cfg),
+		PhotoEmbedding:            NewPhotoEmbeddingClient(cfg),
+		PhotoFace:                 NewPhotoFaceClient(cfg),
+		PhotoIntegrityReport:      NewPhotoIntegrityReportClient(cfg),
+		PhotoMemory:               NewPhotoMemoryClient(cfg),
+		PhotoPartner:              NewPhotoPartnerClient(cfg),
+		PhotoPerson:               NewPhotoPersonClient(cfg),
+		PhotoPersonShare:          NewPhotoPersonShareClient(cfg),
+		PhotoSharedLink:           NewPhotoSharedLinkClient(cfg),
+		PhotoStack:                NewPhotoStackClient(cfg),
+		PhotoStorageMove:          NewPhotoStorageMoveClient(cfg),
+		PhotoSyncCursor:           NewPhotoSyncCursorClient(cfg),
+		PhotoTag:                  NewPhotoTagClient(cfg),
+		PhotoTagAsset:             NewPhotoTagAssetClient(cfg),
+		PhotoTombstone:            NewPhotoTombstoneClient(cfg),
+		PhotoUploadSession:        NewPhotoUploadSessionClient(cfg),
+		PhotoUserSettings:         NewPhotoUserSettingsClient(cfg),
+		PhotoWorkflow:             NewPhotoWorkflowClient(cfg),
+		PhotoWorkflowLog:          NewPhotoWorkflowLogClient(cfg),
 		PlayEvent:                 NewPlayEventClient(cfg),
 		PlayQueue:                 NewPlayQueueClient(cfg),
 		PluginAccount:             NewPluginAccountClient(cfg),
@@ -482,6 +627,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		config:                    cfg,
 		APIKey:                    NewAPIKeyClient(cfg),
 		Activity:                  NewActivityClient(cfg),
+		AssetEdit:                 NewAssetEditClient(cfg),
+		AssetExif:                 NewAssetExifClient(cfg),
+		AssetOcr:                  NewAssetOcrClient(cfg),
 		AudioAnalysis:             NewAudioAnalysisClient(cfg),
 		AuthSession:               NewAuthSessionClient(cfg),
 		BlockedTitle:              NewBlockedTitleClient(cfg),
@@ -520,6 +668,32 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		PendingRelease:            NewPendingReleaseClient(cfg),
 		Person:                    NewPersonClient(cfg),
 		PersonAlias:               NewPersonAliasClient(cfg),
+		PhotoActivity:             NewPhotoActivityClient(cfg),
+		PhotoAlbum:                NewPhotoAlbumClient(cfg),
+		PhotoAlbumAsset:           NewPhotoAlbumAssetClient(cfg),
+		PhotoAlbumMember:          NewPhotoAlbumMemberClient(cfg),
+		PhotoAsset:                NewPhotoAssetClient(cfg),
+		PhotoAssetMetadata:        NewPhotoAssetMetadataClient(cfg),
+		PhotoClusterGroup:         NewPhotoClusterGroupClient(cfg),
+		PhotoClusterGroupMember:   NewPhotoClusterGroupMemberClient(cfg),
+		PhotoEmbedding:            NewPhotoEmbeddingClient(cfg),
+		PhotoFace:                 NewPhotoFaceClient(cfg),
+		PhotoIntegrityReport:      NewPhotoIntegrityReportClient(cfg),
+		PhotoMemory:               NewPhotoMemoryClient(cfg),
+		PhotoPartner:              NewPhotoPartnerClient(cfg),
+		PhotoPerson:               NewPhotoPersonClient(cfg),
+		PhotoPersonShare:          NewPhotoPersonShareClient(cfg),
+		PhotoSharedLink:           NewPhotoSharedLinkClient(cfg),
+		PhotoStack:                NewPhotoStackClient(cfg),
+		PhotoStorageMove:          NewPhotoStorageMoveClient(cfg),
+		PhotoSyncCursor:           NewPhotoSyncCursorClient(cfg),
+		PhotoTag:                  NewPhotoTagClient(cfg),
+		PhotoTagAsset:             NewPhotoTagAssetClient(cfg),
+		PhotoTombstone:            NewPhotoTombstoneClient(cfg),
+		PhotoUploadSession:        NewPhotoUploadSessionClient(cfg),
+		PhotoUserSettings:         NewPhotoUserSettingsClient(cfg),
+		PhotoWorkflow:             NewPhotoWorkflowClient(cfg),
+		PhotoWorkflowLog:          NewPhotoWorkflowLogClient(cfg),
 		PlayEvent:                 NewPlayEventClient(cfg),
 		PlayQueue:                 NewPlayQueueClient(cfg),
 		PluginAccount:             NewPluginAccountClient(cfg),
@@ -576,21 +750,27 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.APIKey, c.Activity, c.AudioAnalysis, c.AuthSession, c.BlockedTitle,
-		c.BlocklistEntry, c.Credential, c.Credit, c.CustomFormat, c.DelayProfile,
-		c.DisplayPreferences, c.Download, c.DownloadPathMapping, c.EpisodeState,
-		c.ExtraFile, c.FlowConfig, c.FolderState, c.Genre, c.GenreAlias,
-		c.HistoryEvent, c.Image, c.ImportList, c.Invitation, c.Issue, c.IssueComment,
-		c.Item, c.ItemLink, c.ItemLocalization, c.ItemValue, c.Job, c.Library,
-		c.LibraryRule, c.MediaSegment, c.MediaSource, c.MetadataCandidate,
-		c.MixedPlaylistEntry, c.MusicTasteProfile, c.PendingRelease, c.Person,
-		c.PersonAlias, c.PlayEvent, c.PlayQueue, c.PluginAccount, c.PluginConfig,
-		c.PluginContainer, c.Proxy, c.QualityDefinition, c.QualityProfile,
-		c.ReleaseProfile, c.Request, c.Setting, c.StorageJob, c.Studio, c.StudioName,
-		c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent, c.SubtitleProfile,
-		c.SubtitleProfileAssignment, c.SubtitleSearchAttempt, c.SubtitleWanted,
-		c.TitleRule, c.TrackSourceMapping, c.Trickplay, c.User, c.UserData,
-		c.UserLibraryEntry, c.Wanted,
+		c.APIKey, c.Activity, c.AssetEdit, c.AssetExif, c.AssetOcr, c.AudioAnalysis,
+		c.AuthSession, c.BlockedTitle, c.BlocklistEntry, c.Credential, c.Credit,
+		c.CustomFormat, c.DelayProfile, c.DisplayPreferences, c.Download,
+		c.DownloadPathMapping, c.EpisodeState, c.ExtraFile, c.FlowConfig,
+		c.FolderState, c.Genre, c.GenreAlias, c.HistoryEvent, c.Image, c.ImportList,
+		c.Invitation, c.Issue, c.IssueComment, c.Item, c.ItemLink, c.ItemLocalization,
+		c.ItemValue, c.Job, c.Library, c.LibraryRule, c.MediaSegment, c.MediaSource,
+		c.MetadataCandidate, c.MixedPlaylistEntry, c.MusicTasteProfile,
+		c.PendingRelease, c.Person, c.PersonAlias, c.PhotoActivity, c.PhotoAlbum,
+		c.PhotoAlbumAsset, c.PhotoAlbumMember, c.PhotoAsset, c.PhotoAssetMetadata,
+		c.PhotoClusterGroup, c.PhotoClusterGroupMember, c.PhotoEmbedding, c.PhotoFace,
+		c.PhotoIntegrityReport, c.PhotoMemory, c.PhotoPartner, c.PhotoPerson,
+		c.PhotoPersonShare, c.PhotoSharedLink, c.PhotoStack, c.PhotoStorageMove,
+		c.PhotoSyncCursor, c.PhotoTag, c.PhotoTagAsset, c.PhotoTombstone,
+		c.PhotoUploadSession, c.PhotoUserSettings, c.PhotoWorkflow, c.PhotoWorkflowLog,
+		c.PlayEvent, c.PlayQueue, c.PluginAccount, c.PluginConfig, c.PluginContainer,
+		c.Proxy, c.QualityDefinition, c.QualityProfile, c.ReleaseProfile, c.Request,
+		c.Setting, c.StorageJob, c.Studio, c.StudioName, c.SubtitleBlocklistEntry,
+		c.SubtitleHistoryEvent, c.SubtitleProfile, c.SubtitleProfileAssignment,
+		c.SubtitleSearchAttempt, c.SubtitleWanted, c.TitleRule, c.TrackSourceMapping,
+		c.Trickplay, c.User, c.UserData, c.UserLibraryEntry, c.Wanted,
 	} {
 		n.Use(hooks...)
 	}
@@ -600,21 +780,27 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.APIKey, c.Activity, c.AudioAnalysis, c.AuthSession, c.BlockedTitle,
-		c.BlocklistEntry, c.Credential, c.Credit, c.CustomFormat, c.DelayProfile,
-		c.DisplayPreferences, c.Download, c.DownloadPathMapping, c.EpisodeState,
-		c.ExtraFile, c.FlowConfig, c.FolderState, c.Genre, c.GenreAlias,
-		c.HistoryEvent, c.Image, c.ImportList, c.Invitation, c.Issue, c.IssueComment,
-		c.Item, c.ItemLink, c.ItemLocalization, c.ItemValue, c.Job, c.Library,
-		c.LibraryRule, c.MediaSegment, c.MediaSource, c.MetadataCandidate,
-		c.MixedPlaylistEntry, c.MusicTasteProfile, c.PendingRelease, c.Person,
-		c.PersonAlias, c.PlayEvent, c.PlayQueue, c.PluginAccount, c.PluginConfig,
-		c.PluginContainer, c.Proxy, c.QualityDefinition, c.QualityProfile,
-		c.ReleaseProfile, c.Request, c.Setting, c.StorageJob, c.Studio, c.StudioName,
-		c.SubtitleBlocklistEntry, c.SubtitleHistoryEvent, c.SubtitleProfile,
-		c.SubtitleProfileAssignment, c.SubtitleSearchAttempt, c.SubtitleWanted,
-		c.TitleRule, c.TrackSourceMapping, c.Trickplay, c.User, c.UserData,
-		c.UserLibraryEntry, c.Wanted,
+		c.APIKey, c.Activity, c.AssetEdit, c.AssetExif, c.AssetOcr, c.AudioAnalysis,
+		c.AuthSession, c.BlockedTitle, c.BlocklistEntry, c.Credential, c.Credit,
+		c.CustomFormat, c.DelayProfile, c.DisplayPreferences, c.Download,
+		c.DownloadPathMapping, c.EpisodeState, c.ExtraFile, c.FlowConfig,
+		c.FolderState, c.Genre, c.GenreAlias, c.HistoryEvent, c.Image, c.ImportList,
+		c.Invitation, c.Issue, c.IssueComment, c.Item, c.ItemLink, c.ItemLocalization,
+		c.ItemValue, c.Job, c.Library, c.LibraryRule, c.MediaSegment, c.MediaSource,
+		c.MetadataCandidate, c.MixedPlaylistEntry, c.MusicTasteProfile,
+		c.PendingRelease, c.Person, c.PersonAlias, c.PhotoActivity, c.PhotoAlbum,
+		c.PhotoAlbumAsset, c.PhotoAlbumMember, c.PhotoAsset, c.PhotoAssetMetadata,
+		c.PhotoClusterGroup, c.PhotoClusterGroupMember, c.PhotoEmbedding, c.PhotoFace,
+		c.PhotoIntegrityReport, c.PhotoMemory, c.PhotoPartner, c.PhotoPerson,
+		c.PhotoPersonShare, c.PhotoSharedLink, c.PhotoStack, c.PhotoStorageMove,
+		c.PhotoSyncCursor, c.PhotoTag, c.PhotoTagAsset, c.PhotoTombstone,
+		c.PhotoUploadSession, c.PhotoUserSettings, c.PhotoWorkflow, c.PhotoWorkflowLog,
+		c.PlayEvent, c.PlayQueue, c.PluginAccount, c.PluginConfig, c.PluginContainer,
+		c.Proxy, c.QualityDefinition, c.QualityProfile, c.ReleaseProfile, c.Request,
+		c.Setting, c.StorageJob, c.Studio, c.StudioName, c.SubtitleBlocklistEntry,
+		c.SubtitleHistoryEvent, c.SubtitleProfile, c.SubtitleProfileAssignment,
+		c.SubtitleSearchAttempt, c.SubtitleWanted, c.TitleRule, c.TrackSourceMapping,
+		c.Trickplay, c.User, c.UserData, c.UserLibraryEntry, c.Wanted,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -627,6 +813,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.APIKey.mutate(ctx, m)
 	case *ActivityMutation:
 		return c.Activity.mutate(ctx, m)
+	case *AssetEditMutation:
+		return c.AssetEdit.mutate(ctx, m)
+	case *AssetExifMutation:
+		return c.AssetExif.mutate(ctx, m)
+	case *AssetOcrMutation:
+		return c.AssetOcr.mutate(ctx, m)
 	case *AudioAnalysisMutation:
 		return c.AudioAnalysis.mutate(ctx, m)
 	case *AuthSessionMutation:
@@ -703,6 +895,58 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Person.mutate(ctx, m)
 	case *PersonAliasMutation:
 		return c.PersonAlias.mutate(ctx, m)
+	case *PhotoActivityMutation:
+		return c.PhotoActivity.mutate(ctx, m)
+	case *PhotoAlbumMutation:
+		return c.PhotoAlbum.mutate(ctx, m)
+	case *PhotoAlbumAssetMutation:
+		return c.PhotoAlbumAsset.mutate(ctx, m)
+	case *PhotoAlbumMemberMutation:
+		return c.PhotoAlbumMember.mutate(ctx, m)
+	case *PhotoAssetMutation:
+		return c.PhotoAsset.mutate(ctx, m)
+	case *PhotoAssetMetadataMutation:
+		return c.PhotoAssetMetadata.mutate(ctx, m)
+	case *PhotoClusterGroupMutation:
+		return c.PhotoClusterGroup.mutate(ctx, m)
+	case *PhotoClusterGroupMemberMutation:
+		return c.PhotoClusterGroupMember.mutate(ctx, m)
+	case *PhotoEmbeddingMutation:
+		return c.PhotoEmbedding.mutate(ctx, m)
+	case *PhotoFaceMutation:
+		return c.PhotoFace.mutate(ctx, m)
+	case *PhotoIntegrityReportMutation:
+		return c.PhotoIntegrityReport.mutate(ctx, m)
+	case *PhotoMemoryMutation:
+		return c.PhotoMemory.mutate(ctx, m)
+	case *PhotoPartnerMutation:
+		return c.PhotoPartner.mutate(ctx, m)
+	case *PhotoPersonMutation:
+		return c.PhotoPerson.mutate(ctx, m)
+	case *PhotoPersonShareMutation:
+		return c.PhotoPersonShare.mutate(ctx, m)
+	case *PhotoSharedLinkMutation:
+		return c.PhotoSharedLink.mutate(ctx, m)
+	case *PhotoStackMutation:
+		return c.PhotoStack.mutate(ctx, m)
+	case *PhotoStorageMoveMutation:
+		return c.PhotoStorageMove.mutate(ctx, m)
+	case *PhotoSyncCursorMutation:
+		return c.PhotoSyncCursor.mutate(ctx, m)
+	case *PhotoTagMutation:
+		return c.PhotoTag.mutate(ctx, m)
+	case *PhotoTagAssetMutation:
+		return c.PhotoTagAsset.mutate(ctx, m)
+	case *PhotoTombstoneMutation:
+		return c.PhotoTombstone.mutate(ctx, m)
+	case *PhotoUploadSessionMutation:
+		return c.PhotoUploadSession.mutate(ctx, m)
+	case *PhotoUserSettingsMutation:
+		return c.PhotoUserSettings.mutate(ctx, m)
+	case *PhotoWorkflowMutation:
+		return c.PhotoWorkflow.mutate(ctx, m)
+	case *PhotoWorkflowLogMutation:
+		return c.PhotoWorkflowLog.mutate(ctx, m)
 	case *PlayEventMutation:
 		return c.PlayEvent.mutate(ctx, m)
 	case *PlayQueueMutation:
@@ -1041,6 +1285,405 @@ func (c *ActivityClient) mutate(ctx context.Context, m *ActivityMutation) (Value
 		return (&ActivityDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Activity mutation op: %q", m.Op())
+	}
+}
+
+// AssetEditClient is a client for the AssetEdit schema.
+type AssetEditClient struct {
+	config
+}
+
+// NewAssetEditClient returns a client for the AssetEdit from the given config.
+func NewAssetEditClient(c config) *AssetEditClient {
+	return &AssetEditClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `assetedit.Hooks(f(g(h())))`.
+func (c *AssetEditClient) Use(hooks ...Hook) {
+	c.hooks.AssetEdit = append(c.hooks.AssetEdit, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `assetedit.Intercept(f(g(h())))`.
+func (c *AssetEditClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AssetEdit = append(c.inters.AssetEdit, interceptors...)
+}
+
+// Create returns a builder for creating a AssetEdit entity.
+func (c *AssetEditClient) Create() *AssetEditCreate {
+	mutation := newAssetEditMutation(c.config, OpCreate)
+	return &AssetEditCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AssetEdit entities.
+func (c *AssetEditClient) CreateBulk(builders ...*AssetEditCreate) *AssetEditCreateBulk {
+	return &AssetEditCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AssetEditClient) MapCreateBulk(slice any, setFunc func(*AssetEditCreate, int)) *AssetEditCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AssetEditCreateBulk{err: fmt.Errorf("calling to AssetEditClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AssetEditCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AssetEditCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AssetEdit.
+func (c *AssetEditClient) Update() *AssetEditUpdate {
+	mutation := newAssetEditMutation(c.config, OpUpdate)
+	return &AssetEditUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AssetEditClient) UpdateOne(_m *AssetEdit) *AssetEditUpdateOne {
+	mutation := newAssetEditMutation(c.config, OpUpdateOne, withAssetEdit(_m))
+	return &AssetEditUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AssetEditClient) UpdateOneID(id core.ID) *AssetEditUpdateOne {
+	mutation := newAssetEditMutation(c.config, OpUpdateOne, withAssetEditID(id))
+	return &AssetEditUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AssetEdit.
+func (c *AssetEditClient) Delete() *AssetEditDelete {
+	mutation := newAssetEditMutation(c.config, OpDelete)
+	return &AssetEditDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AssetEditClient) DeleteOne(_m *AssetEdit) *AssetEditDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AssetEditClient) DeleteOneID(id core.ID) *AssetEditDeleteOne {
+	builder := c.Delete().Where(assetedit.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AssetEditDeleteOne{builder}
+}
+
+// Query returns a query builder for AssetEdit.
+func (c *AssetEditClient) Query() *AssetEditQuery {
+	return &AssetEditQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAssetEdit},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AssetEdit entity by its id.
+func (c *AssetEditClient) Get(ctx context.Context, id core.ID) (*AssetEdit, error) {
+	return c.Query().Where(assetedit.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AssetEditClient) GetX(ctx context.Context, id core.ID) *AssetEdit {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AssetEditClient) Hooks() []Hook {
+	return c.hooks.AssetEdit
+}
+
+// Interceptors returns the client interceptors.
+func (c *AssetEditClient) Interceptors() []Interceptor {
+	return c.inters.AssetEdit
+}
+
+func (c *AssetEditClient) mutate(ctx context.Context, m *AssetEditMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AssetEditCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AssetEditUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AssetEditUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AssetEditDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AssetEdit mutation op: %q", m.Op())
+	}
+}
+
+// AssetExifClient is a client for the AssetExif schema.
+type AssetExifClient struct {
+	config
+}
+
+// NewAssetExifClient returns a client for the AssetExif from the given config.
+func NewAssetExifClient(c config) *AssetExifClient {
+	return &AssetExifClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `assetexif.Hooks(f(g(h())))`.
+func (c *AssetExifClient) Use(hooks ...Hook) {
+	c.hooks.AssetExif = append(c.hooks.AssetExif, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `assetexif.Intercept(f(g(h())))`.
+func (c *AssetExifClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AssetExif = append(c.inters.AssetExif, interceptors...)
+}
+
+// Create returns a builder for creating a AssetExif entity.
+func (c *AssetExifClient) Create() *AssetExifCreate {
+	mutation := newAssetExifMutation(c.config, OpCreate)
+	return &AssetExifCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AssetExif entities.
+func (c *AssetExifClient) CreateBulk(builders ...*AssetExifCreate) *AssetExifCreateBulk {
+	return &AssetExifCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AssetExifClient) MapCreateBulk(slice any, setFunc func(*AssetExifCreate, int)) *AssetExifCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AssetExifCreateBulk{err: fmt.Errorf("calling to AssetExifClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AssetExifCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AssetExifCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AssetExif.
+func (c *AssetExifClient) Update() *AssetExifUpdate {
+	mutation := newAssetExifMutation(c.config, OpUpdate)
+	return &AssetExifUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AssetExifClient) UpdateOne(_m *AssetExif) *AssetExifUpdateOne {
+	mutation := newAssetExifMutation(c.config, OpUpdateOne, withAssetExif(_m))
+	return &AssetExifUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AssetExifClient) UpdateOneID(id core.ID) *AssetExifUpdateOne {
+	mutation := newAssetExifMutation(c.config, OpUpdateOne, withAssetExifID(id))
+	return &AssetExifUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AssetExif.
+func (c *AssetExifClient) Delete() *AssetExifDelete {
+	mutation := newAssetExifMutation(c.config, OpDelete)
+	return &AssetExifDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AssetExifClient) DeleteOne(_m *AssetExif) *AssetExifDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AssetExifClient) DeleteOneID(id core.ID) *AssetExifDeleteOne {
+	builder := c.Delete().Where(assetexif.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AssetExifDeleteOne{builder}
+}
+
+// Query returns a query builder for AssetExif.
+func (c *AssetExifClient) Query() *AssetExifQuery {
+	return &AssetExifQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAssetExif},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AssetExif entity by its id.
+func (c *AssetExifClient) Get(ctx context.Context, id core.ID) (*AssetExif, error) {
+	return c.Query().Where(assetexif.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AssetExifClient) GetX(ctx context.Context, id core.ID) *AssetExif {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AssetExifClient) Hooks() []Hook {
+	return c.hooks.AssetExif
+}
+
+// Interceptors returns the client interceptors.
+func (c *AssetExifClient) Interceptors() []Interceptor {
+	return c.inters.AssetExif
+}
+
+func (c *AssetExifClient) mutate(ctx context.Context, m *AssetExifMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AssetExifCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AssetExifUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AssetExifUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AssetExifDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AssetExif mutation op: %q", m.Op())
+	}
+}
+
+// AssetOcrClient is a client for the AssetOcr schema.
+type AssetOcrClient struct {
+	config
+}
+
+// NewAssetOcrClient returns a client for the AssetOcr from the given config.
+func NewAssetOcrClient(c config) *AssetOcrClient {
+	return &AssetOcrClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `assetocr.Hooks(f(g(h())))`.
+func (c *AssetOcrClient) Use(hooks ...Hook) {
+	c.hooks.AssetOcr = append(c.hooks.AssetOcr, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `assetocr.Intercept(f(g(h())))`.
+func (c *AssetOcrClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AssetOcr = append(c.inters.AssetOcr, interceptors...)
+}
+
+// Create returns a builder for creating a AssetOcr entity.
+func (c *AssetOcrClient) Create() *AssetOcrCreate {
+	mutation := newAssetOcrMutation(c.config, OpCreate)
+	return &AssetOcrCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AssetOcr entities.
+func (c *AssetOcrClient) CreateBulk(builders ...*AssetOcrCreate) *AssetOcrCreateBulk {
+	return &AssetOcrCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AssetOcrClient) MapCreateBulk(slice any, setFunc func(*AssetOcrCreate, int)) *AssetOcrCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AssetOcrCreateBulk{err: fmt.Errorf("calling to AssetOcrClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AssetOcrCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AssetOcrCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AssetOcr.
+func (c *AssetOcrClient) Update() *AssetOcrUpdate {
+	mutation := newAssetOcrMutation(c.config, OpUpdate)
+	return &AssetOcrUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AssetOcrClient) UpdateOne(_m *AssetOcr) *AssetOcrUpdateOne {
+	mutation := newAssetOcrMutation(c.config, OpUpdateOne, withAssetOcr(_m))
+	return &AssetOcrUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AssetOcrClient) UpdateOneID(id core.ID) *AssetOcrUpdateOne {
+	mutation := newAssetOcrMutation(c.config, OpUpdateOne, withAssetOcrID(id))
+	return &AssetOcrUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AssetOcr.
+func (c *AssetOcrClient) Delete() *AssetOcrDelete {
+	mutation := newAssetOcrMutation(c.config, OpDelete)
+	return &AssetOcrDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AssetOcrClient) DeleteOne(_m *AssetOcr) *AssetOcrDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AssetOcrClient) DeleteOneID(id core.ID) *AssetOcrDeleteOne {
+	builder := c.Delete().Where(assetocr.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AssetOcrDeleteOne{builder}
+}
+
+// Query returns a query builder for AssetOcr.
+func (c *AssetOcrClient) Query() *AssetOcrQuery {
+	return &AssetOcrQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAssetOcr},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AssetOcr entity by its id.
+func (c *AssetOcrClient) Get(ctx context.Context, id core.ID) (*AssetOcr, error) {
+	return c.Query().Where(assetocr.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AssetOcrClient) GetX(ctx context.Context, id core.ID) *AssetOcr {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AssetOcrClient) Hooks() []Hook {
+	return c.hooks.AssetOcr
+}
+
+// Interceptors returns the client interceptors.
+func (c *AssetOcrClient) Interceptors() []Interceptor {
+	return c.inters.AssetOcr
+}
+
+func (c *AssetOcrClient) mutate(ctx context.Context, m *AssetOcrMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AssetOcrCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AssetOcrUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AssetOcrUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AssetOcrDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AssetOcr mutation op: %q", m.Op())
 	}
 }
 
@@ -7378,6 +8021,3464 @@ func (c *PersonAliasClient) mutate(ctx context.Context, m *PersonAliasMutation) 
 	}
 }
 
+// PhotoActivityClient is a client for the PhotoActivity schema.
+type PhotoActivityClient struct {
+	config
+}
+
+// NewPhotoActivityClient returns a client for the PhotoActivity from the given config.
+func NewPhotoActivityClient(c config) *PhotoActivityClient {
+	return &PhotoActivityClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photoactivity.Hooks(f(g(h())))`.
+func (c *PhotoActivityClient) Use(hooks ...Hook) {
+	c.hooks.PhotoActivity = append(c.hooks.PhotoActivity, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photoactivity.Intercept(f(g(h())))`.
+func (c *PhotoActivityClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoActivity = append(c.inters.PhotoActivity, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoActivity entity.
+func (c *PhotoActivityClient) Create() *PhotoActivityCreate {
+	mutation := newPhotoActivityMutation(c.config, OpCreate)
+	return &PhotoActivityCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoActivity entities.
+func (c *PhotoActivityClient) CreateBulk(builders ...*PhotoActivityCreate) *PhotoActivityCreateBulk {
+	return &PhotoActivityCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoActivityClient) MapCreateBulk(slice any, setFunc func(*PhotoActivityCreate, int)) *PhotoActivityCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoActivityCreateBulk{err: fmt.Errorf("calling to PhotoActivityClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoActivityCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoActivityCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoActivity.
+func (c *PhotoActivityClient) Update() *PhotoActivityUpdate {
+	mutation := newPhotoActivityMutation(c.config, OpUpdate)
+	return &PhotoActivityUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoActivityClient) UpdateOne(_m *PhotoActivity) *PhotoActivityUpdateOne {
+	mutation := newPhotoActivityMutation(c.config, OpUpdateOne, withPhotoActivity(_m))
+	return &PhotoActivityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoActivityClient) UpdateOneID(id core.ID) *PhotoActivityUpdateOne {
+	mutation := newPhotoActivityMutation(c.config, OpUpdateOne, withPhotoActivityID(id))
+	return &PhotoActivityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoActivity.
+func (c *PhotoActivityClient) Delete() *PhotoActivityDelete {
+	mutation := newPhotoActivityMutation(c.config, OpDelete)
+	return &PhotoActivityDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoActivityClient) DeleteOne(_m *PhotoActivity) *PhotoActivityDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoActivityClient) DeleteOneID(id core.ID) *PhotoActivityDeleteOne {
+	builder := c.Delete().Where(photoactivity.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoActivityDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoActivity.
+func (c *PhotoActivityClient) Query() *PhotoActivityQuery {
+	return &PhotoActivityQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoActivity},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoActivity entity by its id.
+func (c *PhotoActivityClient) Get(ctx context.Context, id core.ID) (*PhotoActivity, error) {
+	return c.Query().Where(photoactivity.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoActivityClient) GetX(ctx context.Context, id core.ID) *PhotoActivity {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoActivityClient) Hooks() []Hook {
+	return c.hooks.PhotoActivity
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoActivityClient) Interceptors() []Interceptor {
+	return c.inters.PhotoActivity
+}
+
+func (c *PhotoActivityClient) mutate(ctx context.Context, m *PhotoActivityMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoActivityCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoActivityUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoActivityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoActivityDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoActivity mutation op: %q", m.Op())
+	}
+}
+
+// PhotoAlbumClient is a client for the PhotoAlbum schema.
+type PhotoAlbumClient struct {
+	config
+}
+
+// NewPhotoAlbumClient returns a client for the PhotoAlbum from the given config.
+func NewPhotoAlbumClient(c config) *PhotoAlbumClient {
+	return &PhotoAlbumClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photoalbum.Hooks(f(g(h())))`.
+func (c *PhotoAlbumClient) Use(hooks ...Hook) {
+	c.hooks.PhotoAlbum = append(c.hooks.PhotoAlbum, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photoalbum.Intercept(f(g(h())))`.
+func (c *PhotoAlbumClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoAlbum = append(c.inters.PhotoAlbum, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoAlbum entity.
+func (c *PhotoAlbumClient) Create() *PhotoAlbumCreate {
+	mutation := newPhotoAlbumMutation(c.config, OpCreate)
+	return &PhotoAlbumCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoAlbum entities.
+func (c *PhotoAlbumClient) CreateBulk(builders ...*PhotoAlbumCreate) *PhotoAlbumCreateBulk {
+	return &PhotoAlbumCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoAlbumClient) MapCreateBulk(slice any, setFunc func(*PhotoAlbumCreate, int)) *PhotoAlbumCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoAlbumCreateBulk{err: fmt.Errorf("calling to PhotoAlbumClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoAlbumCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoAlbumCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoAlbum.
+func (c *PhotoAlbumClient) Update() *PhotoAlbumUpdate {
+	mutation := newPhotoAlbumMutation(c.config, OpUpdate)
+	return &PhotoAlbumUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoAlbumClient) UpdateOne(_m *PhotoAlbum) *PhotoAlbumUpdateOne {
+	mutation := newPhotoAlbumMutation(c.config, OpUpdateOne, withPhotoAlbum(_m))
+	return &PhotoAlbumUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoAlbumClient) UpdateOneID(id core.ID) *PhotoAlbumUpdateOne {
+	mutation := newPhotoAlbumMutation(c.config, OpUpdateOne, withPhotoAlbumID(id))
+	return &PhotoAlbumUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoAlbum.
+func (c *PhotoAlbumClient) Delete() *PhotoAlbumDelete {
+	mutation := newPhotoAlbumMutation(c.config, OpDelete)
+	return &PhotoAlbumDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoAlbumClient) DeleteOne(_m *PhotoAlbum) *PhotoAlbumDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoAlbumClient) DeleteOneID(id core.ID) *PhotoAlbumDeleteOne {
+	builder := c.Delete().Where(photoalbum.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoAlbumDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoAlbum.
+func (c *PhotoAlbumClient) Query() *PhotoAlbumQuery {
+	return &PhotoAlbumQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoAlbum},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoAlbum entity by its id.
+func (c *PhotoAlbumClient) Get(ctx context.Context, id core.ID) (*PhotoAlbum, error) {
+	return c.Query().Where(photoalbum.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoAlbumClient) GetX(ctx context.Context, id core.ID) *PhotoAlbum {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoAlbumClient) Hooks() []Hook {
+	return c.hooks.PhotoAlbum
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoAlbumClient) Interceptors() []Interceptor {
+	return c.inters.PhotoAlbum
+}
+
+func (c *PhotoAlbumClient) mutate(ctx context.Context, m *PhotoAlbumMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoAlbumCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoAlbumUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoAlbumUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoAlbumDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoAlbum mutation op: %q", m.Op())
+	}
+}
+
+// PhotoAlbumAssetClient is a client for the PhotoAlbumAsset schema.
+type PhotoAlbumAssetClient struct {
+	config
+}
+
+// NewPhotoAlbumAssetClient returns a client for the PhotoAlbumAsset from the given config.
+func NewPhotoAlbumAssetClient(c config) *PhotoAlbumAssetClient {
+	return &PhotoAlbumAssetClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photoalbumasset.Hooks(f(g(h())))`.
+func (c *PhotoAlbumAssetClient) Use(hooks ...Hook) {
+	c.hooks.PhotoAlbumAsset = append(c.hooks.PhotoAlbumAsset, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photoalbumasset.Intercept(f(g(h())))`.
+func (c *PhotoAlbumAssetClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoAlbumAsset = append(c.inters.PhotoAlbumAsset, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoAlbumAsset entity.
+func (c *PhotoAlbumAssetClient) Create() *PhotoAlbumAssetCreate {
+	mutation := newPhotoAlbumAssetMutation(c.config, OpCreate)
+	return &PhotoAlbumAssetCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoAlbumAsset entities.
+func (c *PhotoAlbumAssetClient) CreateBulk(builders ...*PhotoAlbumAssetCreate) *PhotoAlbumAssetCreateBulk {
+	return &PhotoAlbumAssetCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoAlbumAssetClient) MapCreateBulk(slice any, setFunc func(*PhotoAlbumAssetCreate, int)) *PhotoAlbumAssetCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoAlbumAssetCreateBulk{err: fmt.Errorf("calling to PhotoAlbumAssetClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoAlbumAssetCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoAlbumAssetCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoAlbumAsset.
+func (c *PhotoAlbumAssetClient) Update() *PhotoAlbumAssetUpdate {
+	mutation := newPhotoAlbumAssetMutation(c.config, OpUpdate)
+	return &PhotoAlbumAssetUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoAlbumAssetClient) UpdateOne(_m *PhotoAlbumAsset) *PhotoAlbumAssetUpdateOne {
+	mutation := newPhotoAlbumAssetMutation(c.config, OpUpdateOne, withPhotoAlbumAsset(_m))
+	return &PhotoAlbumAssetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoAlbumAssetClient) UpdateOneID(id core.ID) *PhotoAlbumAssetUpdateOne {
+	mutation := newPhotoAlbumAssetMutation(c.config, OpUpdateOne, withPhotoAlbumAssetID(id))
+	return &PhotoAlbumAssetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoAlbumAsset.
+func (c *PhotoAlbumAssetClient) Delete() *PhotoAlbumAssetDelete {
+	mutation := newPhotoAlbumAssetMutation(c.config, OpDelete)
+	return &PhotoAlbumAssetDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoAlbumAssetClient) DeleteOne(_m *PhotoAlbumAsset) *PhotoAlbumAssetDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoAlbumAssetClient) DeleteOneID(id core.ID) *PhotoAlbumAssetDeleteOne {
+	builder := c.Delete().Where(photoalbumasset.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoAlbumAssetDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoAlbumAsset.
+func (c *PhotoAlbumAssetClient) Query() *PhotoAlbumAssetQuery {
+	return &PhotoAlbumAssetQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoAlbumAsset},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoAlbumAsset entity by its id.
+func (c *PhotoAlbumAssetClient) Get(ctx context.Context, id core.ID) (*PhotoAlbumAsset, error) {
+	return c.Query().Where(photoalbumasset.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoAlbumAssetClient) GetX(ctx context.Context, id core.ID) *PhotoAlbumAsset {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoAlbumAssetClient) Hooks() []Hook {
+	return c.hooks.PhotoAlbumAsset
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoAlbumAssetClient) Interceptors() []Interceptor {
+	return c.inters.PhotoAlbumAsset
+}
+
+func (c *PhotoAlbumAssetClient) mutate(ctx context.Context, m *PhotoAlbumAssetMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoAlbumAssetCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoAlbumAssetUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoAlbumAssetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoAlbumAssetDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoAlbumAsset mutation op: %q", m.Op())
+	}
+}
+
+// PhotoAlbumMemberClient is a client for the PhotoAlbumMember schema.
+type PhotoAlbumMemberClient struct {
+	config
+}
+
+// NewPhotoAlbumMemberClient returns a client for the PhotoAlbumMember from the given config.
+func NewPhotoAlbumMemberClient(c config) *PhotoAlbumMemberClient {
+	return &PhotoAlbumMemberClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photoalbummember.Hooks(f(g(h())))`.
+func (c *PhotoAlbumMemberClient) Use(hooks ...Hook) {
+	c.hooks.PhotoAlbumMember = append(c.hooks.PhotoAlbumMember, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photoalbummember.Intercept(f(g(h())))`.
+func (c *PhotoAlbumMemberClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoAlbumMember = append(c.inters.PhotoAlbumMember, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoAlbumMember entity.
+func (c *PhotoAlbumMemberClient) Create() *PhotoAlbumMemberCreate {
+	mutation := newPhotoAlbumMemberMutation(c.config, OpCreate)
+	return &PhotoAlbumMemberCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoAlbumMember entities.
+func (c *PhotoAlbumMemberClient) CreateBulk(builders ...*PhotoAlbumMemberCreate) *PhotoAlbumMemberCreateBulk {
+	return &PhotoAlbumMemberCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoAlbumMemberClient) MapCreateBulk(slice any, setFunc func(*PhotoAlbumMemberCreate, int)) *PhotoAlbumMemberCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoAlbumMemberCreateBulk{err: fmt.Errorf("calling to PhotoAlbumMemberClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoAlbumMemberCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoAlbumMemberCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoAlbumMember.
+func (c *PhotoAlbumMemberClient) Update() *PhotoAlbumMemberUpdate {
+	mutation := newPhotoAlbumMemberMutation(c.config, OpUpdate)
+	return &PhotoAlbumMemberUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoAlbumMemberClient) UpdateOne(_m *PhotoAlbumMember) *PhotoAlbumMemberUpdateOne {
+	mutation := newPhotoAlbumMemberMutation(c.config, OpUpdateOne, withPhotoAlbumMember(_m))
+	return &PhotoAlbumMemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoAlbumMemberClient) UpdateOneID(id core.ID) *PhotoAlbumMemberUpdateOne {
+	mutation := newPhotoAlbumMemberMutation(c.config, OpUpdateOne, withPhotoAlbumMemberID(id))
+	return &PhotoAlbumMemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoAlbumMember.
+func (c *PhotoAlbumMemberClient) Delete() *PhotoAlbumMemberDelete {
+	mutation := newPhotoAlbumMemberMutation(c.config, OpDelete)
+	return &PhotoAlbumMemberDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoAlbumMemberClient) DeleteOne(_m *PhotoAlbumMember) *PhotoAlbumMemberDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoAlbumMemberClient) DeleteOneID(id core.ID) *PhotoAlbumMemberDeleteOne {
+	builder := c.Delete().Where(photoalbummember.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoAlbumMemberDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoAlbumMember.
+func (c *PhotoAlbumMemberClient) Query() *PhotoAlbumMemberQuery {
+	return &PhotoAlbumMemberQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoAlbumMember},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoAlbumMember entity by its id.
+func (c *PhotoAlbumMemberClient) Get(ctx context.Context, id core.ID) (*PhotoAlbumMember, error) {
+	return c.Query().Where(photoalbummember.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoAlbumMemberClient) GetX(ctx context.Context, id core.ID) *PhotoAlbumMember {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoAlbumMemberClient) Hooks() []Hook {
+	return c.hooks.PhotoAlbumMember
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoAlbumMemberClient) Interceptors() []Interceptor {
+	return c.inters.PhotoAlbumMember
+}
+
+func (c *PhotoAlbumMemberClient) mutate(ctx context.Context, m *PhotoAlbumMemberMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoAlbumMemberCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoAlbumMemberUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoAlbumMemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoAlbumMemberDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoAlbumMember mutation op: %q", m.Op())
+	}
+}
+
+// PhotoAssetClient is a client for the PhotoAsset schema.
+type PhotoAssetClient struct {
+	config
+}
+
+// NewPhotoAssetClient returns a client for the PhotoAsset from the given config.
+func NewPhotoAssetClient(c config) *PhotoAssetClient {
+	return &PhotoAssetClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photoasset.Hooks(f(g(h())))`.
+func (c *PhotoAssetClient) Use(hooks ...Hook) {
+	c.hooks.PhotoAsset = append(c.hooks.PhotoAsset, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photoasset.Intercept(f(g(h())))`.
+func (c *PhotoAssetClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoAsset = append(c.inters.PhotoAsset, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoAsset entity.
+func (c *PhotoAssetClient) Create() *PhotoAssetCreate {
+	mutation := newPhotoAssetMutation(c.config, OpCreate)
+	return &PhotoAssetCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoAsset entities.
+func (c *PhotoAssetClient) CreateBulk(builders ...*PhotoAssetCreate) *PhotoAssetCreateBulk {
+	return &PhotoAssetCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoAssetClient) MapCreateBulk(slice any, setFunc func(*PhotoAssetCreate, int)) *PhotoAssetCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoAssetCreateBulk{err: fmt.Errorf("calling to PhotoAssetClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoAssetCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoAssetCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoAsset.
+func (c *PhotoAssetClient) Update() *PhotoAssetUpdate {
+	mutation := newPhotoAssetMutation(c.config, OpUpdate)
+	return &PhotoAssetUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoAssetClient) UpdateOne(_m *PhotoAsset) *PhotoAssetUpdateOne {
+	mutation := newPhotoAssetMutation(c.config, OpUpdateOne, withPhotoAsset(_m))
+	return &PhotoAssetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoAssetClient) UpdateOneID(id core.ID) *PhotoAssetUpdateOne {
+	mutation := newPhotoAssetMutation(c.config, OpUpdateOne, withPhotoAssetID(id))
+	return &PhotoAssetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoAsset.
+func (c *PhotoAssetClient) Delete() *PhotoAssetDelete {
+	mutation := newPhotoAssetMutation(c.config, OpDelete)
+	return &PhotoAssetDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoAssetClient) DeleteOne(_m *PhotoAsset) *PhotoAssetDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoAssetClient) DeleteOneID(id core.ID) *PhotoAssetDeleteOne {
+	builder := c.Delete().Where(photoasset.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoAssetDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoAsset.
+func (c *PhotoAssetClient) Query() *PhotoAssetQuery {
+	return &PhotoAssetQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoAsset},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoAsset entity by its id.
+func (c *PhotoAssetClient) Get(ctx context.Context, id core.ID) (*PhotoAsset, error) {
+	return c.Query().Where(photoasset.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoAssetClient) GetX(ctx context.Context, id core.ID) *PhotoAsset {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoAssetClient) Hooks() []Hook {
+	return c.hooks.PhotoAsset
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoAssetClient) Interceptors() []Interceptor {
+	return c.inters.PhotoAsset
+}
+
+func (c *PhotoAssetClient) mutate(ctx context.Context, m *PhotoAssetMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoAssetCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoAssetUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoAssetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoAssetDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoAsset mutation op: %q", m.Op())
+	}
+}
+
+// PhotoAssetMetadataClient is a client for the PhotoAssetMetadata schema.
+type PhotoAssetMetadataClient struct {
+	config
+}
+
+// NewPhotoAssetMetadataClient returns a client for the PhotoAssetMetadata from the given config.
+func NewPhotoAssetMetadataClient(c config) *PhotoAssetMetadataClient {
+	return &PhotoAssetMetadataClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photoassetmetadata.Hooks(f(g(h())))`.
+func (c *PhotoAssetMetadataClient) Use(hooks ...Hook) {
+	c.hooks.PhotoAssetMetadata = append(c.hooks.PhotoAssetMetadata, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photoassetmetadata.Intercept(f(g(h())))`.
+func (c *PhotoAssetMetadataClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoAssetMetadata = append(c.inters.PhotoAssetMetadata, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoAssetMetadata entity.
+func (c *PhotoAssetMetadataClient) Create() *PhotoAssetMetadataCreate {
+	mutation := newPhotoAssetMetadataMutation(c.config, OpCreate)
+	return &PhotoAssetMetadataCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoAssetMetadata entities.
+func (c *PhotoAssetMetadataClient) CreateBulk(builders ...*PhotoAssetMetadataCreate) *PhotoAssetMetadataCreateBulk {
+	return &PhotoAssetMetadataCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoAssetMetadataClient) MapCreateBulk(slice any, setFunc func(*PhotoAssetMetadataCreate, int)) *PhotoAssetMetadataCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoAssetMetadataCreateBulk{err: fmt.Errorf("calling to PhotoAssetMetadataClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoAssetMetadataCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoAssetMetadataCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoAssetMetadata.
+func (c *PhotoAssetMetadataClient) Update() *PhotoAssetMetadataUpdate {
+	mutation := newPhotoAssetMetadataMutation(c.config, OpUpdate)
+	return &PhotoAssetMetadataUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoAssetMetadataClient) UpdateOne(_m *PhotoAssetMetadata) *PhotoAssetMetadataUpdateOne {
+	mutation := newPhotoAssetMetadataMutation(c.config, OpUpdateOne, withPhotoAssetMetadata(_m))
+	return &PhotoAssetMetadataUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoAssetMetadataClient) UpdateOneID(id core.ID) *PhotoAssetMetadataUpdateOne {
+	mutation := newPhotoAssetMetadataMutation(c.config, OpUpdateOne, withPhotoAssetMetadataID(id))
+	return &PhotoAssetMetadataUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoAssetMetadata.
+func (c *PhotoAssetMetadataClient) Delete() *PhotoAssetMetadataDelete {
+	mutation := newPhotoAssetMetadataMutation(c.config, OpDelete)
+	return &PhotoAssetMetadataDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoAssetMetadataClient) DeleteOne(_m *PhotoAssetMetadata) *PhotoAssetMetadataDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoAssetMetadataClient) DeleteOneID(id core.ID) *PhotoAssetMetadataDeleteOne {
+	builder := c.Delete().Where(photoassetmetadata.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoAssetMetadataDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoAssetMetadata.
+func (c *PhotoAssetMetadataClient) Query() *PhotoAssetMetadataQuery {
+	return &PhotoAssetMetadataQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoAssetMetadata},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoAssetMetadata entity by its id.
+func (c *PhotoAssetMetadataClient) Get(ctx context.Context, id core.ID) (*PhotoAssetMetadata, error) {
+	return c.Query().Where(photoassetmetadata.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoAssetMetadataClient) GetX(ctx context.Context, id core.ID) *PhotoAssetMetadata {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoAssetMetadataClient) Hooks() []Hook {
+	return c.hooks.PhotoAssetMetadata
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoAssetMetadataClient) Interceptors() []Interceptor {
+	return c.inters.PhotoAssetMetadata
+}
+
+func (c *PhotoAssetMetadataClient) mutate(ctx context.Context, m *PhotoAssetMetadataMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoAssetMetadataCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoAssetMetadataUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoAssetMetadataUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoAssetMetadataDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoAssetMetadata mutation op: %q", m.Op())
+	}
+}
+
+// PhotoClusterGroupClient is a client for the PhotoClusterGroup schema.
+type PhotoClusterGroupClient struct {
+	config
+}
+
+// NewPhotoClusterGroupClient returns a client for the PhotoClusterGroup from the given config.
+func NewPhotoClusterGroupClient(c config) *PhotoClusterGroupClient {
+	return &PhotoClusterGroupClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photoclustergroup.Hooks(f(g(h())))`.
+func (c *PhotoClusterGroupClient) Use(hooks ...Hook) {
+	c.hooks.PhotoClusterGroup = append(c.hooks.PhotoClusterGroup, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photoclustergroup.Intercept(f(g(h())))`.
+func (c *PhotoClusterGroupClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoClusterGroup = append(c.inters.PhotoClusterGroup, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoClusterGroup entity.
+func (c *PhotoClusterGroupClient) Create() *PhotoClusterGroupCreate {
+	mutation := newPhotoClusterGroupMutation(c.config, OpCreate)
+	return &PhotoClusterGroupCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoClusterGroup entities.
+func (c *PhotoClusterGroupClient) CreateBulk(builders ...*PhotoClusterGroupCreate) *PhotoClusterGroupCreateBulk {
+	return &PhotoClusterGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoClusterGroupClient) MapCreateBulk(slice any, setFunc func(*PhotoClusterGroupCreate, int)) *PhotoClusterGroupCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoClusterGroupCreateBulk{err: fmt.Errorf("calling to PhotoClusterGroupClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoClusterGroupCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoClusterGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoClusterGroup.
+func (c *PhotoClusterGroupClient) Update() *PhotoClusterGroupUpdate {
+	mutation := newPhotoClusterGroupMutation(c.config, OpUpdate)
+	return &PhotoClusterGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoClusterGroupClient) UpdateOne(_m *PhotoClusterGroup) *PhotoClusterGroupUpdateOne {
+	mutation := newPhotoClusterGroupMutation(c.config, OpUpdateOne, withPhotoClusterGroup(_m))
+	return &PhotoClusterGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoClusterGroupClient) UpdateOneID(id core.ID) *PhotoClusterGroupUpdateOne {
+	mutation := newPhotoClusterGroupMutation(c.config, OpUpdateOne, withPhotoClusterGroupID(id))
+	return &PhotoClusterGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoClusterGroup.
+func (c *PhotoClusterGroupClient) Delete() *PhotoClusterGroupDelete {
+	mutation := newPhotoClusterGroupMutation(c.config, OpDelete)
+	return &PhotoClusterGroupDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoClusterGroupClient) DeleteOne(_m *PhotoClusterGroup) *PhotoClusterGroupDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoClusterGroupClient) DeleteOneID(id core.ID) *PhotoClusterGroupDeleteOne {
+	builder := c.Delete().Where(photoclustergroup.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoClusterGroupDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoClusterGroup.
+func (c *PhotoClusterGroupClient) Query() *PhotoClusterGroupQuery {
+	return &PhotoClusterGroupQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoClusterGroup},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoClusterGroup entity by its id.
+func (c *PhotoClusterGroupClient) Get(ctx context.Context, id core.ID) (*PhotoClusterGroup, error) {
+	return c.Query().Where(photoclustergroup.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoClusterGroupClient) GetX(ctx context.Context, id core.ID) *PhotoClusterGroup {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoClusterGroupClient) Hooks() []Hook {
+	return c.hooks.PhotoClusterGroup
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoClusterGroupClient) Interceptors() []Interceptor {
+	return c.inters.PhotoClusterGroup
+}
+
+func (c *PhotoClusterGroupClient) mutate(ctx context.Context, m *PhotoClusterGroupMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoClusterGroupCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoClusterGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoClusterGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoClusterGroupDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoClusterGroup mutation op: %q", m.Op())
+	}
+}
+
+// PhotoClusterGroupMemberClient is a client for the PhotoClusterGroupMember schema.
+type PhotoClusterGroupMemberClient struct {
+	config
+}
+
+// NewPhotoClusterGroupMemberClient returns a client for the PhotoClusterGroupMember from the given config.
+func NewPhotoClusterGroupMemberClient(c config) *PhotoClusterGroupMemberClient {
+	return &PhotoClusterGroupMemberClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photoclustergroupmember.Hooks(f(g(h())))`.
+func (c *PhotoClusterGroupMemberClient) Use(hooks ...Hook) {
+	c.hooks.PhotoClusterGroupMember = append(c.hooks.PhotoClusterGroupMember, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photoclustergroupmember.Intercept(f(g(h())))`.
+func (c *PhotoClusterGroupMemberClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoClusterGroupMember = append(c.inters.PhotoClusterGroupMember, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoClusterGroupMember entity.
+func (c *PhotoClusterGroupMemberClient) Create() *PhotoClusterGroupMemberCreate {
+	mutation := newPhotoClusterGroupMemberMutation(c.config, OpCreate)
+	return &PhotoClusterGroupMemberCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoClusterGroupMember entities.
+func (c *PhotoClusterGroupMemberClient) CreateBulk(builders ...*PhotoClusterGroupMemberCreate) *PhotoClusterGroupMemberCreateBulk {
+	return &PhotoClusterGroupMemberCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoClusterGroupMemberClient) MapCreateBulk(slice any, setFunc func(*PhotoClusterGroupMemberCreate, int)) *PhotoClusterGroupMemberCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoClusterGroupMemberCreateBulk{err: fmt.Errorf("calling to PhotoClusterGroupMemberClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoClusterGroupMemberCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoClusterGroupMemberCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoClusterGroupMember.
+func (c *PhotoClusterGroupMemberClient) Update() *PhotoClusterGroupMemberUpdate {
+	mutation := newPhotoClusterGroupMemberMutation(c.config, OpUpdate)
+	return &PhotoClusterGroupMemberUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoClusterGroupMemberClient) UpdateOne(_m *PhotoClusterGroupMember) *PhotoClusterGroupMemberUpdateOne {
+	mutation := newPhotoClusterGroupMemberMutation(c.config, OpUpdateOne, withPhotoClusterGroupMember(_m))
+	return &PhotoClusterGroupMemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoClusterGroupMemberClient) UpdateOneID(id core.ID) *PhotoClusterGroupMemberUpdateOne {
+	mutation := newPhotoClusterGroupMemberMutation(c.config, OpUpdateOne, withPhotoClusterGroupMemberID(id))
+	return &PhotoClusterGroupMemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoClusterGroupMember.
+func (c *PhotoClusterGroupMemberClient) Delete() *PhotoClusterGroupMemberDelete {
+	mutation := newPhotoClusterGroupMemberMutation(c.config, OpDelete)
+	return &PhotoClusterGroupMemberDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoClusterGroupMemberClient) DeleteOne(_m *PhotoClusterGroupMember) *PhotoClusterGroupMemberDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoClusterGroupMemberClient) DeleteOneID(id core.ID) *PhotoClusterGroupMemberDeleteOne {
+	builder := c.Delete().Where(photoclustergroupmember.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoClusterGroupMemberDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoClusterGroupMember.
+func (c *PhotoClusterGroupMemberClient) Query() *PhotoClusterGroupMemberQuery {
+	return &PhotoClusterGroupMemberQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoClusterGroupMember},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoClusterGroupMember entity by its id.
+func (c *PhotoClusterGroupMemberClient) Get(ctx context.Context, id core.ID) (*PhotoClusterGroupMember, error) {
+	return c.Query().Where(photoclustergroupmember.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoClusterGroupMemberClient) GetX(ctx context.Context, id core.ID) *PhotoClusterGroupMember {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoClusterGroupMemberClient) Hooks() []Hook {
+	return c.hooks.PhotoClusterGroupMember
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoClusterGroupMemberClient) Interceptors() []Interceptor {
+	return c.inters.PhotoClusterGroupMember
+}
+
+func (c *PhotoClusterGroupMemberClient) mutate(ctx context.Context, m *PhotoClusterGroupMemberMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoClusterGroupMemberCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoClusterGroupMemberUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoClusterGroupMemberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoClusterGroupMemberDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoClusterGroupMember mutation op: %q", m.Op())
+	}
+}
+
+// PhotoEmbeddingClient is a client for the PhotoEmbedding schema.
+type PhotoEmbeddingClient struct {
+	config
+}
+
+// NewPhotoEmbeddingClient returns a client for the PhotoEmbedding from the given config.
+func NewPhotoEmbeddingClient(c config) *PhotoEmbeddingClient {
+	return &PhotoEmbeddingClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photoembedding.Hooks(f(g(h())))`.
+func (c *PhotoEmbeddingClient) Use(hooks ...Hook) {
+	c.hooks.PhotoEmbedding = append(c.hooks.PhotoEmbedding, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photoembedding.Intercept(f(g(h())))`.
+func (c *PhotoEmbeddingClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoEmbedding = append(c.inters.PhotoEmbedding, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoEmbedding entity.
+func (c *PhotoEmbeddingClient) Create() *PhotoEmbeddingCreate {
+	mutation := newPhotoEmbeddingMutation(c.config, OpCreate)
+	return &PhotoEmbeddingCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoEmbedding entities.
+func (c *PhotoEmbeddingClient) CreateBulk(builders ...*PhotoEmbeddingCreate) *PhotoEmbeddingCreateBulk {
+	return &PhotoEmbeddingCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoEmbeddingClient) MapCreateBulk(slice any, setFunc func(*PhotoEmbeddingCreate, int)) *PhotoEmbeddingCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoEmbeddingCreateBulk{err: fmt.Errorf("calling to PhotoEmbeddingClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoEmbeddingCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoEmbeddingCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoEmbedding.
+func (c *PhotoEmbeddingClient) Update() *PhotoEmbeddingUpdate {
+	mutation := newPhotoEmbeddingMutation(c.config, OpUpdate)
+	return &PhotoEmbeddingUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoEmbeddingClient) UpdateOne(_m *PhotoEmbedding) *PhotoEmbeddingUpdateOne {
+	mutation := newPhotoEmbeddingMutation(c.config, OpUpdateOne, withPhotoEmbedding(_m))
+	return &PhotoEmbeddingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoEmbeddingClient) UpdateOneID(id core.ID) *PhotoEmbeddingUpdateOne {
+	mutation := newPhotoEmbeddingMutation(c.config, OpUpdateOne, withPhotoEmbeddingID(id))
+	return &PhotoEmbeddingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoEmbedding.
+func (c *PhotoEmbeddingClient) Delete() *PhotoEmbeddingDelete {
+	mutation := newPhotoEmbeddingMutation(c.config, OpDelete)
+	return &PhotoEmbeddingDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoEmbeddingClient) DeleteOne(_m *PhotoEmbedding) *PhotoEmbeddingDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoEmbeddingClient) DeleteOneID(id core.ID) *PhotoEmbeddingDeleteOne {
+	builder := c.Delete().Where(photoembedding.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoEmbeddingDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoEmbedding.
+func (c *PhotoEmbeddingClient) Query() *PhotoEmbeddingQuery {
+	return &PhotoEmbeddingQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoEmbedding},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoEmbedding entity by its id.
+func (c *PhotoEmbeddingClient) Get(ctx context.Context, id core.ID) (*PhotoEmbedding, error) {
+	return c.Query().Where(photoembedding.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoEmbeddingClient) GetX(ctx context.Context, id core.ID) *PhotoEmbedding {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoEmbeddingClient) Hooks() []Hook {
+	return c.hooks.PhotoEmbedding
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoEmbeddingClient) Interceptors() []Interceptor {
+	return c.inters.PhotoEmbedding
+}
+
+func (c *PhotoEmbeddingClient) mutate(ctx context.Context, m *PhotoEmbeddingMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoEmbeddingCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoEmbeddingUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoEmbeddingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoEmbeddingDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoEmbedding mutation op: %q", m.Op())
+	}
+}
+
+// PhotoFaceClient is a client for the PhotoFace schema.
+type PhotoFaceClient struct {
+	config
+}
+
+// NewPhotoFaceClient returns a client for the PhotoFace from the given config.
+func NewPhotoFaceClient(c config) *PhotoFaceClient {
+	return &PhotoFaceClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photoface.Hooks(f(g(h())))`.
+func (c *PhotoFaceClient) Use(hooks ...Hook) {
+	c.hooks.PhotoFace = append(c.hooks.PhotoFace, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photoface.Intercept(f(g(h())))`.
+func (c *PhotoFaceClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoFace = append(c.inters.PhotoFace, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoFace entity.
+func (c *PhotoFaceClient) Create() *PhotoFaceCreate {
+	mutation := newPhotoFaceMutation(c.config, OpCreate)
+	return &PhotoFaceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoFace entities.
+func (c *PhotoFaceClient) CreateBulk(builders ...*PhotoFaceCreate) *PhotoFaceCreateBulk {
+	return &PhotoFaceCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoFaceClient) MapCreateBulk(slice any, setFunc func(*PhotoFaceCreate, int)) *PhotoFaceCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoFaceCreateBulk{err: fmt.Errorf("calling to PhotoFaceClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoFaceCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoFaceCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoFace.
+func (c *PhotoFaceClient) Update() *PhotoFaceUpdate {
+	mutation := newPhotoFaceMutation(c.config, OpUpdate)
+	return &PhotoFaceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoFaceClient) UpdateOne(_m *PhotoFace) *PhotoFaceUpdateOne {
+	mutation := newPhotoFaceMutation(c.config, OpUpdateOne, withPhotoFace(_m))
+	return &PhotoFaceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoFaceClient) UpdateOneID(id core.ID) *PhotoFaceUpdateOne {
+	mutation := newPhotoFaceMutation(c.config, OpUpdateOne, withPhotoFaceID(id))
+	return &PhotoFaceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoFace.
+func (c *PhotoFaceClient) Delete() *PhotoFaceDelete {
+	mutation := newPhotoFaceMutation(c.config, OpDelete)
+	return &PhotoFaceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoFaceClient) DeleteOne(_m *PhotoFace) *PhotoFaceDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoFaceClient) DeleteOneID(id core.ID) *PhotoFaceDeleteOne {
+	builder := c.Delete().Where(photoface.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoFaceDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoFace.
+func (c *PhotoFaceClient) Query() *PhotoFaceQuery {
+	return &PhotoFaceQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoFace},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoFace entity by its id.
+func (c *PhotoFaceClient) Get(ctx context.Context, id core.ID) (*PhotoFace, error) {
+	return c.Query().Where(photoface.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoFaceClient) GetX(ctx context.Context, id core.ID) *PhotoFace {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoFaceClient) Hooks() []Hook {
+	return c.hooks.PhotoFace
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoFaceClient) Interceptors() []Interceptor {
+	return c.inters.PhotoFace
+}
+
+func (c *PhotoFaceClient) mutate(ctx context.Context, m *PhotoFaceMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoFaceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoFaceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoFaceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoFaceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoFace mutation op: %q", m.Op())
+	}
+}
+
+// PhotoIntegrityReportClient is a client for the PhotoIntegrityReport schema.
+type PhotoIntegrityReportClient struct {
+	config
+}
+
+// NewPhotoIntegrityReportClient returns a client for the PhotoIntegrityReport from the given config.
+func NewPhotoIntegrityReportClient(c config) *PhotoIntegrityReportClient {
+	return &PhotoIntegrityReportClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photointegrityreport.Hooks(f(g(h())))`.
+func (c *PhotoIntegrityReportClient) Use(hooks ...Hook) {
+	c.hooks.PhotoIntegrityReport = append(c.hooks.PhotoIntegrityReport, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photointegrityreport.Intercept(f(g(h())))`.
+func (c *PhotoIntegrityReportClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoIntegrityReport = append(c.inters.PhotoIntegrityReport, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoIntegrityReport entity.
+func (c *PhotoIntegrityReportClient) Create() *PhotoIntegrityReportCreate {
+	mutation := newPhotoIntegrityReportMutation(c.config, OpCreate)
+	return &PhotoIntegrityReportCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoIntegrityReport entities.
+func (c *PhotoIntegrityReportClient) CreateBulk(builders ...*PhotoIntegrityReportCreate) *PhotoIntegrityReportCreateBulk {
+	return &PhotoIntegrityReportCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoIntegrityReportClient) MapCreateBulk(slice any, setFunc func(*PhotoIntegrityReportCreate, int)) *PhotoIntegrityReportCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoIntegrityReportCreateBulk{err: fmt.Errorf("calling to PhotoIntegrityReportClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoIntegrityReportCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoIntegrityReportCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoIntegrityReport.
+func (c *PhotoIntegrityReportClient) Update() *PhotoIntegrityReportUpdate {
+	mutation := newPhotoIntegrityReportMutation(c.config, OpUpdate)
+	return &PhotoIntegrityReportUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoIntegrityReportClient) UpdateOne(_m *PhotoIntegrityReport) *PhotoIntegrityReportUpdateOne {
+	mutation := newPhotoIntegrityReportMutation(c.config, OpUpdateOne, withPhotoIntegrityReport(_m))
+	return &PhotoIntegrityReportUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoIntegrityReportClient) UpdateOneID(id core.ID) *PhotoIntegrityReportUpdateOne {
+	mutation := newPhotoIntegrityReportMutation(c.config, OpUpdateOne, withPhotoIntegrityReportID(id))
+	return &PhotoIntegrityReportUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoIntegrityReport.
+func (c *PhotoIntegrityReportClient) Delete() *PhotoIntegrityReportDelete {
+	mutation := newPhotoIntegrityReportMutation(c.config, OpDelete)
+	return &PhotoIntegrityReportDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoIntegrityReportClient) DeleteOne(_m *PhotoIntegrityReport) *PhotoIntegrityReportDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoIntegrityReportClient) DeleteOneID(id core.ID) *PhotoIntegrityReportDeleteOne {
+	builder := c.Delete().Where(photointegrityreport.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoIntegrityReportDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoIntegrityReport.
+func (c *PhotoIntegrityReportClient) Query() *PhotoIntegrityReportQuery {
+	return &PhotoIntegrityReportQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoIntegrityReport},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoIntegrityReport entity by its id.
+func (c *PhotoIntegrityReportClient) Get(ctx context.Context, id core.ID) (*PhotoIntegrityReport, error) {
+	return c.Query().Where(photointegrityreport.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoIntegrityReportClient) GetX(ctx context.Context, id core.ID) *PhotoIntegrityReport {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoIntegrityReportClient) Hooks() []Hook {
+	return c.hooks.PhotoIntegrityReport
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoIntegrityReportClient) Interceptors() []Interceptor {
+	return c.inters.PhotoIntegrityReport
+}
+
+func (c *PhotoIntegrityReportClient) mutate(ctx context.Context, m *PhotoIntegrityReportMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoIntegrityReportCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoIntegrityReportUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoIntegrityReportUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoIntegrityReportDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoIntegrityReport mutation op: %q", m.Op())
+	}
+}
+
+// PhotoMemoryClient is a client for the PhotoMemory schema.
+type PhotoMemoryClient struct {
+	config
+}
+
+// NewPhotoMemoryClient returns a client for the PhotoMemory from the given config.
+func NewPhotoMemoryClient(c config) *PhotoMemoryClient {
+	return &PhotoMemoryClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photomemory.Hooks(f(g(h())))`.
+func (c *PhotoMemoryClient) Use(hooks ...Hook) {
+	c.hooks.PhotoMemory = append(c.hooks.PhotoMemory, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photomemory.Intercept(f(g(h())))`.
+func (c *PhotoMemoryClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoMemory = append(c.inters.PhotoMemory, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoMemory entity.
+func (c *PhotoMemoryClient) Create() *PhotoMemoryCreate {
+	mutation := newPhotoMemoryMutation(c.config, OpCreate)
+	return &PhotoMemoryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoMemory entities.
+func (c *PhotoMemoryClient) CreateBulk(builders ...*PhotoMemoryCreate) *PhotoMemoryCreateBulk {
+	return &PhotoMemoryCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoMemoryClient) MapCreateBulk(slice any, setFunc func(*PhotoMemoryCreate, int)) *PhotoMemoryCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoMemoryCreateBulk{err: fmt.Errorf("calling to PhotoMemoryClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoMemoryCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoMemoryCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoMemory.
+func (c *PhotoMemoryClient) Update() *PhotoMemoryUpdate {
+	mutation := newPhotoMemoryMutation(c.config, OpUpdate)
+	return &PhotoMemoryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoMemoryClient) UpdateOne(_m *PhotoMemory) *PhotoMemoryUpdateOne {
+	mutation := newPhotoMemoryMutation(c.config, OpUpdateOne, withPhotoMemory(_m))
+	return &PhotoMemoryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoMemoryClient) UpdateOneID(id core.ID) *PhotoMemoryUpdateOne {
+	mutation := newPhotoMemoryMutation(c.config, OpUpdateOne, withPhotoMemoryID(id))
+	return &PhotoMemoryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoMemory.
+func (c *PhotoMemoryClient) Delete() *PhotoMemoryDelete {
+	mutation := newPhotoMemoryMutation(c.config, OpDelete)
+	return &PhotoMemoryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoMemoryClient) DeleteOne(_m *PhotoMemory) *PhotoMemoryDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoMemoryClient) DeleteOneID(id core.ID) *PhotoMemoryDeleteOne {
+	builder := c.Delete().Where(photomemory.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoMemoryDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoMemory.
+func (c *PhotoMemoryClient) Query() *PhotoMemoryQuery {
+	return &PhotoMemoryQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoMemory},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoMemory entity by its id.
+func (c *PhotoMemoryClient) Get(ctx context.Context, id core.ID) (*PhotoMemory, error) {
+	return c.Query().Where(photomemory.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoMemoryClient) GetX(ctx context.Context, id core.ID) *PhotoMemory {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoMemoryClient) Hooks() []Hook {
+	return c.hooks.PhotoMemory
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoMemoryClient) Interceptors() []Interceptor {
+	return c.inters.PhotoMemory
+}
+
+func (c *PhotoMemoryClient) mutate(ctx context.Context, m *PhotoMemoryMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoMemoryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoMemoryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoMemoryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoMemoryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoMemory mutation op: %q", m.Op())
+	}
+}
+
+// PhotoPartnerClient is a client for the PhotoPartner schema.
+type PhotoPartnerClient struct {
+	config
+}
+
+// NewPhotoPartnerClient returns a client for the PhotoPartner from the given config.
+func NewPhotoPartnerClient(c config) *PhotoPartnerClient {
+	return &PhotoPartnerClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photopartner.Hooks(f(g(h())))`.
+func (c *PhotoPartnerClient) Use(hooks ...Hook) {
+	c.hooks.PhotoPartner = append(c.hooks.PhotoPartner, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photopartner.Intercept(f(g(h())))`.
+func (c *PhotoPartnerClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoPartner = append(c.inters.PhotoPartner, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoPartner entity.
+func (c *PhotoPartnerClient) Create() *PhotoPartnerCreate {
+	mutation := newPhotoPartnerMutation(c.config, OpCreate)
+	return &PhotoPartnerCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoPartner entities.
+func (c *PhotoPartnerClient) CreateBulk(builders ...*PhotoPartnerCreate) *PhotoPartnerCreateBulk {
+	return &PhotoPartnerCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoPartnerClient) MapCreateBulk(slice any, setFunc func(*PhotoPartnerCreate, int)) *PhotoPartnerCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoPartnerCreateBulk{err: fmt.Errorf("calling to PhotoPartnerClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoPartnerCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoPartnerCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoPartner.
+func (c *PhotoPartnerClient) Update() *PhotoPartnerUpdate {
+	mutation := newPhotoPartnerMutation(c.config, OpUpdate)
+	return &PhotoPartnerUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoPartnerClient) UpdateOne(_m *PhotoPartner) *PhotoPartnerUpdateOne {
+	mutation := newPhotoPartnerMutation(c.config, OpUpdateOne, withPhotoPartner(_m))
+	return &PhotoPartnerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoPartnerClient) UpdateOneID(id core.ID) *PhotoPartnerUpdateOne {
+	mutation := newPhotoPartnerMutation(c.config, OpUpdateOne, withPhotoPartnerID(id))
+	return &PhotoPartnerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoPartner.
+func (c *PhotoPartnerClient) Delete() *PhotoPartnerDelete {
+	mutation := newPhotoPartnerMutation(c.config, OpDelete)
+	return &PhotoPartnerDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoPartnerClient) DeleteOne(_m *PhotoPartner) *PhotoPartnerDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoPartnerClient) DeleteOneID(id core.ID) *PhotoPartnerDeleteOne {
+	builder := c.Delete().Where(photopartner.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoPartnerDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoPartner.
+func (c *PhotoPartnerClient) Query() *PhotoPartnerQuery {
+	return &PhotoPartnerQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoPartner},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoPartner entity by its id.
+func (c *PhotoPartnerClient) Get(ctx context.Context, id core.ID) (*PhotoPartner, error) {
+	return c.Query().Where(photopartner.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoPartnerClient) GetX(ctx context.Context, id core.ID) *PhotoPartner {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoPartnerClient) Hooks() []Hook {
+	return c.hooks.PhotoPartner
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoPartnerClient) Interceptors() []Interceptor {
+	return c.inters.PhotoPartner
+}
+
+func (c *PhotoPartnerClient) mutate(ctx context.Context, m *PhotoPartnerMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoPartnerCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoPartnerUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoPartnerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoPartnerDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoPartner mutation op: %q", m.Op())
+	}
+}
+
+// PhotoPersonClient is a client for the PhotoPerson schema.
+type PhotoPersonClient struct {
+	config
+}
+
+// NewPhotoPersonClient returns a client for the PhotoPerson from the given config.
+func NewPhotoPersonClient(c config) *PhotoPersonClient {
+	return &PhotoPersonClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photoperson.Hooks(f(g(h())))`.
+func (c *PhotoPersonClient) Use(hooks ...Hook) {
+	c.hooks.PhotoPerson = append(c.hooks.PhotoPerson, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photoperson.Intercept(f(g(h())))`.
+func (c *PhotoPersonClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoPerson = append(c.inters.PhotoPerson, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoPerson entity.
+func (c *PhotoPersonClient) Create() *PhotoPersonCreate {
+	mutation := newPhotoPersonMutation(c.config, OpCreate)
+	return &PhotoPersonCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoPerson entities.
+func (c *PhotoPersonClient) CreateBulk(builders ...*PhotoPersonCreate) *PhotoPersonCreateBulk {
+	return &PhotoPersonCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoPersonClient) MapCreateBulk(slice any, setFunc func(*PhotoPersonCreate, int)) *PhotoPersonCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoPersonCreateBulk{err: fmt.Errorf("calling to PhotoPersonClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoPersonCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoPersonCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoPerson.
+func (c *PhotoPersonClient) Update() *PhotoPersonUpdate {
+	mutation := newPhotoPersonMutation(c.config, OpUpdate)
+	return &PhotoPersonUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoPersonClient) UpdateOne(_m *PhotoPerson) *PhotoPersonUpdateOne {
+	mutation := newPhotoPersonMutation(c.config, OpUpdateOne, withPhotoPerson(_m))
+	return &PhotoPersonUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoPersonClient) UpdateOneID(id core.ID) *PhotoPersonUpdateOne {
+	mutation := newPhotoPersonMutation(c.config, OpUpdateOne, withPhotoPersonID(id))
+	return &PhotoPersonUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoPerson.
+func (c *PhotoPersonClient) Delete() *PhotoPersonDelete {
+	mutation := newPhotoPersonMutation(c.config, OpDelete)
+	return &PhotoPersonDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoPersonClient) DeleteOne(_m *PhotoPerson) *PhotoPersonDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoPersonClient) DeleteOneID(id core.ID) *PhotoPersonDeleteOne {
+	builder := c.Delete().Where(photoperson.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoPersonDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoPerson.
+func (c *PhotoPersonClient) Query() *PhotoPersonQuery {
+	return &PhotoPersonQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoPerson},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoPerson entity by its id.
+func (c *PhotoPersonClient) Get(ctx context.Context, id core.ID) (*PhotoPerson, error) {
+	return c.Query().Where(photoperson.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoPersonClient) GetX(ctx context.Context, id core.ID) *PhotoPerson {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoPersonClient) Hooks() []Hook {
+	return c.hooks.PhotoPerson
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoPersonClient) Interceptors() []Interceptor {
+	return c.inters.PhotoPerson
+}
+
+func (c *PhotoPersonClient) mutate(ctx context.Context, m *PhotoPersonMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoPersonCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoPersonUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoPersonUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoPersonDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoPerson mutation op: %q", m.Op())
+	}
+}
+
+// PhotoPersonShareClient is a client for the PhotoPersonShare schema.
+type PhotoPersonShareClient struct {
+	config
+}
+
+// NewPhotoPersonShareClient returns a client for the PhotoPersonShare from the given config.
+func NewPhotoPersonShareClient(c config) *PhotoPersonShareClient {
+	return &PhotoPersonShareClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photopersonshare.Hooks(f(g(h())))`.
+func (c *PhotoPersonShareClient) Use(hooks ...Hook) {
+	c.hooks.PhotoPersonShare = append(c.hooks.PhotoPersonShare, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photopersonshare.Intercept(f(g(h())))`.
+func (c *PhotoPersonShareClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoPersonShare = append(c.inters.PhotoPersonShare, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoPersonShare entity.
+func (c *PhotoPersonShareClient) Create() *PhotoPersonShareCreate {
+	mutation := newPhotoPersonShareMutation(c.config, OpCreate)
+	return &PhotoPersonShareCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoPersonShare entities.
+func (c *PhotoPersonShareClient) CreateBulk(builders ...*PhotoPersonShareCreate) *PhotoPersonShareCreateBulk {
+	return &PhotoPersonShareCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoPersonShareClient) MapCreateBulk(slice any, setFunc func(*PhotoPersonShareCreate, int)) *PhotoPersonShareCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoPersonShareCreateBulk{err: fmt.Errorf("calling to PhotoPersonShareClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoPersonShareCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoPersonShareCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoPersonShare.
+func (c *PhotoPersonShareClient) Update() *PhotoPersonShareUpdate {
+	mutation := newPhotoPersonShareMutation(c.config, OpUpdate)
+	return &PhotoPersonShareUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoPersonShareClient) UpdateOne(_m *PhotoPersonShare) *PhotoPersonShareUpdateOne {
+	mutation := newPhotoPersonShareMutation(c.config, OpUpdateOne, withPhotoPersonShare(_m))
+	return &PhotoPersonShareUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoPersonShareClient) UpdateOneID(id core.ID) *PhotoPersonShareUpdateOne {
+	mutation := newPhotoPersonShareMutation(c.config, OpUpdateOne, withPhotoPersonShareID(id))
+	return &PhotoPersonShareUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoPersonShare.
+func (c *PhotoPersonShareClient) Delete() *PhotoPersonShareDelete {
+	mutation := newPhotoPersonShareMutation(c.config, OpDelete)
+	return &PhotoPersonShareDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoPersonShareClient) DeleteOne(_m *PhotoPersonShare) *PhotoPersonShareDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoPersonShareClient) DeleteOneID(id core.ID) *PhotoPersonShareDeleteOne {
+	builder := c.Delete().Where(photopersonshare.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoPersonShareDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoPersonShare.
+func (c *PhotoPersonShareClient) Query() *PhotoPersonShareQuery {
+	return &PhotoPersonShareQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoPersonShare},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoPersonShare entity by its id.
+func (c *PhotoPersonShareClient) Get(ctx context.Context, id core.ID) (*PhotoPersonShare, error) {
+	return c.Query().Where(photopersonshare.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoPersonShareClient) GetX(ctx context.Context, id core.ID) *PhotoPersonShare {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoPersonShareClient) Hooks() []Hook {
+	return c.hooks.PhotoPersonShare
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoPersonShareClient) Interceptors() []Interceptor {
+	return c.inters.PhotoPersonShare
+}
+
+func (c *PhotoPersonShareClient) mutate(ctx context.Context, m *PhotoPersonShareMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoPersonShareCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoPersonShareUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoPersonShareUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoPersonShareDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoPersonShare mutation op: %q", m.Op())
+	}
+}
+
+// PhotoSharedLinkClient is a client for the PhotoSharedLink schema.
+type PhotoSharedLinkClient struct {
+	config
+}
+
+// NewPhotoSharedLinkClient returns a client for the PhotoSharedLink from the given config.
+func NewPhotoSharedLinkClient(c config) *PhotoSharedLinkClient {
+	return &PhotoSharedLinkClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photosharedlink.Hooks(f(g(h())))`.
+func (c *PhotoSharedLinkClient) Use(hooks ...Hook) {
+	c.hooks.PhotoSharedLink = append(c.hooks.PhotoSharedLink, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photosharedlink.Intercept(f(g(h())))`.
+func (c *PhotoSharedLinkClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoSharedLink = append(c.inters.PhotoSharedLink, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoSharedLink entity.
+func (c *PhotoSharedLinkClient) Create() *PhotoSharedLinkCreate {
+	mutation := newPhotoSharedLinkMutation(c.config, OpCreate)
+	return &PhotoSharedLinkCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoSharedLink entities.
+func (c *PhotoSharedLinkClient) CreateBulk(builders ...*PhotoSharedLinkCreate) *PhotoSharedLinkCreateBulk {
+	return &PhotoSharedLinkCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoSharedLinkClient) MapCreateBulk(slice any, setFunc func(*PhotoSharedLinkCreate, int)) *PhotoSharedLinkCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoSharedLinkCreateBulk{err: fmt.Errorf("calling to PhotoSharedLinkClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoSharedLinkCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoSharedLinkCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoSharedLink.
+func (c *PhotoSharedLinkClient) Update() *PhotoSharedLinkUpdate {
+	mutation := newPhotoSharedLinkMutation(c.config, OpUpdate)
+	return &PhotoSharedLinkUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoSharedLinkClient) UpdateOne(_m *PhotoSharedLink) *PhotoSharedLinkUpdateOne {
+	mutation := newPhotoSharedLinkMutation(c.config, OpUpdateOne, withPhotoSharedLink(_m))
+	return &PhotoSharedLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoSharedLinkClient) UpdateOneID(id core.ID) *PhotoSharedLinkUpdateOne {
+	mutation := newPhotoSharedLinkMutation(c.config, OpUpdateOne, withPhotoSharedLinkID(id))
+	return &PhotoSharedLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoSharedLink.
+func (c *PhotoSharedLinkClient) Delete() *PhotoSharedLinkDelete {
+	mutation := newPhotoSharedLinkMutation(c.config, OpDelete)
+	return &PhotoSharedLinkDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoSharedLinkClient) DeleteOne(_m *PhotoSharedLink) *PhotoSharedLinkDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoSharedLinkClient) DeleteOneID(id core.ID) *PhotoSharedLinkDeleteOne {
+	builder := c.Delete().Where(photosharedlink.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoSharedLinkDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoSharedLink.
+func (c *PhotoSharedLinkClient) Query() *PhotoSharedLinkQuery {
+	return &PhotoSharedLinkQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoSharedLink},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoSharedLink entity by its id.
+func (c *PhotoSharedLinkClient) Get(ctx context.Context, id core.ID) (*PhotoSharedLink, error) {
+	return c.Query().Where(photosharedlink.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoSharedLinkClient) GetX(ctx context.Context, id core.ID) *PhotoSharedLink {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoSharedLinkClient) Hooks() []Hook {
+	return c.hooks.PhotoSharedLink
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoSharedLinkClient) Interceptors() []Interceptor {
+	return c.inters.PhotoSharedLink
+}
+
+func (c *PhotoSharedLinkClient) mutate(ctx context.Context, m *PhotoSharedLinkMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoSharedLinkCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoSharedLinkUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoSharedLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoSharedLinkDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoSharedLink mutation op: %q", m.Op())
+	}
+}
+
+// PhotoStackClient is a client for the PhotoStack schema.
+type PhotoStackClient struct {
+	config
+}
+
+// NewPhotoStackClient returns a client for the PhotoStack from the given config.
+func NewPhotoStackClient(c config) *PhotoStackClient {
+	return &PhotoStackClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photostack.Hooks(f(g(h())))`.
+func (c *PhotoStackClient) Use(hooks ...Hook) {
+	c.hooks.PhotoStack = append(c.hooks.PhotoStack, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photostack.Intercept(f(g(h())))`.
+func (c *PhotoStackClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoStack = append(c.inters.PhotoStack, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoStack entity.
+func (c *PhotoStackClient) Create() *PhotoStackCreate {
+	mutation := newPhotoStackMutation(c.config, OpCreate)
+	return &PhotoStackCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoStack entities.
+func (c *PhotoStackClient) CreateBulk(builders ...*PhotoStackCreate) *PhotoStackCreateBulk {
+	return &PhotoStackCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoStackClient) MapCreateBulk(slice any, setFunc func(*PhotoStackCreate, int)) *PhotoStackCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoStackCreateBulk{err: fmt.Errorf("calling to PhotoStackClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoStackCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoStackCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoStack.
+func (c *PhotoStackClient) Update() *PhotoStackUpdate {
+	mutation := newPhotoStackMutation(c.config, OpUpdate)
+	return &PhotoStackUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoStackClient) UpdateOne(_m *PhotoStack) *PhotoStackUpdateOne {
+	mutation := newPhotoStackMutation(c.config, OpUpdateOne, withPhotoStack(_m))
+	return &PhotoStackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoStackClient) UpdateOneID(id core.ID) *PhotoStackUpdateOne {
+	mutation := newPhotoStackMutation(c.config, OpUpdateOne, withPhotoStackID(id))
+	return &PhotoStackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoStack.
+func (c *PhotoStackClient) Delete() *PhotoStackDelete {
+	mutation := newPhotoStackMutation(c.config, OpDelete)
+	return &PhotoStackDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoStackClient) DeleteOne(_m *PhotoStack) *PhotoStackDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoStackClient) DeleteOneID(id core.ID) *PhotoStackDeleteOne {
+	builder := c.Delete().Where(photostack.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoStackDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoStack.
+func (c *PhotoStackClient) Query() *PhotoStackQuery {
+	return &PhotoStackQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoStack},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoStack entity by its id.
+func (c *PhotoStackClient) Get(ctx context.Context, id core.ID) (*PhotoStack, error) {
+	return c.Query().Where(photostack.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoStackClient) GetX(ctx context.Context, id core.ID) *PhotoStack {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoStackClient) Hooks() []Hook {
+	return c.hooks.PhotoStack
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoStackClient) Interceptors() []Interceptor {
+	return c.inters.PhotoStack
+}
+
+func (c *PhotoStackClient) mutate(ctx context.Context, m *PhotoStackMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoStackCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoStackUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoStackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoStackDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoStack mutation op: %q", m.Op())
+	}
+}
+
+// PhotoStorageMoveClient is a client for the PhotoStorageMove schema.
+type PhotoStorageMoveClient struct {
+	config
+}
+
+// NewPhotoStorageMoveClient returns a client for the PhotoStorageMove from the given config.
+func NewPhotoStorageMoveClient(c config) *PhotoStorageMoveClient {
+	return &PhotoStorageMoveClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photostoragemove.Hooks(f(g(h())))`.
+func (c *PhotoStorageMoveClient) Use(hooks ...Hook) {
+	c.hooks.PhotoStorageMove = append(c.hooks.PhotoStorageMove, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photostoragemove.Intercept(f(g(h())))`.
+func (c *PhotoStorageMoveClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoStorageMove = append(c.inters.PhotoStorageMove, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoStorageMove entity.
+func (c *PhotoStorageMoveClient) Create() *PhotoStorageMoveCreate {
+	mutation := newPhotoStorageMoveMutation(c.config, OpCreate)
+	return &PhotoStorageMoveCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoStorageMove entities.
+func (c *PhotoStorageMoveClient) CreateBulk(builders ...*PhotoStorageMoveCreate) *PhotoStorageMoveCreateBulk {
+	return &PhotoStorageMoveCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoStorageMoveClient) MapCreateBulk(slice any, setFunc func(*PhotoStorageMoveCreate, int)) *PhotoStorageMoveCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoStorageMoveCreateBulk{err: fmt.Errorf("calling to PhotoStorageMoveClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoStorageMoveCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoStorageMoveCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoStorageMove.
+func (c *PhotoStorageMoveClient) Update() *PhotoStorageMoveUpdate {
+	mutation := newPhotoStorageMoveMutation(c.config, OpUpdate)
+	return &PhotoStorageMoveUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoStorageMoveClient) UpdateOne(_m *PhotoStorageMove) *PhotoStorageMoveUpdateOne {
+	mutation := newPhotoStorageMoveMutation(c.config, OpUpdateOne, withPhotoStorageMove(_m))
+	return &PhotoStorageMoveUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoStorageMoveClient) UpdateOneID(id core.ID) *PhotoStorageMoveUpdateOne {
+	mutation := newPhotoStorageMoveMutation(c.config, OpUpdateOne, withPhotoStorageMoveID(id))
+	return &PhotoStorageMoveUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoStorageMove.
+func (c *PhotoStorageMoveClient) Delete() *PhotoStorageMoveDelete {
+	mutation := newPhotoStorageMoveMutation(c.config, OpDelete)
+	return &PhotoStorageMoveDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoStorageMoveClient) DeleteOne(_m *PhotoStorageMove) *PhotoStorageMoveDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoStorageMoveClient) DeleteOneID(id core.ID) *PhotoStorageMoveDeleteOne {
+	builder := c.Delete().Where(photostoragemove.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoStorageMoveDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoStorageMove.
+func (c *PhotoStorageMoveClient) Query() *PhotoStorageMoveQuery {
+	return &PhotoStorageMoveQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoStorageMove},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoStorageMove entity by its id.
+func (c *PhotoStorageMoveClient) Get(ctx context.Context, id core.ID) (*PhotoStorageMove, error) {
+	return c.Query().Where(photostoragemove.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoStorageMoveClient) GetX(ctx context.Context, id core.ID) *PhotoStorageMove {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoStorageMoveClient) Hooks() []Hook {
+	return c.hooks.PhotoStorageMove
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoStorageMoveClient) Interceptors() []Interceptor {
+	return c.inters.PhotoStorageMove
+}
+
+func (c *PhotoStorageMoveClient) mutate(ctx context.Context, m *PhotoStorageMoveMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoStorageMoveCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoStorageMoveUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoStorageMoveUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoStorageMoveDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoStorageMove mutation op: %q", m.Op())
+	}
+}
+
+// PhotoSyncCursorClient is a client for the PhotoSyncCursor schema.
+type PhotoSyncCursorClient struct {
+	config
+}
+
+// NewPhotoSyncCursorClient returns a client for the PhotoSyncCursor from the given config.
+func NewPhotoSyncCursorClient(c config) *PhotoSyncCursorClient {
+	return &PhotoSyncCursorClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photosynccursor.Hooks(f(g(h())))`.
+func (c *PhotoSyncCursorClient) Use(hooks ...Hook) {
+	c.hooks.PhotoSyncCursor = append(c.hooks.PhotoSyncCursor, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photosynccursor.Intercept(f(g(h())))`.
+func (c *PhotoSyncCursorClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoSyncCursor = append(c.inters.PhotoSyncCursor, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoSyncCursor entity.
+func (c *PhotoSyncCursorClient) Create() *PhotoSyncCursorCreate {
+	mutation := newPhotoSyncCursorMutation(c.config, OpCreate)
+	return &PhotoSyncCursorCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoSyncCursor entities.
+func (c *PhotoSyncCursorClient) CreateBulk(builders ...*PhotoSyncCursorCreate) *PhotoSyncCursorCreateBulk {
+	return &PhotoSyncCursorCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoSyncCursorClient) MapCreateBulk(slice any, setFunc func(*PhotoSyncCursorCreate, int)) *PhotoSyncCursorCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoSyncCursorCreateBulk{err: fmt.Errorf("calling to PhotoSyncCursorClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoSyncCursorCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoSyncCursorCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoSyncCursor.
+func (c *PhotoSyncCursorClient) Update() *PhotoSyncCursorUpdate {
+	mutation := newPhotoSyncCursorMutation(c.config, OpUpdate)
+	return &PhotoSyncCursorUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoSyncCursorClient) UpdateOne(_m *PhotoSyncCursor) *PhotoSyncCursorUpdateOne {
+	mutation := newPhotoSyncCursorMutation(c.config, OpUpdateOne, withPhotoSyncCursor(_m))
+	return &PhotoSyncCursorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoSyncCursorClient) UpdateOneID(id core.ID) *PhotoSyncCursorUpdateOne {
+	mutation := newPhotoSyncCursorMutation(c.config, OpUpdateOne, withPhotoSyncCursorID(id))
+	return &PhotoSyncCursorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoSyncCursor.
+func (c *PhotoSyncCursorClient) Delete() *PhotoSyncCursorDelete {
+	mutation := newPhotoSyncCursorMutation(c.config, OpDelete)
+	return &PhotoSyncCursorDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoSyncCursorClient) DeleteOne(_m *PhotoSyncCursor) *PhotoSyncCursorDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoSyncCursorClient) DeleteOneID(id core.ID) *PhotoSyncCursorDeleteOne {
+	builder := c.Delete().Where(photosynccursor.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoSyncCursorDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoSyncCursor.
+func (c *PhotoSyncCursorClient) Query() *PhotoSyncCursorQuery {
+	return &PhotoSyncCursorQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoSyncCursor},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoSyncCursor entity by its id.
+func (c *PhotoSyncCursorClient) Get(ctx context.Context, id core.ID) (*PhotoSyncCursor, error) {
+	return c.Query().Where(photosynccursor.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoSyncCursorClient) GetX(ctx context.Context, id core.ID) *PhotoSyncCursor {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoSyncCursorClient) Hooks() []Hook {
+	return c.hooks.PhotoSyncCursor
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoSyncCursorClient) Interceptors() []Interceptor {
+	return c.inters.PhotoSyncCursor
+}
+
+func (c *PhotoSyncCursorClient) mutate(ctx context.Context, m *PhotoSyncCursorMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoSyncCursorCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoSyncCursorUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoSyncCursorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoSyncCursorDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoSyncCursor mutation op: %q", m.Op())
+	}
+}
+
+// PhotoTagClient is a client for the PhotoTag schema.
+type PhotoTagClient struct {
+	config
+}
+
+// NewPhotoTagClient returns a client for the PhotoTag from the given config.
+func NewPhotoTagClient(c config) *PhotoTagClient {
+	return &PhotoTagClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `phototag.Hooks(f(g(h())))`.
+func (c *PhotoTagClient) Use(hooks ...Hook) {
+	c.hooks.PhotoTag = append(c.hooks.PhotoTag, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `phototag.Intercept(f(g(h())))`.
+func (c *PhotoTagClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoTag = append(c.inters.PhotoTag, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoTag entity.
+func (c *PhotoTagClient) Create() *PhotoTagCreate {
+	mutation := newPhotoTagMutation(c.config, OpCreate)
+	return &PhotoTagCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoTag entities.
+func (c *PhotoTagClient) CreateBulk(builders ...*PhotoTagCreate) *PhotoTagCreateBulk {
+	return &PhotoTagCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoTagClient) MapCreateBulk(slice any, setFunc func(*PhotoTagCreate, int)) *PhotoTagCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoTagCreateBulk{err: fmt.Errorf("calling to PhotoTagClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoTagCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoTagCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoTag.
+func (c *PhotoTagClient) Update() *PhotoTagUpdate {
+	mutation := newPhotoTagMutation(c.config, OpUpdate)
+	return &PhotoTagUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoTagClient) UpdateOne(_m *PhotoTag) *PhotoTagUpdateOne {
+	mutation := newPhotoTagMutation(c.config, OpUpdateOne, withPhotoTag(_m))
+	return &PhotoTagUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoTagClient) UpdateOneID(id core.ID) *PhotoTagUpdateOne {
+	mutation := newPhotoTagMutation(c.config, OpUpdateOne, withPhotoTagID(id))
+	return &PhotoTagUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoTag.
+func (c *PhotoTagClient) Delete() *PhotoTagDelete {
+	mutation := newPhotoTagMutation(c.config, OpDelete)
+	return &PhotoTagDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoTagClient) DeleteOne(_m *PhotoTag) *PhotoTagDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoTagClient) DeleteOneID(id core.ID) *PhotoTagDeleteOne {
+	builder := c.Delete().Where(phototag.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoTagDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoTag.
+func (c *PhotoTagClient) Query() *PhotoTagQuery {
+	return &PhotoTagQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoTag},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoTag entity by its id.
+func (c *PhotoTagClient) Get(ctx context.Context, id core.ID) (*PhotoTag, error) {
+	return c.Query().Where(phototag.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoTagClient) GetX(ctx context.Context, id core.ID) *PhotoTag {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoTagClient) Hooks() []Hook {
+	return c.hooks.PhotoTag
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoTagClient) Interceptors() []Interceptor {
+	return c.inters.PhotoTag
+}
+
+func (c *PhotoTagClient) mutate(ctx context.Context, m *PhotoTagMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoTagCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoTagUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoTagUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoTagDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoTag mutation op: %q", m.Op())
+	}
+}
+
+// PhotoTagAssetClient is a client for the PhotoTagAsset schema.
+type PhotoTagAssetClient struct {
+	config
+}
+
+// NewPhotoTagAssetClient returns a client for the PhotoTagAsset from the given config.
+func NewPhotoTagAssetClient(c config) *PhotoTagAssetClient {
+	return &PhotoTagAssetClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `phototagasset.Hooks(f(g(h())))`.
+func (c *PhotoTagAssetClient) Use(hooks ...Hook) {
+	c.hooks.PhotoTagAsset = append(c.hooks.PhotoTagAsset, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `phototagasset.Intercept(f(g(h())))`.
+func (c *PhotoTagAssetClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoTagAsset = append(c.inters.PhotoTagAsset, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoTagAsset entity.
+func (c *PhotoTagAssetClient) Create() *PhotoTagAssetCreate {
+	mutation := newPhotoTagAssetMutation(c.config, OpCreate)
+	return &PhotoTagAssetCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoTagAsset entities.
+func (c *PhotoTagAssetClient) CreateBulk(builders ...*PhotoTagAssetCreate) *PhotoTagAssetCreateBulk {
+	return &PhotoTagAssetCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoTagAssetClient) MapCreateBulk(slice any, setFunc func(*PhotoTagAssetCreate, int)) *PhotoTagAssetCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoTagAssetCreateBulk{err: fmt.Errorf("calling to PhotoTagAssetClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoTagAssetCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoTagAssetCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoTagAsset.
+func (c *PhotoTagAssetClient) Update() *PhotoTagAssetUpdate {
+	mutation := newPhotoTagAssetMutation(c.config, OpUpdate)
+	return &PhotoTagAssetUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoTagAssetClient) UpdateOne(_m *PhotoTagAsset) *PhotoTagAssetUpdateOne {
+	mutation := newPhotoTagAssetMutation(c.config, OpUpdateOne, withPhotoTagAsset(_m))
+	return &PhotoTagAssetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoTagAssetClient) UpdateOneID(id core.ID) *PhotoTagAssetUpdateOne {
+	mutation := newPhotoTagAssetMutation(c.config, OpUpdateOne, withPhotoTagAssetID(id))
+	return &PhotoTagAssetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoTagAsset.
+func (c *PhotoTagAssetClient) Delete() *PhotoTagAssetDelete {
+	mutation := newPhotoTagAssetMutation(c.config, OpDelete)
+	return &PhotoTagAssetDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoTagAssetClient) DeleteOne(_m *PhotoTagAsset) *PhotoTagAssetDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoTagAssetClient) DeleteOneID(id core.ID) *PhotoTagAssetDeleteOne {
+	builder := c.Delete().Where(phototagasset.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoTagAssetDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoTagAsset.
+func (c *PhotoTagAssetClient) Query() *PhotoTagAssetQuery {
+	return &PhotoTagAssetQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoTagAsset},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoTagAsset entity by its id.
+func (c *PhotoTagAssetClient) Get(ctx context.Context, id core.ID) (*PhotoTagAsset, error) {
+	return c.Query().Where(phototagasset.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoTagAssetClient) GetX(ctx context.Context, id core.ID) *PhotoTagAsset {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoTagAssetClient) Hooks() []Hook {
+	return c.hooks.PhotoTagAsset
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoTagAssetClient) Interceptors() []Interceptor {
+	return c.inters.PhotoTagAsset
+}
+
+func (c *PhotoTagAssetClient) mutate(ctx context.Context, m *PhotoTagAssetMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoTagAssetCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoTagAssetUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoTagAssetUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoTagAssetDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoTagAsset mutation op: %q", m.Op())
+	}
+}
+
+// PhotoTombstoneClient is a client for the PhotoTombstone schema.
+type PhotoTombstoneClient struct {
+	config
+}
+
+// NewPhotoTombstoneClient returns a client for the PhotoTombstone from the given config.
+func NewPhotoTombstoneClient(c config) *PhotoTombstoneClient {
+	return &PhotoTombstoneClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `phototombstone.Hooks(f(g(h())))`.
+func (c *PhotoTombstoneClient) Use(hooks ...Hook) {
+	c.hooks.PhotoTombstone = append(c.hooks.PhotoTombstone, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `phototombstone.Intercept(f(g(h())))`.
+func (c *PhotoTombstoneClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoTombstone = append(c.inters.PhotoTombstone, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoTombstone entity.
+func (c *PhotoTombstoneClient) Create() *PhotoTombstoneCreate {
+	mutation := newPhotoTombstoneMutation(c.config, OpCreate)
+	return &PhotoTombstoneCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoTombstone entities.
+func (c *PhotoTombstoneClient) CreateBulk(builders ...*PhotoTombstoneCreate) *PhotoTombstoneCreateBulk {
+	return &PhotoTombstoneCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoTombstoneClient) MapCreateBulk(slice any, setFunc func(*PhotoTombstoneCreate, int)) *PhotoTombstoneCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoTombstoneCreateBulk{err: fmt.Errorf("calling to PhotoTombstoneClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoTombstoneCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoTombstoneCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoTombstone.
+func (c *PhotoTombstoneClient) Update() *PhotoTombstoneUpdate {
+	mutation := newPhotoTombstoneMutation(c.config, OpUpdate)
+	return &PhotoTombstoneUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoTombstoneClient) UpdateOne(_m *PhotoTombstone) *PhotoTombstoneUpdateOne {
+	mutation := newPhotoTombstoneMutation(c.config, OpUpdateOne, withPhotoTombstone(_m))
+	return &PhotoTombstoneUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoTombstoneClient) UpdateOneID(id core.ID) *PhotoTombstoneUpdateOne {
+	mutation := newPhotoTombstoneMutation(c.config, OpUpdateOne, withPhotoTombstoneID(id))
+	return &PhotoTombstoneUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoTombstone.
+func (c *PhotoTombstoneClient) Delete() *PhotoTombstoneDelete {
+	mutation := newPhotoTombstoneMutation(c.config, OpDelete)
+	return &PhotoTombstoneDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoTombstoneClient) DeleteOne(_m *PhotoTombstone) *PhotoTombstoneDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoTombstoneClient) DeleteOneID(id core.ID) *PhotoTombstoneDeleteOne {
+	builder := c.Delete().Where(phototombstone.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoTombstoneDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoTombstone.
+func (c *PhotoTombstoneClient) Query() *PhotoTombstoneQuery {
+	return &PhotoTombstoneQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoTombstone},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoTombstone entity by its id.
+func (c *PhotoTombstoneClient) Get(ctx context.Context, id core.ID) (*PhotoTombstone, error) {
+	return c.Query().Where(phototombstone.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoTombstoneClient) GetX(ctx context.Context, id core.ID) *PhotoTombstone {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoTombstoneClient) Hooks() []Hook {
+	return c.hooks.PhotoTombstone
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoTombstoneClient) Interceptors() []Interceptor {
+	return c.inters.PhotoTombstone
+}
+
+func (c *PhotoTombstoneClient) mutate(ctx context.Context, m *PhotoTombstoneMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoTombstoneCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoTombstoneUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoTombstoneUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoTombstoneDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoTombstone mutation op: %q", m.Op())
+	}
+}
+
+// PhotoUploadSessionClient is a client for the PhotoUploadSession schema.
+type PhotoUploadSessionClient struct {
+	config
+}
+
+// NewPhotoUploadSessionClient returns a client for the PhotoUploadSession from the given config.
+func NewPhotoUploadSessionClient(c config) *PhotoUploadSessionClient {
+	return &PhotoUploadSessionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photouploadsession.Hooks(f(g(h())))`.
+func (c *PhotoUploadSessionClient) Use(hooks ...Hook) {
+	c.hooks.PhotoUploadSession = append(c.hooks.PhotoUploadSession, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photouploadsession.Intercept(f(g(h())))`.
+func (c *PhotoUploadSessionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoUploadSession = append(c.inters.PhotoUploadSession, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoUploadSession entity.
+func (c *PhotoUploadSessionClient) Create() *PhotoUploadSessionCreate {
+	mutation := newPhotoUploadSessionMutation(c.config, OpCreate)
+	return &PhotoUploadSessionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoUploadSession entities.
+func (c *PhotoUploadSessionClient) CreateBulk(builders ...*PhotoUploadSessionCreate) *PhotoUploadSessionCreateBulk {
+	return &PhotoUploadSessionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoUploadSessionClient) MapCreateBulk(slice any, setFunc func(*PhotoUploadSessionCreate, int)) *PhotoUploadSessionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoUploadSessionCreateBulk{err: fmt.Errorf("calling to PhotoUploadSessionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoUploadSessionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoUploadSessionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoUploadSession.
+func (c *PhotoUploadSessionClient) Update() *PhotoUploadSessionUpdate {
+	mutation := newPhotoUploadSessionMutation(c.config, OpUpdate)
+	return &PhotoUploadSessionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoUploadSessionClient) UpdateOne(_m *PhotoUploadSession) *PhotoUploadSessionUpdateOne {
+	mutation := newPhotoUploadSessionMutation(c.config, OpUpdateOne, withPhotoUploadSession(_m))
+	return &PhotoUploadSessionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoUploadSessionClient) UpdateOneID(id string) *PhotoUploadSessionUpdateOne {
+	mutation := newPhotoUploadSessionMutation(c.config, OpUpdateOne, withPhotoUploadSessionID(id))
+	return &PhotoUploadSessionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoUploadSession.
+func (c *PhotoUploadSessionClient) Delete() *PhotoUploadSessionDelete {
+	mutation := newPhotoUploadSessionMutation(c.config, OpDelete)
+	return &PhotoUploadSessionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoUploadSessionClient) DeleteOne(_m *PhotoUploadSession) *PhotoUploadSessionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoUploadSessionClient) DeleteOneID(id string) *PhotoUploadSessionDeleteOne {
+	builder := c.Delete().Where(photouploadsession.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoUploadSessionDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoUploadSession.
+func (c *PhotoUploadSessionClient) Query() *PhotoUploadSessionQuery {
+	return &PhotoUploadSessionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoUploadSession},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoUploadSession entity by its id.
+func (c *PhotoUploadSessionClient) Get(ctx context.Context, id string) (*PhotoUploadSession, error) {
+	return c.Query().Where(photouploadsession.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoUploadSessionClient) GetX(ctx context.Context, id string) *PhotoUploadSession {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoUploadSessionClient) Hooks() []Hook {
+	return c.hooks.PhotoUploadSession
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoUploadSessionClient) Interceptors() []Interceptor {
+	return c.inters.PhotoUploadSession
+}
+
+func (c *PhotoUploadSessionClient) mutate(ctx context.Context, m *PhotoUploadSessionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoUploadSessionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoUploadSessionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoUploadSessionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoUploadSessionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoUploadSession mutation op: %q", m.Op())
+	}
+}
+
+// PhotoUserSettingsClient is a client for the PhotoUserSettings schema.
+type PhotoUserSettingsClient struct {
+	config
+}
+
+// NewPhotoUserSettingsClient returns a client for the PhotoUserSettings from the given config.
+func NewPhotoUserSettingsClient(c config) *PhotoUserSettingsClient {
+	return &PhotoUserSettingsClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photousersettings.Hooks(f(g(h())))`.
+func (c *PhotoUserSettingsClient) Use(hooks ...Hook) {
+	c.hooks.PhotoUserSettings = append(c.hooks.PhotoUserSettings, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photousersettings.Intercept(f(g(h())))`.
+func (c *PhotoUserSettingsClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoUserSettings = append(c.inters.PhotoUserSettings, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoUserSettings entity.
+func (c *PhotoUserSettingsClient) Create() *PhotoUserSettingsCreate {
+	mutation := newPhotoUserSettingsMutation(c.config, OpCreate)
+	return &PhotoUserSettingsCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoUserSettings entities.
+func (c *PhotoUserSettingsClient) CreateBulk(builders ...*PhotoUserSettingsCreate) *PhotoUserSettingsCreateBulk {
+	return &PhotoUserSettingsCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoUserSettingsClient) MapCreateBulk(slice any, setFunc func(*PhotoUserSettingsCreate, int)) *PhotoUserSettingsCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoUserSettingsCreateBulk{err: fmt.Errorf("calling to PhotoUserSettingsClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoUserSettingsCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoUserSettingsCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoUserSettings.
+func (c *PhotoUserSettingsClient) Update() *PhotoUserSettingsUpdate {
+	mutation := newPhotoUserSettingsMutation(c.config, OpUpdate)
+	return &PhotoUserSettingsUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoUserSettingsClient) UpdateOne(_m *PhotoUserSettings) *PhotoUserSettingsUpdateOne {
+	mutation := newPhotoUserSettingsMutation(c.config, OpUpdateOne, withPhotoUserSettings(_m))
+	return &PhotoUserSettingsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoUserSettingsClient) UpdateOneID(id core.ID) *PhotoUserSettingsUpdateOne {
+	mutation := newPhotoUserSettingsMutation(c.config, OpUpdateOne, withPhotoUserSettingsID(id))
+	return &PhotoUserSettingsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoUserSettings.
+func (c *PhotoUserSettingsClient) Delete() *PhotoUserSettingsDelete {
+	mutation := newPhotoUserSettingsMutation(c.config, OpDelete)
+	return &PhotoUserSettingsDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoUserSettingsClient) DeleteOne(_m *PhotoUserSettings) *PhotoUserSettingsDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoUserSettingsClient) DeleteOneID(id core.ID) *PhotoUserSettingsDeleteOne {
+	builder := c.Delete().Where(photousersettings.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoUserSettingsDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoUserSettings.
+func (c *PhotoUserSettingsClient) Query() *PhotoUserSettingsQuery {
+	return &PhotoUserSettingsQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoUserSettings},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoUserSettings entity by its id.
+func (c *PhotoUserSettingsClient) Get(ctx context.Context, id core.ID) (*PhotoUserSettings, error) {
+	return c.Query().Where(photousersettings.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoUserSettingsClient) GetX(ctx context.Context, id core.ID) *PhotoUserSettings {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoUserSettingsClient) Hooks() []Hook {
+	return c.hooks.PhotoUserSettings
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoUserSettingsClient) Interceptors() []Interceptor {
+	return c.inters.PhotoUserSettings
+}
+
+func (c *PhotoUserSettingsClient) mutate(ctx context.Context, m *PhotoUserSettingsMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoUserSettingsCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoUserSettingsUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoUserSettingsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoUserSettingsDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoUserSettings mutation op: %q", m.Op())
+	}
+}
+
+// PhotoWorkflowClient is a client for the PhotoWorkflow schema.
+type PhotoWorkflowClient struct {
+	config
+}
+
+// NewPhotoWorkflowClient returns a client for the PhotoWorkflow from the given config.
+func NewPhotoWorkflowClient(c config) *PhotoWorkflowClient {
+	return &PhotoWorkflowClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photoworkflow.Hooks(f(g(h())))`.
+func (c *PhotoWorkflowClient) Use(hooks ...Hook) {
+	c.hooks.PhotoWorkflow = append(c.hooks.PhotoWorkflow, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photoworkflow.Intercept(f(g(h())))`.
+func (c *PhotoWorkflowClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoWorkflow = append(c.inters.PhotoWorkflow, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoWorkflow entity.
+func (c *PhotoWorkflowClient) Create() *PhotoWorkflowCreate {
+	mutation := newPhotoWorkflowMutation(c.config, OpCreate)
+	return &PhotoWorkflowCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoWorkflow entities.
+func (c *PhotoWorkflowClient) CreateBulk(builders ...*PhotoWorkflowCreate) *PhotoWorkflowCreateBulk {
+	return &PhotoWorkflowCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoWorkflowClient) MapCreateBulk(slice any, setFunc func(*PhotoWorkflowCreate, int)) *PhotoWorkflowCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoWorkflowCreateBulk{err: fmt.Errorf("calling to PhotoWorkflowClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoWorkflowCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoWorkflowCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoWorkflow.
+func (c *PhotoWorkflowClient) Update() *PhotoWorkflowUpdate {
+	mutation := newPhotoWorkflowMutation(c.config, OpUpdate)
+	return &PhotoWorkflowUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoWorkflowClient) UpdateOne(_m *PhotoWorkflow) *PhotoWorkflowUpdateOne {
+	mutation := newPhotoWorkflowMutation(c.config, OpUpdateOne, withPhotoWorkflow(_m))
+	return &PhotoWorkflowUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoWorkflowClient) UpdateOneID(id core.ID) *PhotoWorkflowUpdateOne {
+	mutation := newPhotoWorkflowMutation(c.config, OpUpdateOne, withPhotoWorkflowID(id))
+	return &PhotoWorkflowUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoWorkflow.
+func (c *PhotoWorkflowClient) Delete() *PhotoWorkflowDelete {
+	mutation := newPhotoWorkflowMutation(c.config, OpDelete)
+	return &PhotoWorkflowDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoWorkflowClient) DeleteOne(_m *PhotoWorkflow) *PhotoWorkflowDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoWorkflowClient) DeleteOneID(id core.ID) *PhotoWorkflowDeleteOne {
+	builder := c.Delete().Where(photoworkflow.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoWorkflowDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoWorkflow.
+func (c *PhotoWorkflowClient) Query() *PhotoWorkflowQuery {
+	return &PhotoWorkflowQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoWorkflow},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoWorkflow entity by its id.
+func (c *PhotoWorkflowClient) Get(ctx context.Context, id core.ID) (*PhotoWorkflow, error) {
+	return c.Query().Where(photoworkflow.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoWorkflowClient) GetX(ctx context.Context, id core.ID) *PhotoWorkflow {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoWorkflowClient) Hooks() []Hook {
+	return c.hooks.PhotoWorkflow
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoWorkflowClient) Interceptors() []Interceptor {
+	return c.inters.PhotoWorkflow
+}
+
+func (c *PhotoWorkflowClient) mutate(ctx context.Context, m *PhotoWorkflowMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoWorkflowCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoWorkflowUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoWorkflowUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoWorkflowDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoWorkflow mutation op: %q", m.Op())
+	}
+}
+
+// PhotoWorkflowLogClient is a client for the PhotoWorkflowLog schema.
+type PhotoWorkflowLogClient struct {
+	config
+}
+
+// NewPhotoWorkflowLogClient returns a client for the PhotoWorkflowLog from the given config.
+func NewPhotoWorkflowLogClient(c config) *PhotoWorkflowLogClient {
+	return &PhotoWorkflowLogClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `photoworkflowlog.Hooks(f(g(h())))`.
+func (c *PhotoWorkflowLogClient) Use(hooks ...Hook) {
+	c.hooks.PhotoWorkflowLog = append(c.hooks.PhotoWorkflowLog, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `photoworkflowlog.Intercept(f(g(h())))`.
+func (c *PhotoWorkflowLogClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PhotoWorkflowLog = append(c.inters.PhotoWorkflowLog, interceptors...)
+}
+
+// Create returns a builder for creating a PhotoWorkflowLog entity.
+func (c *PhotoWorkflowLogClient) Create() *PhotoWorkflowLogCreate {
+	mutation := newPhotoWorkflowLogMutation(c.config, OpCreate)
+	return &PhotoWorkflowLogCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PhotoWorkflowLog entities.
+func (c *PhotoWorkflowLogClient) CreateBulk(builders ...*PhotoWorkflowLogCreate) *PhotoWorkflowLogCreateBulk {
+	return &PhotoWorkflowLogCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PhotoWorkflowLogClient) MapCreateBulk(slice any, setFunc func(*PhotoWorkflowLogCreate, int)) *PhotoWorkflowLogCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PhotoWorkflowLogCreateBulk{err: fmt.Errorf("calling to PhotoWorkflowLogClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PhotoWorkflowLogCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PhotoWorkflowLogCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PhotoWorkflowLog.
+func (c *PhotoWorkflowLogClient) Update() *PhotoWorkflowLogUpdate {
+	mutation := newPhotoWorkflowLogMutation(c.config, OpUpdate)
+	return &PhotoWorkflowLogUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PhotoWorkflowLogClient) UpdateOne(_m *PhotoWorkflowLog) *PhotoWorkflowLogUpdateOne {
+	mutation := newPhotoWorkflowLogMutation(c.config, OpUpdateOne, withPhotoWorkflowLog(_m))
+	return &PhotoWorkflowLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PhotoWorkflowLogClient) UpdateOneID(id core.ID) *PhotoWorkflowLogUpdateOne {
+	mutation := newPhotoWorkflowLogMutation(c.config, OpUpdateOne, withPhotoWorkflowLogID(id))
+	return &PhotoWorkflowLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PhotoWorkflowLog.
+func (c *PhotoWorkflowLogClient) Delete() *PhotoWorkflowLogDelete {
+	mutation := newPhotoWorkflowLogMutation(c.config, OpDelete)
+	return &PhotoWorkflowLogDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PhotoWorkflowLogClient) DeleteOne(_m *PhotoWorkflowLog) *PhotoWorkflowLogDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PhotoWorkflowLogClient) DeleteOneID(id core.ID) *PhotoWorkflowLogDeleteOne {
+	builder := c.Delete().Where(photoworkflowlog.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PhotoWorkflowLogDeleteOne{builder}
+}
+
+// Query returns a query builder for PhotoWorkflowLog.
+func (c *PhotoWorkflowLogClient) Query() *PhotoWorkflowLogQuery {
+	return &PhotoWorkflowLogQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePhotoWorkflowLog},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PhotoWorkflowLog entity by its id.
+func (c *PhotoWorkflowLogClient) Get(ctx context.Context, id core.ID) (*PhotoWorkflowLog, error) {
+	return c.Query().Where(photoworkflowlog.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PhotoWorkflowLogClient) GetX(ctx context.Context, id core.ID) *PhotoWorkflowLog {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PhotoWorkflowLogClient) Hooks() []Hook {
+	return c.hooks.PhotoWorkflowLog
+}
+
+// Interceptors returns the client interceptors.
+func (c *PhotoWorkflowLogClient) Interceptors() []Interceptor {
+	return c.inters.PhotoWorkflowLog
+}
+
+func (c *PhotoWorkflowLogClient) mutate(ctx context.Context, m *PhotoWorkflowLogMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PhotoWorkflowLogCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PhotoWorkflowLogUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PhotoWorkflowLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PhotoWorkflowLogDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PhotoWorkflowLog mutation op: %q", m.Op())
+	}
+}
+
 // PlayEventClient is a client for the PlayEvent schema.
 type PlayEventClient struct {
 	config
@@ -11596,13 +15697,19 @@ func (c *WantedClient) mutate(ctx context.Context, m *WantedMutation) (Value, er
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		APIKey, Activity, AudioAnalysis, AuthSession, BlockedTitle, BlocklistEntry,
-		Credential, Credit, CustomFormat, DelayProfile, DisplayPreferences, Download,
-		DownloadPathMapping, EpisodeState, ExtraFile, FlowConfig, FolderState, Genre,
-		GenreAlias, HistoryEvent, Image, ImportList, Invitation, Issue, IssueComment,
-		Item, ItemLink, ItemLocalization, ItemValue, Job, Library, LibraryRule,
-		MediaSegment, MediaSource, MetadataCandidate, MixedPlaylistEntry,
-		MusicTasteProfile, PendingRelease, Person, PersonAlias, PlayEvent, PlayQueue,
+		APIKey, Activity, AssetEdit, AssetExif, AssetOcr, AudioAnalysis, AuthSession,
+		BlockedTitle, BlocklistEntry, Credential, Credit, CustomFormat, DelayProfile,
+		DisplayPreferences, Download, DownloadPathMapping, EpisodeState, ExtraFile,
+		FlowConfig, FolderState, Genre, GenreAlias, HistoryEvent, Image, ImportList,
+		Invitation, Issue, IssueComment, Item, ItemLink, ItemLocalization, ItemValue,
+		Job, Library, LibraryRule, MediaSegment, MediaSource, MetadataCandidate,
+		MixedPlaylistEntry, MusicTasteProfile, PendingRelease, Person, PersonAlias,
+		PhotoActivity, PhotoAlbum, PhotoAlbumAsset, PhotoAlbumMember, PhotoAsset,
+		PhotoAssetMetadata, PhotoClusterGroup, PhotoClusterGroupMember, PhotoEmbedding,
+		PhotoFace, PhotoIntegrityReport, PhotoMemory, PhotoPartner, PhotoPerson,
+		PhotoPersonShare, PhotoSharedLink, PhotoStack, PhotoStorageMove,
+		PhotoSyncCursor, PhotoTag, PhotoTagAsset, PhotoTombstone, PhotoUploadSession,
+		PhotoUserSettings, PhotoWorkflow, PhotoWorkflowLog, PlayEvent, PlayQueue,
 		PluginAccount, PluginConfig, PluginContainer, Proxy, QualityDefinition,
 		QualityProfile, ReleaseProfile, Request, Setting, StorageJob, Studio,
 		StudioName, SubtitleBlocklistEntry, SubtitleHistoryEvent, SubtitleProfile,
@@ -11611,13 +15718,19 @@ type (
 		Wanted []ent.Hook
 	}
 	inters struct {
-		APIKey, Activity, AudioAnalysis, AuthSession, BlockedTitle, BlocklistEntry,
-		Credential, Credit, CustomFormat, DelayProfile, DisplayPreferences, Download,
-		DownloadPathMapping, EpisodeState, ExtraFile, FlowConfig, FolderState, Genre,
-		GenreAlias, HistoryEvent, Image, ImportList, Invitation, Issue, IssueComment,
-		Item, ItemLink, ItemLocalization, ItemValue, Job, Library, LibraryRule,
-		MediaSegment, MediaSource, MetadataCandidate, MixedPlaylistEntry,
-		MusicTasteProfile, PendingRelease, Person, PersonAlias, PlayEvent, PlayQueue,
+		APIKey, Activity, AssetEdit, AssetExif, AssetOcr, AudioAnalysis, AuthSession,
+		BlockedTitle, BlocklistEntry, Credential, Credit, CustomFormat, DelayProfile,
+		DisplayPreferences, Download, DownloadPathMapping, EpisodeState, ExtraFile,
+		FlowConfig, FolderState, Genre, GenreAlias, HistoryEvent, Image, ImportList,
+		Invitation, Issue, IssueComment, Item, ItemLink, ItemLocalization, ItemValue,
+		Job, Library, LibraryRule, MediaSegment, MediaSource, MetadataCandidate,
+		MixedPlaylistEntry, MusicTasteProfile, PendingRelease, Person, PersonAlias,
+		PhotoActivity, PhotoAlbum, PhotoAlbumAsset, PhotoAlbumMember, PhotoAsset,
+		PhotoAssetMetadata, PhotoClusterGroup, PhotoClusterGroupMember, PhotoEmbedding,
+		PhotoFace, PhotoIntegrityReport, PhotoMemory, PhotoPartner, PhotoPerson,
+		PhotoPersonShare, PhotoSharedLink, PhotoStack, PhotoStorageMove,
+		PhotoSyncCursor, PhotoTag, PhotoTagAsset, PhotoTombstone, PhotoUploadSession,
+		PhotoUserSettings, PhotoWorkflow, PhotoWorkflowLog, PlayEvent, PlayQueue,
 		PluginAccount, PluginConfig, PluginContainer, Proxy, QualityDefinition,
 		QualityProfile, ReleaseProfile, Request, Setting, StorageJob, Studio,
 		StudioName, SubtitleBlocklistEntry, SubtitleHistoryEvent, SubtitleProfile,

@@ -31,7 +31,7 @@ import {
   PlayActionSchema,
   StreamsActionSchema,
 } from "@mavio/proto/mavio/assistant/v1/assistant_pb";
-import { ImageKind, type Item } from "@mavio/proto/mavio/library/v1/item_pb";
+import { ImageKind, type Item, ItemKind, ItemService } from "@mavio/proto/mavio/library/v1/item_pb";
 import { VoiceMode } from "@mavio/proto/mavio/plugin/v1/voice_pb";
 import { useLocation, useParams, useRouter } from "@tanstack/react-router";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -41,6 +41,7 @@ import { Tip } from "../controls/tooltip.tsx";
 import { Icon } from "../icon.tsx";
 import { dispatchOnlineMusicPlay } from "../music/music-context.tsx";
 import { playItems } from "../queue.ts";
+import { dispatchPhotoSlideshow } from "../screens/remote.tsx";
 import { isTabPlace } from "../shell/places.ts";
 import { Artwork, subtitleOf } from "../ui.tsx";
 import { Orb, type OrbMode, orbSize } from "./orb.tsx";
@@ -198,16 +199,35 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       const k = a.kind;
       const p = openPlayer();
       switch (k.case) {
-        case "play":
+        case "play": {
           if (k.value.onlineTracks.length > 0) {
             return dispatchOnlineMusicPlay(srv, k.value.onlineTracks, k.value.startIndex);
           }
-          // The items after the first are queued in the player.
-          return playItems(router, srv.id, k.value.itemIds, k.value.startIndex, {
+          const ids = k.value.itemIds;
+          const startIndex = k.value.startIndex;
+          const firstId = ids[Math.max(0, Math.min(startIndex, Math.max(0, ids.length - 1)))];
+          if (!firstId) return false;
+          const opts = {
             start: k.value.startPosition ? durationMs(k.value.startPosition) : undefined,
             audio: isFieldSet(k.value, PlayActionSchema.field.audioStreamIndex) ? k.value.audioStreamIndex : undefined,
             subtitle: isFieldSet(k.value, PlayActionSchema.field.subtitleStreamIndex) ? k.value.subtitleStreamIndex : undefined,
-          });
+          };
+          // Inspect item kind so static photos launch the CinemaSlideshow instead of the video player.
+          void servers
+            .client(ItemService, srv)
+            .getItem({ id: firstId })
+            .then((res) => {
+              if (res.item?.kind === ItemKind.PHOTO) {
+                dispatchPhotoSlideshow(srv, ids, startIndex);
+                return;
+              }
+              playItems(router, srv.id, ids, startIndex, opts);
+            })
+            .catch(() => {
+              playItems(router, srv.id, ids, startIndex, opts);
+            });
+          return true;
+        }
         case "control": {
           if (!p) return false;
           const v = k.value.value;
@@ -266,7 +286,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       }
       return false;
     },
-    [router, set],
+    [router, servers, set],
   );
 
   /** Goes away a while after an answer with nothing left to do. */

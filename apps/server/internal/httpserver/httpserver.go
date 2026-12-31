@@ -30,6 +30,7 @@ import (
 	"github.com/mavioai/mavio/apps/server/internal/images"
 	"github.com/mavioai/mavio/apps/server/internal/load"
 	"github.com/mavioai/mavio/apps/server/internal/logs"
+	"github.com/mavioai/mavio/apps/server/internal/photos"
 	"github.com/mavioai/mavio/apps/server/internal/playback"
 	"github.com/mavioai/mavio/apps/server/internal/plugins"
 	"github.com/mavioai/mavio/apps/server/internal/proxies"
@@ -51,6 +52,7 @@ import (
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/jav/v1/javv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1/libraryv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1/musicv1connect"
+	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/photos/v1/photosv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/playback/v1/playbackv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1/pluginv1connect"
 	sessionv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/session/v1"
@@ -181,6 +183,9 @@ type Options struct {
 	// MusicStats overrides the default MusicStatsService instance so the server
 	// can dispatch playback.completed scrobble events and periodic retries.
 	MusicStats *rpc.MusicStatsService
+	// Photos serves the Photos & Home Videos space (resumable uploads, tiered
+	// WebP/Motion Photo media, ZIP downloads, public shares and Connect RPCs).
+	Photos *photos.Service
 	// Dev serves the development player at /dev/player.
 	Dev bool
 }
@@ -337,11 +342,27 @@ func Handler(opts Options) (http.Handler, error) {
 	musicv1connect.RegisterMusicDiscoverServiceHandler(publicServer, musicDiscover)
 	musicJam := rpc.NewMusicJamService(opts.Store)
 	musicv1connect.RegisterMusicJamServiceHandler(publicServer, musicJam)
+	photosSvc := opts.Photos
+	if photosSvc == nil {
+		photosSvc = photos.New(photos.Options{Store: opts.Store, Storages: opts.Storages})
+	}
+	photosRPC := rpc.NewPhotosService(opts.Store, photosSvc)
+	photosv1connect.RegisterTimelineServiceHandler(publicServer, photosRPC)
+	photosv1connect.RegisterPhotoAssetServiceHandler(publicServer, photosRPC)
+	photosv1connect.RegisterPhotoAlbumServiceHandler(publicServer, photosRPC)
+	photosv1connect.RegisterPhotoPersonServiceHandler(publicServer, photosRPC)
+	photosv1connect.RegisterPhotoShareServiceHandler(publicServer, photosRPC)
+	photosv1connect.RegisterPhotoSyncServiceHandler(publicServer, photosRPC)
+	photosv1connect.RegisterPhotoSearchServiceHandler(publicServer, photosRPC)
+	photosv1connect.RegisterPhotoTagServiceHandler(publicServer, photosRPC)
+	photosv1connect.RegisterPhotoWorkflowServiceHandler(publicServer, photosRPC)
+	photosv1connect.RegisterPhotoAdminServiceHandler(publicServer, photosRPC)
 	users := rpc.NewUserService(opts.Store)
 	users.Activity, users.Requests = opts.Activity, requestSettings
 	users.Passkeys, users.TOTP = passkeys, totp
 	userv1connect.RegisterUserServiceHandler(publicServer, users)
 	userData := rpc.NewUserDataService(opts.Store)
+	userData.SetActivity(opts.Activity)
 	userv1connect.RegisterUserDataServiceHandler(publicServer, userData)
 	userv1connect.RegisterDisplayPreferencesServiceHandler(publicServer, rpc.NewDisplayPreferencesService(opts.Store))
 	accountLink := opts.AccountLink
@@ -438,6 +459,7 @@ func Handler(opts Options) (http.Handler, error) {
 			Items: items, Libraries: libraries, Playlists: playlists, Sessions: sessions, UserData: userData,
 			Discover: discover, Requests: requestService, Subtitles: subRuntime.Read,
 			MusicLibrary: musicLibrary, MusicFlows: musicFlows, MusicDiscover: musicDiscover,
+			PhotoTimeline: photosRPC, PhotoAssets: photosRPC, PhotoAlbums: photosRPC, PhotoSearch: photosRPC,
 		})
 		assistantv1connect.RegisterAssistantServiceHandler(publicServer, a)
 		// A voice session's token authenticates; it acts as its user for
@@ -460,9 +482,28 @@ func Handler(opts Options) (http.Handler, error) {
 	media := http.NewServeMux()
 	media.Handle("GET /media/", opts.Playbacks.Handler())
 	media.Handle("GET /images/", opts.Images.Handler())
+	media.Handle("/photos/media/", photosSvc.SignedMediaHandler())
 	mux.Handle("GET /"+auth.MediaPrefix, mediaURLs.Handler(media))
+	mux.Handle("HEAD /"+auth.MediaPrefix, mediaURLs.Handler(media))
 	mux.Handle("GET /media/", auth.RequireMedia(authn, media))
 	mux.Handle("GET /images/", auth.RequireMedia(authn, media))
+	resolvePhotoUser := func(r *http.Request) (auth.Principal, error) {
+		return authn.ResolveRequest(r, photosv1connect.PhotoAssetServiceUpdateAssetsProcedure)
+	}
+	directPhotoMedia := photosSvc.DirectMediaHandler(resolvePhotoUser)
+	mux.Handle("GET /photos/media/", directPhotoMedia)
+	mux.Handle("HEAD /photos/media/", directPhotoMedia)
+	photoUploadAndArchive := photosSvc.UploadAndArchiveHandler(resolvePhotoUser)
+	mux.Handle("OPTIONS /photos/upload", photoUploadAndArchive)
+	mux.Handle("POST /photos/upload", photoUploadAndArchive)
+	mux.Handle("HEAD /photos/upload/{upload_id}", photoUploadAndArchive)
+	mux.Handle("GET /photos/upload/{upload_id}", photoUploadAndArchive)
+	mux.Handle("PATCH /photos/upload/{upload_id}", photoUploadAndArchive)
+	mux.Handle("DELETE /photos/upload/{upload_id}", photoUploadAndArchive)
+	mux.Handle("PUT /photos/upload/{upload_id}/sidecar", photoUploadAndArchive)
+	mux.Handle("POST /photos/download/archive", photoUploadAndArchive)
+	mux.Handle("GET /photos/admin/integrity/csv", photoUploadAndArchive)
+	mux.Handle("/photos/public/", photosSvc.PublicShareHandler())
 	// Online music streams use short-lived unguessable tokens minted by
 	// MusicDiscoverService.ResolveOnlineTrack so browser <audio> elements
 	// can stream with Range requests and CORS without custom headers.
@@ -521,6 +562,9 @@ var services = []string{
 	libraryv1connect.MetadataServiceName, libraryv1connect.PlaylistServiceName, libraryv1connect.SmartPlaylistServiceName, libraryv1connect.StudioServiceName,
 	libraryv1connect.GenreServiceName, libraryv1connect.PersonServiceName, libraryv1connect.MetadataReviewServiceName,
 	musicv1connect.MusicLibraryServiceName, musicv1connect.FlowServiceName, musicv1connect.MusicStatsServiceName, musicv1connect.MusicDiscoverServiceName, musicv1connect.MusicJamServiceName,
+	photosv1connect.TimelineServiceName, photosv1connect.PhotoAssetServiceName, photosv1connect.PhotoAlbumServiceName,
+	photosv1connect.PhotoPersonServiceName, photosv1connect.PhotoShareServiceName, photosv1connect.PhotoSyncServiceName, photosv1connect.PhotoSearchServiceName,
+	photosv1connect.PhotoTagServiceName, photosv1connect.PhotoWorkflowServiceName, photosv1connect.PhotoAdminServiceName,
 	playbackv1connect.PlaybackServiceName, playbackv1connect.PlayQueueServiceName,
 	sessionv1connect.EventServiceName, sessionv1connect.SessionServiceName, sessionv1connect.SyncPlayServiceName,
 	storagev1connect.StorageServiceName,

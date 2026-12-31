@@ -302,6 +302,54 @@ func (_u *LibraryUpdate) AddScanGeneration(v int64) *LibraryUpdate {
 	return _u
 }
 
+// SetManagedUpload sets the "managed_upload" field.
+func (_u *LibraryUpdate) SetManagedUpload(v bool) *LibraryUpdate {
+	_u.mutation.SetManagedUpload(v)
+	return _u
+}
+
+// SetNillableManagedUpload sets the "managed_upload" field if the given value is not nil.
+func (_u *LibraryUpdate) SetNillableManagedUpload(v *bool) *LibraryUpdate {
+	if v != nil {
+		_u.SetManagedUpload(*v)
+	}
+	return _u
+}
+
+// SetOwnerUserID sets the "owner_user_id" field.
+func (_u *LibraryUpdate) SetOwnerUserID(v core.ID) *LibraryUpdate {
+	_u.mutation.SetOwnerUserID(v)
+	return _u
+}
+
+// SetNillableOwnerUserID sets the "owner_user_id" field if the given value is not nil.
+func (_u *LibraryUpdate) SetNillableOwnerUserID(v *core.ID) *LibraryUpdate {
+	if v != nil {
+		_u.SetOwnerUserID(*v)
+	}
+	return _u
+}
+
+// ClearOwnerUserID clears the value of the "owner_user_id" field.
+func (_u *LibraryUpdate) ClearOwnerUserID() *LibraryUpdate {
+	_u.mutation.ClearOwnerUserID()
+	return _u
+}
+
+// SetStorageTemplate sets the "storage_template" field.
+func (_u *LibraryUpdate) SetStorageTemplate(v string) *LibraryUpdate {
+	_u.mutation.SetStorageTemplate(v)
+	return _u
+}
+
+// SetNillableStorageTemplate sets the "storage_template" field if the given value is not nil.
+func (_u *LibraryUpdate) SetNillableStorageTemplate(v *string) *LibraryUpdate {
+	if v != nil {
+		_u.SetStorageTemplate(*v)
+	}
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *LibraryUpdate) SetUpdatedAt(v time.Time) *LibraryUpdate {
 	_u.mutation.SetUpdatedAt(v)
@@ -619,6 +667,18 @@ func (_u *LibraryUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.AddedScanGeneration(); ok {
 		_spec.AddField(library.FieldScanGeneration, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.ManagedUpload(); ok {
+		_spec.SetField(library.FieldManagedUpload, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.OwnerUserID(); ok {
+		_spec.SetField(library.FieldOwnerUserID, field.TypeUUID, value)
+	}
+	if _u.mutation.OwnerUserIDCleared() {
+		_spec.ClearField(library.FieldOwnerUserID, field.TypeUUID)
+	}
+	if value, ok := _u.mutation.StorageTemplate(); ok {
+		_spec.SetField(library.FieldStorageTemplate, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(library.FieldUpdatedAt, field.TypeTime, value)
@@ -1120,6 +1180,54 @@ func (_u *LibraryUpdateOne) AddScanGeneration(v int64) *LibraryUpdateOne {
 	return _u
 }
 
+// SetManagedUpload sets the "managed_upload" field.
+func (_u *LibraryUpdateOne) SetManagedUpload(v bool) *LibraryUpdateOne {
+	_u.mutation.SetManagedUpload(v)
+	return _u
+}
+
+// SetNillableManagedUpload sets the "managed_upload" field if the given value is not nil.
+func (_u *LibraryUpdateOne) SetNillableManagedUpload(v *bool) *LibraryUpdateOne {
+	if v != nil {
+		_u.SetManagedUpload(*v)
+	}
+	return _u
+}
+
+// SetOwnerUserID sets the "owner_user_id" field.
+func (_u *LibraryUpdateOne) SetOwnerUserID(v core.ID) *LibraryUpdateOne {
+	_u.mutation.SetOwnerUserID(v)
+	return _u
+}
+
+// SetNillableOwnerUserID sets the "owner_user_id" field if the given value is not nil.
+func (_u *LibraryUpdateOne) SetNillableOwnerUserID(v *core.ID) *LibraryUpdateOne {
+	if v != nil {
+		_u.SetOwnerUserID(*v)
+	}
+	return _u
+}
+
+// ClearOwnerUserID clears the value of the "owner_user_id" field.
+func (_u *LibraryUpdateOne) ClearOwnerUserID() *LibraryUpdateOne {
+	_u.mutation.ClearOwnerUserID()
+	return _u
+}
+
+// SetStorageTemplate sets the "storage_template" field.
+func (_u *LibraryUpdateOne) SetStorageTemplate(v string) *LibraryUpdateOne {
+	_u.mutation.SetStorageTemplate(v)
+	return _u
+}
+
+// SetNillableStorageTemplate sets the "storage_template" field if the given value is not nil.
+func (_u *LibraryUpdateOne) SetNillableStorageTemplate(v *string) *LibraryUpdateOne {
+	if v != nil {
+		_u.SetStorageTemplate(*v)
+	}
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *LibraryUpdateOne) SetUpdatedAt(v time.Time) *LibraryUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
@@ -1467,6 +1575,18 @@ func (_u *LibraryUpdateOne) sqlSave(ctx context.Context) (_node *Library, err er
 	}
 	if value, ok := _u.mutation.AddedScanGeneration(); ok {
 		_spec.AddField(library.FieldScanGeneration, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.ManagedUpload(); ok {
+		_spec.SetField(library.FieldManagedUpload, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.OwnerUserID(); ok {
+		_spec.SetField(library.FieldOwnerUserID, field.TypeUUID, value)
+	}
+	if _u.mutation.OwnerUserIDCleared() {
+		_spec.ClearField(library.FieldOwnerUserID, field.TypeUUID)
+	}
+	if value, ok := _u.mutation.StorageTemplate(); ok {
+		_spec.SetField(library.FieldStorageTemplate, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(library.FieldUpdatedAt, field.TypeTime, value)

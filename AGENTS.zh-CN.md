@@ -21,6 +21,7 @@
 | [docs/jav.zh-CN.md](docs/jav.zh-CN.md) | JAV：番号、扫描与归组、scraper-jav 插件、获取、成人内容隔离，以及随之引入的 Studio、导入列表、复核与版本属性等通用能力 |
 | [docs/chinese.zh-CN.md](docs/chinese.zh-CN.md) | 中文资源与元数据：中文发布名、站点副标题与发布组、识别词、整包中选择文件、媒体库规则、豆瓣与 Bangumi、作为上游的 MoviePilot |
 | [docs/music.zh-CN.md](docs/music.zh-CN.md) | 音乐：领域与存储、扫描与 CUE、元数据与逐字歌词、发现与 Flows、音乐获取、声学分析与音频引擎、全端主应用融合、社交与 OpenSubsonic |
+| [docs/photos.zh-CN.md](docs/photos.zh-CN.md) | 相册（照片与家庭视频）：领域与存储、现代格式与实况/动态照片、离线地理编码、列式时间轴、手机自动备份与增量同步、家庭共享、客厅 TV 影院相册与可选视觉智能 |
 | [docs/jellyfin-compat.zh-CN.md](docs/jellyfin-compat.zh-CN.md) | Jellyfin API 兼容垫片评估（未采用） |
 
 ## 项目概览
@@ -50,21 +51,24 @@ libs/rclone/          rclone rcd：rc 客户端、远端上的存储、媒体代
 libs/containers/      容器引擎：检测、Engine API 客户端、插件的容器依赖（P30 起）
 libs/jav/             JAV 番号：解析、归一化、体系、版本属性、分段（P34 起，纯函数）
 libs/ime/             拼音输入：基于嵌入的 AOSP PinyinIME 词库为屏幕键盘给出中文候选（纯函数）
+libs/geodata/         离线逆地理编码：基于精简 GeoNames 城市与多语言别名库（P42 起）
 plugins/<name>/       插件（默认编译为 wasip1 WASM）
 plugins/ai/           AI 网关与智能体会话：基于 PiG 的 Go 子进程插件（AI 提供商、持久化会话、QuickJS WASM 代码模式）
 plugins/speech/       基于 Pipego（内嵌 Rust WASM Silero VAD 与 SmartTurn v3.2）的语音会话，以及在 speaches 容器与零 CGO ONNX 上的字幕转写：Go 子进程插件（P29 起）
 plugins/solvers/      质询求解器，以容器依赖运行 FlareSolverr：Go 子进程插件（P31 起）
 plugins/scraper-jav/  跨站点的 JAV 元数据、列表与发现，提供 JAV 能力：Go 子进程插件（P34 起）
 plugins/lyrics/       多源逐字/同步歌词（LRCLIB）：WASM 插件（P38 起）
+plugins/music-deezer/      Deezer 免登全球榜单、编辑精选歌单、相似艺人与曲库发现（跨源播放路由）：WASM 插件（P39 起）
 plugins/music-apple/       Apple Music / iTunes 榜单、新碟与曲库发现（跨源播放路由）：WASM 插件（P39 起）
 plugins/music-spotify/     Spotify Web API 歌单、个人曲库、新碟与曲库发现（跨源播放路由）：WASM 插件（P39 起）
-plugins/music-listenbrainz/  ListenBrainz 新发行、导入榜单与按用户 Scrobble：WASM 插件（P39 起）
-plugins/music-lastfm/      Last.fm 热门艺人榜、OAuth 绑定与按用户 Scrobble：WASM 插件（P39 起）
+plugins/music-listenbrainz/  ListenBrainz 个人听歌引擎（Weekly Jams/Exploration、音乐邻居、播放与红心双向同步、MBID Mapper）：WASM 插件（P39 起）
+plugins/music-tidal/       TIDAL 设备码 OAuth 登录、歌单收藏与 Hi-Res/FLAC 无损直连播放：WASM 插件（P39 起）
 plugins/music-netease/   网易云音乐元数据、榜单、歌单、逐字歌词与用户级 Cookie 登录：WASM 插件（P39 起）
 plugins/music-qq/        QQ 音乐元数据、榜单、歌单、逐字歌词与用户级 Cookie 登录：WASM 插件（P39 起）
 plugins/music-youtube/   YouTube Music 纯 Go InnerTube 发现与音频直出，以及可选的 yt-dlp / bgutil-pot 容器依赖：Go 子进程插件（P39 起）
 plugins/music-sources/   音乐获取源（slskd 容器依赖、Tidarr、官方 30s 试听片段）：Go 子进程插件（P39 起）
 plugins/audio-analysis/  可选 MusiCNN 神经声学嵌入与相似度检索：Go 子进程插件（P41 起）
+plugins/photo-analysis/  可选本地视觉智能（InsightFace 人脸聚类、多语言 SigLIP2 语义搜图、PP-OCRv5），经 purego ONNX Runtime 运行：Go 子进程插件（P45 起）
 plugins/subsonic/        可选 OpenSubsonic 兼容网关（/rest/*.view）：Go 子进程插件（P41 起）
 libs/intent/          助手的 Rust 语法：由 libs/client-rust 链接，并构建为 WASM（intent:wasm）供服务端使用（P29 起）
 apps/web/             Web UI（React + Vite），构建到 apps/server/internal/webui/dist，由服务端内嵌
@@ -122,7 +126,7 @@ pnpm nx show projects                              # 列出项目（名称 = 目
   ```
 - 新增模块：创建目录 → `go mod init github.com/mavioai/mavio/<dir>` → 把 `go` 指令改为 `1.27.5` → 加入 `go.work` 的 `use`。Nx 会自动识别，无需 `project.json`；只有需要覆盖默认目标时才添加（参考 `plugins/scraper-tmdb/project.json`）。
 - `libs/proto` 和 `libs/plugin` 会被第三方插件引用，需要独立打 tag（如 `libs/proto/v0.1.0`）；发布 `libs/plugin` 前先发布它依赖的 `libs/proto` 版本，并更新 `require`。其余模块不承诺对外 API 稳定。
-- 依赖方向由 `.golangci.yml` 中的 depguard 规则强制（架构文档 §3.2）：`core`、`ime` 只依赖标准库；`naming`、`subtitle`、`release`、`jav`、`rclone`、`containers` 只依赖 `core`；`media`、`imaging`、`metadata`、`store` 不依赖 `library`、`streaming`、`plugin`；`library`、`streaming`、`acquire` 只通过 `core` 中的端口访问存储；`plugin` 只依赖 `proto`；任何 lib 都不依赖 `apps/*` 或 `plugins/*`。**只有 `apps/server` 负责装配。** 需要调整依赖方向时，先修改架构文档。
+- 依赖方向由 `.golangci.yml` 中的 depguard 规则强制（架构文档 §3.2）：`core`、`ime` 只依赖标准库；`naming`、`subtitle`、`release`、`jav`、`geodata`、`rclone`、`containers` 只依赖 `core`；`media`、`imaging`、`metadata`、`store` 不依赖 `library`、`streaming`、`plugin`；`library`、`streaming`、`acquire` 只通过 `core` 中的端口访问存储；`plugin` 只依赖 `proto`；任何 lib 都不依赖 `apps/*` 或 `plugins/*`。**只有 `apps/server` 负责装配。** 需要调整依赖方向时，先修改架构文档。
 
 ### 第三方依赖准则
 - **禁止 CGO**：服务端以 `CGO_ENABLED=0` 构建。需要原生能力时，优先选择 ffmpeg 子进程或 wazero 运行的 WASM 模块。

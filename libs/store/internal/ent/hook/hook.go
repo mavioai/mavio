@@ -33,6 +33,42 @@ func (f ActivityFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityMutation", m)
 }
 
+// The AssetEditFunc type is an adapter to allow the use of ordinary
+// function as AssetEdit mutator.
+type AssetEditFunc func(context.Context, *ent.AssetEditMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AssetEditFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AssetEditMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AssetEditMutation", m)
+}
+
+// The AssetExifFunc type is an adapter to allow the use of ordinary
+// function as AssetExif mutator.
+type AssetExifFunc func(context.Context, *ent.AssetExifMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AssetExifFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AssetExifMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AssetExifMutation", m)
+}
+
+// The AssetOcrFunc type is an adapter to allow the use of ordinary
+// function as AssetOcr mutator.
+type AssetOcrFunc func(context.Context, *ent.AssetOcrMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AssetOcrFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AssetOcrMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AssetOcrMutation", m)
+}
+
 // The AudioAnalysisFunc type is an adapter to allow the use of ordinary
 // function as AudioAnalysis mutator.
 type AudioAnalysisFunc func(context.Context, *ent.AudioAnalysisMutation) (ent.Value, error)
@@ -487,6 +523,318 @@ func (f PersonAliasFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PersonAliasMutation", m)
+}
+
+// The PhotoActivityFunc type is an adapter to allow the use of ordinary
+// function as PhotoActivity mutator.
+type PhotoActivityFunc func(context.Context, *ent.PhotoActivityMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoActivityFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoActivityMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoActivityMutation", m)
+}
+
+// The PhotoAlbumFunc type is an adapter to allow the use of ordinary
+// function as PhotoAlbum mutator.
+type PhotoAlbumFunc func(context.Context, *ent.PhotoAlbumMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoAlbumFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoAlbumMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoAlbumMutation", m)
+}
+
+// The PhotoAlbumAssetFunc type is an adapter to allow the use of ordinary
+// function as PhotoAlbumAsset mutator.
+type PhotoAlbumAssetFunc func(context.Context, *ent.PhotoAlbumAssetMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoAlbumAssetFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoAlbumAssetMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoAlbumAssetMutation", m)
+}
+
+// The PhotoAlbumMemberFunc type is an adapter to allow the use of ordinary
+// function as PhotoAlbumMember mutator.
+type PhotoAlbumMemberFunc func(context.Context, *ent.PhotoAlbumMemberMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoAlbumMemberFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoAlbumMemberMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoAlbumMemberMutation", m)
+}
+
+// The PhotoAssetFunc type is an adapter to allow the use of ordinary
+// function as PhotoAsset mutator.
+type PhotoAssetFunc func(context.Context, *ent.PhotoAssetMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoAssetFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoAssetMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoAssetMutation", m)
+}
+
+// The PhotoAssetMetadataFunc type is an adapter to allow the use of ordinary
+// function as PhotoAssetMetadata mutator.
+type PhotoAssetMetadataFunc func(context.Context, *ent.PhotoAssetMetadataMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoAssetMetadataFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoAssetMetadataMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoAssetMetadataMutation", m)
+}
+
+// The PhotoClusterGroupFunc type is an adapter to allow the use of ordinary
+// function as PhotoClusterGroup mutator.
+type PhotoClusterGroupFunc func(context.Context, *ent.PhotoClusterGroupMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoClusterGroupFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoClusterGroupMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoClusterGroupMutation", m)
+}
+
+// The PhotoClusterGroupMemberFunc type is an adapter to allow the use of ordinary
+// function as PhotoClusterGroupMember mutator.
+type PhotoClusterGroupMemberFunc func(context.Context, *ent.PhotoClusterGroupMemberMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoClusterGroupMemberFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoClusterGroupMemberMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoClusterGroupMemberMutation", m)
+}
+
+// The PhotoEmbeddingFunc type is an adapter to allow the use of ordinary
+// function as PhotoEmbedding mutator.
+type PhotoEmbeddingFunc func(context.Context, *ent.PhotoEmbeddingMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoEmbeddingFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoEmbeddingMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoEmbeddingMutation", m)
+}
+
+// The PhotoFaceFunc type is an adapter to allow the use of ordinary
+// function as PhotoFace mutator.
+type PhotoFaceFunc func(context.Context, *ent.PhotoFaceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoFaceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoFaceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoFaceMutation", m)
+}
+
+// The PhotoIntegrityReportFunc type is an adapter to allow the use of ordinary
+// function as PhotoIntegrityReport mutator.
+type PhotoIntegrityReportFunc func(context.Context, *ent.PhotoIntegrityReportMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoIntegrityReportFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoIntegrityReportMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoIntegrityReportMutation", m)
+}
+
+// The PhotoMemoryFunc type is an adapter to allow the use of ordinary
+// function as PhotoMemory mutator.
+type PhotoMemoryFunc func(context.Context, *ent.PhotoMemoryMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoMemoryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoMemoryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoMemoryMutation", m)
+}
+
+// The PhotoPartnerFunc type is an adapter to allow the use of ordinary
+// function as PhotoPartner mutator.
+type PhotoPartnerFunc func(context.Context, *ent.PhotoPartnerMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoPartnerFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoPartnerMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoPartnerMutation", m)
+}
+
+// The PhotoPersonFunc type is an adapter to allow the use of ordinary
+// function as PhotoPerson mutator.
+type PhotoPersonFunc func(context.Context, *ent.PhotoPersonMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoPersonFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoPersonMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoPersonMutation", m)
+}
+
+// The PhotoPersonShareFunc type is an adapter to allow the use of ordinary
+// function as PhotoPersonShare mutator.
+type PhotoPersonShareFunc func(context.Context, *ent.PhotoPersonShareMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoPersonShareFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoPersonShareMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoPersonShareMutation", m)
+}
+
+// The PhotoSharedLinkFunc type is an adapter to allow the use of ordinary
+// function as PhotoSharedLink mutator.
+type PhotoSharedLinkFunc func(context.Context, *ent.PhotoSharedLinkMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoSharedLinkFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoSharedLinkMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoSharedLinkMutation", m)
+}
+
+// The PhotoStackFunc type is an adapter to allow the use of ordinary
+// function as PhotoStack mutator.
+type PhotoStackFunc func(context.Context, *ent.PhotoStackMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoStackFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoStackMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoStackMutation", m)
+}
+
+// The PhotoStorageMoveFunc type is an adapter to allow the use of ordinary
+// function as PhotoStorageMove mutator.
+type PhotoStorageMoveFunc func(context.Context, *ent.PhotoStorageMoveMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoStorageMoveFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoStorageMoveMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoStorageMoveMutation", m)
+}
+
+// The PhotoSyncCursorFunc type is an adapter to allow the use of ordinary
+// function as PhotoSyncCursor mutator.
+type PhotoSyncCursorFunc func(context.Context, *ent.PhotoSyncCursorMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoSyncCursorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoSyncCursorMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoSyncCursorMutation", m)
+}
+
+// The PhotoTagFunc type is an adapter to allow the use of ordinary
+// function as PhotoTag mutator.
+type PhotoTagFunc func(context.Context, *ent.PhotoTagMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoTagFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoTagMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoTagMutation", m)
+}
+
+// The PhotoTagAssetFunc type is an adapter to allow the use of ordinary
+// function as PhotoTagAsset mutator.
+type PhotoTagAssetFunc func(context.Context, *ent.PhotoTagAssetMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoTagAssetFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoTagAssetMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoTagAssetMutation", m)
+}
+
+// The PhotoTombstoneFunc type is an adapter to allow the use of ordinary
+// function as PhotoTombstone mutator.
+type PhotoTombstoneFunc func(context.Context, *ent.PhotoTombstoneMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoTombstoneFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoTombstoneMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoTombstoneMutation", m)
+}
+
+// The PhotoUploadSessionFunc type is an adapter to allow the use of ordinary
+// function as PhotoUploadSession mutator.
+type PhotoUploadSessionFunc func(context.Context, *ent.PhotoUploadSessionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoUploadSessionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoUploadSessionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoUploadSessionMutation", m)
+}
+
+// The PhotoUserSettingsFunc type is an adapter to allow the use of ordinary
+// function as PhotoUserSettings mutator.
+type PhotoUserSettingsFunc func(context.Context, *ent.PhotoUserSettingsMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoUserSettingsFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoUserSettingsMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoUserSettingsMutation", m)
+}
+
+// The PhotoWorkflowFunc type is an adapter to allow the use of ordinary
+// function as PhotoWorkflow mutator.
+type PhotoWorkflowFunc func(context.Context, *ent.PhotoWorkflowMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoWorkflowFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoWorkflowMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoWorkflowMutation", m)
+}
+
+// The PhotoWorkflowLogFunc type is an adapter to allow the use of ordinary
+// function as PhotoWorkflowLog mutator.
+type PhotoWorkflowLogFunc func(context.Context, *ent.PhotoWorkflowLogMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PhotoWorkflowLogFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PhotoWorkflowLogMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PhotoWorkflowLogMutation", m)
 }
 
 // The PlayEventFunc type is an adapter to allow the use of ordinary

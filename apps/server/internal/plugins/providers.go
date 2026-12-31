@@ -599,6 +599,19 @@ func (m *Manager) Transcribers() []speech.Plugin {
 	return out
 }
 
+// VisionProvider returns the ready VISION_PROVIDER plugin client, the first by
+// ID when several are installed, or nil when none is available.
+func (m *Manager) VisionProvider() pluginv1connect.VisionProviderServiceClient {
+	ids := m.withCapability(pluginv1.Capability_CAPABILITY_VISION_PROVIDER)
+	slices.Sort(ids)
+	for _, id := range ids {
+		if pl, ok := m.running(id); ok && pl.Vision() != nil {
+			return pl.Vision()
+		}
+	}
+	return nil
+}
+
 // ChallengeSolvers returns the ready CHALLENGE_SOLVER plugins, by ID.
 func (m *Manager) ChallengeSolvers() []proxies.Solver {
 	ids := m.withCapability(pluginv1.Capability_CAPABILITY_CHALLENGE_SOLVER)
@@ -699,12 +712,13 @@ var musicPluginOrder = map[string]int{
 	"dev.mavio.music-qq":           1,
 	"dev.mavio.music-netease":      2,
 	"dev.mavio.music-youtube":      3,
-	"dev.mavio.music-apple":        4,
-	"dev.mavio.music-spotify":      5,
-	"dev.mavio.music-listenbrainz": 6,
-	"dev.mavio.music-lastfm":       7,
-	"dev.mavio.music-sources":      8,
-	"dev.mavio.lyrics":             9,
+	"dev.mavio.music-tidal":        4,
+	"dev.mavio.music-deezer":       5,
+	"dev.mavio.music-apple":        6,
+	"dev.mavio.music-spotify":      7,
+	"dev.mavio.music-listenbrainz": 8,
+	"dev.mavio.music-sources":      9,
+	"dev.mavio.lyrics":             10,
 }
 
 // MusicPlugins returns the ready CATEGORY_MUSIC plugins (and lyrics plugins)

@@ -54,6 +54,7 @@ class Capability(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CAPABILITY_GENRE_PROVIDER: _ClassVar[Capability]
     CAPABILITY_ACCOUNT_LINK: _ClassVar[Capability]
     CAPABILITY_MUSIC_PLATFORM: _ClassVar[Capability]
+    CAPABILITY_VISION_PROVIDER: _ClassVar[Capability]
 
 class Category(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -68,6 +69,7 @@ class Category(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CATEGORY_SPEECH: _ClassVar[Category]
     CATEGORY_ADULT: _ClassVar[Category]
     CATEGORY_MUSIC: _ClassVar[Category]
+    CATEGORY_PHOTOS: _ClassVar[Category]
 RUNTIME_UNSPECIFIED: Runtime
 RUNTIME_WASM: Runtime
 RUNTIME_PROCESS: Runtime
@@ -107,6 +109,7 @@ CAPABILITY_LIST_PROVIDER: Capability
 CAPABILITY_GENRE_PROVIDER: Capability
 CAPABILITY_ACCOUNT_LINK: Capability
 CAPABILITY_MUSIC_PLATFORM: Capability
+CAPABILITY_VISION_PROVIDER: Capability
 CATEGORY_UNSPECIFIED: Category
 CATEGORY_METADATA: Category
 CATEGORY_SUBTITLES: Category
@@ -118,6 +121,7 @@ CATEGORY_AI: Category
 CATEGORY_SPEECH: Category
 CATEGORY_ADULT: Category
 CATEGORY_MUSIC: Category
+CATEGORY_PHOTOS: Category
 
 class Manifest(_message.Message):
     __slots__ = ("id", "name", "version", "description", "author", "homepage", "license", "runtime", "capabilities", "permissions", "config_schema", "api_version", "tasks", "config_page", "external_id_kinds", "local_metadata_files", "category", "containers", "metadata_kinds")

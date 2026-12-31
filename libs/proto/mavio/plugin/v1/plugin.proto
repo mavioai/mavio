@@ -118,6 +118,9 @@ enum Capability {
   // album/artist/playlist detail pages, user library sync, stations, comments,
   // favorites, and quality-negotiated audio streams.
   CAPABILITY_MUSIC_PLATFORM = 36;
+  // Implements VisionProviderService for local photo analysis (face detection
+  // and clustering, multilingual semantic search and OCR).
+  CAPABILITY_VISION_PROVIDER = 37;
 }
 
 // Category is what a plugin is for, by which clients group plugins.
@@ -144,6 +147,8 @@ enum Category {
   CATEGORY_ADULT = 9;
   // Music metadata, lyrics, discovery, audio analysis, sources and OpenSubsonic.
   CATEGORY_MUSIC = 10;
+  // Photo and home video visual analysis (faces, semantic search, OCR).
+  CATEGORY_PHOTOS = 11;
 }
 
 // Manifest describes a plugin. It is shipped alongside the plugin

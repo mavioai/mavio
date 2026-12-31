@@ -8,6 +8,7 @@ import (
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/store/internal/ent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/credential"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoasset"
 	"github.com/mavioai/mavio/libs/store/internal/ent/predicate"
 	"github.com/mavioai/mavio/libs/store/internal/ent/user"
 	"github.com/mavioai/mavio/libs/store/internal/ent/userdata"
@@ -297,7 +298,20 @@ func (r userData) Put(ctx context.Context, d *core.UserData) error {
 			}
 		}).
 		Exec(ctx)
-	return mapErr(err, "put user data")
+	if err != nil {
+		return mapErr(err, "put user data")
+	}
+	// If this item is a photo asset, bump its photo update_seq so incremental
+	// delta sync clients receive Favorite toggles.
+	_ = r.s.photoWriteTx(ctx, func(tx *Store, seq int64) error {
+		_, _ = tx.write.PhotoAsset.Update().
+			Where(photoasset.IDEQ(d.ItemID)).
+			SetUpdateSeq(seq).
+			SetUpdatedAt(d.UpdatedAt.UTC()).
+			Save(ctx)
+		return nil
+	})
+	return nil
 }
 
 func toUserData(d *ent.UserData) core.UserData {

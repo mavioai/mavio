@@ -151,6 +151,9 @@ const (
 	// album/artist/playlist detail pages, user library sync, stations, comments,
 	// favorites, and quality-negotiated audio streams.
 	Capability_CAPABILITY_MUSIC_PLATFORM Capability = 36
+	// Implements VisionProviderService for local photo analysis (face detection
+	// and clustering, multilingual semantic search and OCR).
+	Capability_CAPABILITY_VISION_PROVIDER Capability = 37
 )
 
 // Enum value maps for Capability.
@@ -192,6 +195,7 @@ var (
 		34: "CAPABILITY_GENRE_PROVIDER",
 		35: "CAPABILITY_ACCOUNT_LINK",
 		36: "CAPABILITY_MUSIC_PLATFORM",
+		37: "CAPABILITY_VISION_PROVIDER",
 	}
 	Capability_value = map[string]int32{
 		"CAPABILITY_UNSPECIFIED":              0,
@@ -230,6 +234,7 @@ var (
 		"CAPABILITY_GENRE_PROVIDER":           34,
 		"CAPABILITY_ACCOUNT_LINK":             35,
 		"CAPABILITY_MUSIC_PLATFORM":           36,
+		"CAPABILITY_VISION_PROVIDER":          37,
 	}
 )
 
@@ -281,6 +286,8 @@ const (
 	Category_CATEGORY_ADULT Category = 9
 	// Music metadata, lyrics, discovery, audio analysis, sources and OpenSubsonic.
 	Category_CATEGORY_MUSIC Category = 10
+	// Photo and home video visual analysis (faces, semantic search, OCR).
+	Category_CATEGORY_PHOTOS Category = 11
 )
 
 // Enum value maps for Category.
@@ -297,6 +304,7 @@ var (
 		8:  "CATEGORY_SPEECH",
 		9:  "CATEGORY_ADULT",
 		10: "CATEGORY_MUSIC",
+		11: "CATEGORY_PHOTOS",
 	}
 	Category_value = map[string]int32{
 		"CATEGORY_UNSPECIFIED":    0,
@@ -310,6 +318,7 @@ var (
 		"CATEGORY_SPEECH":         8,
 		"CATEGORY_ADULT":          9,
 		"CATEGORY_MUSIC":          10,
+		"CATEGORY_PHOTOS":         11,
 	}
 )
 
@@ -1753,7 +1762,7 @@ const file_mavio_plugin_v1_plugin_proto_rawDesc = "" +
 	"\aRuntime\x12\x17\n" +
 	"\x13RUNTIME_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fRUNTIME_WASM\x10\x01\x12\x13\n" +
-	"\x0fRUNTIME_PROCESS\x10\x02*\xab\t\n" +
+	"\x0fRUNTIME_PROCESS\x10\x02*\xcb\t\n" +
 	"\n" +
 	"Capability\x12\x1a\n" +
 	"\x16CAPABILITY_UNSPECIFIED\x10\x00\x12 \n" +
@@ -1792,7 +1801,8 @@ const file_mavio_plugin_v1_plugin_proto_rawDesc = "" +
 	"\x18CAPABILITY_LIST_PROVIDER\x10!\x12\x1d\n" +
 	"\x19CAPABILITY_GENRE_PROVIDER\x10\"\x12\x1b\n" +
 	"\x17CAPABILITY_ACCOUNT_LINK\x10#\x12\x1d\n" +
-	"\x19CAPABILITY_MUSIC_PLATFORM\x10$\"\x04\b\x1e\x10\x1e*\x19CAPABILITY_TEXT_TO_SPEECH*\x88\x02\n" +
+	"\x19CAPABILITY_MUSIC_PLATFORM\x10$\x12\x1e\n" +
+	"\x1aCAPABILITY_VISION_PROVIDER\x10%\"\x04\b\x1e\x10\x1e*\x19CAPABILITY_TEXT_TO_SPEECH*\x9d\x02\n" +
 	"\bCategory\x12\x18\n" +
 	"\x14CATEGORY_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11CATEGORY_METADATA\x10\x01\x12\x16\n" +
@@ -1805,7 +1815,8 @@ const file_mavio_plugin_v1_plugin_proto_rawDesc = "" +
 	"\x0fCATEGORY_SPEECH\x10\b\x12\x12\n" +
 	"\x0eCATEGORY_ADULT\x10\t\x12\x12\n" +
 	"\x0eCATEGORY_MUSIC\x10\n" +
-	"2\xda\x02\n" +
+	"\x12\x13\n" +
+	"\x0fCATEGORY_PHOTOS\x10\v2\xda\x02\n" +
 	"\rPluginService\x12T\n" +
 	"\bDescribe\x12 .mavio.plugin.v1.DescribeRequest\x1a!.mavio.plugin.v1.DescribeResponse\"\x03\x90\x02\x01\x12R\n" +
 	"\tConfigure\x12!.mavio.plugin.v1.ConfigureRequest\x1a\".mavio.plugin.v1.ConfigureResponse\x12N\n" +

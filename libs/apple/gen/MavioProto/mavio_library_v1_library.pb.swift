@@ -555,6 +555,36 @@ public nonisolated struct Mavio_Library_V1_Library: @unchecked Sendable {
   /// Clears the value of `offeredHubs`. Subsequent reads from it will return its default value.
   public mutating func clearOfferedHubs() {_uniqueStorage()._offeredHubs = nil}
 
+  /// Marks a photos or home_videos library that accepts client uploads.
+  public var managedUpload: Bool {
+    get {_storage._managedUpload ?? false}
+    set {_uniqueStorage()._managedUpload = newValue}
+  }
+  /// Returns true if `managedUpload` has been explicitly set.
+  public var hasManagedUpload: Bool {_storage._managedUpload != nil}
+  /// Clears the value of `managedUpload`. Subsequent reads from it will return its default value.
+  public mutating func clearManagedUpload() {_uniqueStorage()._managedUpload = nil}
+
+  /// Optional owner user ID for a personal photo/video backup library.
+  public var ownerUserID: String {
+    get {_storage._ownerUserID ?? String()}
+    set {_uniqueStorage()._ownerUserID = newValue}
+  }
+  /// Returns true if `ownerUserID` has been explicitly set.
+  public var hasOwnerUserID: Bool {_storage._ownerUserID != nil}
+  /// Clears the value of `ownerUserID`. Subsequent reads from it will return its default value.
+  public mutating func clearOwnerUserID() {_uniqueStorage()._ownerUserID = nil}
+
+  /// Path template used to organize uploaded files below the library's first path.
+  public var storageTemplate: String {
+    get {_storage._storageTemplate ?? String()}
+    set {_uniqueStorage()._storageTemplate = newValue}
+  }
+  /// Returns true if `storageTemplate` has been explicitly set.
+  public var hasStorageTemplate: Bool {_storage._storageTemplate != nil}
+  /// Clears the value of `storageTemplate`. Subsequent reads from it will return its default value.
+  public mutating func clearStorageTemplate() {_uniqueStorage()._storageTemplate = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -992,6 +1022,33 @@ public nonisolated struct Mavio_Library_V1_LibrarySpec: @unchecked Sendable {
     set {_uniqueStorage()._storageClasses = newValue}
   }
 
+  public var managedUpload: Bool {
+    get {_storage._managedUpload ?? false}
+    set {_uniqueStorage()._managedUpload = newValue}
+  }
+  /// Returns true if `managedUpload` has been explicitly set.
+  public var hasManagedUpload: Bool {_storage._managedUpload != nil}
+  /// Clears the value of `managedUpload`. Subsequent reads from it will return its default value.
+  public mutating func clearManagedUpload() {_uniqueStorage()._managedUpload = nil}
+
+  public var ownerUserID: String {
+    get {_storage._ownerUserID ?? String()}
+    set {_uniqueStorage()._ownerUserID = newValue}
+  }
+  /// Returns true if `ownerUserID` has been explicitly set.
+  public var hasOwnerUserID: Bool {_storage._ownerUserID != nil}
+  /// Clears the value of `ownerUserID`. Subsequent reads from it will return its default value.
+  public mutating func clearOwnerUserID() {_uniqueStorage()._ownerUserID = nil}
+
+  public var storageTemplate: String {
+    get {_storage._storageTemplate ?? String()}
+    set {_uniqueStorage()._storageTemplate = newValue}
+  }
+  /// Returns true if `storageTemplate` has been explicitly set.
+  public var hasStorageTemplate: Bool {_storage._storageTemplate != nil}
+  /// Clears the value of `storageTemplate`. Subsequent reads from it will return its default value.
+  public mutating func clearStorageTemplate() {_uniqueStorage()._storageTemplate = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1263,7 +1320,7 @@ nonisolated extension Mavio_Library_V1_HubKind: SwiftProtobuf._ProtoNameProvidin
 
 nonisolated extension Mavio_Library_V1_Library: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Library"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0\u{1}kind\0\u{1}paths\0\u{3}scan_interval\0\u{3}preferred_language\0\u{3}metadata_country\0\u{3}create_time\0\u{3}update_time\0\u{3}save_local_metadata\0\u{3}auto_collections\0\u{3}extract_trickplay\0\u{3}extract_chapter_images\0\u{3}analyze_loudness\0\u{3}download_lyrics\0\u{3}provider_order\0\u{3}virtual_episodes\0\u{1}hubs\0\u{3}storage_classes\0\u{3}effective_storage_classes\0\u{3}image_url\0\u{3}scan_progress\0\u{3}effective_hubs\0\u{3}offered_hubs\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0\u{1}kind\0\u{1}paths\0\u{3}scan_interval\0\u{3}preferred_language\0\u{3}metadata_country\0\u{3}create_time\0\u{3}update_time\0\u{3}save_local_metadata\0\u{3}auto_collections\0\u{3}extract_trickplay\0\u{3}extract_chapter_images\0\u{3}analyze_loudness\0\u{3}download_lyrics\0\u{3}provider_order\0\u{3}virtual_episodes\0\u{1}hubs\0\u{3}storage_classes\0\u{3}effective_storage_classes\0\u{3}image_url\0\u{3}scan_progress\0\u{3}effective_hubs\0\u{3}offered_hubs\0\u{3}managed_upload\0\u{3}owner_user_id\0\u{3}storage_template\0")
 
   fileprivate class _StorageClass {
     var _id: String? = nil
@@ -1290,6 +1347,9 @@ nonisolated extension Mavio_Library_V1_Library: SwiftProtobuf.Message, SwiftProt
     var _scanProgress: Mavio_Library_V1_ScanProgress? = nil
     var _effectiveHubs: Mavio_Library_V1_LibraryHubs? = nil
     var _offeredHubs: Mavio_Library_V1_HubList? = nil
+    var _managedUpload: Bool? = nil
+    var _ownerUserID: String? = nil
+    var _storageTemplate: String? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -1324,6 +1384,9 @@ nonisolated extension Mavio_Library_V1_Library: SwiftProtobuf.Message, SwiftProt
       _scanProgress = source._scanProgress
       _effectiveHubs = source._effectiveHubs
       _offeredHubs = source._offeredHubs
+      _managedUpload = source._managedUpload
+      _ownerUserID = source._ownerUserID
+      _storageTemplate = source._storageTemplate
     }
   }
 
@@ -1366,6 +1429,9 @@ nonisolated extension Mavio_Library_V1_Library: SwiftProtobuf.Message, SwiftProt
         case 22: try { try decoder.decodeSingularMessageField(value: &_storage._scanProgress) }()
         case 23: try { try decoder.decodeSingularMessageField(value: &_storage._effectiveHubs) }()
         case 24: try { try decoder.decodeSingularMessageField(value: &_storage._offeredHubs) }()
+        case 25: try { try decoder.decodeSingularBoolField(value: &_storage._managedUpload) }()
+        case 26: try { try decoder.decodeSingularStringField(value: &_storage._ownerUserID) }()
+        case 27: try { try decoder.decodeSingularStringField(value: &_storage._storageTemplate) }()
         default: break
         }
       }
@@ -1450,6 +1516,15 @@ nonisolated extension Mavio_Library_V1_Library: SwiftProtobuf.Message, SwiftProt
       try { if let v = _storage._offeredHubs {
         try visitor.visitSingularMessageField(value: v, fieldNumber: 24)
       } }()
+      try { if let v = _storage._managedUpload {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 25)
+      } }()
+      try { if let v = _storage._ownerUserID {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 26)
+      } }()
+      try { if let v = _storage._storageTemplate {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 27)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -1483,6 +1558,9 @@ nonisolated extension Mavio_Library_V1_Library: SwiftProtobuf.Message, SwiftProt
         if _storage._scanProgress != rhs_storage._scanProgress {return false}
         if _storage._effectiveHubs != rhs_storage._effectiveHubs {return false}
         if _storage._offeredHubs != rhs_storage._offeredHubs {return false}
+        if _storage._managedUpload != rhs_storage._managedUpload {return false}
+        if _storage._ownerUserID != rhs_storage._ownerUserID {return false}
+        if _storage._storageTemplate != rhs_storage._storageTemplate {return false}
         return true
       }
       if !storagesAreEqual {return false}
@@ -1765,7 +1843,7 @@ nonisolated extension Mavio_Library_V1_ProviderList: SwiftProtobuf.Message, Swif
 
 nonisolated extension Mavio_Library_V1_LibrarySpec: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".LibrarySpec"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}name\0\u{1}kind\0\u{1}paths\0\u{3}scan_interval\0\u{3}preferred_language\0\u{3}metadata_country\0\u{3}save_local_metadata\0\u{3}auto_collections\0\u{3}extract_trickplay\0\u{3}extract_chapter_images\0\u{3}analyze_loudness\0\u{3}download_lyrics\0\u{3}provider_order\0\u{3}virtual_episodes\0\u{1}hubs\0\u{3}storage_classes\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}name\0\u{1}kind\0\u{1}paths\0\u{3}scan_interval\0\u{3}preferred_language\0\u{3}metadata_country\0\u{3}save_local_metadata\0\u{3}auto_collections\0\u{3}extract_trickplay\0\u{3}extract_chapter_images\0\u{3}analyze_loudness\0\u{3}download_lyrics\0\u{3}provider_order\0\u{3}virtual_episodes\0\u{1}hubs\0\u{3}storage_classes\0\u{3}managed_upload\0\u{3}owner_user_id\0\u{3}storage_template\0")
 
   fileprivate class _StorageClass {
     var _name: String? = nil
@@ -1784,6 +1862,9 @@ nonisolated extension Mavio_Library_V1_LibrarySpec: SwiftProtobuf.Message, Swift
     var _virtualEpisodes: Mavio_Library_V1_VirtualEpisodes? = nil
     var _hubs: Mavio_Library_V1_LibraryHubs? = nil
     var _storageClasses: Dictionary<String,Mavio_Library_V1_StorageClass> = [:]
+    var _managedUpload: Bool? = nil
+    var _ownerUserID: String? = nil
+    var _storageTemplate: String? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -1810,6 +1891,9 @@ nonisolated extension Mavio_Library_V1_LibrarySpec: SwiftProtobuf.Message, Swift
       _virtualEpisodes = source._virtualEpisodes
       _hubs = source._hubs
       _storageClasses = source._storageClasses
+      _managedUpload = source._managedUpload
+      _ownerUserID = source._ownerUserID
+      _storageTemplate = source._storageTemplate
     }
   }
 
@@ -1844,6 +1928,9 @@ nonisolated extension Mavio_Library_V1_LibrarySpec: SwiftProtobuf.Message, Swift
         case 14: try { try decoder.decodeSingularMessageField(value: &_storage._virtualEpisodes) }()
         case 15: try { try decoder.decodeSingularMessageField(value: &_storage._hubs) }()
         case 16: try { try decoder.decodeMapField(fieldType: SwiftProtobuf._ProtobufEnumMap<SwiftProtobuf.ProtobufString,Mavio_Library_V1_StorageClass>.self, value: &_storage._storageClasses) }()
+        case 17: try { try decoder.decodeSingularBoolField(value: &_storage._managedUpload) }()
+        case 18: try { try decoder.decodeSingularStringField(value: &_storage._ownerUserID) }()
+        case 19: try { try decoder.decodeSingularStringField(value: &_storage._storageTemplate) }()
         default: break
         }
       }
@@ -1904,6 +1991,15 @@ nonisolated extension Mavio_Library_V1_LibrarySpec: SwiftProtobuf.Message, Swift
       if !_storage._storageClasses.isEmpty {
         try visitor.visitMapField(fieldType: SwiftProtobuf._ProtobufEnumMap<SwiftProtobuf.ProtobufString,Mavio_Library_V1_StorageClass>.self, value: _storage._storageClasses, fieldNumber: 16)
       }
+      try { if let v = _storage._managedUpload {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 17)
+      } }()
+      try { if let v = _storage._ownerUserID {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 18)
+      } }()
+      try { if let v = _storage._storageTemplate {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 19)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -1929,6 +2025,9 @@ nonisolated extension Mavio_Library_V1_LibrarySpec: SwiftProtobuf.Message, Swift
         if _storage._virtualEpisodes != rhs_storage._virtualEpisodes {return false}
         if _storage._hubs != rhs_storage._hubs {return false}
         if _storage._storageClasses != rhs_storage._storageClasses {return false}
+        if _storage._managedUpload != rhs_storage._managedUpload {return false}
+        if _storage._ownerUserID != rhs_storage._ownerUserID {return false}
+        if _storage._storageTemplate != rhs_storage._storageTemplate {return false}
         return true
       }
       if !storagesAreEqual {return false}

@@ -57,6 +57,18 @@ public nonisolated struct Mavio_Hub_V1_ListHubsRequest: Sendable {
   /// Clears the value of `excludeMusicVideos`. Subsequent reads from it will return its default value.
   public mutating func clearExcludeMusicVideos() {self._excludeMusicVideos = nil}
 
+  /// When true, excludes LibraryKind.PHOTOS and LibraryKind.HOME_VIDEOS (and
+  /// home videos from global Continue Watching) because the client renders them
+  /// inside its dedicated Photos space.
+  public var excludePhotos: Bool {
+    get {_excludePhotos ?? false}
+    set {_excludePhotos = newValue}
+  }
+  /// Returns true if `excludePhotos` has been explicitly set.
+  public var hasExcludePhotos: Bool {self._excludePhotos != nil}
+  /// Clears the value of `excludePhotos`. Subsequent reads from it will return its default value.
+  public mutating func clearExcludePhotos() {self._excludePhotos = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -64,6 +76,7 @@ public nonisolated struct Mavio_Hub_V1_ListHubsRequest: Sendable {
   fileprivate var _libraryID: String? = nil
   fileprivate var _itemLimit: Int32? = nil
   fileprivate var _excludeMusicVideos: Bool? = nil
+  fileprivate var _excludePhotos: Bool? = nil
 }
 
 public nonisolated struct Mavio_Hub_V1_ListHubsResponse: Sendable {
@@ -122,6 +135,17 @@ public nonisolated struct Mavio_Hub_V1_GetHubRequest: Sendable {
   /// Clears the value of `excludeMusicVideos`. Subsequent reads from it will return its default value.
   public mutating func clearExcludeMusicVideos() {self._excludeMusicVideos = nil}
 
+  /// When true, excludes LibraryKind.PHOTOS and LibraryKind.HOME_VIDEOS from
+  /// global Continue Watching.
+  public var excludePhotos: Bool {
+    get {_excludePhotos ?? false}
+    set {_excludePhotos = newValue}
+  }
+  /// Returns true if `excludePhotos` has been explicitly set.
+  public var hasExcludePhotos: Bool {self._excludePhotos != nil}
+  /// Clears the value of `excludePhotos`. Subsequent reads from it will return its default value.
+  public mutating func clearExcludePhotos() {self._excludePhotos = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -130,6 +154,7 @@ public nonisolated struct Mavio_Hub_V1_GetHubRequest: Sendable {
   fileprivate var _limit: Int32? = nil
   fileprivate var _offset: Int32? = nil
   fileprivate var _excludeMusicVideos: Bool? = nil
+  fileprivate var _excludePhotos: Bool? = nil
 }
 
 public nonisolated struct Mavio_Hub_V1_GetHubResponse: Sendable {
@@ -357,7 +382,7 @@ fileprivate nonisolated let _protobuf_package = "mavio.hub.v1"
 
 nonisolated extension Mavio_Hub_V1_ListHubsRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".ListHubsRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}library_id\0\u{3}item_limit\0\u{3}exclude_music_videos\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}library_id\0\u{3}item_limit\0\u{3}exclude_music_videos\0\u{3}exclude_photos\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -368,6 +393,7 @@ nonisolated extension Mavio_Hub_V1_ListHubsRequest: SwiftProtobuf.Message, Swift
       case 1: try { try decoder.decodeSingularStringField(value: &self._libraryID) }()
       case 2: try { try decoder.decodeSingularInt32Field(value: &self._itemLimit) }()
       case 3: try { try decoder.decodeSingularBoolField(value: &self._excludeMusicVideos) }()
+      case 4: try { try decoder.decodeSingularBoolField(value: &self._excludePhotos) }()
       default: break
       }
     }
@@ -387,6 +413,9 @@ nonisolated extension Mavio_Hub_V1_ListHubsRequest: SwiftProtobuf.Message, Swift
     try { if let v = self._excludeMusicVideos {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 3)
     } }()
+    try { if let v = self._excludePhotos {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 4)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -394,6 +423,7 @@ nonisolated extension Mavio_Hub_V1_ListHubsRequest: SwiftProtobuf.Message, Swift
     if lhs._libraryID != rhs._libraryID {return false}
     if lhs._itemLimit != rhs._itemLimit {return false}
     if lhs._excludeMusicVideos != rhs._excludeMusicVideos {return false}
+    if lhs._excludePhotos != rhs._excludePhotos {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -431,7 +461,7 @@ nonisolated extension Mavio_Hub_V1_ListHubsResponse: SwiftProtobuf.Message, Swif
 
 nonisolated extension Mavio_Hub_V1_GetHubRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".GetHubRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}limit\0\u{1}offset\0\u{3}exclude_music_videos\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}limit\0\u{1}offset\0\u{3}exclude_music_videos\0\u{3}exclude_photos\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -443,6 +473,7 @@ nonisolated extension Mavio_Hub_V1_GetHubRequest: SwiftProtobuf.Message, SwiftPr
       case 2: try { try decoder.decodeSingularInt32Field(value: &self._limit) }()
       case 3: try { try decoder.decodeSingularInt32Field(value: &self._offset) }()
       case 4: try { try decoder.decodeSingularBoolField(value: &self._excludeMusicVideos) }()
+      case 5: try { try decoder.decodeSingularBoolField(value: &self._excludePhotos) }()
       default: break
       }
     }
@@ -465,6 +496,9 @@ nonisolated extension Mavio_Hub_V1_GetHubRequest: SwiftProtobuf.Message, SwiftPr
     try { if let v = self._excludeMusicVideos {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 4)
     } }()
+    try { if let v = self._excludePhotos {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 5)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -473,6 +507,7 @@ nonisolated extension Mavio_Hub_V1_GetHubRequest: SwiftProtobuf.Message, SwiftPr
     if lhs._limit != rhs._limit {return false}
     if lhs._offset != rhs._offset {return false}
     if lhs._excludeMusicVideos != rhs._excludeMusicVideos {return false}
+    if lhs._excludePhotos != rhs._excludePhotos {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

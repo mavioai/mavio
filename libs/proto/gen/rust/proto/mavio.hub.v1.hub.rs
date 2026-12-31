@@ -17,6 +17,12 @@ pub struct ListHubsRequest {
     ///
     /// Field 3: `exclude_music_videos`
     pub exclude_music_videos: ::core::option::Option<bool>,
+    /// When true, excludes LibraryKind.PHOTOS and LibraryKind.HOME_VIDEOS (and
+    /// home videos from global Continue Watching) because the client renders them
+    /// inside its dedicated Photos space.
+    ///
+    /// Field 4: `exclude_photos`
+    pub exclude_photos: ::core::option::Option<bool>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -26,6 +32,7 @@ impl ::core::fmt::Debug for ListHubsRequest {
             .field("library_id", &self.library_id)
             .field("item_limit", &self.item_limit)
             .field("exclude_music_videos", &self.exclude_music_videos)
+            .field("exclude_photos", &self.exclude_photos)
             .finish()
     }
 }
@@ -61,6 +68,13 @@ impl ListHubsRequest {
         self.exclude_music_videos = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::exclude_photos`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_exclude_photos(mut self, value: bool) -> Self {
+        self.exclude_photos = Some(value);
+        self
+    }
 }
 ::buffa::impl_default_instance!(ListHubsRequest);
 impl ::buffa::MessageName for ListHubsRequest {
@@ -91,6 +105,9 @@ impl ::buffa::Message for ListHubsRequest {
         if self.exclude_music_videos.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if self.exclude_photos.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -109,6 +126,9 @@ impl ::buffa::Message for ListHubsRequest {
         }
         if let Some(v) = self.exclude_music_videos {
             ::buffa::types::put_bool_field(3u32, v, buf);
+        }
+        if let Some(v) = self.exclude_photos {
+            ::buffa::types::put_bool_field(4u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -153,6 +173,15 @@ impl ::buffa::Message for ListHubsRequest {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.exclude_photos = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -164,6 +193,7 @@ impl ::buffa::Message for ListHubsRequest {
         self.library_id = ::core::option::Option::None;
         self.item_limit = ::core::option::Option::None;
         self.exclude_music_videos = ::core::option::Option::None;
+        self.exclude_photos = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -303,6 +333,11 @@ pub struct GetHubRequest {
     ///
     /// Field 4: `exclude_music_videos`
     pub exclude_music_videos: ::core::option::Option<bool>,
+    /// When true, excludes LibraryKind.PHOTOS and LibraryKind.HOME_VIDEOS from
+    /// global Continue Watching.
+    ///
+    /// Field 5: `exclude_photos`
+    pub exclude_photos: ::core::option::Option<bool>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -313,6 +348,7 @@ impl ::core::fmt::Debug for GetHubRequest {
             .field("limit", &self.limit)
             .field("offset", &self.offset)
             .field("exclude_music_videos", &self.exclude_music_videos)
+            .field("exclude_photos", &self.exclude_photos)
             .finish()
     }
 }
@@ -352,6 +388,13 @@ impl GetHubRequest {
         self.exclude_music_videos = Some(value);
         self
     }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::exclude_photos`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_exclude_photos(mut self, value: bool) -> Self {
+        self.exclude_photos = Some(value);
+        self
+    }
 }
 ::buffa::impl_default_instance!(GetHubRequest);
 impl ::buffa::MessageName for GetHubRequest {
@@ -385,6 +428,9 @@ impl ::buffa::Message for GetHubRequest {
         if self.exclude_music_videos.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if self.exclude_photos.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -406,6 +452,9 @@ impl ::buffa::Message for GetHubRequest {
         }
         if let Some(v) = self.exclude_music_videos {
             ::buffa::types::put_bool_field(4u32, v, buf);
+        }
+        if let Some(v) = self.exclude_photos {
+            ::buffa::types::put_bool_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -457,6 +506,15 @@ impl ::buffa::Message for GetHubRequest {
                     ::buffa::types::decode_bool(buf)?,
                 );
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.exclude_photos = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -469,6 +527,7 @@ impl ::buffa::Message for GetHubRequest {
         self.limit = ::core::option::Option::None;
         self.offset = ::core::option::Option::None;
         self.exclude_music_videos = ::core::option::Option::None;
+        self.exclude_photos = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

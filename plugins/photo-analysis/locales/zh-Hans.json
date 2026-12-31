@@ -1,0 +1,22 @@
+{
+  "Photo Intelligence (Faces, Semantic Search & OCR)": "相册视觉智能（人脸识别、语义搜索与 OCR）",
+  "Optional zero-CGO local visual intelligence for Mavio Photos: InsightFace people & pet clustering, multilingual SigLIP2/CLIP semantic search, PP-OCRv5 live text extraction, and an in-process int8 vector index.": "可选的零 CGO 本地视觉智能插件：支持 InsightFace 人物与宠物聚类、SigLIP2/CLIP 多语言语义搜图、PP-OCRv5 图片文字识别，以及进程内 int8 向量检索。",
+  "Cluster detected faces": "聚类未命名人脸",
+  "Group unlabeled face detections into people using DBSCAN cosine clustering": "使用 DBSCAN 余弦聚类将检测到的人脸分组到人物",
+  "Download enabled vision models": "下载已启用的视觉模型",
+  "Download ONNX models for enabled capabilities into the plugin data directory": "按已开启的能力按需下载 ONNX 模型到插件数据目录",
+  "Enable Face Detection & Recognition": "启用人脸检测与识别",
+  "Face Model": "人脸模型",
+  "Enable Multilingual Semantic Search": "启用多语言语义搜图",
+  "Semantic Model": "语义模型",
+  "Enable OCR Live Text": "启用 OCR 实况文本识别",
+  "OCR Model": "OCR 模型",
+  "Model Directory": "模型目录",
+  "Directory storing downloaded ONNX weights (defaults to plugin data dir)": "存放已下载 ONNX 权重模型的目录（默认为插件数据目录）",
+  "HuggingFace Mirror URL": "HuggingFace 镜像地址",
+  "Optional mirror base URL such as https://hf-mirror.com": "可选镜像基地址，例如 https://hf-mirror.com",
+  "Idle Unload TTL (seconds)": "空闲自动卸载时间（秒）",
+  "Remote GPU ML Service URL": "远程 GPU 推理服务地址",
+  "Optional remote ONNX/GPU container URL for heavy batch offload": "可选的远程 ONNX/GPU 容器服务地址，用于大批量离线推理分流",
+  "Max Concurrency": "最大并发数"
+}

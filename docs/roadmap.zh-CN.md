@@ -60,6 +60,10 @@ flowchart TD
     P39["P39 音乐发现、Flows、Scrobble 与获取<br/>music-discover、music-{youtube,netease,qq}、libs/acquire/music、music-sources、Flows 与智能歌单"]
     P40["P40 全端主应用音乐融合<br/>音乐核心、AudioEngine（Gapless/Crossfade/EQ）、主应用音乐视图、Mini Player、CarPlay/Android Auto 与客厅全屏歌词"]
     P41["P41 声学智能、社交与开放生态<br/>audio-analysis（purego ONNX MusiCNN）、Music Jam、mavio.dev Blend、助手音乐工具与 OpenSubsonic"]
+    P42["P42 相册领域、现代格式解码、扫描重构与极速时间轴<br/>libs/geodata、HEIC/AVIF/JXL/RAW WASM 解码、Live/Motion Photo 配对、列式时间桶、回忆与 Web 相册空间"]
+    P43["P43 照片上传、增量同步、家庭共享与整理工具<br/>断点续传、存储模板、协作相册、伴侣共享、外链与访客供图、私密保险箱、回收站、pHash 去重与增量同步"]
+    P44["P44 全端原生相册、手机自动备份与客厅 TV 影院<br/>iOS/Android 后台自动备份、本地+云端融合时间轴、释放空间、macOS/Desktop 与联动 Mavio Music 的电视幻灯片"]
+    P45["P45 可选视觉智能与助手融合<br/>plugins/photo-analysis（purego ONNX 人脸/SigLIP2/OCR）、进程内量化向量索引、可选 GPU 容器与语音/AI 工具"]
     P28["P28 账户<br/>mavio.dev 模式与独立模式、媒体库访问、托管用户、用户切换、Home、好友、绑定设备的令牌；mavio.dev、中转、DNS 与证书"]
 
     P0 --> P1
@@ -133,6 +137,15 @@ flowchart TD
     P40 --> P41
     P28 --> P41
     P29 --> P41
+    P25 --> P42
+    P21 --> P42
+    P42 --> P43
+    P28 --> P43
+    P43 --> P44
+    P40 --> P44
+    P43 --> P45
+    P29 --> P45
+    P30 --> P45
 ```
 
 | 阶段 | 主题 | 状态 |
@@ -179,6 +192,10 @@ flowchart TD
 | P39 | 音乐发现、Flows、Scrobble 与获取 | 已完成 |
 | P40 | 全端主应用音乐融合 | 进行中（Web 端已完成；Apple/Android/Desktop 暂缓） |
 | P41 | 声学智能、社交与开放生态 | 进行中（audio-analysis、声学电台/桥接与 OpenSubsonic 已完成） |
+| P42 | 相册领域、现代格式解码、扫描重构与极速时间轴 | 已完成 |
+| P43 | 照片上传、增量同步、家庭共享与整理工具 | 已完成 |
+| P44 | 全端原生相册、手机自动备份与客厅 TV 影院 | 进行中 |
+| P45 | 可选视觉智能与助手融合 | 已完成 |
 
 ---
 
@@ -1382,6 +1399,50 @@ flowchart TD
 - [ ] `mavio.dev` 好友在听与 Blend 双人歌单
 - [ ] `libs/intent`、`plugins/speech` 与 `plugins/ai`：音乐快速路径语法、语音指令与 AI 工具
 - [x] `plugins/subsonic`（OpenSubsonic 兼容网关）
+
+### P42 相册领域、现代格式解码、扫描重构与极速时间轴
+**范围**：[相册 §2–§4、§7.1–§7.2](photos.zh-CN.md)：保留 `LibraryKind.Photos` 与 `LibraryKind.HomeVideos` 作为天然分离的媒体库类型，在客户端一级相册空间中统筹呈现；在 `libs/core` 与 `libs/store` 新增 `PhotoAsset`、`AssetExif`、`AssetEdit`、`PhotoStack` 与 `PhotoMemory` 及 SQLite/PostgreSQL 双方言迁移；扩展 `libs/imaging` + `imgdsp.wasm`，支持 `wazero` HEIC/AVIF/JXL 解码、RAW 内嵌 JPEG 预览抽取、完整 EXIF/XMP 解析与方向自动校正、单次解码多级产出（`ThumbHash`/`Thumbnail`/`Preview`/`Fullsize`）与 64 位 `pHash`；新增 `libs/geodata` 离线逆地理编码；重构 `libs/library/other.go` 消除 Live Photo 被误当视频海报丢弃的问题，实现 Apple Live Photo 配对、Android Motion Photo 零拷贝字节偏移探测、RAW+JPEG 与连拍自动堆叠及按 `StorageClass`/`QuietGate`/`VolumeLedger` 限流；新增 `mavio.photos.v1`（`TimelineService`、`PhotoAssetService`）支持列式 SoA 时间桶、地图聚合、回忆与非破坏性编辑；将 Web 端左上角模式切换升级为三选一弹出菜单（`影视` · `音乐` · `相册`）并落地 Web 相册空间（Justified 时间轴、年份滑块、支持 Live/Motion/HDR 视频/360°/编辑的看图器、回忆与物理文件夹视图）。
+
+**完成标准**：端到端测试在 SQLite 与 PostgreSQL 上均通过：扫描包含 HEIC、RAW、Apple Live Photo、Android Motion Photo 与 4K HDR 家庭视频的混合媒体库，离线解析拍摄城市、正确保留拍摄地时区，并在 Web 相册空间完成列式时间轴浏览与非破坏性编辑。
+
+**进度**：
+- [x] `libs/core` 与 `libs/store`：相册实体、`Library` 上传/模板字段、双方言迁移与一致性测试
+- [x] `libs/imaging` 与 `imgdsp.wasm`：HEIC/AVIF/JXL 解码回退、RAW 内嵌预览、EXIF/XMP 读取、自动旋转、多级缓存、`pHash` 与非破坏性编辑渲染
+- [x] `libs/geodata`：离线逆地理编码与 Geohash 地图聚类
+- [x] `libs/library`：`other.go` 重构、Live Photo / Motion Photo / RAW+JPEG / 连拍堆叠与 `StorageClass` 节流
+- [x] `mavio.photos.v1`（`TimelineService`、`PhotoAssetService`）与 Web 端：三选一弹出菜单、相册空间、Justified 时间轴、滑块、看图器、回忆与文件夹视图
+
+### P43 照片上传、增量同步、家庭共享与整理工具
+**范围**：[相册 §6.2–§6.3、§8](photos.zh-CN.md)：实现 IETF 可恢复断点续传（`POST`/`PATCH /photos/upload`）与流式 SHA-256 校验、`CheckAssetsBulk` 秒传去重、iOS Live Photo 原子配对上传与人类可读 `StorageTemplate` 落盘；实现 `PhotoAlbumService`（虚拟相册、Home 协作、单图点赞与评论）、`PhotoPartner`（伴侣时间轴融合）、`SharedLink`（密码、过期、默认 EXIF/GPS 脱敏与 `/s/p/{slug}` 访客供图）、PIN 保护私密保险箱、30 天软删除回收站、`pHash` 重复照片对比合并（自动合并相册/标签/元数据）与流式 ZIP 打包下载；实现 `PhotoSyncService` 单调 `update_seq` 增量同步流与墓碑机制，并在 `libs/client-rust` 落地本地 SQLite 增量同步状态机。
+
+**完成标准**：端到端测试在 SQLite 与 PostgreSQL 上覆盖断点续传、重复秒传、伴侣时间轴混排、协作评论、剥离 EXIF 的外链与访客传图、私密保险箱 PIN 门控、去重元数据合并与断线续同步。
+
+**进度**：
+- [x] 可恢复 `/photos/upload`、`CheckAssetsBulk`、`VerifyBackedUpAssets` 与 `StorageTemplate` 落盘
+- [x] `PhotoAlbumService`（虚拟相册、Home 共享、点赞与评论）与 `PhotoPartner`
+- [x] `SharedLink`（`/s/p/{slug}` 密码、过期、EXIF 脱敏与访客供图）、私密保险箱与 30 天回收站
+- [x] `pHash` 重复照片对比合并与流式 ZIP 归档下载
+- [x] `PhotoSyncService` 增量同步流、墓碑清理与 `libs/client-rust` 本地 SQLite 同步引擎
+
+### P44 全端原生相册、手机自动备份与客厅 TV 影院
+**范围**：[相册 §6.1–§6.2、§7](photos.zh-CN.md)：全端原生客户端升级为三选一弹出模式菜单（`影视` · `音乐` · `相册`）；实现原生 iOS（`PHPhotoLibrary` + `BGAppRefreshTask`/`BGProcessingTask` + `URLSessionConfiguration.background`）与 Android（`WorkManager` + `ContentUriTrigger` + 大视频前台服务）后台自动备份，支持按相册勾选、Wi-Fi/充电/防抖策略、局域网与 `mavio.dev` `apps/relay` 无感漫游、本地+云端融合时间轴与服务端二次核验的“释放手机空间”；交付 macOS 与 Desktop 相册工作区；落地 `tvOS`、`Android TV` 与电视模式客厅画廊及 Ken Burns 影院幻灯片，支持 Live Photo 与 4K HDR 家庭视频原位混播、Mavio Music 联动背景配乐与视频原声闪避，以及手机一键投屏。
+
+**完成标准**：真机验收通过 iOS/Android 后台自动备份（含 Live Photo 与 4K HDR 视频在局域网与中继下的完整保真）、安全释放手机空间，以及客厅电视联动 Mavio Music 配乐闪避播放家庭幻灯片。
+
+**进度**：
+- [ ] Apple（`iOS`/`iPadOS`/`macOS`）、Android 与 Desktop 端三选一弹出菜单与相册工作区
+- [ ] iOS 与 Android 后台自动备份、本地+云端融合时间轴与二次核验释放空间（共享 Rust 核心同步与上传队列已完成，原生平台壳层待接入）
+- [x] Web 电视模式客厅画廊、Ken Burns 幻灯片、Mavio Music 联动配乐闪避与手机投屏（`tvOS` 与 `Android TV` 原生壳层待接入）
+
+### P45 可选视觉智能与助手融合
+**范围**：[相册 §5.2–§5.3](photos.zh-CN.md)：新增可选 `plugins/photo-analysis`（`CGO_ENABLED=0` Go 子进程插件，按需以 `purego` 加载 ONNX Runtime，支持按子能力下载模型至 `--plugin-data-dir`、闲置 TTL 自动卸载与可选 `libs/containers` GPU 容器加速），提供 InsightFace 人脸检测与 DBSCAN 聚类（`buffalo_l`/`buffalo_s`、`PhotoPerson` 管理、生日年龄与宠物分组）、多语言 SigLIP2 语义搜图（`ViT-B-16-SigLIP2-256` / `nllb-clip-base-siglip`）、PP-OCRv5 文字索引（`PP-OCRv5_mobile`/`server`）与看图器划词复制、在 SQLite 与 PostgreSQL 上表现一致的进程内 `int8` 量化向量索引，以及基于语义向量的高精度视觉去重；扩展 `libs/intent`、`plugins/speech` 与 `plugins/ai` 的相册搜图、建相册与电视幻灯片语音播控能力。
+
+**完成标准**：在无外部数据库扩展的纯 SQLite 环境下，`plugins/photo-analysis` 完成人脸聚类、10 万级量化向量 10 ms 内多语言语义搜图、看图器 OCR 划词复制，全程遵循 `QuietGate` 不干扰前台播放，并响应语音/AI 搜图与客厅投屏指令。
+
+**进度**：
+- [x] `plugins/photo-analysis`：`purego` ONNX Runtime 加载器、按子能力模型下载器（支持镜像/离线目录）、闲置 TTL 卸载与可选 GPU 容器转发
+- [x] 人脸检测识别与聚类（`PhotoPersonService`）、多语言 SigLIP2 语义搜图、PP-OCRv5 与看图器叠加层、进程内 `int8` 量化向量索引
+- [x] 助手 AI 相册搜图、回忆查询、建相册与电视幻灯片投屏工具
 
 ---
 

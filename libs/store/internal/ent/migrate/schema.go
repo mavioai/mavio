@@ -57,6 +57,137 @@ var (
 			},
 		},
 	}
+	// AssetEditsColumns holds the columns for the "asset_edits" table.
+	AssetEditsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "item_id", Type: field.TypeUUID},
+		{Name: "sequence", Type: field.TypeInt},
+		{Name: "action", Type: field.TypeString},
+		{Name: "crop_x", Type: field.TypeInt, Default: 0},
+		{Name: "crop_y", Type: field.TypeInt, Default: 0},
+		{Name: "crop_w", Type: field.TypeInt, Default: 0},
+		{Name: "crop_h", Type: field.TypeInt, Default: 0},
+		{Name: "angle", Type: field.TypeInt, Default: 0},
+		{Name: "axis", Type: field.TypeString, Default: ""},
+		{Name: "update_seq", Type: field.TypeInt64, Default: 0},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// AssetEditsTable holds the schema information for the "asset_edits" table.
+	AssetEditsTable = &schema.Table{
+		Name:       "asset_edits",
+		Columns:    AssetEditsColumns,
+		PrimaryKey: []*schema.Column{AssetEditsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "assetedit_item_id_sequence",
+				Unique:  true,
+				Columns: []*schema.Column{AssetEditsColumns[1], AssetEditsColumns[2]},
+			},
+		},
+	}
+	// AssetExifsColumns holds the columns for the "asset_exifs" table.
+	AssetExifsColumns = []*schema.Column{
+		{Name: "item_id", Type: field.TypeUUID, Unique: true},
+		{Name: "make", Type: field.TypeString, Default: ""},
+		{Name: "model", Type: field.TypeString, Default: ""},
+		{Name: "lens_model", Type: field.TypeString, Default: ""},
+		{Name: "focal_length", Type: field.TypeFloat64, Nullable: true},
+		{Name: "f_number", Type: field.TypeFloat64, Nullable: true},
+		{Name: "exposure_time", Type: field.TypeString, Default: ""},
+		{Name: "iso", Type: field.TypeInt, Nullable: true},
+		{Name: "orientation", Type: field.TypeInt, Default: 0},
+		{Name: "colorspace", Type: field.TypeString, Default: ""},
+		{Name: "profile_description", Type: field.TypeString, Default: ""},
+		{Name: "is_hdr", Type: field.TypeBool, Default: false},
+		{Name: "projection_type", Type: field.TypeString, Default: ""},
+		{Name: "time_zone", Type: field.TypeString, Default: ""},
+		{Name: "fps", Type: field.TypeFloat64, Nullable: true},
+		{Name: "bits_per_sample", Type: field.TypeInt, Nullable: true},
+		{Name: "latitude", Type: field.TypeFloat64, Nullable: true},
+		{Name: "longitude", Type: field.TypeFloat64, Nullable: true},
+		{Name: "geohash", Type: field.TypeString, Default: ""},
+		{Name: "country", Type: field.TypeString, Default: ""},
+		{Name: "state", Type: field.TypeString, Default: ""},
+		{Name: "city", Type: field.TypeString, Default: ""},
+		{Name: "live_photo_cid", Type: field.TypeString, Default: ""},
+		{Name: "auto_stack_id", Type: field.TypeString, Default: ""},
+		{Name: "description", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "rating", Type: field.TypeInt, Nullable: true},
+		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "locked_fields", Type: field.TypeJSON, Nullable: true},
+		{Name: "update_seq", Type: field.TypeInt64, Default: 0},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// AssetExifsTable holds the schema information for the "asset_exifs" table.
+	AssetExifsTable = &schema.Table{
+		Name:       "asset_exifs",
+		Columns:    AssetExifsColumns,
+		PrimaryKey: []*schema.Column{AssetExifsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "assetexif_live_photo_cid",
+				Unique:  false,
+				Columns: []*schema.Column{AssetExifsColumns[22]},
+			},
+			{
+				Name:    "assetexif_geohash",
+				Unique:  false,
+				Columns: []*schema.Column{AssetExifsColumns[18]},
+			},
+			{
+				Name:    "assetexif_city",
+				Unique:  false,
+				Columns: []*schema.Column{AssetExifsColumns[21]},
+			},
+			{
+				Name:    "assetexif_country",
+				Unique:  false,
+				Columns: []*schema.Column{AssetExifsColumns[19]},
+			},
+			{
+				Name:    "assetexif_make_model",
+				Unique:  false,
+				Columns: []*schema.Column{AssetExifsColumns[1], AssetExifsColumns[2]},
+			},
+			{
+				Name:    "assetexif_auto_stack_id",
+				Unique:  false,
+				Columns: []*schema.Column{AssetExifsColumns[23]},
+			},
+		},
+	}
+	// AssetOcrsColumns holds the columns for the "asset_ocrs" table.
+	AssetOcrsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "item_id", Type: field.TypeUUID},
+		{Name: "x1", Type: field.TypeFloat32},
+		{Name: "y1", Type: field.TypeFloat32},
+		{Name: "x2", Type: field.TypeFloat32},
+		{Name: "y2", Type: field.TypeFloat32},
+		{Name: "x3", Type: field.TypeFloat32},
+		{Name: "y3", Type: field.TypeFloat32},
+		{Name: "x4", Type: field.TypeFloat32},
+		{Name: "y4", Type: field.TypeFloat32},
+		{Name: "text", Type: field.TypeString, Size: 2147483647},
+		{Name: "search_key", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "box_score", Type: field.TypeFloat32, Default: 0},
+		{Name: "text_score", Type: field.TypeFloat32, Default: 0},
+		{Name: "update_seq", Type: field.TypeInt64, Default: 0},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// AssetOcrsTable holds the schema information for the "asset_ocrs" table.
+	AssetOcrsTable = &schema.Table{
+		Name:       "asset_ocrs",
+		Columns:    AssetOcrsColumns,
+		PrimaryKey: []*schema.Column{AssetOcrsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "assetocr_item_id",
+				Unique:  false,
+				Columns: []*schema.Column{AssetOcrsColumns[1]},
+			},
+		},
+	}
 	// AudioAnalysesColumns holds the columns for the "audio_analyses" table.
 	AudioAnalysesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -1243,6 +1374,9 @@ var (
 		{Name: "virtual_episodes", Type: field.TypeJSON, Nullable: true},
 		{Name: "hubs", Type: field.TypeJSON, Nullable: true},
 		{Name: "scan_generation", Type: field.TypeInt64, Default: 0},
+		{Name: "managed_upload", Type: field.TypeBool, Default: false},
+		{Name: "owner_user_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "storage_template", Type: field.TypeString, Default: ""},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
 	}
@@ -1570,6 +1704,767 @@ var (
 				Name:    "personalias_person_id_ord",
 				Unique:  false,
 				Columns: []*schema.Column{PersonAliasesColumns[5], PersonAliasesColumns[4]},
+			},
+		},
+	}
+	// PhotoActivitiesColumns holds the columns for the "photo_activities" table.
+	PhotoActivitiesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "album_id", Type: field.TypeUUID},
+		{Name: "item_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "user_id", Type: field.TypeUUID},
+		{Name: "kind", Type: field.TypeString},
+		{Name: "comment", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// PhotoActivitiesTable holds the schema information for the "photo_activities" table.
+	PhotoActivitiesTable = &schema.Table{
+		Name:       "photo_activities",
+		Columns:    PhotoActivitiesColumns,
+		PrimaryKey: []*schema.Column{PhotoActivitiesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photoactivity_album_id_item_id_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoActivitiesColumns[1], PhotoActivitiesColumns[2], PhotoActivitiesColumns[6]},
+			},
+		},
+	}
+	// PhotoAlbumsColumns holds the columns for the "photo_albums" table.
+	PhotoAlbumsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "owner_id", Type: field.TypeUUID},
+		{Name: "name", Type: field.TypeString},
+		{Name: "description", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "cover_item_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "sort_order", Type: field.TypeString, Default: "taken_desc"},
+		{Name: "pinned", Type: field.TypeBool, Default: false},
+		{Name: "activity_enabled", Type: field.TypeBool, Default: true},
+		{Name: "is_smart", Type: field.TypeBool, Default: false},
+		{Name: "smart_rule_json", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "auto_home", Type: field.TypeBool, Default: false},
+		{Name: "start_date", Type: field.TypeTime, Nullable: true},
+		{Name: "end_date", Type: field.TypeTime, Nullable: true},
+		{Name: "asset_count", Type: field.TypeInt, Default: 0},
+		{Name: "update_seq", Type: field.TypeInt64, Default: 0},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// PhotoAlbumsTable holds the schema information for the "photo_albums" table.
+	PhotoAlbumsTable = &schema.Table{
+		Name:       "photo_albums",
+		Columns:    PhotoAlbumsColumns,
+		PrimaryKey: []*schema.Column{PhotoAlbumsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photoalbum_owner_id_update_seq",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoAlbumsColumns[1], PhotoAlbumsColumns[14]},
+			},
+			{
+				Name:    "photoalbum_auto_home",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoAlbumsColumns[10]},
+			},
+		},
+	}
+	// PhotoAlbumAssetsColumns holds the columns for the "photo_album_assets" table.
+	PhotoAlbumAssetsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "album_id", Type: field.TypeUUID},
+		{Name: "item_id", Type: field.TypeUUID},
+		{Name: "added_by_user_id", Type: field.TypeUUID},
+		{Name: "position", Type: field.TypeInt, Default: 0},
+		{Name: "added_at", Type: field.TypeTime},
+		{Name: "update_seq", Type: field.TypeInt64, Default: 0},
+	}
+	// PhotoAlbumAssetsTable holds the schema information for the "photo_album_assets" table.
+	PhotoAlbumAssetsTable = &schema.Table{
+		Name:       "photo_album_assets",
+		Columns:    PhotoAlbumAssetsColumns,
+		PrimaryKey: []*schema.Column{PhotoAlbumAssetsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photoalbumasset_album_id_item_id",
+				Unique:  true,
+				Columns: []*schema.Column{PhotoAlbumAssetsColumns[1], PhotoAlbumAssetsColumns[2]},
+			},
+			{
+				Name:    "photoalbumasset_item_id",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoAlbumAssetsColumns[2]},
+			},
+			{
+				Name:    "photoalbumasset_album_id_position",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoAlbumAssetsColumns[1], PhotoAlbumAssetsColumns[4]},
+			},
+		},
+	}
+	// PhotoAlbumMembersColumns holds the columns for the "photo_album_members" table.
+	PhotoAlbumMembersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "album_id", Type: field.TypeUUID},
+		{Name: "user_id", Type: field.TypeUUID},
+		{Name: "role", Type: field.TypeString, Default: "viewer"},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "update_seq", Type: field.TypeInt64, Default: 0},
+	}
+	// PhotoAlbumMembersTable holds the schema information for the "photo_album_members" table.
+	PhotoAlbumMembersTable = &schema.Table{
+		Name:       "photo_album_members",
+		Columns:    PhotoAlbumMembersColumns,
+		PrimaryKey: []*schema.Column{PhotoAlbumMembersColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photoalbummember_album_id_user_id",
+				Unique:  true,
+				Columns: []*schema.Column{PhotoAlbumMembersColumns[1], PhotoAlbumMembersColumns[2]},
+			},
+			{
+				Name:    "photoalbummember_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoAlbumMembersColumns[2]},
+			},
+		},
+	}
+	// PhotoAssetsColumns holds the columns for the "photo_assets" table.
+	PhotoAssetsColumns = []*schema.Column{
+		{Name: "item_id", Type: field.TypeUUID, Unique: true},
+		{Name: "library_id", Type: field.TypeUUID},
+		{Name: "owner_id", Type: field.TypeUUID},
+		{Name: "media_type", Type: field.TypeString, Default: "image"},
+		{Name: "original_file_name", Type: field.TypeString, Default: ""},
+		{Name: "taken_at", Type: field.TypeTime},
+		{Name: "local_offset_minutes", Type: field.TypeInt, Default: 0},
+		{Name: "local_taken_date", Type: field.TypeInt, Default: 0},
+		{Name: "taken_month", Type: field.TypeInt, Default: 0},
+		{Name: "width", Type: field.TypeInt, Default: 0},
+		{Name: "height", Type: field.TypeInt, Default: 0},
+		{Name: "aspect_ratio", Type: field.TypeFloat64, Default: 1},
+		{Name: "duration_ms", Type: field.TypeInt, Default: 0},
+		{Name: "file_size", Type: field.TypeInt64, Default: 0},
+		{Name: "content_hash", Type: field.TypeBytes, Nullable: true},
+		{Name: "phash", Type: field.TypeInt64, Default: 0},
+		{Name: "thumbhash", Type: field.TypeBytes, Nullable: true},
+		{Name: "palette", Type: field.TypeJSON, Nullable: true},
+		{Name: "visibility", Type: field.TypeString, Default: "timeline"},
+		{Name: "live_photo_video_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "motion_offset", Type: field.TypeInt64, Default: 0},
+		{Name: "motion_length", Type: field.TypeInt64, Default: 0},
+		{Name: "stack_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "duplicate_group_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "device_id", Type: field.TypeString, Default: ""},
+		{Name: "device_asset_id", Type: field.TypeString, Default: ""},
+		{Name: "is_edited", Type: field.TypeBool, Default: false},
+		{Name: "is_offline", Type: field.TypeBool, Default: false},
+		{Name: "dismissed_duplicate", Type: field.TypeBool, Default: false},
+		{Name: "trashed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "update_seq", Type: field.TypeInt64, Default: 0},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// PhotoAssetsTable holds the schema information for the "photo_assets" table.
+	PhotoAssetsTable = &schema.Table{
+		Name:       "photo_assets",
+		Columns:    PhotoAssetsColumns,
+		PrimaryKey: []*schema.Column{PhotoAssetsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photoasset_owner_id_taken_month_local_taken_date",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoAssetsColumns[2], PhotoAssetsColumns[8], PhotoAssetsColumns[7]},
+			},
+			{
+				Name:    "photoasset_library_id_taken_month",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoAssetsColumns[1], PhotoAssetsColumns[8]},
+			},
+			{
+				Name:    "photoasset_owner_id_update_seq",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoAssetsColumns[2], PhotoAssetsColumns[30]},
+			},
+			{
+				Name:    "photoasset_stack_id",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoAssetsColumns[22]},
+			},
+			{
+				Name:    "photoasset_duplicate_group_id",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoAssetsColumns[23]},
+			},
+			{
+				Name:    "photoasset_trashed_at",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoAssetsColumns[29]},
+			},
+			{
+				Name:    "photoasset_live_photo_video_id",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoAssetsColumns[19]},
+			},
+		},
+	}
+	// PhotoAssetMetadataColumns holds the columns for the "photo_asset_metadata" table.
+	PhotoAssetMetadataColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "item_id", Type: field.TypeUUID},
+		{Name: "key", Type: field.TypeString},
+		{Name: "value_json", Type: field.TypeString, Size: 2147483647, Default: "{}"},
+		{Name: "update_seq", Type: field.TypeInt64, Default: 0},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// PhotoAssetMetadataTable holds the schema information for the "photo_asset_metadata" table.
+	PhotoAssetMetadataTable = &schema.Table{
+		Name:       "photo_asset_metadata",
+		Columns:    PhotoAssetMetadataColumns,
+		PrimaryKey: []*schema.Column{PhotoAssetMetadataColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photoassetmetadata_item_id_key",
+				Unique:  true,
+				Columns: []*schema.Column{PhotoAssetMetadataColumns[1], PhotoAssetMetadataColumns[2]},
+			},
+			{
+				Name:    "photoassetmetadata_update_seq",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoAssetMetadataColumns[4]},
+			},
+		},
+	}
+	// PhotoClusterGroupsColumns holds the columns for the "photo_cluster_groups" table.
+	PhotoClusterGroupsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "name", Type: field.TypeString},
+		{Name: "owner_id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// PhotoClusterGroupsTable holds the schema information for the "photo_cluster_groups" table.
+	PhotoClusterGroupsTable = &schema.Table{
+		Name:       "photo_cluster_groups",
+		Columns:    PhotoClusterGroupsColumns,
+		PrimaryKey: []*schema.Column{PhotoClusterGroupsColumns[0]},
+	}
+	// PhotoClusterGroupMembersColumns holds the columns for the "photo_cluster_group_members" table.
+	PhotoClusterGroupMembersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "group_id", Type: field.TypeUUID},
+		{Name: "user_id", Type: field.TypeUUID},
+		{Name: "status", Type: field.TypeString, Default: "active"},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// PhotoClusterGroupMembersTable holds the schema information for the "photo_cluster_group_members" table.
+	PhotoClusterGroupMembersTable = &schema.Table{
+		Name:       "photo_cluster_group_members",
+		Columns:    PhotoClusterGroupMembersColumns,
+		PrimaryKey: []*schema.Column{PhotoClusterGroupMembersColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photoclustergroupmember_group_id_user_id",
+				Unique:  true,
+				Columns: []*schema.Column{PhotoClusterGroupMembersColumns[1], PhotoClusterGroupMembersColumns[2]},
+			},
+			{
+				Name:    "photoclustergroupmember_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoClusterGroupMembersColumns[2]},
+			},
+		},
+	}
+	// PhotoEmbeddingsColumns holds the columns for the "photo_embeddings" table.
+	PhotoEmbeddingsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "item_id", Type: field.TypeUUID},
+		{Name: "model", Type: field.TypeString},
+		{Name: "dim", Type: field.TypeInt},
+		{Name: "scale", Type: field.TypeFloat32},
+		{Name: "quantized", Type: field.TypeBytes},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// PhotoEmbeddingsTable holds the schema information for the "photo_embeddings" table.
+	PhotoEmbeddingsTable = &schema.Table{
+		Name:       "photo_embeddings",
+		Columns:    PhotoEmbeddingsColumns,
+		PrimaryKey: []*schema.Column{PhotoEmbeddingsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photoembedding_item_id_model",
+				Unique:  true,
+				Columns: []*schema.Column{PhotoEmbeddingsColumns[1], PhotoEmbeddingsColumns[2]},
+			},
+			{
+				Name:    "photoembedding_model",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoEmbeddingsColumns[2]},
+			},
+		},
+	}
+	// PhotoFacesColumns holds the columns for the "photo_faces" table.
+	PhotoFacesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "item_id", Type: field.TypeUUID},
+		{Name: "person_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "x1", Type: field.TypeFloat32},
+		{Name: "y1", Type: field.TypeFloat32},
+		{Name: "x2", Type: field.TypeFloat32},
+		{Name: "y2", Type: field.TypeFloat32},
+		{Name: "source", Type: field.TypeString, Default: "ml"},
+		{Name: "score", Type: field.TypeFloat32, Default: 0},
+		{Name: "hidden", Type: field.TypeBool, Default: false},
+		{Name: "embedding", Type: field.TypeBytes, Nullable: true},
+		{Name: "update_seq", Type: field.TypeInt64, Default: 0},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// PhotoFacesTable holds the schema information for the "photo_faces" table.
+	PhotoFacesTable = &schema.Table{
+		Name:       "photo_faces",
+		Columns:    PhotoFacesColumns,
+		PrimaryKey: []*schema.Column{PhotoFacesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photoface_item_id",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoFacesColumns[1]},
+			},
+			{
+				Name:    "photoface_person_id",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoFacesColumns[2]},
+			},
+			{
+				Name:    "photoface_update_seq",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoFacesColumns[11]},
+			},
+		},
+	}
+	// PhotoIntegrityReportsColumns holds the columns for the "photo_integrity_reports" table.
+	PhotoIntegrityReportsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "kind", Type: field.TypeString},
+		{Name: "library_id", Type: field.TypeUUID},
+		{Name: "item_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "path", Type: field.TypeString, Size: 2147483647},
+		{Name: "expected_hash", Type: field.TypeString, Default: ""},
+		{Name: "actual_hash", Type: field.TypeString, Default: ""},
+		{Name: "file_size", Type: field.TypeInt64, Default: 0},
+		{Name: "resolved", Type: field.TypeBool, Default: false},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// PhotoIntegrityReportsTable holds the schema information for the "photo_integrity_reports" table.
+	PhotoIntegrityReportsTable = &schema.Table{
+		Name:       "photo_integrity_reports",
+		Columns:    PhotoIntegrityReportsColumns,
+		PrimaryKey: []*schema.Column{PhotoIntegrityReportsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photointegrityreport_kind_resolved",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoIntegrityReportsColumns[1], PhotoIntegrityReportsColumns[8]},
+			},
+		},
+	}
+	// PhotoMemoriesColumns holds the columns for the "photo_memories" table.
+	PhotoMemoriesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "owner_id", Type: field.TypeUUID},
+		{Name: "kind", Type: field.TypeString},
+		{Name: "title", Type: field.TypeString},
+		{Name: "subtitle", Type: field.TypeString, Default: ""},
+		{Name: "memory_date", Type: field.TypeTime},
+		{Name: "show_at", Type: field.TypeTime, Nullable: true},
+		{Name: "hide_at", Type: field.TypeTime, Nullable: true},
+		{Name: "seen", Type: field.TypeBool, Default: false},
+		{Name: "saved", Type: field.TypeBool, Default: false},
+		{Name: "item_ids", Type: field.TypeJSON, Nullable: true},
+		{Name: "update_seq", Type: field.TypeInt64, Default: 0},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// PhotoMemoriesTable holds the schema information for the "photo_memories" table.
+	PhotoMemoriesTable = &schema.Table{
+		Name:       "photo_memories",
+		Columns:    PhotoMemoriesColumns,
+		PrimaryKey: []*schema.Column{PhotoMemoriesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photomemory_owner_id_show_at",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoMemoriesColumns[1], PhotoMemoriesColumns[6]},
+			},
+			{
+				Name:    "photomemory_owner_id_update_seq",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoMemoriesColumns[1], PhotoMemoriesColumns[11]},
+			},
+		},
+	}
+	// PhotoPartnersColumns holds the columns for the "photo_partners" table.
+	PhotoPartnersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "shared_by_id", Type: field.TypeUUID},
+		{Name: "shared_with_id", Type: field.TypeUUID},
+		{Name: "in_timeline", Type: field.TypeBool, Default: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "update_seq", Type: field.TypeInt64, Default: 0},
+	}
+	// PhotoPartnersTable holds the schema information for the "photo_partners" table.
+	PhotoPartnersTable = &schema.Table{
+		Name:       "photo_partners",
+		Columns:    PhotoPartnersColumns,
+		PrimaryKey: []*schema.Column{PhotoPartnersColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photopartner_shared_by_id_shared_with_id",
+				Unique:  true,
+				Columns: []*schema.Column{PhotoPartnersColumns[1], PhotoPartnersColumns[2]},
+			},
+			{
+				Name:    "photopartner_shared_with_id",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoPartnersColumns[2]},
+			},
+		},
+	}
+	// PhotoPeopleColumns holds the columns for the "photo_people" table.
+	PhotoPeopleColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "owner_id", Type: field.TypeUUID},
+		{Name: "name", Type: field.TypeString, Default: ""},
+		{Name: "birth_date", Type: field.TypeTime, Nullable: true},
+		{Name: "cover_face_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "linked_user_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "hidden", Type: field.TypeBool, Default: false},
+		{Name: "favorite", Type: field.TypeBool, Default: false},
+		{Name: "is_pet", Type: field.TypeBool, Default: false},
+		{Name: "update_seq", Type: field.TypeInt64, Default: 0},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// PhotoPeopleTable holds the schema information for the "photo_people" table.
+	PhotoPeopleTable = &schema.Table{
+		Name:       "photo_people",
+		Columns:    PhotoPeopleColumns,
+		PrimaryKey: []*schema.Column{PhotoPeopleColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photoperson_owner_id_update_seq",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoPeopleColumns[1], PhotoPeopleColumns[9]},
+			},
+		},
+	}
+	// PhotoPersonSharesColumns holds the columns for the "photo_person_shares" table.
+	PhotoPersonSharesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "person_id", Type: field.TypeUUID},
+		{Name: "shared_with_user_id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// PhotoPersonSharesTable holds the schema information for the "photo_person_shares" table.
+	PhotoPersonSharesTable = &schema.Table{
+		Name:       "photo_person_shares",
+		Columns:    PhotoPersonSharesColumns,
+		PrimaryKey: []*schema.Column{PhotoPersonSharesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photopersonshare_person_id_shared_with_user_id",
+				Unique:  true,
+				Columns: []*schema.Column{PhotoPersonSharesColumns[1], PhotoPersonSharesColumns[2]},
+			},
+			{
+				Name:    "photopersonshare_shared_with_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoPersonSharesColumns[2]},
+			},
+		},
+	}
+	// PhotoSharedLinksColumns holds the columns for the "photo_shared_links" table.
+	PhotoSharedLinksColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "owner_id", Type: field.TypeUUID},
+		{Name: "token_hash", Type: field.TypeString, Unique: true},
+		{Name: "slug", Type: field.TypeString, Unique: true, Nullable: true},
+		{Name: "kind", Type: field.TypeString},
+		{Name: "album_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "item_ids", Type: field.TypeJSON, Nullable: true},
+		{Name: "title", Type: field.TypeString, Default: ""},
+		{Name: "description", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "password_hash", Type: field.TypeString, Default: ""},
+		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
+		{Name: "allow_download", Type: field.TypeBool, Default: true},
+		{Name: "show_exif", Type: field.TypeBool, Default: false},
+		{Name: "allow_upload", Type: field.TypeBool, Default: false},
+		{Name: "upload_target_album_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// PhotoSharedLinksTable holds the schema information for the "photo_shared_links" table.
+	PhotoSharedLinksTable = &schema.Table{
+		Name:       "photo_shared_links",
+		Columns:    PhotoSharedLinksColumns,
+		PrimaryKey: []*schema.Column{PhotoSharedLinksColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photosharedlink_owner_id",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoSharedLinksColumns[1]},
+			},
+		},
+	}
+	// PhotoStacksColumns holds the columns for the "photo_stacks" table.
+	PhotoStacksColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "owner_id", Type: field.TypeUUID},
+		{Name: "primary_item_id", Type: field.TypeUUID, Unique: true},
+		{Name: "kind", Type: field.TypeString, Default: "manual"},
+		{Name: "update_seq", Type: field.TypeInt64, Default: 0},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// PhotoStacksTable holds the schema information for the "photo_stacks" table.
+	PhotoStacksTable = &schema.Table{
+		Name:       "photo_stacks",
+		Columns:    PhotoStacksColumns,
+		PrimaryKey: []*schema.Column{PhotoStacksColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photostack_owner_id_update_seq",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoStacksColumns[1], PhotoStacksColumns[4]},
+			},
+		},
+	}
+	// PhotoStorageMovesColumns holds the columns for the "photo_storage_moves" table.
+	PhotoStorageMovesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "item_id", Type: field.TypeUUID},
+		{Name: "old_path", Type: field.TypeString, Size: 2147483647},
+		{Name: "new_path", Type: field.TypeString, Size: 2147483647},
+		{Name: "status", Type: field.TypeString, Default: "done"},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// PhotoStorageMovesTable holds the schema information for the "photo_storage_moves" table.
+	PhotoStorageMovesTable = &schema.Table{
+		Name:       "photo_storage_moves",
+		Columns:    PhotoStorageMovesColumns,
+		PrimaryKey: []*schema.Column{PhotoStorageMovesColumns[0]},
+	}
+	// PhotoSyncCursorsColumns holds the columns for the "photo_sync_cursors" table.
+	PhotoSyncCursorsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "session_id", Type: field.TypeUUID},
+		{Name: "entity", Type: field.TypeString},
+		{Name: "last_seq", Type: field.TypeInt64, Default: 0},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// PhotoSyncCursorsTable holds the schema information for the "photo_sync_cursors" table.
+	PhotoSyncCursorsTable = &schema.Table{
+		Name:       "photo_sync_cursors",
+		Columns:    PhotoSyncCursorsColumns,
+		PrimaryKey: []*schema.Column{PhotoSyncCursorsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photosynccursor_session_id_entity",
+				Unique:  true,
+				Columns: []*schema.Column{PhotoSyncCursorsColumns[1], PhotoSyncCursorsColumns[2]},
+			},
+		},
+	}
+	// PhotoTagsColumns holds the columns for the "photo_tags" table.
+	PhotoTagsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "owner_id", Type: field.TypeUUID},
+		{Name: "name", Type: field.TypeString},
+		{Name: "value", Type: field.TypeString},
+		{Name: "parent_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "color", Type: field.TypeString, Default: ""},
+		{Name: "update_seq", Type: field.TypeInt64, Default: 0},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// PhotoTagsTable holds the schema information for the "photo_tags" table.
+	PhotoTagsTable = &schema.Table{
+		Name:       "photo_tags",
+		Columns:    PhotoTagsColumns,
+		PrimaryKey: []*schema.Column{PhotoTagsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "phototag_owner_id_value",
+				Unique:  true,
+				Columns: []*schema.Column{PhotoTagsColumns[1], PhotoTagsColumns[3]},
+			},
+			{
+				Name:    "phototag_parent_id",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoTagsColumns[4]},
+			},
+		},
+	}
+	// PhotoTagAssetsColumns holds the columns for the "photo_tag_assets" table.
+	PhotoTagAssetsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "tag_id", Type: field.TypeUUID},
+		{Name: "item_id", Type: field.TypeUUID},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// PhotoTagAssetsTable holds the schema information for the "photo_tag_assets" table.
+	PhotoTagAssetsTable = &schema.Table{
+		Name:       "photo_tag_assets",
+		Columns:    PhotoTagAssetsColumns,
+		PrimaryKey: []*schema.Column{PhotoTagAssetsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "phototagasset_tag_id_item_id",
+				Unique:  true,
+				Columns: []*schema.Column{PhotoTagAssetsColumns[1], PhotoTagAssetsColumns[2]},
+			},
+			{
+				Name:    "phototagasset_item_id",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoTagAssetsColumns[2]},
+			},
+		},
+	}
+	// PhotoTombstonesColumns holds the columns for the "photo_tombstones" table.
+	PhotoTombstonesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "seq", Type: field.TypeInt64},
+		{Name: "owner_id", Type: field.TypeUUID},
+		{Name: "entity", Type: field.TypeString},
+		{Name: "entity_id", Type: field.TypeString},
+		{Name: "deleted_at", Type: field.TypeTime},
+	}
+	// PhotoTombstonesTable holds the schema information for the "photo_tombstones" table.
+	PhotoTombstonesTable = &schema.Table{
+		Name:       "photo_tombstones",
+		Columns:    PhotoTombstonesColumns,
+		PrimaryKey: []*schema.Column{PhotoTombstonesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "phototombstone_owner_id_entity_seq",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoTombstonesColumns[2], PhotoTombstonesColumns[3], PhotoTombstonesColumns[1]},
+			},
+			{
+				Name:    "phototombstone_deleted_at",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoTombstonesColumns[5]},
+			},
+		},
+	}
+	// PhotoUploadSessionsColumns holds the columns for the "photo_upload_sessions" table.
+	PhotoUploadSessionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "user_id", Type: field.TypeUUID},
+		{Name: "library_id", Type: field.TypeUUID},
+		{Name: "temp_path", Type: field.TypeString},
+		{Name: "filename", Type: field.TypeString},
+		{Name: "content_type", Type: field.TypeString, Default: ""},
+		{Name: "expected_sha256", Type: field.TypeString, Default: ""},
+		{Name: "device_id", Type: field.TypeString, Default: ""},
+		{Name: "device_asset_id", Type: field.TypeString, Default: ""},
+		{Name: "taken_at", Type: field.TypeTime, Nullable: true},
+		{Name: "local_offset_minutes", Type: field.TypeInt, Default: 0},
+		{Name: "live_photo_video_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "is_live_photo_motion", Type: field.TypeBool, Default: false},
+		{Name: "album_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "expected_length", Type: field.TypeInt64, Default: 0},
+		{Name: "offset", Type: field.TypeInt64, Default: 0},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// PhotoUploadSessionsTable holds the schema information for the "photo_upload_sessions" table.
+	PhotoUploadSessionsTable = &schema.Table{
+		Name:       "photo_upload_sessions",
+		Columns:    PhotoUploadSessionsColumns,
+		PrimaryKey: []*schema.Column{PhotoUploadSessionsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photouploadsession_user_id_expected_sha256",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoUploadSessionsColumns[1], PhotoUploadSessionsColumns[6]},
+			},
+			{
+				Name:    "photouploadsession_user_id_device_asset_id",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoUploadSessionsColumns[1], PhotoUploadSessionsColumns[8]},
+			},
+			{
+				Name:    "photouploadsession_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoUploadSessionsColumns[17]},
+			},
+		},
+	}
+	// PhotoUserSettingsColumns holds the columns for the "photo_user_settings" table.
+	PhotoUserSettingsColumns = []*schema.Column{
+		{Name: "user_id", Type: field.TypeUUID, Unique: true},
+		{Name: "quota_bytes", Type: field.TypeInt64, Default: 0},
+		{Name: "storage_label", Type: field.TypeString, Default: ""},
+		{Name: "memories_enabled", Type: field.TypeBool, Default: true},
+		{Name: "memory_slide_ms", Type: field.TypeInt, Default: 5000},
+		{Name: "archive_split_mb", Type: field.TypeInt, Default: 4096},
+		{Name: "include_motion_in_download", Type: field.TypeBool, Default: true},
+		{Name: "hover_play_live", Type: field.TypeBool, Default: true},
+		{Name: "show_original_in_lightbox", Type: field.TypeBool, Default: false},
+		{Name: "confirm_permanent_delete", Type: field.TypeBool, Default: true},
+		{Name: "people_min_faces", Type: field.TypeInt, Default: 3},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// PhotoUserSettingsTable holds the schema information for the "photo_user_settings" table.
+	PhotoUserSettingsTable = &schema.Table{
+		Name:       "photo_user_settings",
+		Columns:    PhotoUserSettingsColumns,
+		PrimaryKey: []*schema.Column{PhotoUserSettingsColumns[0]},
+	}
+	// PhotoWorkflowsColumns holds the columns for the "photo_workflows" table.
+	PhotoWorkflowsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "owner_id", Type: field.TypeUUID},
+		{Name: "name", Type: field.TypeString},
+		{Name: "description", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "trigger", Type: field.TypeString, Default: "asset_create"},
+		{Name: "filters_json", Type: field.TypeString, Size: 2147483647, Default: "{}"},
+		{Name: "actions_json", Type: field.TypeString, Size: 2147483647, Default: "[]"},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// PhotoWorkflowsTable holds the schema information for the "photo_workflows" table.
+	PhotoWorkflowsTable = &schema.Table{
+		Name:       "photo_workflows",
+		Columns:    PhotoWorkflowsColumns,
+		PrimaryKey: []*schema.Column{PhotoWorkflowsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photoworkflow_owner_id_enabled",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoWorkflowsColumns[1], PhotoWorkflowsColumns[4]},
+			},
+		},
+	}
+	// PhotoWorkflowLogsColumns holds the columns for the "photo_workflow_logs" table.
+	PhotoWorkflowLogsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "workflow_id", Type: field.TypeUUID},
+		{Name: "item_id", Type: field.TypeUUID},
+		{Name: "status", Type: field.TypeString, Default: "ok"},
+		{Name: "message", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// PhotoWorkflowLogsTable holds the schema information for the "photo_workflow_logs" table.
+	PhotoWorkflowLogsTable = &schema.Table{
+		Name:       "photo_workflow_logs",
+		Columns:    PhotoWorkflowLogsColumns,
+		PrimaryKey: []*schema.Column{PhotoWorkflowLogsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "photoworkflowlog_workflow_id_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{PhotoWorkflowLogsColumns[1], PhotoWorkflowLogsColumns[5]},
 			},
 		},
 	}
@@ -2475,6 +3370,9 @@ var (
 	Tables = []*schema.Table{
 		APIKeysTable,
 		ActivitiesTable,
+		AssetEditsTable,
+		AssetExifsTable,
+		AssetOcrsTable,
 		AudioAnalysesTable,
 		AuthSessionsTable,
 		BlockedTitlesTable,
@@ -2513,6 +3411,32 @@ var (
 		PendingReleasesTable,
 		PeopleTable,
 		PersonAliasesTable,
+		PhotoActivitiesTable,
+		PhotoAlbumsTable,
+		PhotoAlbumAssetsTable,
+		PhotoAlbumMembersTable,
+		PhotoAssetsTable,
+		PhotoAssetMetadataTable,
+		PhotoClusterGroupsTable,
+		PhotoClusterGroupMembersTable,
+		PhotoEmbeddingsTable,
+		PhotoFacesTable,
+		PhotoIntegrityReportsTable,
+		PhotoMemoriesTable,
+		PhotoPartnersTable,
+		PhotoPeopleTable,
+		PhotoPersonSharesTable,
+		PhotoSharedLinksTable,
+		PhotoStacksTable,
+		PhotoStorageMovesTable,
+		PhotoSyncCursorsTable,
+		PhotoTagsTable,
+		PhotoTagAssetsTable,
+		PhotoTombstonesTable,
+		PhotoUploadSessionsTable,
+		PhotoUserSettingsTable,
+		PhotoWorkflowsTable,
+		PhotoWorkflowLogsTable,
 		PlayEventsTable,
 		PlayQueuesTable,
 		PluginAccountCredentialsTable,
@@ -2550,6 +3474,15 @@ func init() {
 	}
 	ActivitiesTable.Annotation = &entsql.Annotation{
 		Table: "activities",
+	}
+	AssetEditsTable.Annotation = &entsql.Annotation{
+		Table: "asset_edits",
+	}
+	AssetExifsTable.Annotation = &entsql.Annotation{
+		Table: "asset_exifs",
+	}
+	AssetOcrsTable.Annotation = &entsql.Annotation{
+		Table: "asset_ocrs",
 	}
 	AudioAnalysesTable.ForeignKeys[0].RefTable = ItemsTable
 	AudioAnalysesTable.Annotation = &entsql.Annotation{
@@ -2704,6 +3637,84 @@ func init() {
 	PersonAliasesTable.ForeignKeys[0].RefTable = PeopleTable
 	PersonAliasesTable.Annotation = &entsql.Annotation{
 		Table: "person_aliases",
+	}
+	PhotoActivitiesTable.Annotation = &entsql.Annotation{
+		Table: "photo_activities",
+	}
+	PhotoAlbumsTable.Annotation = &entsql.Annotation{
+		Table: "photo_albums",
+	}
+	PhotoAlbumAssetsTable.Annotation = &entsql.Annotation{
+		Table: "photo_album_assets",
+	}
+	PhotoAlbumMembersTable.Annotation = &entsql.Annotation{
+		Table: "photo_album_members",
+	}
+	PhotoAssetsTable.Annotation = &entsql.Annotation{
+		Table: "photo_assets",
+	}
+	PhotoAssetMetadataTable.Annotation = &entsql.Annotation{
+		Table: "photo_asset_metadata",
+	}
+	PhotoClusterGroupsTable.Annotation = &entsql.Annotation{
+		Table: "photo_cluster_groups",
+	}
+	PhotoClusterGroupMembersTable.Annotation = &entsql.Annotation{
+		Table: "photo_cluster_group_members",
+	}
+	PhotoEmbeddingsTable.Annotation = &entsql.Annotation{
+		Table: "photo_embeddings",
+	}
+	PhotoFacesTable.Annotation = &entsql.Annotation{
+		Table: "photo_faces",
+	}
+	PhotoIntegrityReportsTable.Annotation = &entsql.Annotation{
+		Table: "photo_integrity_reports",
+	}
+	PhotoMemoriesTable.Annotation = &entsql.Annotation{
+		Table: "photo_memories",
+	}
+	PhotoPartnersTable.Annotation = &entsql.Annotation{
+		Table: "photo_partners",
+	}
+	PhotoPeopleTable.Annotation = &entsql.Annotation{
+		Table: "photo_people",
+	}
+	PhotoPersonSharesTable.Annotation = &entsql.Annotation{
+		Table: "photo_person_shares",
+	}
+	PhotoSharedLinksTable.Annotation = &entsql.Annotation{
+		Table: "photo_shared_links",
+	}
+	PhotoStacksTable.Annotation = &entsql.Annotation{
+		Table: "photo_stacks",
+	}
+	PhotoStorageMovesTable.Annotation = &entsql.Annotation{
+		Table: "photo_storage_moves",
+	}
+	PhotoSyncCursorsTable.Annotation = &entsql.Annotation{
+		Table: "photo_sync_cursors",
+	}
+	PhotoTagsTable.Annotation = &entsql.Annotation{
+		Table: "photo_tags",
+	}
+	PhotoTagAssetsTable.Annotation = &entsql.Annotation{
+		Table: "photo_tag_assets",
+	}
+	PhotoTombstonesTable.Annotation = &entsql.Annotation{
+		Table: "photo_tombstones",
+	}
+	PhotoUploadSessionsTable.Annotation = &entsql.Annotation{
+		Table: "photo_upload_sessions",
+	}
+	PhotoUserSettingsTable.Annotation = &entsql.Annotation{
+		Table: "photo_user_settings",
+	}
+	PhotoWorkflowsTable.Annotation = &entsql.Annotation{
+		Table: "photo_workflows",
+	}
+	PhotoWorkflowLogsTable.Annotation = &entsql.Annotation{
+		Table: "photo_workflow_logs",
 	}
 	PlayEventsTable.ForeignKeys[0].RefTable = UsersTable
 	PlayEventsTable.Annotation = &entsql.Annotation{

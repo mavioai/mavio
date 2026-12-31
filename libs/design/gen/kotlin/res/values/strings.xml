@@ -1200,7 +1200,7 @@
     <!-- Sub-page title for linking external music service accounts. -->
     <string name="settings_music_accounts">External Accounts &amp; Services</string>
     <!-- Explanation under the External Accounts & Services title. -->
-    <string name="settings_music_accounts_message">Connect NetEase Cloud Music, QQ Music, YouTube Music, ListenBrainz and Last.fm for personal playlists, full playback and scrobbling. All credentials are encrypted on the server.</string>
+    <string name="settings_music_accounts_message">Connect NetEase Cloud Music, QQ Music, YouTube Music, TIDAL, Spotify and ListenBrainz for personal playlists, lossless playback, weekly mixes and scrobbling. All credentials are encrypted on the server.</string>
     <!-- Top group in Music settings for quick switches. -->
     <string name="music_settings_quick_group">Listening Preferences</string>
     <!-- Group of personal music settings sub-pages. -->
@@ -1296,7 +1296,7 @@
     <!-- Result summary after importing listening history. -->
     <string name="music_settings_history_import_success">Imported %1$s plays (%2$s unmatched).</string>
     <!-- Footer explaining personal scrobbling. -->
-    <string name="music_settings_scrobble_hint">Scrobbling runs automatically for your account whenever ListenBrainz or Last.fm is linked in External Accounts.</string>
+    <string name="music_settings_scrobble_hint">Scrobbling, love feedback, Weekly Jams/Exploration and Music Neighbors activate automatically once ListenBrainz is linked in External Accounts.</string>
     <!-- Admin sub-page title for installed music plugins and containers. -->
     <string name="music_settings_plugins_title">Music Plugins &amp; Containers</string>
     <!-- Admin sub-page description for Music Plugins & Containers. -->
@@ -1353,8 +1353,8 @@
     <string name="music_accounts_diagnostics">Diagnostics</string>
     <!-- Section title for streaming music platforms (NetEase, QQ, YouTube Music). -->
     <string name="music_accounts_platforms_group">Music Platforms</string>
-    <!-- Section title for personal scrobbling services (ListenBrainz, Last.fm). -->
-    <string name="music_accounts_scrobblers_group">Scrobbling &amp; Discovery</string>
+    <!-- Section title for personal scrobbling and taste services (ListenBrainz). -->
+    <string name="music_accounts_scrobblers_group">Personal Listening &amp; Scrobbling</string>
     <!-- Link to open the plugin's configuration page. -->
     <string name="music_accounts_configure_plugin">Plugin Settings</string>
     <!-- Loading label shown while initiating a QR or OAuth login flow. -->
@@ -6230,4 +6230,90 @@
     <string name="music_no_videos">No music videos found.</string>
     <!-- Action to switch from MV video back to studio audio. -->
     <string name="music_mv_back_to_audio">Back to Audio</string>
+    <!-- Popover menu trigger label to switch between Video, Music, and Photos spaces. -->
+    <string name="nav_switch_space">Switch Space</string>
+    <!-- Top-level space name for movies, shows, and video libraries. -->
+    <string name="nav_space_video">Video</string>
+    <!-- Top-level space name for the Music space. -->
+    <string name="nav_space_music">Music</string>
+    <!-- Top-level space name for the Photos and Home Videos space. -->
+    <string name="nav_space_photos">Photos</string>
+    <!-- Heading for the Photos and Home Videos space. -->
+    <string name="photos_title">Photos</string>
+    <!-- Navigation item for the main photo and home video timeline. -->
+    <string name="photos_timeline">Timeline</string>
+    <!-- Navigation item for People, Places, Map, and Smart Search. -->
+    <string name="photos_explore">Explore</string>
+    <!-- Navigation item for virtual and family-shared photo albums. -->
+    <string name="photos_albums">Albums</string>
+    <!-- Navigation item for Partner timelines and external Shared Links. -->
+    <string name="photos_sharing">Sharing</string>
+    <!-- Navigation item for physical folder view separated by Photos and Home Videos libraries. -->
+    <string name="photos_folders">Folders</string>
+    <!-- Navigation item for Duplicates, Storage Stats, Locked Folder, and Trash. -->
+    <string name="photos_utilities">Utilities</string>
+    <!-- Section title for On This Day, Birthdays, and Smart Trips. -->
+    <string name="photos_memories">Memories</string>
+    <!-- Section title for face recognition people and pets. -->
+    <string name="photos_people">People &amp; Pets</string>
+    <!-- Label for the interactive GPS photo map. -->
+    <string name="photos_map">Map</string>
+    <!-- Filter pill for favorite photos and home videos. -->
+    <string name="photos_favorites">Favorites</string>
+    <!-- Filter pill showing both photos and home videos. -->
+    <string name="photos_all_media">All</string>
+    <!-- Filter pill showing still images only. -->
+    <string name="photos_only_photos">Photos</string>
+    <!-- Filter pill showing home videos only. -->
+    <string name="photos_only_videos">Home Videos</string>
+    <!-- Toggle to show partner-shared timeline photos. -->
+    <string name="photos_partner_toggle">Include Partner</string>
+    <!-- Action button to upload photos and home videos. -->
+    <string name="photos_upload">Upload</string>
+    <!-- Progress text while uploading photos. -->
+    <string name="photos_uploading">Uploading %1$s/%2$s…</string>
+    <!-- Placeholder text for the unified photo search bar. -->
+    <string name="photos_search_placeholder">Search photos, text (OCR), places, cameras, people…</string>
+    <!-- Action button to create a new virtual photo album. -->
+    <string name="photos_create_album">New Album</string>
+    <!-- Toggle to automatically share an album with all Mavio Home members. -->
+    <string name="photos_share_with_home">Share with Home</string>
+    <!-- Button in the photo lightbox to toggle selectable OCR text overlay. -->
+    <string name="photos_live_text">Live Text</string>
+    <!-- Button to open the non-destructive photo editor (crop, rotate, mirror). -->
+    <string name="photos_edit">Edit</string>
+    <!-- Button to clear all non-destructive edits on a photo. -->
+    <string name="photos_revert_edits">Revert to Original</string>
+    <!-- Button to toggle the photo inspector sidebar. -->
+    <string name="photos_info">Info</string>
+    <!-- Button to launch living-room Ken Burns photo cinema slideshow. -->
+    <string name="photos_slideshow">Cinema Slideshow</string>
+    <!-- Label for choosing background Mavio Music during a photo slideshow. -->
+    <string name="photos_soundtrack">Soundtrack</string>
+    <!-- Action to group selected photos into a stack. -->
+    <string name="photos_stack">Stack</string>
+    <!-- Action to dissolve a photo stack. -->
+    <string name="photos_unstack">Unstack</string>
+    <!-- Tab title for reviewing and merging visually duplicate photos. -->
+    <string name="photos_duplicates">Duplicates</string>
+    <!-- PIN-protected private photo vault. -->
+    <string name="photos_locked_folder">Locked Folder</string>
+    <!-- Prompt text for unlocking the Locked Folder. -->
+    <string name="photos_unlock_prompt">Enter PIN or password to unlock your Locked Folder.</string>
+    <!-- 30-day soft-delete trash bin for photos. -->
+    <string name="photos_trash">Trash</string>
+    <!-- Action to permanently delete all trashed photos. -->
+    <string name="photos_empty_trash">Empty Trash</string>
+    <!-- Action to restore trashed photos to the timeline. -->
+    <string name="photos_restore">Restore</string>
+    <!-- Action to stream selected photos or an album as a ZIP archive. -->
+    <string name="photos_download_zip">Download ZIP</string>
+    <!-- Heading for external password/expiry-protected share links. -->
+    <string name="photos_shared_links">Shared Links</string>
+    <!-- Heading for household partner timeline sharing. -->
+    <string name="photos_partners">Partner Sharing</string>
+    <!-- Privacy hint when creating an external share link. -->
+    <string name="photos_strip_exif_notice">EXIF &amp; GPS location hidden by default for privacy</string>
+    <!-- Empty state for the Photos timeline. -->
+    <string name="photos_empty">No photos or home videos yet. Add a Photos or Home Videos library or upload files to get started.</string>
 </resources>

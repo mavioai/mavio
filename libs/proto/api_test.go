@@ -22,6 +22,7 @@ import (
 	_ "github.com/mavioai/mavio/libs/proto/gen/go/mavio/jav/v1"
 	_ "github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1"
 	_ "github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1"
+	_ "github.com/mavioai/mavio/libs/proto/gen/go/mavio/photos/v1"
 	_ "github.com/mavioai/mavio/libs/proto/gen/go/mavio/playback/v1"
 	_ "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 	_ "github.com/mavioai/mavio/libs/proto/gen/go/mavio/session/v1"

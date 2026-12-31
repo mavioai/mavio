@@ -49,6 +49,12 @@ const (
 	FieldHubs = "hubs"
 	// FieldScanGeneration holds the string denoting the scan_generation field in the database.
 	FieldScanGeneration = "scan_generation"
+	// FieldManagedUpload holds the string denoting the managed_upload field in the database.
+	FieldManagedUpload = "managed_upload"
+	// FieldOwnerUserID holds the string denoting the owner_user_id field in the database.
+	FieldOwnerUserID = "owner_user_id"
+	// FieldStorageTemplate holds the string denoting the storage_template field in the database.
+	FieldStorageTemplate = "storage_template"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
@@ -122,6 +128,9 @@ var Columns = []string{
 	FieldVirtualEpisodes,
 	FieldHubs,
 	FieldScanGeneration,
+	FieldManagedUpload,
+	FieldOwnerUserID,
+	FieldStorageTemplate,
 	FieldCreatedAt,
 	FieldUpdatedAt,
 }
@@ -159,6 +168,10 @@ var (
 	DefaultDownloadLyrics bool
 	// DefaultScanGeneration holds the default value on creation for the "scan_generation" field.
 	DefaultScanGeneration int64
+	// DefaultManagedUpload holds the default value on creation for the "managed_upload" field.
+	DefaultManagedUpload bool
+	// DefaultStorageTemplate holds the default value on creation for the "storage_template" field.
+	DefaultStorageTemplate string
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
@@ -235,6 +248,21 @@ func ByDownloadLyrics(opts ...sql.OrderTermOption) OrderOption {
 // ByScanGeneration orders the results by the scan_generation field.
 func ByScanGeneration(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldScanGeneration, opts...).ToFunc()
+}
+
+// ByManagedUpload orders the results by the managed_upload field.
+func ByManagedUpload(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldManagedUpload, opts...).ToFunc()
+}
+
+// ByOwnerUserID orders the results by the owner_user_id field.
+func ByOwnerUserID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOwnerUserID, opts...).ToFunc()
+}
+
+// ByStorageTemplate orders the results by the storage_template field.
+func ByStorageTemplate(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldStorageTemplate, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

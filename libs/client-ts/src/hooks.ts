@@ -13,7 +13,7 @@ import {
   ListItemsRequestSchema,
   SortField,
 } from "@mavio/proto/mavio/library/v1/item_pb";
-import { type Library, LibraryService } from "@mavio/proto/mavio/library/v1/library_pb";
+import { type Library, LibraryKind, LibraryService } from "@mavio/proto/mavio/library/v1/library_pb";
 import { type UserData, UserDataSchema, UserDataService } from "@mavio/proto/mavio/user/v1/user_pb";
 import {
   keepPreviousData,
@@ -124,8 +124,9 @@ function hubsOf(q: UseQueryResult<Awaited<ReturnType<typeof listHubs>>>): Hubs {
 async function listHubs(servers: Servers, server: ServerEntry, libraryId?: string) {
   const r = await servers.client(HubService, server).listHubs({
     libraryId,
-    // Video Home excludes Music and Music Video hubs + KindMusicVideo Continue Watching.
+    // Video Home excludes Music/MV and Photos/HomeVideos hubs + Continue Watching.
     excludeMusicVideos: !libraryId,
+    excludePhotos: !libraryId,
   });
   return r.hubs;
 }
@@ -173,6 +174,7 @@ export function useHubItems(server: ServerEntry, hubId: string) {
         offset: pageParam,
         limit: pageSize,
         excludeMusicVideos: hubId === "continue_watching",
+        excludePhotos: hubId === "continue_watching",
       });
       return { hub: r.hub, next: r.hub?.more ? pageParam + (r.hub.items.length || pageSize) : undefined };
     },
@@ -474,7 +476,6 @@ const searchKinds = [
   ItemKind.VIDEO,
   ItemKind.AUDIOBOOK,
   ItemKind.BOOK,
-  ItemKind.PHOTO_ALBUM,
   ItemKind.COLLECTION,
   ItemKind.PLAYLIST,
   // The server returns JAV works only where the user sees adult content.
@@ -491,8 +492,21 @@ export function useSearch(query: string): SearchResults[] {
       queryKey: serverKey(s.id, "search", q),
       queryFn: async () => {
         const c = servers.client(ItemService, s);
-        const [items, people] = await Promise.all([c.listItems({ search: q, kinds: searchKinds, limit: 50 }), c.listPeople({ search: q, limit: 20 })]);
-        return { items: items.items, people: people.people.filter((p) => p.person) };
+        const lc = servers.client(LibraryService, s);
+        const [items, people, libs] = await Promise.all([
+          c.listItems({ search: q, kinds: searchKinds, limit: 50 }),
+          c.listPeople({ search: q, limit: 20 }),
+          lc.listLibraries({}).catch(() => ({ libraries: [] })),
+        ]);
+        const photoLibIds = new Set(
+          libs.libraries
+            .filter((l) => l.kind === LibraryKind.PHOTOS || l.kind === LibraryKind.HOME_VIDEOS)
+            .map((l) => l.id),
+        );
+        const filteredItems = items.items.filter(
+          (it) => it.kind !== ItemKind.PHOTO && !photoLibIds.has(it.libraryId),
+        );
+        return { items: filteredItems, people: people.people.filter((p) => p.person) };
       },
       enabled: q !== "",
       // Kept as Search returns to them; confirming the query again searches again (useSearchAgain).

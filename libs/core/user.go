@@ -194,6 +194,8 @@ func (u *User) CanAccess(it *Item) bool {
 // libraries for users who chose to mix it.
 func (u *User) EffectiveAccess() LibraryAccess {
 	a := u.Access
+	a.UserID = u.ID
+	a.IsAdmin = u.IsAdmin()
 	if limit, ok := u.Restriction.MaxRating(); ok {
 		if a.MaxParentalRating == nil || *a.MaxParentalRating > limit {
 			a.MaxParentalRating = &limit

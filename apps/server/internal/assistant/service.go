@@ -19,6 +19,7 @@ import (
 	intentv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/intent/v1"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1/libraryv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1/musicv1connect"
+	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/photos/v1/photosv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1/pluginv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/session/v1/sessionv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/user/v1/userv1connect"
@@ -41,6 +42,11 @@ type Services struct {
 	MusicLibrary  musicv1connect.MusicLibraryServiceHandler
 	MusicFlows    musicv1connect.FlowServiceHandler
 	MusicDiscover musicv1connect.MusicDiscoverServiceHandler
+	// Photos services exposed to AI photo search, memory & slideshow tools.
+	PhotoTimeline photosv1connect.TimelineServiceHandler
+	PhotoAssets   photosv1connect.PhotoAssetServiceHandler
+	PhotoAlbums   photosv1connect.PhotoAlbumServiceHandler
+	PhotoSearch   photosv1connect.PhotoSearchServiceHandler
 	// Subtitles reads a text subtitle stream of an item by its index,
 	// once Items has shown the user may see the item; nil reads none.
 	Subtitles func(ctx context.Context, itemID core.ID, index int) (*subtitle.Subtitle, error)

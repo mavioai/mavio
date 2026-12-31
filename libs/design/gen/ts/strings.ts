@@ -3263,7 +3263,50 @@ export type MessageKey =
   | 'music.mvLiveBadge'
   | 'music.mvConcertBadge'
   | 'music.noVideos'
-  | 'music.mvBackToAudio';
+  | 'music.mvBackToAudio'
+  | 'nav.switchSpace'
+  | 'nav.spaceVideo'
+  | 'nav.spaceMusic'
+  | 'nav.spacePhotos'
+  | 'photos.title'
+  | 'photos.timeline'
+  | 'photos.explore'
+  | 'photos.albums'
+  | 'photos.sharing'
+  | 'photos.folders'
+  | 'photos.utilities'
+  | 'photos.memories'
+  | 'photos.people'
+  | 'photos.map'
+  | 'photos.favorites'
+  | 'photos.allMedia'
+  | 'photos.onlyPhotos'
+  | 'photos.onlyVideos'
+  | 'photos.partnerToggle'
+  | 'photos.upload'
+  | 'photos.uploading'
+  | 'photos.searchPlaceholder'
+  | 'photos.createAlbum'
+  | 'photos.shareWithHome'
+  | 'photos.liveText'
+  | 'photos.edit'
+  | 'photos.revertEdits'
+  | 'photos.info'
+  | 'photos.slideshow'
+  | 'photos.soundtrack'
+  | 'photos.stack'
+  | 'photos.unstack'
+  | 'photos.duplicates'
+  | 'photos.lockedFolder'
+  | 'photos.unlockPrompt'
+  | 'photos.trash'
+  | 'photos.emptyTrash'
+  | 'photos.restore'
+  | 'photos.downloadZip'
+  | 'photos.sharedLinks'
+  | 'photos.partners'
+  | 'photos.stripExifNotice'
+  | 'photos.empty';
 
 /** The ICU MessageFormat strings of each locale. */
 export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: string } } = {
@@ -3821,7 +3864,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "settings.music": "Music",
     "settings.musicMessage": "Music accounts, audio quality, equalizer, lyrics, taste profile and server tools.",
     "settings.musicAccounts": "External Accounts & Services",
-    "settings.musicAccountsMessage": "Connect NetEase Cloud Music, QQ Music, YouTube Music, ListenBrainz and Last.fm for personal playlists, full playback and scrobbling. All credentials are encrypted on the server.",
+    "settings.musicAccountsMessage": "Connect NetEase Cloud Music, QQ Music, YouTube Music, TIDAL, Spotify and ListenBrainz for personal playlists, lossless playback, weekly mixes and scrobbling. All credentials are encrypted on the server.",
     "musicSettings.quickGroup": "Listening Preferences",
     "musicSettings.personalGroup": "Personal & Playback",
     "musicSettings.serverGroup": "Server Management",
@@ -3869,7 +3912,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "musicSettings.historyMessage": "Import past listening history from Spotify, ListenBrainz or CSV to warm up recommendations immediately.",
     "musicSettings.historyFormat": "Import Format",
     "musicSettings.historyImportSuccess": "Imported {imported} plays ({unmatched} unmatched).",
-    "musicSettings.scrobbleHint": "Scrobbling runs automatically for your account whenever ListenBrainz or Last.fm is linked in External Accounts.",
+    "musicSettings.scrobbleHint": "Scrobbling, love feedback, Weekly Jams/Exploration and Music Neighbors activate automatically once ListenBrainz is linked in External Accounts.",
     "musicSettings.pluginsTitle": "Music Plugins & Containers",
     "musicSettings.pluginsMessage": "Status of music metadata, lyrics, discovery, streaming and acquisition plugins and their container dependencies.",
     "musicSettings.containersGroup": "Music Containers",
@@ -3898,7 +3941,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "musicAccounts.uploadFile": "Load from file",
     "musicAccounts.diagnostics": "Diagnostics",
     "musicAccounts.platformsGroup": "Music Platforms",
-    "musicAccounts.scrobblersGroup": "Scrobbling & Discovery",
+    "musicAccounts.scrobblersGroup": "Personal Listening & Scrobbling",
     "musicAccounts.configurePlugin": "Plugin Settings",
     "musicAccounts.loadingLogin": "Preparing sign-in…",
     "musicAccounts.retry": "Retry",
@@ -6519,7 +6562,50 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.mvLiveBadge": "Live",
     "music.mvConcertBadge": "Concert",
     "music.noVideos": "No music videos found.",
-    "music.mvBackToAudio": "Back to Audio"
+    "music.mvBackToAudio": "Back to Audio",
+    "nav.switchSpace": "Switch Space",
+    "nav.spaceVideo": "Video",
+    "nav.spaceMusic": "Music",
+    "nav.spacePhotos": "Photos",
+    "photos.title": "Photos",
+    "photos.timeline": "Timeline",
+    "photos.explore": "Explore",
+    "photos.albums": "Albums",
+    "photos.sharing": "Sharing",
+    "photos.folders": "Folders",
+    "photos.utilities": "Utilities",
+    "photos.memories": "Memories",
+    "photos.people": "People & Pets",
+    "photos.map": "Map",
+    "photos.favorites": "Favorites",
+    "photos.allMedia": "All",
+    "photos.onlyPhotos": "Photos",
+    "photos.onlyVideos": "Home Videos",
+    "photos.partnerToggle": "Include Partner",
+    "photos.upload": "Upload",
+    "photos.uploading": "Uploading {done}/{total}…",
+    "photos.searchPlaceholder": "Search photos, text (OCR), places, cameras, people…",
+    "photos.createAlbum": "New Album",
+    "photos.shareWithHome": "Share with Home",
+    "photos.liveText": "Live Text",
+    "photos.edit": "Edit",
+    "photos.revertEdits": "Revert to Original",
+    "photos.info": "Info",
+    "photos.slideshow": "Cinema Slideshow",
+    "photos.soundtrack": "Soundtrack",
+    "photos.stack": "Stack",
+    "photos.unstack": "Unstack",
+    "photos.duplicates": "Duplicates",
+    "photos.lockedFolder": "Locked Folder",
+    "photos.unlockPrompt": "Enter PIN or password to unlock your Locked Folder.",
+    "photos.trash": "Trash",
+    "photos.emptyTrash": "Empty Trash",
+    "photos.restore": "Restore",
+    "photos.downloadZip": "Download ZIP",
+    "photos.sharedLinks": "Shared Links",
+    "photos.partners": "Partner Sharing",
+    "photos.stripExifNotice": "EXIF & GPS location hidden by default for privacy",
+    "photos.empty": "No photos or home videos yet. Add a Photos or Home Videos library or upload files to get started."
   },
   "zh-Hans": {
     "nav.home": "首页",
@@ -7075,7 +7161,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "settings.music": "音乐",
     "settings.musicMessage": "管理音乐账号、音质与均衡器、歌词显示、品味画像及服务器曲库工具。",
     "settings.musicAccounts": "外部账号与服务",
-    "settings.musicAccountsMessage": "绑定网易云音乐、QQ 音乐、YouTube Music、ListenBrainz 与 Last.fm，以同步个人歌单、解锁完整试听和听歌记录同步。所有凭据均在服务端加密存储。",
+    "settings.musicAccountsMessage": "绑定网易云音乐、QQ 音乐、YouTube Music、TIDAL、Spotify 与 ListenBrainz，以同步个人歌单、解锁完整无损播放、每周专属歌单和听歌记录同步。所有凭据均在服务端加密存储。",
     "musicSettings.quickGroup": "常用听歌设置",
     "musicSettings.personalGroup": "个人与播放",
     "musicSettings.serverGroup": "服务器管理",
@@ -7123,7 +7209,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "musicSettings.historyMessage": "导入 Spotify、ListenBrainz 或 CSV 听歌历史，立即冷启动个性化推荐。",
     "musicSettings.historyFormat": "导入格式",
     "musicSettings.historyImportSuccess": "已导入 {imported} 条播放记录（未匹配 {unmatched} 条）。",
-    "musicSettings.scrobbleHint": "在「外部账号与服务」中绑定 ListenBrainz 或 Last.fm 后，播放完曲目会自动同步听歌记录。",
+    "musicSettings.scrobbleHint": "在「外部账号与服务」中绑定 ListenBrainz 后，自动开启播放与红心双向同步，并解锁每周常听、每周探索与音乐邻居。",
     "musicSettings.pluginsTitle": "音乐插件与容器状态",
     "musicSettings.pluginsMessage": "集中查看音乐元数据、歌词、发现、试听、获取插件及其关联容器的运行状态。",
     "musicSettings.containersGroup": "音乐辅助容器",
@@ -7152,7 +7238,7 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "musicAccounts.uploadFile": "从文件导入",
     "musicAccounts.diagnostics": "环境诊断",
     "musicAccounts.platformsGroup": "音乐平台",
-    "musicAccounts.scrobblersGroup": "听歌记录与发现",
+    "musicAccounts.scrobblersGroup": "个人听歌与同步",
     "musicAccounts.configurePlugin": "插件设置",
     "musicAccounts.loadingLogin": "正在准备登录…",
     "musicAccounts.retry": "重试",
@@ -9773,6 +9859,49 @@ export const messages: { readonly [L in Locale]: { readonly [K in MessageKey]: s
     "music.mvLiveBadge": "现场",
     "music.mvConcertBadge": "演唱会",
     "music.noVideos": "暂无音乐视频。",
-    "music.mvBackToAudio": "切回歌曲"
+    "music.mvBackToAudio": "切回歌曲",
+    "nav.switchSpace": "切换空间",
+    "nav.spaceVideo": "影视",
+    "nav.spaceMusic": "音乐",
+    "nav.spacePhotos": "相册",
+    "photos.title": "相册",
+    "photos.timeline": "时间轴",
+    "photos.explore": "探索",
+    "photos.albums": "影集",
+    "photos.sharing": "共享",
+    "photos.folders": "文件夹",
+    "photos.utilities": "实用工具",
+    "photos.memories": "回忆",
+    "photos.people": "人物与宠物",
+    "photos.map": "地图",
+    "photos.favorites": "收藏",
+    "photos.allMedia": "全部",
+    "photos.onlyPhotos": "照片",
+    "photos.onlyVideos": "家庭视频",
+    "photos.partnerToggle": "含伴侣共享",
+    "photos.upload": "上传",
+    "photos.uploading": "正在上传 {done}/{total}…",
+    "photos.searchPlaceholder": "搜索照片、图片文字 (OCR)、地点、相机、人物…",
+    "photos.createAlbum": "新建影集",
+    "photos.shareWithHome": "自动共享给家庭组",
+    "photos.liveText": "实况文本",
+    "photos.edit": "编辑",
+    "photos.revertEdits": "恢复原图",
+    "photos.info": "详情",
+    "photos.slideshow": "影院幻灯片",
+    "photos.soundtrack": "背景音乐",
+    "photos.stack": "堆叠",
+    "photos.unstack": "取消堆叠",
+    "photos.duplicates": "重复照片",
+    "photos.lockedFolder": "私密空间",
+    "photos.unlockPrompt": "输入 PIN 或账户密码以解锁私密空间。",
+    "photos.trash": "回收站",
+    "photos.emptyTrash": "清空回收站",
+    "photos.restore": "恢复",
+    "photos.downloadZip": "打包下载 ZIP",
+    "photos.sharedLinks": "外链分享",
+    "photos.partners": "伴侣共享",
+    "photos.stripExifNotice": "默认隐藏 EXIF 与 GPS 位置以保护家庭隐私",
+    "photos.empty": "暂无照片或家庭视频。添加照片/家庭视频媒体库或直接拖入上传即可开始。"
   }
 };

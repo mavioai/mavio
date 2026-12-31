@@ -54,6 +54,12 @@ type Library struct {
 	Hubs core.LibraryHubs `json:"hubs,omitempty"`
 	// ScanGeneration holds the value of the "scan_generation" field.
 	ScanGeneration int64 `json:"scan_generation,omitempty"`
+	// ManagedUpload holds the value of the "managed_upload" field.
+	ManagedUpload bool `json:"managed_upload,omitempty"`
+	// OwnerUserID holds the value of the "owner_user_id" field.
+	OwnerUserID *core.ID `json:"owner_user_id,omitempty"`
+	// StorageTemplate holds the value of the "storage_template" field.
+	StorageTemplate string `json:"storage_template,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -133,15 +139,17 @@ func (*Library) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case library.FieldOwnerUserID:
+			values[i] = &sql.NullScanner{S: new(core.ID)}
 		case library.FieldPaths, library.FieldStorageClasses, library.FieldProviderOrder, library.FieldVirtualEpisodes, library.FieldHubs:
 			values[i] = new([]byte)
 		case library.FieldID:
 			values[i] = new(core.ID)
-		case library.FieldSaveLocalMetadata, library.FieldAutoCollections, library.FieldExtractTrickplay, library.FieldExtractChapterImages, library.FieldAnalyzeLoudness, library.FieldDownloadLyrics:
+		case library.FieldSaveLocalMetadata, library.FieldAutoCollections, library.FieldExtractTrickplay, library.FieldExtractChapterImages, library.FieldAnalyzeLoudness, library.FieldDownloadLyrics, library.FieldManagedUpload:
 			values[i] = new(sql.NullBool)
 		case library.FieldScanInterval, library.FieldScanGeneration:
 			values[i] = new(sql.NullInt64)
-		case library.FieldName, library.FieldKind, library.FieldPreferredLanguage, library.FieldMetadataCountry:
+		case library.FieldName, library.FieldKind, library.FieldPreferredLanguage, library.FieldMetadataCountry, library.FieldStorageTemplate:
 			values[i] = new(sql.NullString)
 		case library.FieldCreatedAt, library.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -278,6 +286,25 @@ func (_m *Library) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ScanGeneration = value.Int64
 			}
+		case library.FieldManagedUpload:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field managed_upload", values[i])
+			} else if value.Valid {
+				_m.ManagedUpload = value.Bool
+			}
+		case library.FieldOwnerUserID:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field owner_user_id", values[i])
+			} else if value.Valid {
+				_m.OwnerUserID = new(core.ID)
+				*_m.OwnerUserID = *value.S.(*core.ID)
+			}
+		case library.FieldStorageTemplate:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field storage_template", values[i])
+			} else if value.Valid {
+				_m.StorageTemplate = value.String
+			}
 		case library.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
@@ -401,6 +428,17 @@ func (_m *Library) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("scan_generation=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ScanGeneration))
+	builder.WriteString(", ")
+	builder.WriteString("managed_upload=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ManagedUpload))
+	builder.WriteString(", ")
+	if v := _m.OwnerUserID; v != nil {
+		builder.WriteString("owner_user_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("storage_template=")
+	builder.WriteString(_m.StorageTemplate)
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

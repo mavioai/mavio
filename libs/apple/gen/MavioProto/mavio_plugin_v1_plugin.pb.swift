@@ -176,6 +176,10 @@ public nonisolated enum Mavio_Plugin_V1_Capability: SwiftProtobuf.Enum, Swift.Ca
   /// album/artist/playlist detail pages, user library sync, stations, comments,
   /// favorites, and quality-negotiated audio streams.
   case musicPlatform // = 36
+
+  /// Implements VisionProviderService for local photo analysis (face detection
+  /// and clustering, multilingual semantic search and OCR).
+  case visionProvider // = 37
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -220,6 +224,7 @@ public nonisolated enum Mavio_Plugin_V1_Capability: SwiftProtobuf.Enum, Swift.Ca
     case 34: self = .genreProvider
     case 35: self = .accountLink
     case 36: self = .musicPlatform
+    case 37: self = .visionProvider
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -262,6 +267,7 @@ public nonisolated enum Mavio_Plugin_V1_Capability: SwiftProtobuf.Enum, Swift.Ca
     case .genreProvider: return 34
     case .accountLink: return 35
     case .musicPlatform: return 36
+    case .visionProvider: return 37
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -304,6 +310,7 @@ public nonisolated enum Mavio_Plugin_V1_Capability: SwiftProtobuf.Enum, Swift.Ca
     .genreProvider,
     .accountLink,
     .musicPlatform,
+    .visionProvider,
   ]
 
 }
@@ -343,6 +350,9 @@ public nonisolated enum Mavio_Plugin_V1_Category: SwiftProtobuf.Enum, Swift.Case
 
   /// Music metadata, lyrics, discovery, audio analysis, sources and OpenSubsonic.
   case music // = 10
+
+  /// Photo and home video visual analysis (faces, semantic search, OCR).
+  case photos // = 11
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -362,6 +372,7 @@ public nonisolated enum Mavio_Plugin_V1_Category: SwiftProtobuf.Enum, Swift.Case
     case 8: self = .speech
     case 9: self = .adult
     case 10: self = .music
+    case 11: self = .photos
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -379,6 +390,7 @@ public nonisolated enum Mavio_Plugin_V1_Category: SwiftProtobuf.Enum, Swift.Case
     case .speech: return 8
     case .adult: return 9
     case .music: return 10
+    case .photos: return 11
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -396,6 +408,7 @@ public nonisolated enum Mavio_Plugin_V1_Category: SwiftProtobuf.Enum, Swift.Case
     .speech,
     .adult,
     .music,
+    .photos,
   ]
 
 }
@@ -808,11 +821,11 @@ nonisolated extension Mavio_Plugin_V1_Runtime: SwiftProtobuf._ProtoNameProviding
 }
 
 nonisolated extension Mavio_Plugin_V1_Capability: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0CAPABILITY_UNSPECIFIED\0\u{1}CAPABILITY_METADATA_PROVIDER\0\u{1}CAPABILITY_AUTH_PROVIDER\0\u{1}CAPABILITY_NOTIFIER\0\u{1}CAPABILITY_SUBTITLE_PROVIDER\0\u{1}CAPABILITY_SEGMENT_PROVIDER\0\u{1}CAPABILITY_TASK_RUNNER\0\u{1}CAPABILITY_EVENT_CONSUMER\0\u{1}CAPABILITY_HTTP_HANDLER\0\u{1}CAPABILITY_DEVICE_CONTROLLER\0\u{1}CAPABILITY_IMAGE_PROVIDER\0\u{1}CAPABILITY_LOCAL_METADATA\0\u{1}CAPABILITY_METADATA_SAVER\0\u{1}CAPABILITY_METADATA_PROCESSOR\0\u{1}CAPABILITY_LYRICS_PROVIDER\0\u{1}CAPABILITY_RESOLVER\0\u{1}CAPABILITY_INTRO_PROVIDER\0\u{1}CAPABILITY_IMAGE_GENERATOR\0\u{1}CAPABILITY_MEDIA_SOURCE_PROVIDER\0\u{1}CAPABILITY_PASSWORD_RESET\0\u{1}CAPABILITY_EPISODE_LIST_PROVIDER\0\u{1}CAPABILITY_DISCOVERY_PROVIDER\0\u{1}CAPABILITY_SCENE_MAPPING_PROVIDER\0\u{1}CAPABILITY_INDEXER_PROVIDER\0\u{1}CAPABILITY_DOWNLOAD_CLIENT_PROVIDER\0\u{1}CAPABILITY_SUBTITLE_TRANSLATOR\0\u{1}CAPABILITY_AI_GATEWAY\0\u{1}CAPABILITY_AGENT_SESSION\0\u{1}CAPABILITY_RATINGS_PROVIDER\0\u{1}CAPABILITY_SPEECH_TO_TEXT\0\u{2}\u{2}CAPABILITY_CHALLENGE_SOLVER\0\u{1}CAPABILITY_VOICE_SESSION\0\u{1}CAPABILITY_LIST_PROVIDER\0\u{1}CAPABILITY_GENRE_PROVIDER\0\u{1}CAPABILITY_ACCOUNT_LINK\0\u{1}CAPABILITY_MUSIC_PLATFORM\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0CAPABILITY_UNSPECIFIED\0\u{1}CAPABILITY_METADATA_PROVIDER\0\u{1}CAPABILITY_AUTH_PROVIDER\0\u{1}CAPABILITY_NOTIFIER\0\u{1}CAPABILITY_SUBTITLE_PROVIDER\0\u{1}CAPABILITY_SEGMENT_PROVIDER\0\u{1}CAPABILITY_TASK_RUNNER\0\u{1}CAPABILITY_EVENT_CONSUMER\0\u{1}CAPABILITY_HTTP_HANDLER\0\u{1}CAPABILITY_DEVICE_CONTROLLER\0\u{1}CAPABILITY_IMAGE_PROVIDER\0\u{1}CAPABILITY_LOCAL_METADATA\0\u{1}CAPABILITY_METADATA_SAVER\0\u{1}CAPABILITY_METADATA_PROCESSOR\0\u{1}CAPABILITY_LYRICS_PROVIDER\0\u{1}CAPABILITY_RESOLVER\0\u{1}CAPABILITY_INTRO_PROVIDER\0\u{1}CAPABILITY_IMAGE_GENERATOR\0\u{1}CAPABILITY_MEDIA_SOURCE_PROVIDER\0\u{1}CAPABILITY_PASSWORD_RESET\0\u{1}CAPABILITY_EPISODE_LIST_PROVIDER\0\u{1}CAPABILITY_DISCOVERY_PROVIDER\0\u{1}CAPABILITY_SCENE_MAPPING_PROVIDER\0\u{1}CAPABILITY_INDEXER_PROVIDER\0\u{1}CAPABILITY_DOWNLOAD_CLIENT_PROVIDER\0\u{1}CAPABILITY_SUBTITLE_TRANSLATOR\0\u{1}CAPABILITY_AI_GATEWAY\0\u{1}CAPABILITY_AGENT_SESSION\0\u{1}CAPABILITY_RATINGS_PROVIDER\0\u{1}CAPABILITY_SPEECH_TO_TEXT\0\u{2}\u{2}CAPABILITY_CHALLENGE_SOLVER\0\u{1}CAPABILITY_VOICE_SESSION\0\u{1}CAPABILITY_LIST_PROVIDER\0\u{1}CAPABILITY_GENRE_PROVIDER\0\u{1}CAPABILITY_ACCOUNT_LINK\0\u{1}CAPABILITY_MUSIC_PLATFORM\0\u{1}CAPABILITY_VISION_PROVIDER\0")
 }
 
 nonisolated extension Mavio_Plugin_V1_Category: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0CATEGORY_UNSPECIFIED\0\u{1}CATEGORY_METADATA\0\u{1}CATEGORY_SUBTITLES\0\u{1}CATEGORY_DOWNLOADS\0\u{1}CATEGORY_AUTHENTICATION\0\u{1}CATEGORY_NOTIFICATIONS\0\u{1}CATEGORY_DEVICES\0\u{1}CATEGORY_AI\0\u{1}CATEGORY_SPEECH\0\u{1}CATEGORY_ADULT\0\u{1}CATEGORY_MUSIC\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0CATEGORY_UNSPECIFIED\0\u{1}CATEGORY_METADATA\0\u{1}CATEGORY_SUBTITLES\0\u{1}CATEGORY_DOWNLOADS\0\u{1}CATEGORY_AUTHENTICATION\0\u{1}CATEGORY_NOTIFICATIONS\0\u{1}CATEGORY_DEVICES\0\u{1}CATEGORY_AI\0\u{1}CATEGORY_SPEECH\0\u{1}CATEGORY_ADULT\0\u{1}CATEGORY_MUSIC\0\u{1}CATEGORY_PHOTOS\0")
 }
 
 nonisolated extension Mavio_Plugin_V1_Manifest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {

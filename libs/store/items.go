@@ -708,6 +708,26 @@ func (r items) predicates(q core.ItemQuery) []predicate.Item {
 	if !q.UserID.IsZero() {
 		// Other users' playlists are theirs alone.
 		ps = append(ps, item.Or(item.KindNEQ(string(core.KindPlaylist)), item.UserID(q.UserID)))
+		// Never expose locked, hidden, or trashed photo assets through generic
+		// item queries (Items, Search, Hubs, Continue Watching).
+		ps = append(ps, predicate.Item(func(s *entsql.Selector) {
+			s.Where(entsql.P(func(b *entsql.Builder) {
+				b.WriteString("NOT EXISTS (SELECT 1 FROM photo_assets pa WHERE pa.item_id = ").
+					WriteString(s.C(item.FieldID)).
+					WriteString(" AND (pa.visibility IN ('locked', 'hidden') OR pa.trashed_at IS NOT NULL))")
+			}))
+		}))
+		// Never expose another user's private managed upload library through
+		// generic item queries.
+		ps = append(ps, predicate.Item(func(s *entsql.Selector) {
+			s.Where(entsql.P(func(b *entsql.Builder) {
+				b.WriteString("NOT EXISTS (SELECT 1 FROM libraries lib WHERE lib.id = ").
+					WriteString(s.C(item.FieldLibraryID)).
+					WriteString(" AND lib.owner_user_id IS NOT NULL AND lib.owner_user_id <> ").
+					Arg(q.UserID).
+					WriteString(")")
+			}))
+		}))
 		mine := userdata.UserID(q.UserID)
 		if q.Played != nil {
 			played := item.HasUserDataWith(mine, userdata.Played(true))

@@ -14,6 +14,9 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/mavioai/mavio/libs/store/internal/ent/activity"
 	"github.com/mavioai/mavio/libs/store/internal/ent/apikey"
+	"github.com/mavioai/mavio/libs/store/internal/ent/assetedit"
+	"github.com/mavioai/mavio/libs/store/internal/ent/assetexif"
+	"github.com/mavioai/mavio/libs/store/internal/ent/assetocr"
 	"github.com/mavioai/mavio/libs/store/internal/ent/audioanalysis"
 	"github.com/mavioai/mavio/libs/store/internal/ent/authsession"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blockedtitle"
@@ -52,6 +55,32 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
 	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoactivity"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoalbum"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoalbumasset"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoalbummember"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoasset"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoassetmetadata"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoclustergroup"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoclustergroupmember"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoembedding"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoface"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photointegrityreport"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photomemory"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photopartner"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoperson"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photopersonshare"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photosharedlink"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photostack"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photostoragemove"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photosynccursor"
+	"github.com/mavioai/mavio/libs/store/internal/ent/phototag"
+	"github.com/mavioai/mavio/libs/store/internal/ent/phototagasset"
+	"github.com/mavioai/mavio/libs/store/internal/ent/phototombstone"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photouploadsession"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photousersettings"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoworkflow"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoworkflowlog"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginaccount"
@@ -141,6 +170,9 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			apikey.Table:                    apikey.ValidColumn,
 			activity.Table:                  activity.ValidColumn,
+			assetedit.Table:                 assetedit.ValidColumn,
+			assetexif.Table:                 assetexif.ValidColumn,
+			assetocr.Table:                  assetocr.ValidColumn,
 			audioanalysis.Table:             audioanalysis.ValidColumn,
 			authsession.Table:               authsession.ValidColumn,
 			blockedtitle.Table:              blockedtitle.ValidColumn,
@@ -179,6 +211,32 @@ func checkColumn(t, c string) error {
 			pendingrelease.Table:            pendingrelease.ValidColumn,
 			person.Table:                    person.ValidColumn,
 			personalias.Table:               personalias.ValidColumn,
+			photoactivity.Table:             photoactivity.ValidColumn,
+			photoalbum.Table:                photoalbum.ValidColumn,
+			photoalbumasset.Table:           photoalbumasset.ValidColumn,
+			photoalbummember.Table:          photoalbummember.ValidColumn,
+			photoasset.Table:                photoasset.ValidColumn,
+			photoassetmetadata.Table:        photoassetmetadata.ValidColumn,
+			photoclustergroup.Table:         photoclustergroup.ValidColumn,
+			photoclustergroupmember.Table:   photoclustergroupmember.ValidColumn,
+			photoembedding.Table:            photoembedding.ValidColumn,
+			photoface.Table:                 photoface.ValidColumn,
+			photointegrityreport.Table:      photointegrityreport.ValidColumn,
+			photomemory.Table:               photomemory.ValidColumn,
+			photopartner.Table:              photopartner.ValidColumn,
+			photoperson.Table:               photoperson.ValidColumn,
+			photopersonshare.Table:          photopersonshare.ValidColumn,
+			photosharedlink.Table:           photosharedlink.ValidColumn,
+			photostack.Table:                photostack.ValidColumn,
+			photostoragemove.Table:          photostoragemove.ValidColumn,
+			photosynccursor.Table:           photosynccursor.ValidColumn,
+			phototag.Table:                  phototag.ValidColumn,
+			phototagasset.Table:             phototagasset.ValidColumn,
+			phototombstone.Table:            phototombstone.ValidColumn,
+			photouploadsession.Table:        photouploadsession.ValidColumn,
+			photousersettings.Table:         photousersettings.ValidColumn,
+			photoworkflow.Table:             photoworkflow.ValidColumn,
+			photoworkflowlog.Table:          photoworkflowlog.ValidColumn,
 			playevent.Table:                 playevent.ValidColumn,
 			playqueue.Table:                 playqueue.ValidColumn,
 			pluginaccount.Table:             pluginaccount.ValidColumn,

@@ -1,7 +1,8 @@
 // The television layout (docs/tv.md), the same as on tvOS and
 // Android TV: tabs in a pill at the top, the SyncPlay group, the assistant
 // and the user menu's dots at the right, and focus moved with the arrow keys.
-import { useDiscovery } from "@mavio/client-ts";
+import { useAdminServers, useDiscovery, useLibraries } from "@mavio/client-ts";
+import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useSyncExternalStore } from "react";
 
@@ -10,9 +11,10 @@ import { discoverLanguage, t } from "../i18n.ts";
 import { GroupIndicator } from "../screens/syncplay.tsx";
 import { UserButton } from "./user-menu.tsx";
 
-const allTabs: { to: "/" | "/libraries" | "/discover" | "/search"; label: () => string }[] = [
+const allTabs: { to: "/" | "/libraries" | "/photos" | "/discover" | "/search"; label: () => string }[] = [
   { to: "/", label: () => t("nav.home") },
   { to: "/libraries", label: () => t("nav.libraries") },
+  { to: "/photos", label: () => t("nav.spacePhotos") },
   { to: "/discover", label: () => t("nav.discover") },
   { to: "/search", label: () => t("nav.search") },
 ];
@@ -20,9 +22,13 @@ const allTabs: { to: "/" | "/libraries" | "/discover" | "/search"; label: () => 
 export function TvShell() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  // Discover is a tab where a server discovers.
+  // Discover is a tab where a server discovers; Photos is gated on photo libraries or admin.
   const discovers = !!useDiscovery(discoverLanguage).server;
-  const tabs = allTabs.filter((d) => d.to !== "/discover" || discovers);
+  const libraries = useLibraries();
+  const showPhotos =
+    libraries.some((s) => s.libraries.some((l) => l.kind === LibraryKind.PHOTOS || l.kind === LibraryKind.HOME_VIDEOS)) ||
+    useAdminServers().length > 0;
+  const tabs = allTabs.filter((d) => (d.to !== "/discover" || discovers) && (d.to !== "/photos" || showPhotos));
   // On a tab's own page, as on tvOS, focusing another tab opens it in its
   // place, so that Back never steps through the tabs; deeper pages leave the
   // tabs to select, so that moving up does not leave them.

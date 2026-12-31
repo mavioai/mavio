@@ -162,6 +162,10 @@ func (s *LibraryService) UpdateLibrary(ctx context.Context, req *libraryv1.Updat
 		lib.ExtractTrickplay, lib.ExtractChapterImages, lib.AnalyzeLoudness = spec.ExtractTrickplay, spec.ExtractChapterImages, spec.AnalyzeLoudness
 		lib.DownloadLyrics, lib.Providers, lib.VirtualEpisodes = spec.DownloadLyrics, spec.Providers, spec.VirtualEpisodes
 		lib.Hubs, lib.StorageClasses = spec.Hubs, spec.StorageClasses
+		lib.ManagedUpload, lib.StorageTemplate = spec.ManagedUpload, spec.StorageTemplate
+		if spec.OwnerUserID != nil && !spec.OwnerUserID.IsZero() {
+			lib.OwnerUserID = spec.OwnerUserID
+		}
 		if err := tx.Libraries().Update(ctx, &lib); err != nil {
 			return err
 		}
@@ -234,8 +238,17 @@ func (s *LibraryService) libraryFromSpec(ctx context.Context, spec *libraryv1.Li
 		SaveLocalMetadata: spec.GetSaveLocalMetadata(), AutoCollections: spec.GetAutoCollections(),
 		ExtractTrickplay: spec.GetExtractTrickplay(), ExtractChapterImages: spec.GetExtractChapterImages(),
 		AnalyzeLoudness: spec.GetAnalyzeLoudness(), DownloadLyrics: spec.GetDownloadLyrics(),
-		Providers: providerOrderFromProto(spec.GetProviderOrder()),
-		Hubs:      libraryHubsFromProto(spec.GetHubs()),
+		Providers:       providerOrderFromProto(spec.GetProviderOrder()),
+		Hubs:            libraryHubsFromProto(spec.GetHubs()),
+		ManagedUpload:   spec.GetManagedUpload(),
+		StorageTemplate: spec.GetStorageTemplate(),
+	}
+	if spec.GetOwnerUserId() != "" {
+		uid, err := core.ParseID(spec.GetOwnerUserId())
+		if err != nil {
+			return lib, connect.Errorf(connect.CodeInvalidArgument, "invalid owner_user_id: %v", err)
+		}
+		lib.OwnerUserID = &uid
 	}
 	if v := spec.GetVirtualEpisodes(); v != nil {
 		lib.VirtualEpisodes = core.VirtualEpisodes{
@@ -363,8 +376,13 @@ func libraryToProto(lib *core.Library, admin bool) *libraryv1.Library {
 			Missing: &lib.VirtualEpisodes.Missing, Unaired: &lib.VirtualEpisodes.Unaired, Specials: &lib.VirtualEpisodes.Specials,
 			GraceDays: new(int32(lib.VirtualEpisodes.GraceDays)),
 		}.Build(),
-		CreateTime: timestamppb.New(lib.CreatedAt),
-		UpdateTime: timestamppb.New(lib.UpdatedAt),
+		CreateTime:      timestamppb.New(lib.CreatedAt),
+		UpdateTime:      timestamppb.New(lib.UpdatedAt),
+		ManagedUpload:   &lib.ManagedUpload,
+		StorageTemplate: &lib.StorageTemplate,
+	}
+	if lib.OwnerUserID != nil && !lib.OwnerUserID.IsZero() {
+		b.OwnerUserId = new(lib.OwnerUserID.String())
 	}
 	if admin {
 		b.Paths = lib.Paths

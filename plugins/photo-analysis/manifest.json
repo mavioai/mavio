@@ -1,0 +1,37 @@
+{
+  "id": "dev.mavio.photo-analysis",
+  "name": "Photo Intelligence (Faces, Semantic Search & OCR)",
+  "version": "0.1.0",
+  "description": "Optional zero-CGO local visual intelligence for Mavio Photos: InsightFace people & pet clustering, multilingual SigLIP2/CLIP semantic search, PP-OCRv5 live text extraction, and an in-process int8 vector index.",
+  "author": "Mavio",
+  "homepage": "https://github.com/mavioai/mavio",
+  "license": "GPL-3.0-only",
+  "runtime": "RUNTIME_PROCESS",
+  "category": "CATEGORY_PHOTOS",
+  "capabilities": [
+    "CAPABILITY_VISION_PROVIDER",
+    "CAPABILITY_TASK_RUNNER",
+    "CAPABILITY_EVENT_CONSUMER"
+  ],
+  "tasks": [
+    {
+      "id": "cluster-faces",
+      "name": "Cluster detected faces",
+      "description": "Group unlabeled face detections into people using DBSCAN cosine clustering"
+    },
+    {
+      "id": "download-models",
+      "name": "Download enabled vision models",
+      "description": "Download ONNX models for enabled capabilities into the plugin data directory"
+    }
+  ],
+  "permissions": {
+    "api": [
+      "mavio.photos.v1.PhotoAssetService",
+      "mavio.photos.v1.PhotoPersonService"
+    ],
+    "events": ["item.added"]
+  },
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"enable_faces\":{\"title\":\"Enable Face Detection & Recognition\",\"type\":\"boolean\",\"default\":true},\"face_model\":{\"title\":\"Face Model\",\"type\":\"string\",\"enum\":[\"buffalo_l\",\"buffalo_s\"],\"default\":\"buffalo_l\"},\"enable_semantic\":{\"title\":\"Enable Multilingual Semantic Search\",\"type\":\"boolean\",\"default\":true},\"semantic_model\":{\"title\":\"Semantic Model\",\"type\":\"string\",\"enum\":[\"ViT-B-16-SigLIP2-256\",\"nllb-clip-base-siglip\"],\"default\":\"ViT-B-16-SigLIP2-256\"},\"enable_ocr\":{\"title\":\"Enable OCR Live Text\",\"type\":\"boolean\",\"default\":true},\"ocr_model\":{\"title\":\"OCR Model\",\"type\":\"string\",\"enum\":[\"PP-OCRv5_mobile\",\"PP-OCRv5_server\"],\"default\":\"PP-OCRv5_mobile\"},\"model_dir\":{\"title\":\"Model Directory\",\"type\":\"string\",\"description\":\"Directory storing downloaded ONNX weights (defaults to plugin data dir)\"},\"hf_mirror\":{\"title\":\"HuggingFace Mirror URL\",\"type\":\"string\",\"description\":\"Optional mirror base URL such as https://hf-mirror.com\"},\"idle_ttl_seconds\":{\"title\":\"Idle Unload TTL (seconds)\",\"type\":\"integer\",\"minimum\":30,\"maximum\":86400,\"default\":300},\"remote_ml_url\":{\"title\":\"Remote GPU ML Service URL\",\"type\":\"string\",\"description\":\"Optional remote ONNX/GPU container URL for heavy batch offload\"},\"max_concurrency\":{\"title\":\"Max Concurrency\",\"type\":\"integer\",\"minimum\":1,\"maximum\":8,\"default\":2}},\"additionalProperties\":false}",
+  "apiVersion": "1.0"
+}

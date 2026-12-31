@@ -68,6 +68,30 @@ func TestResolvePhotos(t *testing.T) {
 	}
 }
 
+func TestResolveLivePhotosPreserved(t *testing.T) {
+	fs := newFS(
+		"/photos/Trip/IMG_0001.HEIC",
+		"/photos/Trip/IMG_0001.MOV",
+		"/photos/Trip/IMG_0002.JPG",
+		"/photos/Trip/IMG_0002.MOV",
+		"/photos/Trip/IMG_0003.DNG",
+		"/photos/Trip/IMG_0003.MP4",
+	)
+	trip := resolve(t, core.LibraryPhotos, "/photos", "/photos/Trip", InFolder, "/photos", fs)
+	var photos, videos int
+	for _, n := range trip.Items {
+		switch n.Kind {
+		case core.KindPhoto:
+			photos++
+		case core.KindVideo:
+			videos++
+		}
+	}
+	if photos != 3 || videos != 3 {
+		t.Errorf("got = %d photos, %d videos; want = 3 photos, 3 videos", photos, videos)
+	}
+}
+
 func TestResolveMixed(t *testing.T) {
 	fs := newFS("/media/Show/Season 1/Show S01E01.mkv", "/media/Movie (2020)/Movie (2020).mkv")
 	show := resolve(t, core.LibraryMixed, "/media", "/media/Show", InFolder, "/media", fs)

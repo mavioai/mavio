@@ -2159,7 +2159,7 @@ public enum MavioStrings {
     /// Section title for streaming music platforms (NetEase, QQ, YouTube Music).
     public static var musicAccountsPlatformsGroup: String { NSLocalizedString("musicAccounts.platformsGroup", bundle: .module, comment: "") }
 
-    /// Section title for personal scrobbling services (ListenBrainz, Last.fm).
+    /// Section title for personal scrobbling and taste services (ListenBrainz).
     public static var musicAccountsScrobblersGroup: String { NSLocalizedString("musicAccounts.scrobblersGroup", bundle: .module, comment: "") }
 
     /// Link to open the plugin's configuration page.
@@ -10086,6 +10086,137 @@ public enum MavioStrings {
 
     /// Action to switch from MV video back to studio audio.
     public static var musicMvBackToAudio: String { NSLocalizedString("music.mvBackToAudio", bundle: .module, comment: "") }
+
+    /// Popover menu trigger label to switch between Video, Music, and Photos spaces.
+    public static var navSwitchSpace: String { NSLocalizedString("nav.switchSpace", bundle: .module, comment: "") }
+
+    /// Top-level space name for movies, shows, and video libraries.
+    public static var navSpaceVideo: String { NSLocalizedString("nav.spaceVideo", bundle: .module, comment: "") }
+
+    /// Top-level space name for the Music space.
+    public static var navSpaceMusic: String { NSLocalizedString("nav.spaceMusic", bundle: .module, comment: "") }
+
+    /// Top-level space name for the Photos and Home Videos space.
+    public static var navSpacePhotos: String { NSLocalizedString("nav.spacePhotos", bundle: .module, comment: "") }
+
+    /// Heading for the Photos and Home Videos space.
+    public static var photosTitle: String { NSLocalizedString("photos.title", bundle: .module, comment: "") }
+
+    /// Navigation item for the main photo and home video timeline.
+    public static var photosTimeline: String { NSLocalizedString("photos.timeline", bundle: .module, comment: "") }
+
+    /// Navigation item for People, Places, Map, and Smart Search.
+    public static var photosExplore: String { NSLocalizedString("photos.explore", bundle: .module, comment: "") }
+
+    /// Navigation item for virtual and family-shared photo albums.
+    public static var photosAlbums: String { NSLocalizedString("photos.albums", bundle: .module, comment: "") }
+
+    /// Navigation item for Partner timelines and external Shared Links.
+    public static var photosSharing: String { NSLocalizedString("photos.sharing", bundle: .module, comment: "") }
+
+    /// Navigation item for physical folder view separated by Photos and Home Videos libraries.
+    public static var photosFolders: String { NSLocalizedString("photos.folders", bundle: .module, comment: "") }
+
+    /// Navigation item for Duplicates, Storage Stats, Locked Folder, and Trash.
+    public static var photosUtilities: String { NSLocalizedString("photos.utilities", bundle: .module, comment: "") }
+
+    /// Section title for On This Day, Birthdays, and Smart Trips.
+    public static var photosMemories: String { NSLocalizedString("photos.memories", bundle: .module, comment: "") }
+
+    /// Section title for face recognition people and pets.
+    public static var photosPeople: String { NSLocalizedString("photos.people", bundle: .module, comment: "") }
+
+    /// Label for the interactive GPS photo map.
+    public static var photosMap: String { NSLocalizedString("photos.map", bundle: .module, comment: "") }
+
+    /// Filter pill for favorite photos and home videos.
+    public static var photosFavorites: String { NSLocalizedString("photos.favorites", bundle: .module, comment: "") }
+
+    /// Filter pill showing both photos and home videos.
+    public static var photosAllMedia: String { NSLocalizedString("photos.allMedia", bundle: .module, comment: "") }
+
+    /// Filter pill showing still images only.
+    public static var photosOnlyPhotos: String { NSLocalizedString("photos.onlyPhotos", bundle: .module, comment: "") }
+
+    /// Filter pill showing home videos only.
+    public static var photosOnlyVideos: String { NSLocalizedString("photos.onlyVideos", bundle: .module, comment: "") }
+
+    /// Toggle to show partner-shared timeline photos.
+    public static var photosPartnerToggle: String { NSLocalizedString("photos.partnerToggle", bundle: .module, comment: "") }
+
+    /// Action button to upload photos and home videos.
+    public static var photosUpload: String { NSLocalizedString("photos.upload", bundle: .module, comment: "") }
+
+    /// Progress text while uploading photos.
+    public static func photosUploading(done: String, total: String) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("photos.uploading", bundle: .module, comment: ""), done, total)
+    }
+
+    /// Placeholder text for the unified photo search bar.
+    public static var photosSearchPlaceholder: String { NSLocalizedString("photos.searchPlaceholder", bundle: .module, comment: "") }
+
+    /// Action button to create a new virtual photo album.
+    public static var photosCreateAlbum: String { NSLocalizedString("photos.createAlbum", bundle: .module, comment: "") }
+
+    /// Toggle to automatically share an album with all Mavio Home members.
+    public static var photosShareWithHome: String { NSLocalizedString("photos.shareWithHome", bundle: .module, comment: "") }
+
+    /// Button in the photo lightbox to toggle selectable OCR text overlay.
+    public static var photosLiveText: String { NSLocalizedString("photos.liveText", bundle: .module, comment: "") }
+
+    /// Button to open the non-destructive photo editor (crop, rotate, mirror).
+    public static var photosEdit: String { NSLocalizedString("photos.edit", bundle: .module, comment: "") }
+
+    /// Button to clear all non-destructive edits on a photo.
+    public static var photosRevertEdits: String { NSLocalizedString("photos.revertEdits", bundle: .module, comment: "") }
+
+    /// Button to toggle the photo inspector sidebar.
+    public static var photosInfo: String { NSLocalizedString("photos.info", bundle: .module, comment: "") }
+
+    /// Button to launch living-room Ken Burns photo cinema slideshow.
+    public static var photosSlideshow: String { NSLocalizedString("photos.slideshow", bundle: .module, comment: "") }
+
+    /// Label for choosing background Mavio Music during a photo slideshow.
+    public static var photosSoundtrack: String { NSLocalizedString("photos.soundtrack", bundle: .module, comment: "") }
+
+    /// Action to group selected photos into a stack.
+    public static var photosStack: String { NSLocalizedString("photos.stack", bundle: .module, comment: "") }
+
+    /// Action to dissolve a photo stack.
+    public static var photosUnstack: String { NSLocalizedString("photos.unstack", bundle: .module, comment: "") }
+
+    /// Tab title for reviewing and merging visually duplicate photos.
+    public static var photosDuplicates: String { NSLocalizedString("photos.duplicates", bundle: .module, comment: "") }
+
+    /// PIN-protected private photo vault.
+    public static var photosLockedFolder: String { NSLocalizedString("photos.lockedFolder", bundle: .module, comment: "") }
+
+    /// Prompt text for unlocking the Locked Folder.
+    public static var photosUnlockPrompt: String { NSLocalizedString("photos.unlockPrompt", bundle: .module, comment: "") }
+
+    /// 30-day soft-delete trash bin for photos.
+    public static var photosTrash: String { NSLocalizedString("photos.trash", bundle: .module, comment: "") }
+
+    /// Action to permanently delete all trashed photos.
+    public static var photosEmptyTrash: String { NSLocalizedString("photos.emptyTrash", bundle: .module, comment: "") }
+
+    /// Action to restore trashed photos to the timeline.
+    public static var photosRestore: String { NSLocalizedString("photos.restore", bundle: .module, comment: "") }
+
+    /// Action to stream selected photos or an album as a ZIP archive.
+    public static var photosDownloadZip: String { NSLocalizedString("photos.downloadZip", bundle: .module, comment: "") }
+
+    /// Heading for external password/expiry-protected share links.
+    public static var photosSharedLinks: String { NSLocalizedString("photos.sharedLinks", bundle: .module, comment: "") }
+
+    /// Heading for household partner timeline sharing.
+    public static var photosPartners: String { NSLocalizedString("photos.partners", bundle: .module, comment: "") }
+
+    /// Privacy hint when creating an external share link.
+    public static var photosStripExifNotice: String { NSLocalizedString("photos.stripExifNotice", bundle: .module, comment: "") }
+
+    /// Empty state for the Photos timeline.
+    public static var photosEmpty: String { NSLocalizedString("photos.empty", bundle: .module, comment: "") }
 
     /// The string the server names by key, of the keyed namespaces (activityTitle, taskName, taskDescription,
     /// jobKind), with its arguments by name; nil when there is no such string or an argument is missing.

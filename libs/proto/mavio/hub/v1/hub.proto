@@ -58,6 +58,10 @@ message ListHubsRequest {
   // KindMusicVideo from global Continue Watching) because the client renders
   // Music and Music Videos inside its dedicated Music mode.
   bool exclude_music_videos = 3;
+  // When true, excludes LibraryKind.PHOTOS and LibraryKind.HOME_VIDEOS (and
+  // home videos from global Continue Watching) because the client renders them
+  // inside its dedicated Photos space.
+  bool exclude_photos = 4;
 }
 
 message ListHubsResponse {
@@ -84,6 +88,9 @@ message GetHubRequest {
   }];
   // When true, excludes KindMusicVideo from global Continue Watching.
   bool exclude_music_videos = 4;
+  // When true, excludes LibraryKind.PHOTOS and LibraryKind.HOME_VIDEOS from
+  // global Continue Watching.
+  bool exclude_photos = 5;
 }
 
 message GetHubResponse {

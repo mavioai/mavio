@@ -89,9 +89,18 @@ type Library struct {
 	// Providers names the providers the library uses.
 	Providers ProviderOrder
 	// Hubs are the hubs of the library on Home and on its Recommended tab.
-	Hubs      LibraryHubs
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	Hubs LibraryHubs
+	// ManagedUpload marks a photos or home_videos library that accepts client
+	// uploads and organizes them on disk under StorageTemplate.
+	ManagedUpload bool
+	// OwnerUserID optionally binds a managed upload library to one user's
+	// personal backup timeline.
+	OwnerUserID *ID
+	// StorageTemplate controls how uploaded files are filed below the
+	// library's first path (e.g. "{{y}}/{{y}}-{{MM}}/{{filename}}").
+	StorageTemplate string
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
 }
 
 // ProviderOrder names the providers a library uses of each capability, by
@@ -153,6 +162,10 @@ func (l *Library) Validate() error {
 		return fmt.Errorf("%w: negative scan interval", ErrInvalid)
 	case l.VirtualEpisodes.GraceDays < 0:
 		return fmt.Errorf("%w: negative grace period of virtual episodes", ErrInvalid)
+	case l.ManagedUpload && l.Kind != LibraryPhotos && l.Kind != LibraryHomeVideos:
+		return fmt.Errorf("%w: only photos and home_videos libraries can be managed upload libraries", ErrInvalid)
+	case l.StorageTemplate != "" && strings.Contains(l.StorageTemplate, ".."):
+		return fmt.Errorf("%w: storage template cannot contain parent directory traversal", ErrInvalid)
 	}
 	for _, p := range l.Paths {
 		if err := validLibraryPath(p); err != nil {

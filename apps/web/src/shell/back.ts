@@ -12,7 +12,7 @@ import { focusable, openPopup } from "./spatial.ts";
 import { typedInto } from "./tv-keyboard.tsx";
 
 /** The pages of the tabs, which Back leaves for the tabs. */
-const tabPages = ["/", "/libraries", "/discover"];
+const tabPages = ["/", "/libraries", "/photos", "/discover"];
 
 /** Where Back goes from a page opened directly, with nowhere to return to. */
 export function parentOf(pathname: string): string {
@@ -28,6 +28,7 @@ export function parentOf(pathname: string): string {
   if (pathname.includes("/library/")) return "/libraries";
   if (pathname.includes("/title/") || pathname.includes("/discover/")) return "/discover";
   if (pathname.startsWith("/music/")) return "/music";
+  if (pathname.startsWith("/photos/")) return "/photos";
   return "/";
 }
 

@@ -10772,13 +10772,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect NetEase Cloud Music, QQ Music, YouTube Music, ListenBrainz and Last.fm for personal playlists, full playback and scrobbling. All credentials are encrypted on the server."
+            "value": "Connect NetEase Cloud Music, QQ Music, YouTube Music, TIDAL, Spotify and ListenBrainz for personal playlists, lossless playback, weekly mixes and scrobbling. All credentials are encrypted on the server."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "绑定网易云音乐、QQ 音乐、YouTube Music、ListenBrainz 与 Last.fm，以同步个人歌单、解锁完整试听和听歌记录同步。所有凭据均在服务端加密存储。"
+            "value": "绑定网易云音乐、QQ 音乐、YouTube Music、TIDAL、Spotify 与 ListenBrainz，以同步个人歌单、解锁完整无损播放、每周专属歌单和听歌记录同步。所有凭据均在服务端加密存储。"
           }
         }
       }
@@ -11636,13 +11636,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scrobbling runs automatically for your account whenever ListenBrainz or Last.fm is linked in External Accounts."
+            "value": "Scrobbling, love feedback, Weekly Jams/Exploration and Music Neighbors activate automatically once ListenBrainz is linked in External Accounts."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在「外部账号与服务」中绑定 ListenBrainz 或 Last.fm 后，播放完曲目会自动同步听歌记录。"
+            "value": "在「外部账号与服务」中绑定 ListenBrainz 后，自动开启播放与红心双向同步，并解锁每周常听、每周探索与音乐邻居。"
           }
         }
       }
@@ -12152,19 +12152,19 @@
       }
     },
     "musicAccounts.scrobblersGroup": {
-      "comment": "Section title for personal scrobbling services (ListenBrainz, Last.fm).",
+      "comment": "Section title for personal scrobbling and taste services (ListenBrainz).",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scrobbling & Discovery"
+            "value": "Personal Listening & Scrobbling"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "听歌记录与发现"
+            "value": "个人听歌与同步"
           }
         }
       }
@@ -56877,6 +56877,780 @@
           "stringUnit": {
             "state": "translated",
             "value": "切回歌曲"
+          }
+        }
+      }
+    },
+    "nav.switchSpace": {
+      "comment": "Popover menu trigger label to switch between Video, Music, and Photos spaces.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch Space"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换空间"
+          }
+        }
+      }
+    },
+    "nav.spaceVideo": {
+      "comment": "Top-level space name for movies, shows, and video libraries.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影视"
+          }
+        }
+      }
+    },
+    "nav.spaceMusic": {
+      "comment": "Top-level space name for the Music space.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐"
+          }
+        }
+      }
+    },
+    "nav.spacePhotos": {
+      "comment": "Top-level space name for the Photos and Home Videos space.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相册"
+          }
+        }
+      }
+    },
+    "photos.title": {
+      "comment": "Heading for the Photos and Home Videos space.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相册"
+          }
+        }
+      }
+    },
+    "photos.timeline": {
+      "comment": "Navigation item for the main photo and home video timeline.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timeline"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时间轴"
+          }
+        }
+      }
+    },
+    "photos.explore": {
+      "comment": "Navigation item for People, Places, Map, and Smart Search.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explore"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "探索"
+          }
+        }
+      }
+    },
+    "photos.albums": {
+      "comment": "Navigation item for virtual and family-shared photo albums.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albums"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影集"
+          }
+        }
+      }
+    },
+    "photos.sharing": {
+      "comment": "Navigation item for Partner timelines and external Shared Links.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sharing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享"
+          }
+        }
+      }
+    },
+    "photos.folders": {
+      "comment": "Navigation item for physical folder view separated by Photos and Home Videos libraries.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folders"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件夹"
+          }
+        }
+      }
+    },
+    "photos.utilities": {
+      "comment": "Navigation item for Duplicates, Storage Stats, Locked Folder, and Trash.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilities"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实用工具"
+          }
+        }
+      }
+    },
+    "photos.memories": {
+      "comment": "Section title for On This Day, Birthdays, and Smart Trips.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memories"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回忆"
+          }
+        }
+      }
+    },
+    "photos.people": {
+      "comment": "Section title for face recognition people and pets.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People & Pets"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "人物与宠物"
+          }
+        }
+      }
+    },
+    "photos.map": {
+      "comment": "Label for the interactive GPS photo map.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地图"
+          }
+        }
+      }
+    },
+    "photos.favorites": {
+      "comment": "Filter pill for favorite photos and home videos.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorites"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收藏"
+          }
+        }
+      }
+    },
+    "photos.allMedia": {
+      "comment": "Filter pill showing both photos and home videos.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部"
+          }
+        }
+      }
+    },
+    "photos.onlyPhotos": {
+      "comment": "Filter pill showing still images only.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "照片"
+          }
+        }
+      }
+    },
+    "photos.onlyVideos": {
+      "comment": "Filter pill showing home videos only.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home Videos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "家庭视频"
+          }
+        }
+      }
+    },
+    "photos.partnerToggle": {
+      "comment": "Toggle to show partner-shared timeline photos.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include Partner"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "含伴侣共享"
+          }
+        }
+      }
+    },
+    "photos.upload": {
+      "comment": "Action button to upload photos and home videos.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上传"
+          }
+        }
+      }
+    },
+    "photos.uploading": {
+      "comment": "Progress text while uploading photos.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uploading %1$@/%2$@…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在上传 %1$@/%2$@…"
+          }
+        }
+      }
+    },
+    "photos.searchPlaceholder": {
+      "comment": "Placeholder text for the unified photo search bar.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search photos, text (OCR), places, cameras, people…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索照片、图片文字 (OCR)、地点、相机、人物…"
+          }
+        }
+      }
+    },
+    "photos.createAlbum": {
+      "comment": "Action button to create a new virtual photo album.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Album"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建影集"
+          }
+        }
+      }
+    },
+    "photos.shareWithHome": {
+      "comment": "Toggle to automatically share an album with all Mavio Home members.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share with Home"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动共享给家庭组"
+          }
+        }
+      }
+    },
+    "photos.liveText": {
+      "comment": "Button in the photo lightbox to toggle selectable OCR text overlay.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Text"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实况文本"
+          }
+        }
+      }
+    },
+    "photos.edit": {
+      "comment": "Button to open the non-destructive photo editor (crop, rotate, mirror).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑"
+          }
+        }
+      }
+    },
+    "photos.revertEdits": {
+      "comment": "Button to clear all non-destructive edits on a photo.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revert to Original"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复原图"
+          }
+        }
+      }
+    },
+    "photos.info": {
+      "comment": "Button to toggle the photo inspector sidebar.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "详情"
+          }
+        }
+      }
+    },
+    "photos.slideshow": {
+      "comment": "Button to launch living-room Ken Burns photo cinema slideshow.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cinema Slideshow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影院幻灯片"
+          }
+        }
+      }
+    },
+    "photos.soundtrack": {
+      "comment": "Label for choosing background Mavio Music during a photo slideshow.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soundtrack"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景音乐"
+          }
+        }
+      }
+    },
+    "photos.stack": {
+      "comment": "Action to group selected photos into a stack.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stack"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "堆叠"
+          }
+        }
+      }
+    },
+    "photos.unstack": {
+      "comment": "Action to dissolve a photo stack.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unstack"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消堆叠"
+          }
+        }
+      }
+    },
+    "photos.duplicates": {
+      "comment": "Tab title for reviewing and merging visually duplicate photos.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicates"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重复照片"
+          }
+        }
+      }
+    },
+    "photos.lockedFolder": {
+      "comment": "PIN-protected private photo vault.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked Folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私密空间"
+          }
+        }
+      }
+    },
+    "photos.unlockPrompt": {
+      "comment": "Prompt text for unlocking the Locked Folder.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter PIN or password to unlock your Locked Folder."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入 PIN 或账户密码以解锁私密空间。"
+          }
+        }
+      }
+    },
+    "photos.trash": {
+      "comment": "30-day soft-delete trash bin for photos.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trash"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回收站"
+          }
+        }
+      }
+    },
+    "photos.emptyTrash": {
+      "comment": "Action to permanently delete all trashed photos.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty Trash"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空回收站"
+          }
+        }
+      }
+    },
+    "photos.restore": {
+      "comment": "Action to restore trashed photos to the timeline.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复"
+          }
+        }
+      }
+    },
+    "photos.downloadZip": {
+      "comment": "Action to stream selected photos or an album as a ZIP archive.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download ZIP"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打包下载 ZIP"
+          }
+        }
+      }
+    },
+    "photos.sharedLinks": {
+      "comment": "Heading for external password/expiry-protected share links.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared Links"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外链分享"
+          }
+        }
+      }
+    },
+    "photos.partners": {
+      "comment": "Heading for household partner timeline sharing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partner Sharing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伴侣共享"
+          }
+        }
+      }
+    },
+    "photos.stripExifNotice": {
+      "comment": "Privacy hint when creating an external share link.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EXIF & GPS location hidden by default for privacy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认隐藏 EXIF 与 GPS 位置以保护家庭隐私"
+          }
+        }
+      }
+    },
+    "photos.empty": {
+      "comment": "Empty state for the Photos timeline.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No photos or home videos yet. Add a Photos or Home Videos library or upload files to get started."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无照片或家庭视频。添加照片/家庭视频媒体库或直接拖入上传即可开始。"
           }
         }
       }

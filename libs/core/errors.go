@@ -12,4 +12,6 @@ var (
 	ErrConflict = errors.New("conflict")
 	// ErrInvalid means the input violates a domain rule.
 	ErrInvalid = errors.New("invalid")
+	// ErrForbidden means the caller lacks permission for the operation.
+	ErrForbidden = errors.New("forbidden")
 )

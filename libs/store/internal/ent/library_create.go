@@ -235,6 +235,48 @@ func (_c *LibraryCreate) SetNillableScanGeneration(v *int64) *LibraryCreate {
 	return _c
 }
 
+// SetManagedUpload sets the "managed_upload" field.
+func (_c *LibraryCreate) SetManagedUpload(v bool) *LibraryCreate {
+	_c.mutation.SetManagedUpload(v)
+	return _c
+}
+
+// SetNillableManagedUpload sets the "managed_upload" field if the given value is not nil.
+func (_c *LibraryCreate) SetNillableManagedUpload(v *bool) *LibraryCreate {
+	if v != nil {
+		_c.SetManagedUpload(*v)
+	}
+	return _c
+}
+
+// SetOwnerUserID sets the "owner_user_id" field.
+func (_c *LibraryCreate) SetOwnerUserID(v core.ID) *LibraryCreate {
+	_c.mutation.SetOwnerUserID(v)
+	return _c
+}
+
+// SetNillableOwnerUserID sets the "owner_user_id" field if the given value is not nil.
+func (_c *LibraryCreate) SetNillableOwnerUserID(v *core.ID) *LibraryCreate {
+	if v != nil {
+		_c.SetOwnerUserID(*v)
+	}
+	return _c
+}
+
+// SetStorageTemplate sets the "storage_template" field.
+func (_c *LibraryCreate) SetStorageTemplate(v string) *LibraryCreate {
+	_c.mutation.SetStorageTemplate(v)
+	return _c
+}
+
+// SetNillableStorageTemplate sets the "storage_template" field if the given value is not nil.
+func (_c *LibraryCreate) SetNillableStorageTemplate(v *string) *LibraryCreate {
+	if v != nil {
+		_c.SetStorageTemplate(*v)
+	}
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *LibraryCreate) SetCreatedAt(v time.Time) *LibraryCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -431,6 +473,14 @@ func (_c *LibraryCreate) defaults() {
 		v := library.DefaultScanGeneration
 		_c.mutation.SetScanGeneration(v)
 	}
+	if _, ok := _c.mutation.ManagedUpload(); !ok {
+		v := library.DefaultManagedUpload
+		_c.mutation.SetManagedUpload(v)
+	}
+	if _, ok := _c.mutation.StorageTemplate(); !ok {
+		v := library.DefaultStorageTemplate
+		_c.mutation.SetStorageTemplate(v)
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := library.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -490,6 +540,12 @@ func (_c *LibraryCreate) check() error {
 	}
 	if _, ok := _c.mutation.ScanGeneration(); !ok {
 		return &ValidationError{Name: "scan_generation", err: errors.New(`ent: missing required field "Library.scan_generation"`)}
+	}
+	if _, ok := _c.mutation.ManagedUpload(); !ok {
+		return &ValidationError{Name: "managed_upload", err: errors.New(`ent: missing required field "Library.managed_upload"`)}
+	}
+	if _, ok := _c.mutation.StorageTemplate(); !ok {
+		return &ValidationError{Name: "storage_template", err: errors.New(`ent: missing required field "Library.storage_template"`)}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Library.created_at"`)}
@@ -600,6 +656,18 @@ func (_c *LibraryCreate) createSpec() (*Library, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.ScanGeneration(); ok {
 		_spec.SetField(library.FieldScanGeneration, field.TypeInt64, value)
 		_node.ScanGeneration = value
+	}
+	if value, ok := _c.mutation.ManagedUpload(); ok {
+		_spec.SetField(library.FieldManagedUpload, field.TypeBool, value)
+		_node.ManagedUpload = value
+	}
+	if value, ok := _c.mutation.OwnerUserID(); ok {
+		_spec.SetField(library.FieldOwnerUserID, field.TypeUUID, value)
+		_node.OwnerUserID = &value
+	}
+	if value, ok := _c.mutation.StorageTemplate(); ok {
+		_spec.SetField(library.FieldStorageTemplate, field.TypeString, value)
+		_node.StorageTemplate = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(library.FieldCreatedAt, field.TypeTime, value)
@@ -981,6 +1049,48 @@ func (u *LibraryUpsert) AddScanGeneration(v int64) *LibraryUpsert {
 	return u
 }
 
+// SetManagedUpload sets the "managed_upload" field.
+func (u *LibraryUpsert) SetManagedUpload(v bool) *LibraryUpsert {
+	u.Set(library.FieldManagedUpload, v)
+	return u
+}
+
+// UpdateManagedUpload sets the "managed_upload" field to the value that was provided on create.
+func (u *LibraryUpsert) UpdateManagedUpload() *LibraryUpsert {
+	u.SetExcluded(library.FieldManagedUpload)
+	return u
+}
+
+// SetOwnerUserID sets the "owner_user_id" field.
+func (u *LibraryUpsert) SetOwnerUserID(v core.ID) *LibraryUpsert {
+	u.Set(library.FieldOwnerUserID, v)
+	return u
+}
+
+// UpdateOwnerUserID sets the "owner_user_id" field to the value that was provided on create.
+func (u *LibraryUpsert) UpdateOwnerUserID() *LibraryUpsert {
+	u.SetExcluded(library.FieldOwnerUserID)
+	return u
+}
+
+// ClearOwnerUserID clears the value of the "owner_user_id" field.
+func (u *LibraryUpsert) ClearOwnerUserID() *LibraryUpsert {
+	u.SetNull(library.FieldOwnerUserID)
+	return u
+}
+
+// SetStorageTemplate sets the "storage_template" field.
+func (u *LibraryUpsert) SetStorageTemplate(v string) *LibraryUpsert {
+	u.Set(library.FieldStorageTemplate, v)
+	return u
+}
+
+// UpdateStorageTemplate sets the "storage_template" field to the value that was provided on create.
+func (u *LibraryUpsert) UpdateStorageTemplate() *LibraryUpsert {
+	u.SetExcluded(library.FieldStorageTemplate)
+	return u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (u *LibraryUpsert) SetUpdatedAt(v time.Time) *LibraryUpsert {
 	u.Set(library.FieldUpdatedAt, v)
@@ -1321,6 +1431,55 @@ func (u *LibraryUpsertOne) AddScanGeneration(v int64) *LibraryUpsertOne {
 func (u *LibraryUpsertOne) UpdateScanGeneration() *LibraryUpsertOne {
 	return u.Update(func(s *LibraryUpsert) {
 		s.UpdateScanGeneration()
+	})
+}
+
+// SetManagedUpload sets the "managed_upload" field.
+func (u *LibraryUpsertOne) SetManagedUpload(v bool) *LibraryUpsertOne {
+	return u.Update(func(s *LibraryUpsert) {
+		s.SetManagedUpload(v)
+	})
+}
+
+// UpdateManagedUpload sets the "managed_upload" field to the value that was provided on create.
+func (u *LibraryUpsertOne) UpdateManagedUpload() *LibraryUpsertOne {
+	return u.Update(func(s *LibraryUpsert) {
+		s.UpdateManagedUpload()
+	})
+}
+
+// SetOwnerUserID sets the "owner_user_id" field.
+func (u *LibraryUpsertOne) SetOwnerUserID(v core.ID) *LibraryUpsertOne {
+	return u.Update(func(s *LibraryUpsert) {
+		s.SetOwnerUserID(v)
+	})
+}
+
+// UpdateOwnerUserID sets the "owner_user_id" field to the value that was provided on create.
+func (u *LibraryUpsertOne) UpdateOwnerUserID() *LibraryUpsertOne {
+	return u.Update(func(s *LibraryUpsert) {
+		s.UpdateOwnerUserID()
+	})
+}
+
+// ClearOwnerUserID clears the value of the "owner_user_id" field.
+func (u *LibraryUpsertOne) ClearOwnerUserID() *LibraryUpsertOne {
+	return u.Update(func(s *LibraryUpsert) {
+		s.ClearOwnerUserID()
+	})
+}
+
+// SetStorageTemplate sets the "storage_template" field.
+func (u *LibraryUpsertOne) SetStorageTemplate(v string) *LibraryUpsertOne {
+	return u.Update(func(s *LibraryUpsert) {
+		s.SetStorageTemplate(v)
+	})
+}
+
+// UpdateStorageTemplate sets the "storage_template" field to the value that was provided on create.
+func (u *LibraryUpsertOne) UpdateStorageTemplate() *LibraryUpsertOne {
+	return u.Update(func(s *LibraryUpsert) {
+		s.UpdateStorageTemplate()
 	})
 }
 
@@ -1833,6 +1992,55 @@ func (u *LibraryUpsertBulk) AddScanGeneration(v int64) *LibraryUpsertBulk {
 func (u *LibraryUpsertBulk) UpdateScanGeneration() *LibraryUpsertBulk {
 	return u.Update(func(s *LibraryUpsert) {
 		s.UpdateScanGeneration()
+	})
+}
+
+// SetManagedUpload sets the "managed_upload" field.
+func (u *LibraryUpsertBulk) SetManagedUpload(v bool) *LibraryUpsertBulk {
+	return u.Update(func(s *LibraryUpsert) {
+		s.SetManagedUpload(v)
+	})
+}
+
+// UpdateManagedUpload sets the "managed_upload" field to the value that was provided on create.
+func (u *LibraryUpsertBulk) UpdateManagedUpload() *LibraryUpsertBulk {
+	return u.Update(func(s *LibraryUpsert) {
+		s.UpdateManagedUpload()
+	})
+}
+
+// SetOwnerUserID sets the "owner_user_id" field.
+func (u *LibraryUpsertBulk) SetOwnerUserID(v core.ID) *LibraryUpsertBulk {
+	return u.Update(func(s *LibraryUpsert) {
+		s.SetOwnerUserID(v)
+	})
+}
+
+// UpdateOwnerUserID sets the "owner_user_id" field to the value that was provided on create.
+func (u *LibraryUpsertBulk) UpdateOwnerUserID() *LibraryUpsertBulk {
+	return u.Update(func(s *LibraryUpsert) {
+		s.UpdateOwnerUserID()
+	})
+}
+
+// ClearOwnerUserID clears the value of the "owner_user_id" field.
+func (u *LibraryUpsertBulk) ClearOwnerUserID() *LibraryUpsertBulk {
+	return u.Update(func(s *LibraryUpsert) {
+		s.ClearOwnerUserID()
+	})
+}
+
+// SetStorageTemplate sets the "storage_template" field.
+func (u *LibraryUpsertBulk) SetStorageTemplate(v string) *LibraryUpsertBulk {
+	return u.Update(func(s *LibraryUpsert) {
+		s.SetStorageTemplate(v)
+	})
+}
+
+// UpdateStorageTemplate sets the "storage_template" field to the value that was provided on create.
+func (u *LibraryUpsertBulk) UpdateStorageTemplate() *LibraryUpsertBulk {
+	return u.Update(func(s *LibraryUpsert) {
+		s.UpdateStorageTemplate()
 	})
 }
 

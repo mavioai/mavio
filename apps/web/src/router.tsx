@@ -46,6 +46,26 @@ const MusicPlaylistScreen = lazyRouteComponent(() => import("./screens/music/det
 const MavioMixedPlaylistScreen = lazyRouteComponent(() => import("./screens/music/detail-screens.tsx"), "MavioMixedPlaylistScreen");
 const MusicBrowseScreen = lazyRouteComponent(() => import("./screens/music/discover-screens.tsx"), "MusicBrowseScreen");
 const MusicLocalLibraryScreen = lazyRouteComponent(() => import("./screens/music.tsx"), "MusicScreen");
+const PhotosTimelineScreen = lazyRouteComponent(() => import("./screens/photos/timeline-screen.tsx"), "PhotosTimelineScreen");
+const PhotosExploreScreen = lazyRouteComponent(() => import("./screens/photos/explore-screen.tsx"), "PhotosExploreScreen");
+const PhotoPersonDetailScreen = lazyRouteComponent(() => import("./screens/photos/explore-screen.tsx"), "PhotoPersonDetailScreen");
+const PhotosAlbumsScreen = lazyRouteComponent(() => import("./screens/photos/albums-screen.tsx"), "PhotosAlbumsScreen");
+const PhotoAlbumDetailScreen = lazyRouteComponent(() => import("./screens/photos/albums-screen.tsx"), "PhotoAlbumDetailScreen");
+const PhotosSharingScreen = lazyRouteComponent(() => import("./screens/photos/sharing-screen.tsx"), "PhotosSharingScreen");
+const PublicPhotoShareScreen = lazyRouteComponent(() => import("./screens/photos/sharing-screen.tsx"), "PublicPhotoShareScreen");
+const PhotosFoldersScreen = lazyRouteComponent(() => import("./screens/photos/folders-utilities-screen.tsx"), "PhotosFoldersScreen");
+const PhotosUtilitiesScreen = lazyRouteComponent(() => import("./screens/photos/folders-utilities-screen.tsx"), "PhotosUtilitiesScreen");
+const PhotosMapScreen = lazyRouteComponent(() => import("./screens/photos/collections-screens.tsx"), "PhotosMapScreen");
+const PhotosArchiveScreen = lazyRouteComponent(() => import("./screens/photos/collections-screens.tsx"), "PhotosArchiveScreen");
+const PhotosFavoritesScreen = lazyRouteComponent(() => import("./screens/photos/collections-screens.tsx"), "PhotosFavoritesScreen");
+const PhotosRecentlyAddedScreen = lazyRouteComponent(() => import("./screens/photos/collections-screens.tsx"), "PhotosRecentlyAddedScreen");
+const PhotosTagsScreen = lazyRouteComponent(() => import("./screens/photos/collections-screens.tsx"), "PhotosTagsScreen");
+const PhotosPlacesScreen = lazyRouteComponent(() => import("./screens/photos/collections-screens.tsx"), "PhotosPlacesScreen");
+const PhotosPeopleScreen = lazyRouteComponent(() => import("./screens/photos/collections-screens.tsx"), "PhotosPeopleScreen");
+const PhotosPeopleManageScreen = lazyRouteComponent(() => import("./screens/photos/collections-screens.tsx"), "PhotosPeopleManageScreen");
+const PhotosPartnerTimelineScreen = lazyRouteComponent(() => import("./screens/photos/collections-screens.tsx"), "PhotosPartnerTimelineScreen");
+const PhotosMemoriesScreen = lazyRouteComponent(() => import("./screens/photos/collections-screens.tsx"), "PhotosMemoriesScreen");
+const PhotosSettingsScreen = lazyRouteComponent(() => import("./screens/photos/admin-settings-screens.tsx"), "PhotosSettingsScreen");
 import { Shell } from "./shell/shell.tsx";
 
 const root = createRootRoute({ component: Shell });
@@ -161,6 +181,26 @@ const musicArtist = createRoute({ getParentRoute: () => root, path: "/music/arti
 const musicPlaylist = createRoute({ getParentRoute: () => root, path: "/music/playlist/$pluginId/$playlistId", component: MusicPlaylistScreen });
 const musicMavioPlaylist = createRoute({ getParentRoute: () => root, path: "/music/mavio-playlist/$playlistId", component: MavioMixedPlaylistScreen });
 const musicBrowse = createRoute({ getParentRoute: () => root, path: "/music/browse/$pluginId/$page", component: MusicBrowseScreen });
+const photos = createRoute({ getParentRoute: () => root, path: "/photos", component: PhotosTimelineScreen });
+const photosExplore = createRoute({ getParentRoute: () => root, path: "/photos/explore", component: PhotosExploreScreen });
+const photosPerson = createRoute({ getParentRoute: () => root, path: "/photos/people/$personId", component: PhotoPersonDetailScreen });
+const photosAlbums = createRoute({ getParentRoute: () => root, path: "/photos/albums", component: PhotosAlbumsScreen });
+const photosAlbumDetail = createRoute({ getParentRoute: () => root, path: "/photos/albums/$albumId", component: PhotoAlbumDetailScreen });
+const photosSharing = createRoute({ getParentRoute: () => root, path: "/photos/sharing", component: PhotosSharingScreen });
+const photosFolders = createRoute({ getParentRoute: () => root, path: "/photos/folders", component: PhotosFoldersScreen });
+const photosUtilities = createRoute({ getParentRoute: () => root, path: "/photos/utilities", component: PhotosUtilitiesScreen });
+const photosMap = createRoute({ getParentRoute: () => root, path: "/photos/map", component: PhotosMapScreen });
+const photosArchive = createRoute({ getParentRoute: () => root, path: "/photos/archive", component: PhotosArchiveScreen });
+const photosFavorites = createRoute({ getParentRoute: () => root, path: "/photos/favorites", component: PhotosFavoritesScreen });
+const photosRecentlyAdded = createRoute({ getParentRoute: () => root, path: "/photos/recently-added", component: PhotosRecentlyAddedScreen });
+const photosTags = createRoute({ getParentRoute: () => root, path: "/photos/tags", component: PhotosTagsScreen });
+const photosPlaces = createRoute({ getParentRoute: () => root, path: "/photos/places", component: PhotosPlacesScreen });
+const photosPeople = createRoute({ getParentRoute: () => root, path: "/photos/people", component: PhotosPeopleScreen });
+const photosPeopleManage = createRoute({ getParentRoute: () => root, path: "/photos/people/manage", component: PhotosPeopleManageScreen });
+const photosPartnerTimeline = createRoute({ getParentRoute: () => root, path: "/photos/partners/$userId", component: PhotosPartnerTimelineScreen });
+const photosMemories = createRoute({ getParentRoute: () => root, path: "/photos/memories", component: PhotosMemoriesScreen });
+const photosSettings = createRoute({ getParentRoute: () => root, path: "/photos/settings", component: PhotosSettingsScreen });
+const publicPhotoShare = createRoute({ getParentRoute: () => root, path: "/s/p/$slug", component: PublicPhotoShareScreen });
 
 const catalog = createRoute({
   getParentRoute: () => root,
@@ -274,6 +314,26 @@ export const router = createRouter({
     musicPlaylist,
     musicMavioPlaylist,
     musicBrowse,
+    photos,
+    photosExplore,
+    photosPerson,
+    photosAlbums,
+    photosAlbumDetail,
+    photosSharing,
+    photosFolders,
+    photosUtilities,
+    photosMap,
+    photosArchive,
+    photosFavorites,
+    photosRecentlyAdded,
+    photosTags,
+    photosPlaces,
+    photosPeople,
+    photosPeopleManage,
+    photosPartnerTimeline,
+    photosMemories,
+    photosSettings,
+    publicPhotoShare,
     discover,
     catalog,
     title,

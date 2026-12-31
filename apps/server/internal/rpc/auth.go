@@ -24,6 +24,7 @@ import (
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/hub/v1/hubv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/library/v1/libraryv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/music/v1/musicv1connect"
+	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/photos/v1/photosv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/playback/v1/playbackv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/session/v1/sessionv1connect"
 	"github.com/mavioai/mavio/libs/proto/gen/go/mavio/system/v1/systemv1connect"
@@ -50,6 +51,7 @@ var AuthPublicProcedures = []string{
 	authv1connect.AuthServiceAcceptInvitationProcedure,
 	authv1connect.AuthServiceStartSignInProcedure,
 	authv1connect.AuthServiceSignInWithAssertionProcedure,
+	photosv1connect.PhotoShareServiceVerifySharedLinkProcedure,
 }
 
 // UserBoundProcedures act on the caller's own state, so a plugin calls them
@@ -92,6 +94,24 @@ var UserBoundProcedures = []string{
 	systemv1connect.ActivityServiceListMyActivitiesProcedure,
 	hubv1connect.HubServiceName,
 	assistantv1connect.AssistantServiceName,
+	photosv1connect.TimelineServiceName,
+	photosv1connect.PhotoAssetServiceName,
+	photosv1connect.PhotoAlbumServiceName,
+	photosv1connect.PhotoPersonServiceName,
+	photosv1connect.PhotoSearchServiceName,
+	photosv1connect.PhotoSyncServiceName,
+	photosv1connect.PhotoTagServiceName,
+	photosv1connect.PhotoWorkflowServiceName,
+	photosv1connect.PhotoShareServiceListPartnersProcedure,
+	photosv1connect.PhotoShareServiceAddPartnerProcedure,
+	photosv1connect.PhotoShareServiceUpdatePartnerProcedure,
+	photosv1connect.PhotoShareServiceRemovePartnerProcedure,
+	photosv1connect.PhotoShareServiceListSharedLinksProcedure,
+	photosv1connect.PhotoShareServiceCreateSharedLinkProcedure,
+	photosv1connect.PhotoShareServiceUpdateSharedLinkProcedure,
+	photosv1connect.PhotoShareServiceDeleteSharedLinkProcedure,
+	photosv1connect.PhotoShareServiceAddSharedLinkAssetsProcedure,
+	photosv1connect.PhotoShareServiceRemoveSharedLinkAssetsProcedure,
 }
 
 // SessionBoundProcedures need the caller's signed-in session, which plugins

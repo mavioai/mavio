@@ -36,6 +36,7 @@ import (
 	"github.com/mavioai/mavio/apps/server/internal/images"
 	"github.com/mavioai/mavio/apps/server/internal/logs"
 	"github.com/mavioai/mavio/apps/server/internal/network"
+	"github.com/mavioai/mavio/apps/server/internal/photos"
 	"github.com/mavioai/mavio/apps/server/internal/playback"
 	"github.com/mavioai/mavio/apps/server/internal/plugins"
 	"github.com/mavioai/mavio/apps/server/internal/procs"
@@ -332,7 +333,7 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 		Catalogs: func() []string { return set.Get().PluginCatalogs }, Containers: deps, Env: users.env, Track: cfg.track("plugin"),
 		ResolveAccountCredentials: accountLink.ResolveCredentials,
 		OnEventsDelivered: func(ctx context.Context, pluginID string, events []core.Activity) {
-			if pluginID != "dev.mavio.music-listenbrainz" && pluginID != "dev.mavio.music-lastfm" {
+			if pluginID != "dev.mavio.music-listenbrainz" {
 				return
 			}
 			var ids []core.ID
@@ -658,12 +659,23 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 	musicFlows.SetStorages(storages)
 	musicStats := rpc.NewMusicStatsService(db)
 	musicStats.SetActivity(activityLog)
+	photosSvc := photos.New(photos.Options{
+		Store:      db,
+		Storages:   storages,
+		QuietGate:  quietGate,
+		CacheDir:   cfg.CacheDir,
+		UploadDir:  filepath.Join(cfg.CacheDir, "photos-uploads"),
+		FFmpegPath: ffmpegPath(cfg.FFmpeg),
+		GeodataDir: filepath.Join(cfg.MetadataDir, "geodata"),
+		Vision:     plugs.VisionProvider,
+	})
 	h, err := httpserver.Handler(httpserver.Options{
 		Assistant: helper, AccountLink: accountLink,
 		MusicPlugins:  musicPlugins,
 		MusicDiscover: musicDiscover,
 		MusicFlows:    musicFlows,
 		MusicStats:    musicStats,
+		Photos:        photosSvc,
 		Version:       cfg.Version, Store: db, Identity: key, Hub: hub, Database: raw.Dialect(), FFmpegVersion: ffmpegVersion, Playbacks: playbacks,
 		Images: imageServer, Plugins: plugs, JAVAvailable: plugs.JAVAvailable, Devices: plugs, Containers: deps, Proxies: proxyService, PluginProxyChanged: users.pluginChanged, Refresher: refresher, Storage: classifier, Storages: storages, Remotes: rc.Service(offline, rcDown),
 		Subtitles: subFiles, SubtitleRuntime: subs,
@@ -863,7 +875,59 @@ func Run(ctx context.Context, cfg Config, ln net.Listener) error {
 			}
 		}
 	})
-	if ingestWorker, mediaWorker, scanner := newLibraryWorkers(ctx, log, db, jobNotifier, cfg.FFprobe, cfg.FFmpeg, imageServer, refresher, plugs.SegmentProviders, plugs.Resolvers, quietGate, volumeLedger, devices, growthPolicy, subs.Probed, plugs.JAVAvailable, discResolver); ingestWorker != nil {
+	g.Go(func() error {
+		// Hydrate Vision vector index shortly after startup when plugins are ready.
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-time.After(10 * time.Second):
+			if n, err := photosSvc.SyncVisionIndex(ctx); err == nil && n > 0 {
+				log.InfoContext(ctx, "hydrated photo vision index", "vectors", n)
+			}
+		}
+		ticker := time.NewTicker(6 * time.Hour)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return nil
+			case <-ticker.C:
+				if users, err := db.Users().List(ctx); err == nil {
+					for _, u := range users {
+						if u.Disabled {
+							continue
+						}
+						if n, merr := photosSvc.GenerateMemories(ctx, u.ID, time.Now().UTC()); merr == nil && n > 0 {
+							log.InfoContext(ctx, "generated photo memories", "user", u.Name, "count", n)
+						}
+						if n, derr := photosSvc.ScanDuplicates(ctx, u.ID); derr == nil && n > 0 {
+							log.InfoContext(ctx, "scanned photo duplicates", "user", u.Name, "groups", n)
+						}
+						if n, ferr := photosSvc.RunFaceClustering(ctx, u.ID); ferr == nil && n > 0 {
+							log.InfoContext(ctx, "clustered photo faces", "user", u.Name, "assigned", n)
+						}
+					}
+				}
+				cutoff := time.Now().UTC().AddDate(0, 0, -30)
+				if purged, err := photosSvc.PurgeExpiredTrash(ctx, cutoff); err == nil && purged > 0 {
+					log.InfoContext(ctx, "purged expired trashed photos", "count", purged)
+				}
+				if stale := photosSvc.CleanupStaleUploads(6 * time.Hour); stale > 0 {
+					log.InfoContext(ctx, "cleaned stale photo uploads", "count", stale)
+				}
+				_ = db.PhotoSync().PurgeTombstonesBefore(ctx, time.Now().UTC().AddDate(0, 0, -90))
+			}
+		}
+	})
+	if ingestWorker, mediaWorker, scanner := newLibraryWorkers(ctx, log, db, jobNotifier, cfg.FFprobe, cfg.FFmpeg, imageServer, refresher, plugs.SegmentProviders, plugs.Resolvers, quietGate, volumeLedger, devices, growthPolicy, subs.Probed, func(ctx context.Context, lib core.Library) {
+		if lib.Kind == core.LibraryPhotos || lib.Kind == core.LibraryHomeVideos {
+			if n, err := photosSvc.SyncScannedLibrary(ctx, lib); err != nil {
+				log.WarnContext(ctx, "sync scanned photo library", "library", lib.Name, "err", err)
+			} else if n > 0 {
+				log.InfoContext(ctx, "ingested scanned photo assets", "library", lib.Name, "count", n)
+			}
+		}
+	}, plugs.JAVAvailable, discResolver); ingestWorker != nil {
 		// Seasons and episodes scans find in wanted series are monitored
 		// as the series says, and episodes whose files go missing are
 		// unmonitored when the settings say to.
@@ -994,6 +1058,7 @@ func newLibraryWorkers(ctx context.Context, log *slog.Logger, db core.Store, not
 	refresher *library.Refresher, segments func() []library.SegmentProvider, resolvers func() []library.FolderResolver,
 	quietGate *storage.QuietGate, volumeLedger *storage.VolumeLedger, devices *storage.Detector,
 	growthPolicy *storage.GrowthPolicy, probed func(ctx context.Context, lib core.Library, it core.Item),
+	onScanned func(ctx context.Context, lib core.Library),
 	javAvailable func() bool, discResolver *disc.Resolver,
 ) (*library.Worker, *library.Worker, *library.Scanner) {
 	path, err := exec.LookPath(ffprobe)
@@ -1002,7 +1067,7 @@ func newLibraryWorkers(ctx context.Context, log *slog.Logger, db core.Store, not
 		return nil, nil, nil
 	}
 	jobs := &library.Jobs{
-		Store: db, Storages: refresher.Storages, Probed: probed,
+		Store: db, Storages: refresher.Storages, Probed: probed, OnScanned: onScanned,
 		// JAV libraries wait for a plugin providing their metadata.
 		Paused: func(lib *core.Library) bool { return lib.Kind == core.LibraryJAV && !javAvailable() },
 		Scanner: &library.Scanner{

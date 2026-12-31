@@ -14,6 +14,9 @@ import (
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/store/internal/ent/activity"
 	"github.com/mavioai/mavio/libs/store/internal/ent/apikey"
+	"github.com/mavioai/mavio/libs/store/internal/ent/assetedit"
+	"github.com/mavioai/mavio/libs/store/internal/ent/assetexif"
+	"github.com/mavioai/mavio/libs/store/internal/ent/assetocr"
 	"github.com/mavioai/mavio/libs/store/internal/ent/audioanalysis"
 	"github.com/mavioai/mavio/libs/store/internal/ent/authsession"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blockedtitle"
@@ -52,6 +55,32 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
 	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoactivity"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoalbum"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoalbumasset"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoalbummember"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoasset"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoassetmetadata"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoclustergroup"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoclustergroupmember"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoembedding"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoface"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photointegrityreport"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photomemory"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photopartner"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoperson"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photopersonshare"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photosharedlink"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photostack"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photostoragemove"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photosynccursor"
+	"github.com/mavioai/mavio/libs/store/internal/ent/phototag"
+	"github.com/mavioai/mavio/libs/store/internal/ent/phototagasset"
+	"github.com/mavioai/mavio/libs/store/internal/ent/phototombstone"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photouploadsession"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photousersettings"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoworkflow"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoworkflowlog"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginaccount"
@@ -93,6 +122,9 @@ const (
 	// Node types.
 	TypeAPIKey                    = "APIKey"
 	TypeActivity                  = "Activity"
+	TypeAssetEdit                 = "AssetEdit"
+	TypeAssetExif                 = "AssetExif"
+	TypeAssetOcr                  = "AssetOcr"
 	TypeAudioAnalysis             = "AudioAnalysis"
 	TypeAuthSession               = "AuthSession"
 	TypeBlockedTitle              = "BlockedTitle"
@@ -131,6 +163,32 @@ const (
 	TypePendingRelease            = "PendingRelease"
 	TypePerson                    = "Person"
 	TypePersonAlias               = "PersonAlias"
+	TypePhotoActivity             = "PhotoActivity"
+	TypePhotoAlbum                = "PhotoAlbum"
+	TypePhotoAlbumAsset           = "PhotoAlbumAsset"
+	TypePhotoAlbumMember          = "PhotoAlbumMember"
+	TypePhotoAsset                = "PhotoAsset"
+	TypePhotoAssetMetadata        = "PhotoAssetMetadata"
+	TypePhotoClusterGroup         = "PhotoClusterGroup"
+	TypePhotoClusterGroupMember   = "PhotoClusterGroupMember"
+	TypePhotoEmbedding            = "PhotoEmbedding"
+	TypePhotoFace                 = "PhotoFace"
+	TypePhotoIntegrityReport      = "PhotoIntegrityReport"
+	TypePhotoMemory               = "PhotoMemory"
+	TypePhotoPartner              = "PhotoPartner"
+	TypePhotoPerson               = "PhotoPerson"
+	TypePhotoPersonShare          = "PhotoPersonShare"
+	TypePhotoSharedLink           = "PhotoSharedLink"
+	TypePhotoStack                = "PhotoStack"
+	TypePhotoStorageMove          = "PhotoStorageMove"
+	TypePhotoSyncCursor           = "PhotoSyncCursor"
+	TypePhotoTag                  = "PhotoTag"
+	TypePhotoTagAsset             = "PhotoTagAsset"
+	TypePhotoTombstone            = "PhotoTombstone"
+	TypePhotoUploadSession        = "PhotoUploadSession"
+	TypePhotoUserSettings         = "PhotoUserSettings"
+	TypePhotoWorkflow             = "PhotoWorkflow"
+	TypePhotoWorkflowLog          = "PhotoWorkflowLog"
 	TypePlayEvent                 = "PlayEvent"
 	TypePlayQueue                 = "PlayQueue"
 	TypePluginAccount             = "PluginAccount"
@@ -1552,6 +1610,4978 @@ func (m *ActivityMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *ActivityMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Activity edge %s", name)
+}
+
+// AssetEditMutation represents an operation that mutates the AssetEdit nodes in the graph.
+type AssetEditMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	item_id       *core.ID
+	sequence      *int
+	addsequence   *int
+	action        *string
+	crop_x        *int
+	addcrop_x     *int
+	crop_y        *int
+	addcrop_y     *int
+	crop_w        *int
+	addcrop_w     *int
+	crop_h        *int
+	addcrop_h     *int
+	angle         *int
+	addangle      *int
+	axis          *string
+	update_seq    *int64
+	addupdate_seq *int64
+	updated_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*AssetEdit, error)
+	predicates    []predicate.AssetEdit
+}
+
+var _ ent.Mutation = (*AssetEditMutation)(nil)
+
+// asseteditOption allows management of the mutation configuration using functional options.
+type asseteditOption func(*AssetEditMutation)
+
+// newAssetEditMutation creates new mutation for the AssetEdit entity.
+func newAssetEditMutation(c config, op Op, opts ...asseteditOption) *AssetEditMutation {
+	m := &AssetEditMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAssetEdit,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAssetEditID sets the ID field of the mutation.
+func withAssetEditID(id core.ID) asseteditOption {
+	return func(m *AssetEditMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AssetEdit
+		)
+		m.oldValue = func(ctx context.Context) (*AssetEdit, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AssetEdit.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAssetEdit sets the old AssetEdit of the mutation.
+func withAssetEdit(node *AssetEdit) asseteditOption {
+	return func(m *AssetEditMutation) {
+		m.oldValue = func(context.Context) (*AssetEdit, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AssetEditMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AssetEditMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AssetEdit entities.
+func (m *AssetEditMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AssetEditMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AssetEditMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AssetEdit.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetItemID sets the "item_id" field.
+func (m *AssetEditMutation) SetItemID(c core.ID) {
+	m.item_id = &c
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *AssetEditMutation) ItemID() (r core.ID, exists bool) {
+	v := m.item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the AssetEdit entity.
+// If the AssetEdit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetEditMutation) OldItemID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *AssetEditMutation) ResetItemID() {
+	m.item_id = nil
+}
+
+// SetSequence sets the "sequence" field.
+func (m *AssetEditMutation) SetSequence(i int) {
+	m.sequence = &i
+	m.addsequence = nil
+}
+
+// Sequence returns the value of the "sequence" field in the mutation.
+func (m *AssetEditMutation) Sequence() (r int, exists bool) {
+	v := m.sequence
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSequence returns the old "sequence" field's value of the AssetEdit entity.
+// If the AssetEdit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetEditMutation) OldSequence(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSequence is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSequence requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSequence: %w", err)
+	}
+	return oldValue.Sequence, nil
+}
+
+// AddSequence adds i to the "sequence" field.
+func (m *AssetEditMutation) AddSequence(i int) {
+	if m.addsequence != nil {
+		*m.addsequence += i
+	} else {
+		m.addsequence = &i
+	}
+}
+
+// AddedSequence returns the value that was added to the "sequence" field in this mutation.
+func (m *AssetEditMutation) AddedSequence() (r int, exists bool) {
+	v := m.addsequence
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSequence resets all changes to the "sequence" field.
+func (m *AssetEditMutation) ResetSequence() {
+	m.sequence = nil
+	m.addsequence = nil
+}
+
+// SetAction sets the "action" field.
+func (m *AssetEditMutation) SetAction(s string) {
+	m.action = &s
+}
+
+// Action returns the value of the "action" field in the mutation.
+func (m *AssetEditMutation) Action() (r string, exists bool) {
+	v := m.action
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAction returns the old "action" field's value of the AssetEdit entity.
+// If the AssetEdit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetEditMutation) OldAction(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAction is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAction requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAction: %w", err)
+	}
+	return oldValue.Action, nil
+}
+
+// ResetAction resets all changes to the "action" field.
+func (m *AssetEditMutation) ResetAction() {
+	m.action = nil
+}
+
+// SetCropX sets the "crop_x" field.
+func (m *AssetEditMutation) SetCropX(i int) {
+	m.crop_x = &i
+	m.addcrop_x = nil
+}
+
+// CropX returns the value of the "crop_x" field in the mutation.
+func (m *AssetEditMutation) CropX() (r int, exists bool) {
+	v := m.crop_x
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCropX returns the old "crop_x" field's value of the AssetEdit entity.
+// If the AssetEdit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetEditMutation) OldCropX(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCropX is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCropX requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCropX: %w", err)
+	}
+	return oldValue.CropX, nil
+}
+
+// AddCropX adds i to the "crop_x" field.
+func (m *AssetEditMutation) AddCropX(i int) {
+	if m.addcrop_x != nil {
+		*m.addcrop_x += i
+	} else {
+		m.addcrop_x = &i
+	}
+}
+
+// AddedCropX returns the value that was added to the "crop_x" field in this mutation.
+func (m *AssetEditMutation) AddedCropX() (r int, exists bool) {
+	v := m.addcrop_x
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCropX resets all changes to the "crop_x" field.
+func (m *AssetEditMutation) ResetCropX() {
+	m.crop_x = nil
+	m.addcrop_x = nil
+}
+
+// SetCropY sets the "crop_y" field.
+func (m *AssetEditMutation) SetCropY(i int) {
+	m.crop_y = &i
+	m.addcrop_y = nil
+}
+
+// CropY returns the value of the "crop_y" field in the mutation.
+func (m *AssetEditMutation) CropY() (r int, exists bool) {
+	v := m.crop_y
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCropY returns the old "crop_y" field's value of the AssetEdit entity.
+// If the AssetEdit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetEditMutation) OldCropY(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCropY is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCropY requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCropY: %w", err)
+	}
+	return oldValue.CropY, nil
+}
+
+// AddCropY adds i to the "crop_y" field.
+func (m *AssetEditMutation) AddCropY(i int) {
+	if m.addcrop_y != nil {
+		*m.addcrop_y += i
+	} else {
+		m.addcrop_y = &i
+	}
+}
+
+// AddedCropY returns the value that was added to the "crop_y" field in this mutation.
+func (m *AssetEditMutation) AddedCropY() (r int, exists bool) {
+	v := m.addcrop_y
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCropY resets all changes to the "crop_y" field.
+func (m *AssetEditMutation) ResetCropY() {
+	m.crop_y = nil
+	m.addcrop_y = nil
+}
+
+// SetCropW sets the "crop_w" field.
+func (m *AssetEditMutation) SetCropW(i int) {
+	m.crop_w = &i
+	m.addcrop_w = nil
+}
+
+// CropW returns the value of the "crop_w" field in the mutation.
+func (m *AssetEditMutation) CropW() (r int, exists bool) {
+	v := m.crop_w
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCropW returns the old "crop_w" field's value of the AssetEdit entity.
+// If the AssetEdit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetEditMutation) OldCropW(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCropW is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCropW requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCropW: %w", err)
+	}
+	return oldValue.CropW, nil
+}
+
+// AddCropW adds i to the "crop_w" field.
+func (m *AssetEditMutation) AddCropW(i int) {
+	if m.addcrop_w != nil {
+		*m.addcrop_w += i
+	} else {
+		m.addcrop_w = &i
+	}
+}
+
+// AddedCropW returns the value that was added to the "crop_w" field in this mutation.
+func (m *AssetEditMutation) AddedCropW() (r int, exists bool) {
+	v := m.addcrop_w
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCropW resets all changes to the "crop_w" field.
+func (m *AssetEditMutation) ResetCropW() {
+	m.crop_w = nil
+	m.addcrop_w = nil
+}
+
+// SetCropH sets the "crop_h" field.
+func (m *AssetEditMutation) SetCropH(i int) {
+	m.crop_h = &i
+	m.addcrop_h = nil
+}
+
+// CropH returns the value of the "crop_h" field in the mutation.
+func (m *AssetEditMutation) CropH() (r int, exists bool) {
+	v := m.crop_h
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCropH returns the old "crop_h" field's value of the AssetEdit entity.
+// If the AssetEdit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetEditMutation) OldCropH(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCropH is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCropH requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCropH: %w", err)
+	}
+	return oldValue.CropH, nil
+}
+
+// AddCropH adds i to the "crop_h" field.
+func (m *AssetEditMutation) AddCropH(i int) {
+	if m.addcrop_h != nil {
+		*m.addcrop_h += i
+	} else {
+		m.addcrop_h = &i
+	}
+}
+
+// AddedCropH returns the value that was added to the "crop_h" field in this mutation.
+func (m *AssetEditMutation) AddedCropH() (r int, exists bool) {
+	v := m.addcrop_h
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCropH resets all changes to the "crop_h" field.
+func (m *AssetEditMutation) ResetCropH() {
+	m.crop_h = nil
+	m.addcrop_h = nil
+}
+
+// SetAngle sets the "angle" field.
+func (m *AssetEditMutation) SetAngle(i int) {
+	m.angle = &i
+	m.addangle = nil
+}
+
+// Angle returns the value of the "angle" field in the mutation.
+func (m *AssetEditMutation) Angle() (r int, exists bool) {
+	v := m.angle
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAngle returns the old "angle" field's value of the AssetEdit entity.
+// If the AssetEdit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetEditMutation) OldAngle(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAngle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAngle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAngle: %w", err)
+	}
+	return oldValue.Angle, nil
+}
+
+// AddAngle adds i to the "angle" field.
+func (m *AssetEditMutation) AddAngle(i int) {
+	if m.addangle != nil {
+		*m.addangle += i
+	} else {
+		m.addangle = &i
+	}
+}
+
+// AddedAngle returns the value that was added to the "angle" field in this mutation.
+func (m *AssetEditMutation) AddedAngle() (r int, exists bool) {
+	v := m.addangle
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAngle resets all changes to the "angle" field.
+func (m *AssetEditMutation) ResetAngle() {
+	m.angle = nil
+	m.addangle = nil
+}
+
+// SetAxis sets the "axis" field.
+func (m *AssetEditMutation) SetAxis(s string) {
+	m.axis = &s
+}
+
+// Axis returns the value of the "axis" field in the mutation.
+func (m *AssetEditMutation) Axis() (r string, exists bool) {
+	v := m.axis
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAxis returns the old "axis" field's value of the AssetEdit entity.
+// If the AssetEdit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetEditMutation) OldAxis(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAxis is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAxis requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAxis: %w", err)
+	}
+	return oldValue.Axis, nil
+}
+
+// ResetAxis resets all changes to the "axis" field.
+func (m *AssetEditMutation) ResetAxis() {
+	m.axis = nil
+}
+
+// SetUpdateSeq sets the "update_seq" field.
+func (m *AssetEditMutation) SetUpdateSeq(i int64) {
+	m.update_seq = &i
+	m.addupdate_seq = nil
+}
+
+// UpdateSeq returns the value of the "update_seq" field in the mutation.
+func (m *AssetEditMutation) UpdateSeq() (r int64, exists bool) {
+	v := m.update_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateSeq returns the old "update_seq" field's value of the AssetEdit entity.
+// If the AssetEdit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetEditMutation) OldUpdateSeq(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateSeq is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateSeq requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateSeq: %w", err)
+	}
+	return oldValue.UpdateSeq, nil
+}
+
+// AddUpdateSeq adds i to the "update_seq" field.
+func (m *AssetEditMutation) AddUpdateSeq(i int64) {
+	if m.addupdate_seq != nil {
+		*m.addupdate_seq += i
+	} else {
+		m.addupdate_seq = &i
+	}
+}
+
+// AddedUpdateSeq returns the value that was added to the "update_seq" field in this mutation.
+func (m *AssetEditMutation) AddedUpdateSeq() (r int64, exists bool) {
+	v := m.addupdate_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdateSeq resets all changes to the "update_seq" field.
+func (m *AssetEditMutation) ResetUpdateSeq() {
+	m.update_seq = nil
+	m.addupdate_seq = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *AssetEditMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *AssetEditMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AssetEdit entity.
+// If the AssetEdit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetEditMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *AssetEditMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the AssetEditMutation builder.
+func (m *AssetEditMutation) Where(ps ...predicate.AssetEdit) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AssetEditMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AssetEditMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AssetEdit, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AssetEditMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AssetEditMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AssetEdit).
+func (m *AssetEditMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AssetEditMutation) Fields() []string {
+	fields := make([]string, 0, 11)
+	if m.item_id != nil {
+		fields = append(fields, assetedit.FieldItemID)
+	}
+	if m.sequence != nil {
+		fields = append(fields, assetedit.FieldSequence)
+	}
+	if m.action != nil {
+		fields = append(fields, assetedit.FieldAction)
+	}
+	if m.crop_x != nil {
+		fields = append(fields, assetedit.FieldCropX)
+	}
+	if m.crop_y != nil {
+		fields = append(fields, assetedit.FieldCropY)
+	}
+	if m.crop_w != nil {
+		fields = append(fields, assetedit.FieldCropW)
+	}
+	if m.crop_h != nil {
+		fields = append(fields, assetedit.FieldCropH)
+	}
+	if m.angle != nil {
+		fields = append(fields, assetedit.FieldAngle)
+	}
+	if m.axis != nil {
+		fields = append(fields, assetedit.FieldAxis)
+	}
+	if m.update_seq != nil {
+		fields = append(fields, assetedit.FieldUpdateSeq)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, assetedit.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AssetEditMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case assetedit.FieldItemID:
+		return m.ItemID()
+	case assetedit.FieldSequence:
+		return m.Sequence()
+	case assetedit.FieldAction:
+		return m.Action()
+	case assetedit.FieldCropX:
+		return m.CropX()
+	case assetedit.FieldCropY:
+		return m.CropY()
+	case assetedit.FieldCropW:
+		return m.CropW()
+	case assetedit.FieldCropH:
+		return m.CropH()
+	case assetedit.FieldAngle:
+		return m.Angle()
+	case assetedit.FieldAxis:
+		return m.Axis()
+	case assetedit.FieldUpdateSeq:
+		return m.UpdateSeq()
+	case assetedit.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AssetEditMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case assetedit.FieldItemID:
+		return m.OldItemID(ctx)
+	case assetedit.FieldSequence:
+		return m.OldSequence(ctx)
+	case assetedit.FieldAction:
+		return m.OldAction(ctx)
+	case assetedit.FieldCropX:
+		return m.OldCropX(ctx)
+	case assetedit.FieldCropY:
+		return m.OldCropY(ctx)
+	case assetedit.FieldCropW:
+		return m.OldCropW(ctx)
+	case assetedit.FieldCropH:
+		return m.OldCropH(ctx)
+	case assetedit.FieldAngle:
+		return m.OldAngle(ctx)
+	case assetedit.FieldAxis:
+		return m.OldAxis(ctx)
+	case assetedit.FieldUpdateSeq:
+		return m.OldUpdateSeq(ctx)
+	case assetedit.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown AssetEdit field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AssetEditMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case assetedit.FieldItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case assetedit.FieldSequence:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSequence(v)
+		return nil
+	case assetedit.FieldAction:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAction(v)
+		return nil
+	case assetedit.FieldCropX:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCropX(v)
+		return nil
+	case assetedit.FieldCropY:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCropY(v)
+		return nil
+	case assetedit.FieldCropW:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCropW(v)
+		return nil
+	case assetedit.FieldCropH:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCropH(v)
+		return nil
+	case assetedit.FieldAngle:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAngle(v)
+		return nil
+	case assetedit.FieldAxis:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAxis(v)
+		return nil
+	case assetedit.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateSeq(v)
+		return nil
+	case assetedit.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AssetEdit field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AssetEditMutation) AddedFields() []string {
+	var fields []string
+	if m.addsequence != nil {
+		fields = append(fields, assetedit.FieldSequence)
+	}
+	if m.addcrop_x != nil {
+		fields = append(fields, assetedit.FieldCropX)
+	}
+	if m.addcrop_y != nil {
+		fields = append(fields, assetedit.FieldCropY)
+	}
+	if m.addcrop_w != nil {
+		fields = append(fields, assetedit.FieldCropW)
+	}
+	if m.addcrop_h != nil {
+		fields = append(fields, assetedit.FieldCropH)
+	}
+	if m.addangle != nil {
+		fields = append(fields, assetedit.FieldAngle)
+	}
+	if m.addupdate_seq != nil {
+		fields = append(fields, assetedit.FieldUpdateSeq)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AssetEditMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case assetedit.FieldSequence:
+		return m.AddedSequence()
+	case assetedit.FieldCropX:
+		return m.AddedCropX()
+	case assetedit.FieldCropY:
+		return m.AddedCropY()
+	case assetedit.FieldCropW:
+		return m.AddedCropW()
+	case assetedit.FieldCropH:
+		return m.AddedCropH()
+	case assetedit.FieldAngle:
+		return m.AddedAngle()
+	case assetedit.FieldUpdateSeq:
+		return m.AddedUpdateSeq()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AssetEditMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case assetedit.FieldSequence:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSequence(v)
+		return nil
+	case assetedit.FieldCropX:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCropX(v)
+		return nil
+	case assetedit.FieldCropY:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCropY(v)
+		return nil
+	case assetedit.FieldCropW:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCropW(v)
+		return nil
+	case assetedit.FieldCropH:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCropH(v)
+		return nil
+	case assetedit.FieldAngle:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAngle(v)
+		return nil
+	case assetedit.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUpdateSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AssetEdit numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AssetEditMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AssetEditMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AssetEditMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown AssetEdit nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AssetEditMutation) ResetField(name string) error {
+	switch name {
+	case assetedit.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case assetedit.FieldSequence:
+		m.ResetSequence()
+		return nil
+	case assetedit.FieldAction:
+		m.ResetAction()
+		return nil
+	case assetedit.FieldCropX:
+		m.ResetCropX()
+		return nil
+	case assetedit.FieldCropY:
+		m.ResetCropY()
+		return nil
+	case assetedit.FieldCropW:
+		m.ResetCropW()
+		return nil
+	case assetedit.FieldCropH:
+		m.ResetCropH()
+		return nil
+	case assetedit.FieldAngle:
+		m.ResetAngle()
+		return nil
+	case assetedit.FieldAxis:
+		m.ResetAxis()
+		return nil
+	case assetedit.FieldUpdateSeq:
+		m.ResetUpdateSeq()
+		return nil
+	case assetedit.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown AssetEdit field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AssetEditMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AssetEditMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AssetEditMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AssetEditMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AssetEditMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AssetEditMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AssetEditMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AssetEdit unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AssetEditMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AssetEdit edge %s", name)
+}
+
+// AssetExifMutation represents an operation that mutates the AssetExif nodes in the graph.
+type AssetExifMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *core.ID
+	make                *string
+	model               *string
+	lens_model          *string
+	focal_length        *float64
+	addfocal_length     *float64
+	f_number            *float64
+	addf_number         *float64
+	exposure_time       *string
+	iso                 *int
+	addiso              *int
+	orientation         *int
+	addorientation      *int
+	colorspace          *string
+	profile_description *string
+	is_hdr              *bool
+	projection_type     *string
+	time_zone           *string
+	fps                 *float64
+	addfps              *float64
+	bits_per_sample     *int
+	addbits_per_sample  *int
+	latitude            *float64
+	addlatitude         *float64
+	longitude           *float64
+	addlongitude        *float64
+	geohash             *string
+	country             *string
+	state               *string
+	city                *string
+	live_photo_cid      *string
+	auto_stack_id       *string
+	description         *string
+	rating              *int
+	addrating           *int
+	tags                *[]string
+	appendtags          []string
+	locked_fields       *[]string
+	appendlocked_fields []string
+	update_seq          *int64
+	addupdate_seq       *int64
+	updated_at          *time.Time
+	clearedFields       map[string]struct{}
+	done                bool
+	oldValue            func(context.Context) (*AssetExif, error)
+	predicates          []predicate.AssetExif
+}
+
+var _ ent.Mutation = (*AssetExifMutation)(nil)
+
+// assetexifOption allows management of the mutation configuration using functional options.
+type assetexifOption func(*AssetExifMutation)
+
+// newAssetExifMutation creates new mutation for the AssetExif entity.
+func newAssetExifMutation(c config, op Op, opts ...assetexifOption) *AssetExifMutation {
+	m := &AssetExifMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAssetExif,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAssetExifID sets the ID field of the mutation.
+func withAssetExifID(id core.ID) assetexifOption {
+	return func(m *AssetExifMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AssetExif
+		)
+		m.oldValue = func(ctx context.Context) (*AssetExif, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AssetExif.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAssetExif sets the old AssetExif of the mutation.
+func withAssetExif(node *AssetExif) assetexifOption {
+	return func(m *AssetExifMutation) {
+		m.oldValue = func(context.Context) (*AssetExif, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AssetExifMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AssetExifMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AssetExif entities.
+func (m *AssetExifMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AssetExifMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AssetExifMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AssetExif.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetMake sets the "make" field.
+func (m *AssetExifMutation) SetMake(s string) {
+	m.make = &s
+}
+
+// Make returns the value of the "make" field in the mutation.
+func (m *AssetExifMutation) Make() (r string, exists bool) {
+	v := m.make
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMake returns the old "make" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldMake(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMake is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMake requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMake: %w", err)
+	}
+	return oldValue.Make, nil
+}
+
+// ResetMake resets all changes to the "make" field.
+func (m *AssetExifMutation) ResetMake() {
+	m.make = nil
+}
+
+// SetModel sets the "model" field.
+func (m *AssetExifMutation) SetModel(s string) {
+	m.model = &s
+}
+
+// Model returns the value of the "model" field in the mutation.
+func (m *AssetExifMutation) Model() (r string, exists bool) {
+	v := m.model
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldModel returns the old "model" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldModel(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldModel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldModel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldModel: %w", err)
+	}
+	return oldValue.Model, nil
+}
+
+// ResetModel resets all changes to the "model" field.
+func (m *AssetExifMutation) ResetModel() {
+	m.model = nil
+}
+
+// SetLensModel sets the "lens_model" field.
+func (m *AssetExifMutation) SetLensModel(s string) {
+	m.lens_model = &s
+}
+
+// LensModel returns the value of the "lens_model" field in the mutation.
+func (m *AssetExifMutation) LensModel() (r string, exists bool) {
+	v := m.lens_model
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLensModel returns the old "lens_model" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldLensModel(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLensModel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLensModel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLensModel: %w", err)
+	}
+	return oldValue.LensModel, nil
+}
+
+// ResetLensModel resets all changes to the "lens_model" field.
+func (m *AssetExifMutation) ResetLensModel() {
+	m.lens_model = nil
+}
+
+// SetFocalLength sets the "focal_length" field.
+func (m *AssetExifMutation) SetFocalLength(f float64) {
+	m.focal_length = &f
+	m.addfocal_length = nil
+}
+
+// FocalLength returns the value of the "focal_length" field in the mutation.
+func (m *AssetExifMutation) FocalLength() (r float64, exists bool) {
+	v := m.focal_length
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFocalLength returns the old "focal_length" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldFocalLength(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFocalLength is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFocalLength requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFocalLength: %w", err)
+	}
+	return oldValue.FocalLength, nil
+}
+
+// AddFocalLength adds f to the "focal_length" field.
+func (m *AssetExifMutation) AddFocalLength(f float64) {
+	if m.addfocal_length != nil {
+		*m.addfocal_length += f
+	} else {
+		m.addfocal_length = &f
+	}
+}
+
+// AddedFocalLength returns the value that was added to the "focal_length" field in this mutation.
+func (m *AssetExifMutation) AddedFocalLength() (r float64, exists bool) {
+	v := m.addfocal_length
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearFocalLength clears the value of the "focal_length" field.
+func (m *AssetExifMutation) ClearFocalLength() {
+	m.focal_length = nil
+	m.addfocal_length = nil
+	m.clearedFields[assetexif.FieldFocalLength] = struct{}{}
+}
+
+// FocalLengthCleared returns if the "focal_length" field was cleared in this mutation.
+func (m *AssetExifMutation) FocalLengthCleared() bool {
+	_, ok := m.clearedFields[assetexif.FieldFocalLength]
+	return ok
+}
+
+// ResetFocalLength resets all changes to the "focal_length" field.
+func (m *AssetExifMutation) ResetFocalLength() {
+	m.focal_length = nil
+	m.addfocal_length = nil
+	delete(m.clearedFields, assetexif.FieldFocalLength)
+}
+
+// SetFNumber sets the "f_number" field.
+func (m *AssetExifMutation) SetFNumber(f float64) {
+	m.f_number = &f
+	m.addf_number = nil
+}
+
+// FNumber returns the value of the "f_number" field in the mutation.
+func (m *AssetExifMutation) FNumber() (r float64, exists bool) {
+	v := m.f_number
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFNumber returns the old "f_number" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldFNumber(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFNumber is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFNumber requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFNumber: %w", err)
+	}
+	return oldValue.FNumber, nil
+}
+
+// AddFNumber adds f to the "f_number" field.
+func (m *AssetExifMutation) AddFNumber(f float64) {
+	if m.addf_number != nil {
+		*m.addf_number += f
+	} else {
+		m.addf_number = &f
+	}
+}
+
+// AddedFNumber returns the value that was added to the "f_number" field in this mutation.
+func (m *AssetExifMutation) AddedFNumber() (r float64, exists bool) {
+	v := m.addf_number
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearFNumber clears the value of the "f_number" field.
+func (m *AssetExifMutation) ClearFNumber() {
+	m.f_number = nil
+	m.addf_number = nil
+	m.clearedFields[assetexif.FieldFNumber] = struct{}{}
+}
+
+// FNumberCleared returns if the "f_number" field was cleared in this mutation.
+func (m *AssetExifMutation) FNumberCleared() bool {
+	_, ok := m.clearedFields[assetexif.FieldFNumber]
+	return ok
+}
+
+// ResetFNumber resets all changes to the "f_number" field.
+func (m *AssetExifMutation) ResetFNumber() {
+	m.f_number = nil
+	m.addf_number = nil
+	delete(m.clearedFields, assetexif.FieldFNumber)
+}
+
+// SetExposureTime sets the "exposure_time" field.
+func (m *AssetExifMutation) SetExposureTime(s string) {
+	m.exposure_time = &s
+}
+
+// ExposureTime returns the value of the "exposure_time" field in the mutation.
+func (m *AssetExifMutation) ExposureTime() (r string, exists bool) {
+	v := m.exposure_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExposureTime returns the old "exposure_time" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldExposureTime(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExposureTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExposureTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExposureTime: %w", err)
+	}
+	return oldValue.ExposureTime, nil
+}
+
+// ResetExposureTime resets all changes to the "exposure_time" field.
+func (m *AssetExifMutation) ResetExposureTime() {
+	m.exposure_time = nil
+}
+
+// SetIso sets the "iso" field.
+func (m *AssetExifMutation) SetIso(i int) {
+	m.iso = &i
+	m.addiso = nil
+}
+
+// Iso returns the value of the "iso" field in the mutation.
+func (m *AssetExifMutation) Iso() (r int, exists bool) {
+	v := m.iso
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIso returns the old "iso" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldIso(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIso is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIso requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIso: %w", err)
+	}
+	return oldValue.Iso, nil
+}
+
+// AddIso adds i to the "iso" field.
+func (m *AssetExifMutation) AddIso(i int) {
+	if m.addiso != nil {
+		*m.addiso += i
+	} else {
+		m.addiso = &i
+	}
+}
+
+// AddedIso returns the value that was added to the "iso" field in this mutation.
+func (m *AssetExifMutation) AddedIso() (r int, exists bool) {
+	v := m.addiso
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearIso clears the value of the "iso" field.
+func (m *AssetExifMutation) ClearIso() {
+	m.iso = nil
+	m.addiso = nil
+	m.clearedFields[assetexif.FieldIso] = struct{}{}
+}
+
+// IsoCleared returns if the "iso" field was cleared in this mutation.
+func (m *AssetExifMutation) IsoCleared() bool {
+	_, ok := m.clearedFields[assetexif.FieldIso]
+	return ok
+}
+
+// ResetIso resets all changes to the "iso" field.
+func (m *AssetExifMutation) ResetIso() {
+	m.iso = nil
+	m.addiso = nil
+	delete(m.clearedFields, assetexif.FieldIso)
+}
+
+// SetOrientation sets the "orientation" field.
+func (m *AssetExifMutation) SetOrientation(i int) {
+	m.orientation = &i
+	m.addorientation = nil
+}
+
+// Orientation returns the value of the "orientation" field in the mutation.
+func (m *AssetExifMutation) Orientation() (r int, exists bool) {
+	v := m.orientation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrientation returns the old "orientation" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldOrientation(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrientation is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrientation requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrientation: %w", err)
+	}
+	return oldValue.Orientation, nil
+}
+
+// AddOrientation adds i to the "orientation" field.
+func (m *AssetExifMutation) AddOrientation(i int) {
+	if m.addorientation != nil {
+		*m.addorientation += i
+	} else {
+		m.addorientation = &i
+	}
+}
+
+// AddedOrientation returns the value that was added to the "orientation" field in this mutation.
+func (m *AssetExifMutation) AddedOrientation() (r int, exists bool) {
+	v := m.addorientation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOrientation resets all changes to the "orientation" field.
+func (m *AssetExifMutation) ResetOrientation() {
+	m.orientation = nil
+	m.addorientation = nil
+}
+
+// SetColorspace sets the "colorspace" field.
+func (m *AssetExifMutation) SetColorspace(s string) {
+	m.colorspace = &s
+}
+
+// Colorspace returns the value of the "colorspace" field in the mutation.
+func (m *AssetExifMutation) Colorspace() (r string, exists bool) {
+	v := m.colorspace
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldColorspace returns the old "colorspace" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldColorspace(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldColorspace is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldColorspace requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldColorspace: %w", err)
+	}
+	return oldValue.Colorspace, nil
+}
+
+// ResetColorspace resets all changes to the "colorspace" field.
+func (m *AssetExifMutation) ResetColorspace() {
+	m.colorspace = nil
+}
+
+// SetProfileDescription sets the "profile_description" field.
+func (m *AssetExifMutation) SetProfileDescription(s string) {
+	m.profile_description = &s
+}
+
+// ProfileDescription returns the value of the "profile_description" field in the mutation.
+func (m *AssetExifMutation) ProfileDescription() (r string, exists bool) {
+	v := m.profile_description
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProfileDescription returns the old "profile_description" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldProfileDescription(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProfileDescription is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProfileDescription requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProfileDescription: %w", err)
+	}
+	return oldValue.ProfileDescription, nil
+}
+
+// ResetProfileDescription resets all changes to the "profile_description" field.
+func (m *AssetExifMutation) ResetProfileDescription() {
+	m.profile_description = nil
+}
+
+// SetIsHdr sets the "is_hdr" field.
+func (m *AssetExifMutation) SetIsHdr(b bool) {
+	m.is_hdr = &b
+}
+
+// IsHdr returns the value of the "is_hdr" field in the mutation.
+func (m *AssetExifMutation) IsHdr() (r bool, exists bool) {
+	v := m.is_hdr
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsHdr returns the old "is_hdr" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldIsHdr(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsHdr is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsHdr requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsHdr: %w", err)
+	}
+	return oldValue.IsHdr, nil
+}
+
+// ResetIsHdr resets all changes to the "is_hdr" field.
+func (m *AssetExifMutation) ResetIsHdr() {
+	m.is_hdr = nil
+}
+
+// SetProjectionType sets the "projection_type" field.
+func (m *AssetExifMutation) SetProjectionType(s string) {
+	m.projection_type = &s
+}
+
+// ProjectionType returns the value of the "projection_type" field in the mutation.
+func (m *AssetExifMutation) ProjectionType() (r string, exists bool) {
+	v := m.projection_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProjectionType returns the old "projection_type" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldProjectionType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProjectionType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProjectionType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProjectionType: %w", err)
+	}
+	return oldValue.ProjectionType, nil
+}
+
+// ResetProjectionType resets all changes to the "projection_type" field.
+func (m *AssetExifMutation) ResetProjectionType() {
+	m.projection_type = nil
+}
+
+// SetTimeZone sets the "time_zone" field.
+func (m *AssetExifMutation) SetTimeZone(s string) {
+	m.time_zone = &s
+}
+
+// TimeZone returns the value of the "time_zone" field in the mutation.
+func (m *AssetExifMutation) TimeZone() (r string, exists bool) {
+	v := m.time_zone
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTimeZone returns the old "time_zone" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldTimeZone(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTimeZone is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTimeZone requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTimeZone: %w", err)
+	}
+	return oldValue.TimeZone, nil
+}
+
+// ResetTimeZone resets all changes to the "time_zone" field.
+func (m *AssetExifMutation) ResetTimeZone() {
+	m.time_zone = nil
+}
+
+// SetFps sets the "fps" field.
+func (m *AssetExifMutation) SetFps(f float64) {
+	m.fps = &f
+	m.addfps = nil
+}
+
+// Fps returns the value of the "fps" field in the mutation.
+func (m *AssetExifMutation) Fps() (r float64, exists bool) {
+	v := m.fps
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFps returns the old "fps" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldFps(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFps is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFps requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFps: %w", err)
+	}
+	return oldValue.Fps, nil
+}
+
+// AddFps adds f to the "fps" field.
+func (m *AssetExifMutation) AddFps(f float64) {
+	if m.addfps != nil {
+		*m.addfps += f
+	} else {
+		m.addfps = &f
+	}
+}
+
+// AddedFps returns the value that was added to the "fps" field in this mutation.
+func (m *AssetExifMutation) AddedFps() (r float64, exists bool) {
+	v := m.addfps
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearFps clears the value of the "fps" field.
+func (m *AssetExifMutation) ClearFps() {
+	m.fps = nil
+	m.addfps = nil
+	m.clearedFields[assetexif.FieldFps] = struct{}{}
+}
+
+// FpsCleared returns if the "fps" field was cleared in this mutation.
+func (m *AssetExifMutation) FpsCleared() bool {
+	_, ok := m.clearedFields[assetexif.FieldFps]
+	return ok
+}
+
+// ResetFps resets all changes to the "fps" field.
+func (m *AssetExifMutation) ResetFps() {
+	m.fps = nil
+	m.addfps = nil
+	delete(m.clearedFields, assetexif.FieldFps)
+}
+
+// SetBitsPerSample sets the "bits_per_sample" field.
+func (m *AssetExifMutation) SetBitsPerSample(i int) {
+	m.bits_per_sample = &i
+	m.addbits_per_sample = nil
+}
+
+// BitsPerSample returns the value of the "bits_per_sample" field in the mutation.
+func (m *AssetExifMutation) BitsPerSample() (r int, exists bool) {
+	v := m.bits_per_sample
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBitsPerSample returns the old "bits_per_sample" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldBitsPerSample(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBitsPerSample is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBitsPerSample requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBitsPerSample: %w", err)
+	}
+	return oldValue.BitsPerSample, nil
+}
+
+// AddBitsPerSample adds i to the "bits_per_sample" field.
+func (m *AssetExifMutation) AddBitsPerSample(i int) {
+	if m.addbits_per_sample != nil {
+		*m.addbits_per_sample += i
+	} else {
+		m.addbits_per_sample = &i
+	}
+}
+
+// AddedBitsPerSample returns the value that was added to the "bits_per_sample" field in this mutation.
+func (m *AssetExifMutation) AddedBitsPerSample() (r int, exists bool) {
+	v := m.addbits_per_sample
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearBitsPerSample clears the value of the "bits_per_sample" field.
+func (m *AssetExifMutation) ClearBitsPerSample() {
+	m.bits_per_sample = nil
+	m.addbits_per_sample = nil
+	m.clearedFields[assetexif.FieldBitsPerSample] = struct{}{}
+}
+
+// BitsPerSampleCleared returns if the "bits_per_sample" field was cleared in this mutation.
+func (m *AssetExifMutation) BitsPerSampleCleared() bool {
+	_, ok := m.clearedFields[assetexif.FieldBitsPerSample]
+	return ok
+}
+
+// ResetBitsPerSample resets all changes to the "bits_per_sample" field.
+func (m *AssetExifMutation) ResetBitsPerSample() {
+	m.bits_per_sample = nil
+	m.addbits_per_sample = nil
+	delete(m.clearedFields, assetexif.FieldBitsPerSample)
+}
+
+// SetLatitude sets the "latitude" field.
+func (m *AssetExifMutation) SetLatitude(f float64) {
+	m.latitude = &f
+	m.addlatitude = nil
+}
+
+// Latitude returns the value of the "latitude" field in the mutation.
+func (m *AssetExifMutation) Latitude() (r float64, exists bool) {
+	v := m.latitude
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLatitude returns the old "latitude" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldLatitude(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLatitude is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLatitude requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLatitude: %w", err)
+	}
+	return oldValue.Latitude, nil
+}
+
+// AddLatitude adds f to the "latitude" field.
+func (m *AssetExifMutation) AddLatitude(f float64) {
+	if m.addlatitude != nil {
+		*m.addlatitude += f
+	} else {
+		m.addlatitude = &f
+	}
+}
+
+// AddedLatitude returns the value that was added to the "latitude" field in this mutation.
+func (m *AssetExifMutation) AddedLatitude() (r float64, exists bool) {
+	v := m.addlatitude
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLatitude clears the value of the "latitude" field.
+func (m *AssetExifMutation) ClearLatitude() {
+	m.latitude = nil
+	m.addlatitude = nil
+	m.clearedFields[assetexif.FieldLatitude] = struct{}{}
+}
+
+// LatitudeCleared returns if the "latitude" field was cleared in this mutation.
+func (m *AssetExifMutation) LatitudeCleared() bool {
+	_, ok := m.clearedFields[assetexif.FieldLatitude]
+	return ok
+}
+
+// ResetLatitude resets all changes to the "latitude" field.
+func (m *AssetExifMutation) ResetLatitude() {
+	m.latitude = nil
+	m.addlatitude = nil
+	delete(m.clearedFields, assetexif.FieldLatitude)
+}
+
+// SetLongitude sets the "longitude" field.
+func (m *AssetExifMutation) SetLongitude(f float64) {
+	m.longitude = &f
+	m.addlongitude = nil
+}
+
+// Longitude returns the value of the "longitude" field in the mutation.
+func (m *AssetExifMutation) Longitude() (r float64, exists bool) {
+	v := m.longitude
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLongitude returns the old "longitude" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldLongitude(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLongitude is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLongitude requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLongitude: %w", err)
+	}
+	return oldValue.Longitude, nil
+}
+
+// AddLongitude adds f to the "longitude" field.
+func (m *AssetExifMutation) AddLongitude(f float64) {
+	if m.addlongitude != nil {
+		*m.addlongitude += f
+	} else {
+		m.addlongitude = &f
+	}
+}
+
+// AddedLongitude returns the value that was added to the "longitude" field in this mutation.
+func (m *AssetExifMutation) AddedLongitude() (r float64, exists bool) {
+	v := m.addlongitude
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLongitude clears the value of the "longitude" field.
+func (m *AssetExifMutation) ClearLongitude() {
+	m.longitude = nil
+	m.addlongitude = nil
+	m.clearedFields[assetexif.FieldLongitude] = struct{}{}
+}
+
+// LongitudeCleared returns if the "longitude" field was cleared in this mutation.
+func (m *AssetExifMutation) LongitudeCleared() bool {
+	_, ok := m.clearedFields[assetexif.FieldLongitude]
+	return ok
+}
+
+// ResetLongitude resets all changes to the "longitude" field.
+func (m *AssetExifMutation) ResetLongitude() {
+	m.longitude = nil
+	m.addlongitude = nil
+	delete(m.clearedFields, assetexif.FieldLongitude)
+}
+
+// SetGeohash sets the "geohash" field.
+func (m *AssetExifMutation) SetGeohash(s string) {
+	m.geohash = &s
+}
+
+// Geohash returns the value of the "geohash" field in the mutation.
+func (m *AssetExifMutation) Geohash() (r string, exists bool) {
+	v := m.geohash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGeohash returns the old "geohash" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldGeohash(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGeohash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGeohash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGeohash: %w", err)
+	}
+	return oldValue.Geohash, nil
+}
+
+// ResetGeohash resets all changes to the "geohash" field.
+func (m *AssetExifMutation) ResetGeohash() {
+	m.geohash = nil
+}
+
+// SetCountry sets the "country" field.
+func (m *AssetExifMutation) SetCountry(s string) {
+	m.country = &s
+}
+
+// Country returns the value of the "country" field in the mutation.
+func (m *AssetExifMutation) Country() (r string, exists bool) {
+	v := m.country
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCountry returns the old "country" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldCountry(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCountry is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCountry requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCountry: %w", err)
+	}
+	return oldValue.Country, nil
+}
+
+// ResetCountry resets all changes to the "country" field.
+func (m *AssetExifMutation) ResetCountry() {
+	m.country = nil
+}
+
+// SetState sets the "state" field.
+func (m *AssetExifMutation) SetState(s string) {
+	m.state = &s
+}
+
+// State returns the value of the "state" field in the mutation.
+func (m *AssetExifMutation) State() (r string, exists bool) {
+	v := m.state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldState returns the old "state" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldState(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldState is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldState: %w", err)
+	}
+	return oldValue.State, nil
+}
+
+// ResetState resets all changes to the "state" field.
+func (m *AssetExifMutation) ResetState() {
+	m.state = nil
+}
+
+// SetCity sets the "city" field.
+func (m *AssetExifMutation) SetCity(s string) {
+	m.city = &s
+}
+
+// City returns the value of the "city" field in the mutation.
+func (m *AssetExifMutation) City() (r string, exists bool) {
+	v := m.city
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCity returns the old "city" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldCity(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCity is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCity requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCity: %w", err)
+	}
+	return oldValue.City, nil
+}
+
+// ResetCity resets all changes to the "city" field.
+func (m *AssetExifMutation) ResetCity() {
+	m.city = nil
+}
+
+// SetLivePhotoCid sets the "live_photo_cid" field.
+func (m *AssetExifMutation) SetLivePhotoCid(s string) {
+	m.live_photo_cid = &s
+}
+
+// LivePhotoCid returns the value of the "live_photo_cid" field in the mutation.
+func (m *AssetExifMutation) LivePhotoCid() (r string, exists bool) {
+	v := m.live_photo_cid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLivePhotoCid returns the old "live_photo_cid" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldLivePhotoCid(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLivePhotoCid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLivePhotoCid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLivePhotoCid: %w", err)
+	}
+	return oldValue.LivePhotoCid, nil
+}
+
+// ResetLivePhotoCid resets all changes to the "live_photo_cid" field.
+func (m *AssetExifMutation) ResetLivePhotoCid() {
+	m.live_photo_cid = nil
+}
+
+// SetAutoStackID sets the "auto_stack_id" field.
+func (m *AssetExifMutation) SetAutoStackID(s string) {
+	m.auto_stack_id = &s
+}
+
+// AutoStackID returns the value of the "auto_stack_id" field in the mutation.
+func (m *AssetExifMutation) AutoStackID() (r string, exists bool) {
+	v := m.auto_stack_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutoStackID returns the old "auto_stack_id" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldAutoStackID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutoStackID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutoStackID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutoStackID: %w", err)
+	}
+	return oldValue.AutoStackID, nil
+}
+
+// ResetAutoStackID resets all changes to the "auto_stack_id" field.
+func (m *AssetExifMutation) ResetAutoStackID() {
+	m.auto_stack_id = nil
+}
+
+// SetDescription sets the "description" field.
+func (m *AssetExifMutation) SetDescription(s string) {
+	m.description = &s
+}
+
+// Description returns the value of the "description" field in the mutation.
+func (m *AssetExifMutation) Description() (r string, exists bool) {
+	v := m.description
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDescription returns the old "description" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldDescription(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDescription is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDescription requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDescription: %w", err)
+	}
+	return oldValue.Description, nil
+}
+
+// ResetDescription resets all changes to the "description" field.
+func (m *AssetExifMutation) ResetDescription() {
+	m.description = nil
+}
+
+// SetRating sets the "rating" field.
+func (m *AssetExifMutation) SetRating(i int) {
+	m.rating = &i
+	m.addrating = nil
+}
+
+// Rating returns the value of the "rating" field in the mutation.
+func (m *AssetExifMutation) Rating() (r int, exists bool) {
+	v := m.rating
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRating returns the old "rating" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldRating(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRating is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRating requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRating: %w", err)
+	}
+	return oldValue.Rating, nil
+}
+
+// AddRating adds i to the "rating" field.
+func (m *AssetExifMutation) AddRating(i int) {
+	if m.addrating != nil {
+		*m.addrating += i
+	} else {
+		m.addrating = &i
+	}
+}
+
+// AddedRating returns the value that was added to the "rating" field in this mutation.
+func (m *AssetExifMutation) AddedRating() (r int, exists bool) {
+	v := m.addrating
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearRating clears the value of the "rating" field.
+func (m *AssetExifMutation) ClearRating() {
+	m.rating = nil
+	m.addrating = nil
+	m.clearedFields[assetexif.FieldRating] = struct{}{}
+}
+
+// RatingCleared returns if the "rating" field was cleared in this mutation.
+func (m *AssetExifMutation) RatingCleared() bool {
+	_, ok := m.clearedFields[assetexif.FieldRating]
+	return ok
+}
+
+// ResetRating resets all changes to the "rating" field.
+func (m *AssetExifMutation) ResetRating() {
+	m.rating = nil
+	m.addrating = nil
+	delete(m.clearedFields, assetexif.FieldRating)
+}
+
+// SetTags sets the "tags" field.
+func (m *AssetExifMutation) SetTags(s []string) {
+	m.tags = &s
+	m.appendtags = nil
+}
+
+// Tags returns the value of the "tags" field in the mutation.
+func (m *AssetExifMutation) Tags() (r []string, exists bool) {
+	v := m.tags
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTags returns the old "tags" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldTags(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTags is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTags requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTags: %w", err)
+	}
+	return oldValue.Tags, nil
+}
+
+// AppendTags adds s to the "tags" field.
+func (m *AssetExifMutation) AppendTags(s []string) {
+	m.appendtags = append(m.appendtags, s...)
+}
+
+// AppendedTags returns the list of values that were appended to the "tags" field in this mutation.
+func (m *AssetExifMutation) AppendedTags() ([]string, bool) {
+	if len(m.appendtags) == 0 {
+		return nil, false
+	}
+	return m.appendtags, true
+}
+
+// ClearTags clears the value of the "tags" field.
+func (m *AssetExifMutation) ClearTags() {
+	m.tags = nil
+	m.appendtags = nil
+	m.clearedFields[assetexif.FieldTags] = struct{}{}
+}
+
+// TagsCleared returns if the "tags" field was cleared in this mutation.
+func (m *AssetExifMutation) TagsCleared() bool {
+	_, ok := m.clearedFields[assetexif.FieldTags]
+	return ok
+}
+
+// ResetTags resets all changes to the "tags" field.
+func (m *AssetExifMutation) ResetTags() {
+	m.tags = nil
+	m.appendtags = nil
+	delete(m.clearedFields, assetexif.FieldTags)
+}
+
+// SetLockedFields sets the "locked_fields" field.
+func (m *AssetExifMutation) SetLockedFields(s []string) {
+	m.locked_fields = &s
+	m.appendlocked_fields = nil
+}
+
+// LockedFields returns the value of the "locked_fields" field in the mutation.
+func (m *AssetExifMutation) LockedFields() (r []string, exists bool) {
+	v := m.locked_fields
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLockedFields returns the old "locked_fields" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldLockedFields(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLockedFields is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLockedFields requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLockedFields: %w", err)
+	}
+	return oldValue.LockedFields, nil
+}
+
+// AppendLockedFields adds s to the "locked_fields" field.
+func (m *AssetExifMutation) AppendLockedFields(s []string) {
+	m.appendlocked_fields = append(m.appendlocked_fields, s...)
+}
+
+// AppendedLockedFields returns the list of values that were appended to the "locked_fields" field in this mutation.
+func (m *AssetExifMutation) AppendedLockedFields() ([]string, bool) {
+	if len(m.appendlocked_fields) == 0 {
+		return nil, false
+	}
+	return m.appendlocked_fields, true
+}
+
+// ClearLockedFields clears the value of the "locked_fields" field.
+func (m *AssetExifMutation) ClearLockedFields() {
+	m.locked_fields = nil
+	m.appendlocked_fields = nil
+	m.clearedFields[assetexif.FieldLockedFields] = struct{}{}
+}
+
+// LockedFieldsCleared returns if the "locked_fields" field was cleared in this mutation.
+func (m *AssetExifMutation) LockedFieldsCleared() bool {
+	_, ok := m.clearedFields[assetexif.FieldLockedFields]
+	return ok
+}
+
+// ResetLockedFields resets all changes to the "locked_fields" field.
+func (m *AssetExifMutation) ResetLockedFields() {
+	m.locked_fields = nil
+	m.appendlocked_fields = nil
+	delete(m.clearedFields, assetexif.FieldLockedFields)
+}
+
+// SetUpdateSeq sets the "update_seq" field.
+func (m *AssetExifMutation) SetUpdateSeq(i int64) {
+	m.update_seq = &i
+	m.addupdate_seq = nil
+}
+
+// UpdateSeq returns the value of the "update_seq" field in the mutation.
+func (m *AssetExifMutation) UpdateSeq() (r int64, exists bool) {
+	v := m.update_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateSeq returns the old "update_seq" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldUpdateSeq(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateSeq is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateSeq requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateSeq: %w", err)
+	}
+	return oldValue.UpdateSeq, nil
+}
+
+// AddUpdateSeq adds i to the "update_seq" field.
+func (m *AssetExifMutation) AddUpdateSeq(i int64) {
+	if m.addupdate_seq != nil {
+		*m.addupdate_seq += i
+	} else {
+		m.addupdate_seq = &i
+	}
+}
+
+// AddedUpdateSeq returns the value that was added to the "update_seq" field in this mutation.
+func (m *AssetExifMutation) AddedUpdateSeq() (r int64, exists bool) {
+	v := m.addupdate_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdateSeq resets all changes to the "update_seq" field.
+func (m *AssetExifMutation) ResetUpdateSeq() {
+	m.update_seq = nil
+	m.addupdate_seq = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *AssetExifMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *AssetExifMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AssetExif entity.
+// If the AssetExif object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetExifMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *AssetExifMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the AssetExifMutation builder.
+func (m *AssetExifMutation) Where(ps ...predicate.AssetExif) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AssetExifMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AssetExifMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AssetExif, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AssetExifMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AssetExifMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AssetExif).
+func (m *AssetExifMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AssetExifMutation) Fields() []string {
+	fields := make([]string, 0, 29)
+	if m.make != nil {
+		fields = append(fields, assetexif.FieldMake)
+	}
+	if m.model != nil {
+		fields = append(fields, assetexif.FieldModel)
+	}
+	if m.lens_model != nil {
+		fields = append(fields, assetexif.FieldLensModel)
+	}
+	if m.focal_length != nil {
+		fields = append(fields, assetexif.FieldFocalLength)
+	}
+	if m.f_number != nil {
+		fields = append(fields, assetexif.FieldFNumber)
+	}
+	if m.exposure_time != nil {
+		fields = append(fields, assetexif.FieldExposureTime)
+	}
+	if m.iso != nil {
+		fields = append(fields, assetexif.FieldIso)
+	}
+	if m.orientation != nil {
+		fields = append(fields, assetexif.FieldOrientation)
+	}
+	if m.colorspace != nil {
+		fields = append(fields, assetexif.FieldColorspace)
+	}
+	if m.profile_description != nil {
+		fields = append(fields, assetexif.FieldProfileDescription)
+	}
+	if m.is_hdr != nil {
+		fields = append(fields, assetexif.FieldIsHdr)
+	}
+	if m.projection_type != nil {
+		fields = append(fields, assetexif.FieldProjectionType)
+	}
+	if m.time_zone != nil {
+		fields = append(fields, assetexif.FieldTimeZone)
+	}
+	if m.fps != nil {
+		fields = append(fields, assetexif.FieldFps)
+	}
+	if m.bits_per_sample != nil {
+		fields = append(fields, assetexif.FieldBitsPerSample)
+	}
+	if m.latitude != nil {
+		fields = append(fields, assetexif.FieldLatitude)
+	}
+	if m.longitude != nil {
+		fields = append(fields, assetexif.FieldLongitude)
+	}
+	if m.geohash != nil {
+		fields = append(fields, assetexif.FieldGeohash)
+	}
+	if m.country != nil {
+		fields = append(fields, assetexif.FieldCountry)
+	}
+	if m.state != nil {
+		fields = append(fields, assetexif.FieldState)
+	}
+	if m.city != nil {
+		fields = append(fields, assetexif.FieldCity)
+	}
+	if m.live_photo_cid != nil {
+		fields = append(fields, assetexif.FieldLivePhotoCid)
+	}
+	if m.auto_stack_id != nil {
+		fields = append(fields, assetexif.FieldAutoStackID)
+	}
+	if m.description != nil {
+		fields = append(fields, assetexif.FieldDescription)
+	}
+	if m.rating != nil {
+		fields = append(fields, assetexif.FieldRating)
+	}
+	if m.tags != nil {
+		fields = append(fields, assetexif.FieldTags)
+	}
+	if m.locked_fields != nil {
+		fields = append(fields, assetexif.FieldLockedFields)
+	}
+	if m.update_seq != nil {
+		fields = append(fields, assetexif.FieldUpdateSeq)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, assetexif.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AssetExifMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case assetexif.FieldMake:
+		return m.Make()
+	case assetexif.FieldModel:
+		return m.Model()
+	case assetexif.FieldLensModel:
+		return m.LensModel()
+	case assetexif.FieldFocalLength:
+		return m.FocalLength()
+	case assetexif.FieldFNumber:
+		return m.FNumber()
+	case assetexif.FieldExposureTime:
+		return m.ExposureTime()
+	case assetexif.FieldIso:
+		return m.Iso()
+	case assetexif.FieldOrientation:
+		return m.Orientation()
+	case assetexif.FieldColorspace:
+		return m.Colorspace()
+	case assetexif.FieldProfileDescription:
+		return m.ProfileDescription()
+	case assetexif.FieldIsHdr:
+		return m.IsHdr()
+	case assetexif.FieldProjectionType:
+		return m.ProjectionType()
+	case assetexif.FieldTimeZone:
+		return m.TimeZone()
+	case assetexif.FieldFps:
+		return m.Fps()
+	case assetexif.FieldBitsPerSample:
+		return m.BitsPerSample()
+	case assetexif.FieldLatitude:
+		return m.Latitude()
+	case assetexif.FieldLongitude:
+		return m.Longitude()
+	case assetexif.FieldGeohash:
+		return m.Geohash()
+	case assetexif.FieldCountry:
+		return m.Country()
+	case assetexif.FieldState:
+		return m.State()
+	case assetexif.FieldCity:
+		return m.City()
+	case assetexif.FieldLivePhotoCid:
+		return m.LivePhotoCid()
+	case assetexif.FieldAutoStackID:
+		return m.AutoStackID()
+	case assetexif.FieldDescription:
+		return m.Description()
+	case assetexif.FieldRating:
+		return m.Rating()
+	case assetexif.FieldTags:
+		return m.Tags()
+	case assetexif.FieldLockedFields:
+		return m.LockedFields()
+	case assetexif.FieldUpdateSeq:
+		return m.UpdateSeq()
+	case assetexif.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AssetExifMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case assetexif.FieldMake:
+		return m.OldMake(ctx)
+	case assetexif.FieldModel:
+		return m.OldModel(ctx)
+	case assetexif.FieldLensModel:
+		return m.OldLensModel(ctx)
+	case assetexif.FieldFocalLength:
+		return m.OldFocalLength(ctx)
+	case assetexif.FieldFNumber:
+		return m.OldFNumber(ctx)
+	case assetexif.FieldExposureTime:
+		return m.OldExposureTime(ctx)
+	case assetexif.FieldIso:
+		return m.OldIso(ctx)
+	case assetexif.FieldOrientation:
+		return m.OldOrientation(ctx)
+	case assetexif.FieldColorspace:
+		return m.OldColorspace(ctx)
+	case assetexif.FieldProfileDescription:
+		return m.OldProfileDescription(ctx)
+	case assetexif.FieldIsHdr:
+		return m.OldIsHdr(ctx)
+	case assetexif.FieldProjectionType:
+		return m.OldProjectionType(ctx)
+	case assetexif.FieldTimeZone:
+		return m.OldTimeZone(ctx)
+	case assetexif.FieldFps:
+		return m.OldFps(ctx)
+	case assetexif.FieldBitsPerSample:
+		return m.OldBitsPerSample(ctx)
+	case assetexif.FieldLatitude:
+		return m.OldLatitude(ctx)
+	case assetexif.FieldLongitude:
+		return m.OldLongitude(ctx)
+	case assetexif.FieldGeohash:
+		return m.OldGeohash(ctx)
+	case assetexif.FieldCountry:
+		return m.OldCountry(ctx)
+	case assetexif.FieldState:
+		return m.OldState(ctx)
+	case assetexif.FieldCity:
+		return m.OldCity(ctx)
+	case assetexif.FieldLivePhotoCid:
+		return m.OldLivePhotoCid(ctx)
+	case assetexif.FieldAutoStackID:
+		return m.OldAutoStackID(ctx)
+	case assetexif.FieldDescription:
+		return m.OldDescription(ctx)
+	case assetexif.FieldRating:
+		return m.OldRating(ctx)
+	case assetexif.FieldTags:
+		return m.OldTags(ctx)
+	case assetexif.FieldLockedFields:
+		return m.OldLockedFields(ctx)
+	case assetexif.FieldUpdateSeq:
+		return m.OldUpdateSeq(ctx)
+	case assetexif.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown AssetExif field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AssetExifMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case assetexif.FieldMake:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMake(v)
+		return nil
+	case assetexif.FieldModel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetModel(v)
+		return nil
+	case assetexif.FieldLensModel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLensModel(v)
+		return nil
+	case assetexif.FieldFocalLength:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFocalLength(v)
+		return nil
+	case assetexif.FieldFNumber:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFNumber(v)
+		return nil
+	case assetexif.FieldExposureTime:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExposureTime(v)
+		return nil
+	case assetexif.FieldIso:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIso(v)
+		return nil
+	case assetexif.FieldOrientation:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrientation(v)
+		return nil
+	case assetexif.FieldColorspace:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetColorspace(v)
+		return nil
+	case assetexif.FieldProfileDescription:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProfileDescription(v)
+		return nil
+	case assetexif.FieldIsHdr:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsHdr(v)
+		return nil
+	case assetexif.FieldProjectionType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProjectionType(v)
+		return nil
+	case assetexif.FieldTimeZone:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTimeZone(v)
+		return nil
+	case assetexif.FieldFps:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFps(v)
+		return nil
+	case assetexif.FieldBitsPerSample:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBitsPerSample(v)
+		return nil
+	case assetexif.FieldLatitude:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLatitude(v)
+		return nil
+	case assetexif.FieldLongitude:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLongitude(v)
+		return nil
+	case assetexif.FieldGeohash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGeohash(v)
+		return nil
+	case assetexif.FieldCountry:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCountry(v)
+		return nil
+	case assetexif.FieldState:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetState(v)
+		return nil
+	case assetexif.FieldCity:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCity(v)
+		return nil
+	case assetexif.FieldLivePhotoCid:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLivePhotoCid(v)
+		return nil
+	case assetexif.FieldAutoStackID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutoStackID(v)
+		return nil
+	case assetexif.FieldDescription:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDescription(v)
+		return nil
+	case assetexif.FieldRating:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRating(v)
+		return nil
+	case assetexif.FieldTags:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTags(v)
+		return nil
+	case assetexif.FieldLockedFields:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLockedFields(v)
+		return nil
+	case assetexif.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateSeq(v)
+		return nil
+	case assetexif.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AssetExif field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AssetExifMutation) AddedFields() []string {
+	var fields []string
+	if m.addfocal_length != nil {
+		fields = append(fields, assetexif.FieldFocalLength)
+	}
+	if m.addf_number != nil {
+		fields = append(fields, assetexif.FieldFNumber)
+	}
+	if m.addiso != nil {
+		fields = append(fields, assetexif.FieldIso)
+	}
+	if m.addorientation != nil {
+		fields = append(fields, assetexif.FieldOrientation)
+	}
+	if m.addfps != nil {
+		fields = append(fields, assetexif.FieldFps)
+	}
+	if m.addbits_per_sample != nil {
+		fields = append(fields, assetexif.FieldBitsPerSample)
+	}
+	if m.addlatitude != nil {
+		fields = append(fields, assetexif.FieldLatitude)
+	}
+	if m.addlongitude != nil {
+		fields = append(fields, assetexif.FieldLongitude)
+	}
+	if m.addrating != nil {
+		fields = append(fields, assetexif.FieldRating)
+	}
+	if m.addupdate_seq != nil {
+		fields = append(fields, assetexif.FieldUpdateSeq)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AssetExifMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case assetexif.FieldFocalLength:
+		return m.AddedFocalLength()
+	case assetexif.FieldFNumber:
+		return m.AddedFNumber()
+	case assetexif.FieldIso:
+		return m.AddedIso()
+	case assetexif.FieldOrientation:
+		return m.AddedOrientation()
+	case assetexif.FieldFps:
+		return m.AddedFps()
+	case assetexif.FieldBitsPerSample:
+		return m.AddedBitsPerSample()
+	case assetexif.FieldLatitude:
+		return m.AddedLatitude()
+	case assetexif.FieldLongitude:
+		return m.AddedLongitude()
+	case assetexif.FieldRating:
+		return m.AddedRating()
+	case assetexif.FieldUpdateSeq:
+		return m.AddedUpdateSeq()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AssetExifMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case assetexif.FieldFocalLength:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFocalLength(v)
+		return nil
+	case assetexif.FieldFNumber:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFNumber(v)
+		return nil
+	case assetexif.FieldIso:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddIso(v)
+		return nil
+	case assetexif.FieldOrientation:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOrientation(v)
+		return nil
+	case assetexif.FieldFps:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFps(v)
+		return nil
+	case assetexif.FieldBitsPerSample:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBitsPerSample(v)
+		return nil
+	case assetexif.FieldLatitude:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLatitude(v)
+		return nil
+	case assetexif.FieldLongitude:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLongitude(v)
+		return nil
+	case assetexif.FieldRating:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRating(v)
+		return nil
+	case assetexif.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUpdateSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AssetExif numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AssetExifMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(assetexif.FieldFocalLength) {
+		fields = append(fields, assetexif.FieldFocalLength)
+	}
+	if m.FieldCleared(assetexif.FieldFNumber) {
+		fields = append(fields, assetexif.FieldFNumber)
+	}
+	if m.FieldCleared(assetexif.FieldIso) {
+		fields = append(fields, assetexif.FieldIso)
+	}
+	if m.FieldCleared(assetexif.FieldFps) {
+		fields = append(fields, assetexif.FieldFps)
+	}
+	if m.FieldCleared(assetexif.FieldBitsPerSample) {
+		fields = append(fields, assetexif.FieldBitsPerSample)
+	}
+	if m.FieldCleared(assetexif.FieldLatitude) {
+		fields = append(fields, assetexif.FieldLatitude)
+	}
+	if m.FieldCleared(assetexif.FieldLongitude) {
+		fields = append(fields, assetexif.FieldLongitude)
+	}
+	if m.FieldCleared(assetexif.FieldRating) {
+		fields = append(fields, assetexif.FieldRating)
+	}
+	if m.FieldCleared(assetexif.FieldTags) {
+		fields = append(fields, assetexif.FieldTags)
+	}
+	if m.FieldCleared(assetexif.FieldLockedFields) {
+		fields = append(fields, assetexif.FieldLockedFields)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AssetExifMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AssetExifMutation) ClearField(name string) error {
+	switch name {
+	case assetexif.FieldFocalLength:
+		m.ClearFocalLength()
+		return nil
+	case assetexif.FieldFNumber:
+		m.ClearFNumber()
+		return nil
+	case assetexif.FieldIso:
+		m.ClearIso()
+		return nil
+	case assetexif.FieldFps:
+		m.ClearFps()
+		return nil
+	case assetexif.FieldBitsPerSample:
+		m.ClearBitsPerSample()
+		return nil
+	case assetexif.FieldLatitude:
+		m.ClearLatitude()
+		return nil
+	case assetexif.FieldLongitude:
+		m.ClearLongitude()
+		return nil
+	case assetexif.FieldRating:
+		m.ClearRating()
+		return nil
+	case assetexif.FieldTags:
+		m.ClearTags()
+		return nil
+	case assetexif.FieldLockedFields:
+		m.ClearLockedFields()
+		return nil
+	}
+	return fmt.Errorf("unknown AssetExif nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AssetExifMutation) ResetField(name string) error {
+	switch name {
+	case assetexif.FieldMake:
+		m.ResetMake()
+		return nil
+	case assetexif.FieldModel:
+		m.ResetModel()
+		return nil
+	case assetexif.FieldLensModel:
+		m.ResetLensModel()
+		return nil
+	case assetexif.FieldFocalLength:
+		m.ResetFocalLength()
+		return nil
+	case assetexif.FieldFNumber:
+		m.ResetFNumber()
+		return nil
+	case assetexif.FieldExposureTime:
+		m.ResetExposureTime()
+		return nil
+	case assetexif.FieldIso:
+		m.ResetIso()
+		return nil
+	case assetexif.FieldOrientation:
+		m.ResetOrientation()
+		return nil
+	case assetexif.FieldColorspace:
+		m.ResetColorspace()
+		return nil
+	case assetexif.FieldProfileDescription:
+		m.ResetProfileDescription()
+		return nil
+	case assetexif.FieldIsHdr:
+		m.ResetIsHdr()
+		return nil
+	case assetexif.FieldProjectionType:
+		m.ResetProjectionType()
+		return nil
+	case assetexif.FieldTimeZone:
+		m.ResetTimeZone()
+		return nil
+	case assetexif.FieldFps:
+		m.ResetFps()
+		return nil
+	case assetexif.FieldBitsPerSample:
+		m.ResetBitsPerSample()
+		return nil
+	case assetexif.FieldLatitude:
+		m.ResetLatitude()
+		return nil
+	case assetexif.FieldLongitude:
+		m.ResetLongitude()
+		return nil
+	case assetexif.FieldGeohash:
+		m.ResetGeohash()
+		return nil
+	case assetexif.FieldCountry:
+		m.ResetCountry()
+		return nil
+	case assetexif.FieldState:
+		m.ResetState()
+		return nil
+	case assetexif.FieldCity:
+		m.ResetCity()
+		return nil
+	case assetexif.FieldLivePhotoCid:
+		m.ResetLivePhotoCid()
+		return nil
+	case assetexif.FieldAutoStackID:
+		m.ResetAutoStackID()
+		return nil
+	case assetexif.FieldDescription:
+		m.ResetDescription()
+		return nil
+	case assetexif.FieldRating:
+		m.ResetRating()
+		return nil
+	case assetexif.FieldTags:
+		m.ResetTags()
+		return nil
+	case assetexif.FieldLockedFields:
+		m.ResetLockedFields()
+		return nil
+	case assetexif.FieldUpdateSeq:
+		m.ResetUpdateSeq()
+		return nil
+	case assetexif.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown AssetExif field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AssetExifMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AssetExifMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AssetExifMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AssetExifMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AssetExifMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AssetExifMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AssetExifMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AssetExif unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AssetExifMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AssetExif edge %s", name)
+}
+
+// AssetOcrMutation represents an operation that mutates the AssetOcr nodes in the graph.
+type AssetOcrMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	item_id       *core.ID
+	x1            *float32
+	addx1         *float32
+	y1            *float32
+	addy1         *float32
+	x2            *float32
+	addx2         *float32
+	y2            *float32
+	addy2         *float32
+	x3            *float32
+	addx3         *float32
+	y3            *float32
+	addy3         *float32
+	x4            *float32
+	addx4         *float32
+	y4            *float32
+	addy4         *float32
+	text          *string
+	search_key    *string
+	box_score     *float32
+	addbox_score  *float32
+	text_score    *float32
+	addtext_score *float32
+	update_seq    *int64
+	addupdate_seq *int64
+	updated_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*AssetOcr, error)
+	predicates    []predicate.AssetOcr
+}
+
+var _ ent.Mutation = (*AssetOcrMutation)(nil)
+
+// assetocrOption allows management of the mutation configuration using functional options.
+type assetocrOption func(*AssetOcrMutation)
+
+// newAssetOcrMutation creates new mutation for the AssetOcr entity.
+func newAssetOcrMutation(c config, op Op, opts ...assetocrOption) *AssetOcrMutation {
+	m := &AssetOcrMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAssetOcr,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAssetOcrID sets the ID field of the mutation.
+func withAssetOcrID(id core.ID) assetocrOption {
+	return func(m *AssetOcrMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AssetOcr
+		)
+		m.oldValue = func(ctx context.Context) (*AssetOcr, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AssetOcr.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAssetOcr sets the old AssetOcr of the mutation.
+func withAssetOcr(node *AssetOcr) assetocrOption {
+	return func(m *AssetOcrMutation) {
+		m.oldValue = func(context.Context) (*AssetOcr, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AssetOcrMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AssetOcrMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AssetOcr entities.
+func (m *AssetOcrMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AssetOcrMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AssetOcrMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AssetOcr.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetItemID sets the "item_id" field.
+func (m *AssetOcrMutation) SetItemID(c core.ID) {
+	m.item_id = &c
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *AssetOcrMutation) ItemID() (r core.ID, exists bool) {
+	v := m.item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the AssetOcr entity.
+// If the AssetOcr object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetOcrMutation) OldItemID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *AssetOcrMutation) ResetItemID() {
+	m.item_id = nil
+}
+
+// SetX1 sets the "x1" field.
+func (m *AssetOcrMutation) SetX1(f float32) {
+	m.x1 = &f
+	m.addx1 = nil
+}
+
+// X1 returns the value of the "x1" field in the mutation.
+func (m *AssetOcrMutation) X1() (r float32, exists bool) {
+	v := m.x1
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldX1 returns the old "x1" field's value of the AssetOcr entity.
+// If the AssetOcr object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetOcrMutation) OldX1(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldX1 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldX1 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldX1: %w", err)
+	}
+	return oldValue.X1, nil
+}
+
+// AddX1 adds f to the "x1" field.
+func (m *AssetOcrMutation) AddX1(f float32) {
+	if m.addx1 != nil {
+		*m.addx1 += f
+	} else {
+		m.addx1 = &f
+	}
+}
+
+// AddedX1 returns the value that was added to the "x1" field in this mutation.
+func (m *AssetOcrMutation) AddedX1() (r float32, exists bool) {
+	v := m.addx1
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetX1 resets all changes to the "x1" field.
+func (m *AssetOcrMutation) ResetX1() {
+	m.x1 = nil
+	m.addx1 = nil
+}
+
+// SetY1 sets the "y1" field.
+func (m *AssetOcrMutation) SetY1(f float32) {
+	m.y1 = &f
+	m.addy1 = nil
+}
+
+// Y1 returns the value of the "y1" field in the mutation.
+func (m *AssetOcrMutation) Y1() (r float32, exists bool) {
+	v := m.y1
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldY1 returns the old "y1" field's value of the AssetOcr entity.
+// If the AssetOcr object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetOcrMutation) OldY1(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldY1 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldY1 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldY1: %w", err)
+	}
+	return oldValue.Y1, nil
+}
+
+// AddY1 adds f to the "y1" field.
+func (m *AssetOcrMutation) AddY1(f float32) {
+	if m.addy1 != nil {
+		*m.addy1 += f
+	} else {
+		m.addy1 = &f
+	}
+}
+
+// AddedY1 returns the value that was added to the "y1" field in this mutation.
+func (m *AssetOcrMutation) AddedY1() (r float32, exists bool) {
+	v := m.addy1
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetY1 resets all changes to the "y1" field.
+func (m *AssetOcrMutation) ResetY1() {
+	m.y1 = nil
+	m.addy1 = nil
+}
+
+// SetX2 sets the "x2" field.
+func (m *AssetOcrMutation) SetX2(f float32) {
+	m.x2 = &f
+	m.addx2 = nil
+}
+
+// X2 returns the value of the "x2" field in the mutation.
+func (m *AssetOcrMutation) X2() (r float32, exists bool) {
+	v := m.x2
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldX2 returns the old "x2" field's value of the AssetOcr entity.
+// If the AssetOcr object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetOcrMutation) OldX2(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldX2 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldX2 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldX2: %w", err)
+	}
+	return oldValue.X2, nil
+}
+
+// AddX2 adds f to the "x2" field.
+func (m *AssetOcrMutation) AddX2(f float32) {
+	if m.addx2 != nil {
+		*m.addx2 += f
+	} else {
+		m.addx2 = &f
+	}
+}
+
+// AddedX2 returns the value that was added to the "x2" field in this mutation.
+func (m *AssetOcrMutation) AddedX2() (r float32, exists bool) {
+	v := m.addx2
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetX2 resets all changes to the "x2" field.
+func (m *AssetOcrMutation) ResetX2() {
+	m.x2 = nil
+	m.addx2 = nil
+}
+
+// SetY2 sets the "y2" field.
+func (m *AssetOcrMutation) SetY2(f float32) {
+	m.y2 = &f
+	m.addy2 = nil
+}
+
+// Y2 returns the value of the "y2" field in the mutation.
+func (m *AssetOcrMutation) Y2() (r float32, exists bool) {
+	v := m.y2
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldY2 returns the old "y2" field's value of the AssetOcr entity.
+// If the AssetOcr object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetOcrMutation) OldY2(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldY2 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldY2 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldY2: %w", err)
+	}
+	return oldValue.Y2, nil
+}
+
+// AddY2 adds f to the "y2" field.
+func (m *AssetOcrMutation) AddY2(f float32) {
+	if m.addy2 != nil {
+		*m.addy2 += f
+	} else {
+		m.addy2 = &f
+	}
+}
+
+// AddedY2 returns the value that was added to the "y2" field in this mutation.
+func (m *AssetOcrMutation) AddedY2() (r float32, exists bool) {
+	v := m.addy2
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetY2 resets all changes to the "y2" field.
+func (m *AssetOcrMutation) ResetY2() {
+	m.y2 = nil
+	m.addy2 = nil
+}
+
+// SetX3 sets the "x3" field.
+func (m *AssetOcrMutation) SetX3(f float32) {
+	m.x3 = &f
+	m.addx3 = nil
+}
+
+// X3 returns the value of the "x3" field in the mutation.
+func (m *AssetOcrMutation) X3() (r float32, exists bool) {
+	v := m.x3
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldX3 returns the old "x3" field's value of the AssetOcr entity.
+// If the AssetOcr object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetOcrMutation) OldX3(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldX3 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldX3 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldX3: %w", err)
+	}
+	return oldValue.X3, nil
+}
+
+// AddX3 adds f to the "x3" field.
+func (m *AssetOcrMutation) AddX3(f float32) {
+	if m.addx3 != nil {
+		*m.addx3 += f
+	} else {
+		m.addx3 = &f
+	}
+}
+
+// AddedX3 returns the value that was added to the "x3" field in this mutation.
+func (m *AssetOcrMutation) AddedX3() (r float32, exists bool) {
+	v := m.addx3
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetX3 resets all changes to the "x3" field.
+func (m *AssetOcrMutation) ResetX3() {
+	m.x3 = nil
+	m.addx3 = nil
+}
+
+// SetY3 sets the "y3" field.
+func (m *AssetOcrMutation) SetY3(f float32) {
+	m.y3 = &f
+	m.addy3 = nil
+}
+
+// Y3 returns the value of the "y3" field in the mutation.
+func (m *AssetOcrMutation) Y3() (r float32, exists bool) {
+	v := m.y3
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldY3 returns the old "y3" field's value of the AssetOcr entity.
+// If the AssetOcr object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetOcrMutation) OldY3(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldY3 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldY3 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldY3: %w", err)
+	}
+	return oldValue.Y3, nil
+}
+
+// AddY3 adds f to the "y3" field.
+func (m *AssetOcrMutation) AddY3(f float32) {
+	if m.addy3 != nil {
+		*m.addy3 += f
+	} else {
+		m.addy3 = &f
+	}
+}
+
+// AddedY3 returns the value that was added to the "y3" field in this mutation.
+func (m *AssetOcrMutation) AddedY3() (r float32, exists bool) {
+	v := m.addy3
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetY3 resets all changes to the "y3" field.
+func (m *AssetOcrMutation) ResetY3() {
+	m.y3 = nil
+	m.addy3 = nil
+}
+
+// SetX4 sets the "x4" field.
+func (m *AssetOcrMutation) SetX4(f float32) {
+	m.x4 = &f
+	m.addx4 = nil
+}
+
+// X4 returns the value of the "x4" field in the mutation.
+func (m *AssetOcrMutation) X4() (r float32, exists bool) {
+	v := m.x4
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldX4 returns the old "x4" field's value of the AssetOcr entity.
+// If the AssetOcr object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetOcrMutation) OldX4(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldX4 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldX4 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldX4: %w", err)
+	}
+	return oldValue.X4, nil
+}
+
+// AddX4 adds f to the "x4" field.
+func (m *AssetOcrMutation) AddX4(f float32) {
+	if m.addx4 != nil {
+		*m.addx4 += f
+	} else {
+		m.addx4 = &f
+	}
+}
+
+// AddedX4 returns the value that was added to the "x4" field in this mutation.
+func (m *AssetOcrMutation) AddedX4() (r float32, exists bool) {
+	v := m.addx4
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetX4 resets all changes to the "x4" field.
+func (m *AssetOcrMutation) ResetX4() {
+	m.x4 = nil
+	m.addx4 = nil
+}
+
+// SetY4 sets the "y4" field.
+func (m *AssetOcrMutation) SetY4(f float32) {
+	m.y4 = &f
+	m.addy4 = nil
+}
+
+// Y4 returns the value of the "y4" field in the mutation.
+func (m *AssetOcrMutation) Y4() (r float32, exists bool) {
+	v := m.y4
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldY4 returns the old "y4" field's value of the AssetOcr entity.
+// If the AssetOcr object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetOcrMutation) OldY4(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldY4 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldY4 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldY4: %w", err)
+	}
+	return oldValue.Y4, nil
+}
+
+// AddY4 adds f to the "y4" field.
+func (m *AssetOcrMutation) AddY4(f float32) {
+	if m.addy4 != nil {
+		*m.addy4 += f
+	} else {
+		m.addy4 = &f
+	}
+}
+
+// AddedY4 returns the value that was added to the "y4" field in this mutation.
+func (m *AssetOcrMutation) AddedY4() (r float32, exists bool) {
+	v := m.addy4
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetY4 resets all changes to the "y4" field.
+func (m *AssetOcrMutation) ResetY4() {
+	m.y4 = nil
+	m.addy4 = nil
+}
+
+// SetText sets the "text" field.
+func (m *AssetOcrMutation) SetText(s string) {
+	m.text = &s
+}
+
+// Text returns the value of the "text" field in the mutation.
+func (m *AssetOcrMutation) Text() (r string, exists bool) {
+	v := m.text
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldText returns the old "text" field's value of the AssetOcr entity.
+// If the AssetOcr object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetOcrMutation) OldText(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldText is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldText requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldText: %w", err)
+	}
+	return oldValue.Text, nil
+}
+
+// ResetText resets all changes to the "text" field.
+func (m *AssetOcrMutation) ResetText() {
+	m.text = nil
+}
+
+// SetSearchKey sets the "search_key" field.
+func (m *AssetOcrMutation) SetSearchKey(s string) {
+	m.search_key = &s
+}
+
+// SearchKey returns the value of the "search_key" field in the mutation.
+func (m *AssetOcrMutation) SearchKey() (r string, exists bool) {
+	v := m.search_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSearchKey returns the old "search_key" field's value of the AssetOcr entity.
+// If the AssetOcr object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetOcrMutation) OldSearchKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSearchKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSearchKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSearchKey: %w", err)
+	}
+	return oldValue.SearchKey, nil
+}
+
+// ResetSearchKey resets all changes to the "search_key" field.
+func (m *AssetOcrMutation) ResetSearchKey() {
+	m.search_key = nil
+}
+
+// SetBoxScore sets the "box_score" field.
+func (m *AssetOcrMutation) SetBoxScore(f float32) {
+	m.box_score = &f
+	m.addbox_score = nil
+}
+
+// BoxScore returns the value of the "box_score" field in the mutation.
+func (m *AssetOcrMutation) BoxScore() (r float32, exists bool) {
+	v := m.box_score
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBoxScore returns the old "box_score" field's value of the AssetOcr entity.
+// If the AssetOcr object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetOcrMutation) OldBoxScore(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBoxScore is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBoxScore requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBoxScore: %w", err)
+	}
+	return oldValue.BoxScore, nil
+}
+
+// AddBoxScore adds f to the "box_score" field.
+func (m *AssetOcrMutation) AddBoxScore(f float32) {
+	if m.addbox_score != nil {
+		*m.addbox_score += f
+	} else {
+		m.addbox_score = &f
+	}
+}
+
+// AddedBoxScore returns the value that was added to the "box_score" field in this mutation.
+func (m *AssetOcrMutation) AddedBoxScore() (r float32, exists bool) {
+	v := m.addbox_score
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetBoxScore resets all changes to the "box_score" field.
+func (m *AssetOcrMutation) ResetBoxScore() {
+	m.box_score = nil
+	m.addbox_score = nil
+}
+
+// SetTextScore sets the "text_score" field.
+func (m *AssetOcrMutation) SetTextScore(f float32) {
+	m.text_score = &f
+	m.addtext_score = nil
+}
+
+// TextScore returns the value of the "text_score" field in the mutation.
+func (m *AssetOcrMutation) TextScore() (r float32, exists bool) {
+	v := m.text_score
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTextScore returns the old "text_score" field's value of the AssetOcr entity.
+// If the AssetOcr object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetOcrMutation) OldTextScore(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTextScore is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTextScore requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTextScore: %w", err)
+	}
+	return oldValue.TextScore, nil
+}
+
+// AddTextScore adds f to the "text_score" field.
+func (m *AssetOcrMutation) AddTextScore(f float32) {
+	if m.addtext_score != nil {
+		*m.addtext_score += f
+	} else {
+		m.addtext_score = &f
+	}
+}
+
+// AddedTextScore returns the value that was added to the "text_score" field in this mutation.
+func (m *AssetOcrMutation) AddedTextScore() (r float32, exists bool) {
+	v := m.addtext_score
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTextScore resets all changes to the "text_score" field.
+func (m *AssetOcrMutation) ResetTextScore() {
+	m.text_score = nil
+	m.addtext_score = nil
+}
+
+// SetUpdateSeq sets the "update_seq" field.
+func (m *AssetOcrMutation) SetUpdateSeq(i int64) {
+	m.update_seq = &i
+	m.addupdate_seq = nil
+}
+
+// UpdateSeq returns the value of the "update_seq" field in the mutation.
+func (m *AssetOcrMutation) UpdateSeq() (r int64, exists bool) {
+	v := m.update_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateSeq returns the old "update_seq" field's value of the AssetOcr entity.
+// If the AssetOcr object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetOcrMutation) OldUpdateSeq(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateSeq is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateSeq requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateSeq: %w", err)
+	}
+	return oldValue.UpdateSeq, nil
+}
+
+// AddUpdateSeq adds i to the "update_seq" field.
+func (m *AssetOcrMutation) AddUpdateSeq(i int64) {
+	if m.addupdate_seq != nil {
+		*m.addupdate_seq += i
+	} else {
+		m.addupdate_seq = &i
+	}
+}
+
+// AddedUpdateSeq returns the value that was added to the "update_seq" field in this mutation.
+func (m *AssetOcrMutation) AddedUpdateSeq() (r int64, exists bool) {
+	v := m.addupdate_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdateSeq resets all changes to the "update_seq" field.
+func (m *AssetOcrMutation) ResetUpdateSeq() {
+	m.update_seq = nil
+	m.addupdate_seq = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *AssetOcrMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *AssetOcrMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AssetOcr entity.
+// If the AssetOcr object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AssetOcrMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *AssetOcrMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the AssetOcrMutation builder.
+func (m *AssetOcrMutation) Where(ps ...predicate.AssetOcr) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AssetOcrMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AssetOcrMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AssetOcr, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AssetOcrMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AssetOcrMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AssetOcr).
+func (m *AssetOcrMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AssetOcrMutation) Fields() []string {
+	fields := make([]string, 0, 15)
+	if m.item_id != nil {
+		fields = append(fields, assetocr.FieldItemID)
+	}
+	if m.x1 != nil {
+		fields = append(fields, assetocr.FieldX1)
+	}
+	if m.y1 != nil {
+		fields = append(fields, assetocr.FieldY1)
+	}
+	if m.x2 != nil {
+		fields = append(fields, assetocr.FieldX2)
+	}
+	if m.y2 != nil {
+		fields = append(fields, assetocr.FieldY2)
+	}
+	if m.x3 != nil {
+		fields = append(fields, assetocr.FieldX3)
+	}
+	if m.y3 != nil {
+		fields = append(fields, assetocr.FieldY3)
+	}
+	if m.x4 != nil {
+		fields = append(fields, assetocr.FieldX4)
+	}
+	if m.y4 != nil {
+		fields = append(fields, assetocr.FieldY4)
+	}
+	if m.text != nil {
+		fields = append(fields, assetocr.FieldText)
+	}
+	if m.search_key != nil {
+		fields = append(fields, assetocr.FieldSearchKey)
+	}
+	if m.box_score != nil {
+		fields = append(fields, assetocr.FieldBoxScore)
+	}
+	if m.text_score != nil {
+		fields = append(fields, assetocr.FieldTextScore)
+	}
+	if m.update_seq != nil {
+		fields = append(fields, assetocr.FieldUpdateSeq)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, assetocr.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AssetOcrMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case assetocr.FieldItemID:
+		return m.ItemID()
+	case assetocr.FieldX1:
+		return m.X1()
+	case assetocr.FieldY1:
+		return m.Y1()
+	case assetocr.FieldX2:
+		return m.X2()
+	case assetocr.FieldY2:
+		return m.Y2()
+	case assetocr.FieldX3:
+		return m.X3()
+	case assetocr.FieldY3:
+		return m.Y3()
+	case assetocr.FieldX4:
+		return m.X4()
+	case assetocr.FieldY4:
+		return m.Y4()
+	case assetocr.FieldText:
+		return m.Text()
+	case assetocr.FieldSearchKey:
+		return m.SearchKey()
+	case assetocr.FieldBoxScore:
+		return m.BoxScore()
+	case assetocr.FieldTextScore:
+		return m.TextScore()
+	case assetocr.FieldUpdateSeq:
+		return m.UpdateSeq()
+	case assetocr.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AssetOcrMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case assetocr.FieldItemID:
+		return m.OldItemID(ctx)
+	case assetocr.FieldX1:
+		return m.OldX1(ctx)
+	case assetocr.FieldY1:
+		return m.OldY1(ctx)
+	case assetocr.FieldX2:
+		return m.OldX2(ctx)
+	case assetocr.FieldY2:
+		return m.OldY2(ctx)
+	case assetocr.FieldX3:
+		return m.OldX3(ctx)
+	case assetocr.FieldY3:
+		return m.OldY3(ctx)
+	case assetocr.FieldX4:
+		return m.OldX4(ctx)
+	case assetocr.FieldY4:
+		return m.OldY4(ctx)
+	case assetocr.FieldText:
+		return m.OldText(ctx)
+	case assetocr.FieldSearchKey:
+		return m.OldSearchKey(ctx)
+	case assetocr.FieldBoxScore:
+		return m.OldBoxScore(ctx)
+	case assetocr.FieldTextScore:
+		return m.OldTextScore(ctx)
+	case assetocr.FieldUpdateSeq:
+		return m.OldUpdateSeq(ctx)
+	case assetocr.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown AssetOcr field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AssetOcrMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case assetocr.FieldItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case assetocr.FieldX1:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetX1(v)
+		return nil
+	case assetocr.FieldY1:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetY1(v)
+		return nil
+	case assetocr.FieldX2:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetX2(v)
+		return nil
+	case assetocr.FieldY2:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetY2(v)
+		return nil
+	case assetocr.FieldX3:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetX3(v)
+		return nil
+	case assetocr.FieldY3:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetY3(v)
+		return nil
+	case assetocr.FieldX4:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetX4(v)
+		return nil
+	case assetocr.FieldY4:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetY4(v)
+		return nil
+	case assetocr.FieldText:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetText(v)
+		return nil
+	case assetocr.FieldSearchKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSearchKey(v)
+		return nil
+	case assetocr.FieldBoxScore:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBoxScore(v)
+		return nil
+	case assetocr.FieldTextScore:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTextScore(v)
+		return nil
+	case assetocr.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateSeq(v)
+		return nil
+	case assetocr.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AssetOcr field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AssetOcrMutation) AddedFields() []string {
+	var fields []string
+	if m.addx1 != nil {
+		fields = append(fields, assetocr.FieldX1)
+	}
+	if m.addy1 != nil {
+		fields = append(fields, assetocr.FieldY1)
+	}
+	if m.addx2 != nil {
+		fields = append(fields, assetocr.FieldX2)
+	}
+	if m.addy2 != nil {
+		fields = append(fields, assetocr.FieldY2)
+	}
+	if m.addx3 != nil {
+		fields = append(fields, assetocr.FieldX3)
+	}
+	if m.addy3 != nil {
+		fields = append(fields, assetocr.FieldY3)
+	}
+	if m.addx4 != nil {
+		fields = append(fields, assetocr.FieldX4)
+	}
+	if m.addy4 != nil {
+		fields = append(fields, assetocr.FieldY4)
+	}
+	if m.addbox_score != nil {
+		fields = append(fields, assetocr.FieldBoxScore)
+	}
+	if m.addtext_score != nil {
+		fields = append(fields, assetocr.FieldTextScore)
+	}
+	if m.addupdate_seq != nil {
+		fields = append(fields, assetocr.FieldUpdateSeq)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AssetOcrMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case assetocr.FieldX1:
+		return m.AddedX1()
+	case assetocr.FieldY1:
+		return m.AddedY1()
+	case assetocr.FieldX2:
+		return m.AddedX2()
+	case assetocr.FieldY2:
+		return m.AddedY2()
+	case assetocr.FieldX3:
+		return m.AddedX3()
+	case assetocr.FieldY3:
+		return m.AddedY3()
+	case assetocr.FieldX4:
+		return m.AddedX4()
+	case assetocr.FieldY4:
+		return m.AddedY4()
+	case assetocr.FieldBoxScore:
+		return m.AddedBoxScore()
+	case assetocr.FieldTextScore:
+		return m.AddedTextScore()
+	case assetocr.FieldUpdateSeq:
+		return m.AddedUpdateSeq()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AssetOcrMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case assetocr.FieldX1:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddX1(v)
+		return nil
+	case assetocr.FieldY1:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddY1(v)
+		return nil
+	case assetocr.FieldX2:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddX2(v)
+		return nil
+	case assetocr.FieldY2:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddY2(v)
+		return nil
+	case assetocr.FieldX3:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddX3(v)
+		return nil
+	case assetocr.FieldY3:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddY3(v)
+		return nil
+	case assetocr.FieldX4:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddX4(v)
+		return nil
+	case assetocr.FieldY4:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddY4(v)
+		return nil
+	case assetocr.FieldBoxScore:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBoxScore(v)
+		return nil
+	case assetocr.FieldTextScore:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTextScore(v)
+		return nil
+	case assetocr.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUpdateSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AssetOcr numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AssetOcrMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AssetOcrMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AssetOcrMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown AssetOcr nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AssetOcrMutation) ResetField(name string) error {
+	switch name {
+	case assetocr.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case assetocr.FieldX1:
+		m.ResetX1()
+		return nil
+	case assetocr.FieldY1:
+		m.ResetY1()
+		return nil
+	case assetocr.FieldX2:
+		m.ResetX2()
+		return nil
+	case assetocr.FieldY2:
+		m.ResetY2()
+		return nil
+	case assetocr.FieldX3:
+		m.ResetX3()
+		return nil
+	case assetocr.FieldY3:
+		m.ResetY3()
+		return nil
+	case assetocr.FieldX4:
+		m.ResetX4()
+		return nil
+	case assetocr.FieldY4:
+		m.ResetY4()
+		return nil
+	case assetocr.FieldText:
+		m.ResetText()
+		return nil
+	case assetocr.FieldSearchKey:
+		m.ResetSearchKey()
+		return nil
+	case assetocr.FieldBoxScore:
+		m.ResetBoxScore()
+		return nil
+	case assetocr.FieldTextScore:
+		m.ResetTextScore()
+		return nil
+	case assetocr.FieldUpdateSeq:
+		m.ResetUpdateSeq()
+		return nil
+	case assetocr.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown AssetOcr field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AssetOcrMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AssetOcrMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AssetOcrMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AssetOcrMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AssetOcrMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AssetOcrMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AssetOcrMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AssetOcr unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AssetOcrMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AssetOcr edge %s", name)
 }
 
 // AudioAnalysisMutation represents an operation that mutates the AudioAnalysis nodes in the graph.
@@ -34501,6 +39531,9 @@ type LibraryMutation struct {
 	hubs                    *core.LibraryHubs
 	scan_generation         *int64
 	addscan_generation      *int64
+	managed_upload          *bool
+	owner_user_id           *core.ID
+	storage_template        *string
 	created_at              *time.Time
 	updated_at              *time.Time
 	clearedFields           map[string]struct{}
@@ -35346,6 +40379,127 @@ func (m *LibraryMutation) ResetScanGeneration() {
 	m.addscan_generation = nil
 }
 
+// SetManagedUpload sets the "managed_upload" field.
+func (m *LibraryMutation) SetManagedUpload(b bool) {
+	m.managed_upload = &b
+}
+
+// ManagedUpload returns the value of the "managed_upload" field in the mutation.
+func (m *LibraryMutation) ManagedUpload() (r bool, exists bool) {
+	v := m.managed_upload
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedUpload returns the old "managed_upload" field's value of the Library entity.
+// If the Library object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LibraryMutation) OldManagedUpload(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedUpload is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedUpload requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedUpload: %w", err)
+	}
+	return oldValue.ManagedUpload, nil
+}
+
+// ResetManagedUpload resets all changes to the "managed_upload" field.
+func (m *LibraryMutation) ResetManagedUpload() {
+	m.managed_upload = nil
+}
+
+// SetOwnerUserID sets the "owner_user_id" field.
+func (m *LibraryMutation) SetOwnerUserID(c core.ID) {
+	m.owner_user_id = &c
+}
+
+// OwnerUserID returns the value of the "owner_user_id" field in the mutation.
+func (m *LibraryMutation) OwnerUserID() (r core.ID, exists bool) {
+	v := m.owner_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerUserID returns the old "owner_user_id" field's value of the Library entity.
+// If the Library object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LibraryMutation) OldOwnerUserID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerUserID: %w", err)
+	}
+	return oldValue.OwnerUserID, nil
+}
+
+// ClearOwnerUserID clears the value of the "owner_user_id" field.
+func (m *LibraryMutation) ClearOwnerUserID() {
+	m.owner_user_id = nil
+	m.clearedFields[library.FieldOwnerUserID] = struct{}{}
+}
+
+// OwnerUserIDCleared returns if the "owner_user_id" field was cleared in this mutation.
+func (m *LibraryMutation) OwnerUserIDCleared() bool {
+	_, ok := m.clearedFields[library.FieldOwnerUserID]
+	return ok
+}
+
+// ResetOwnerUserID resets all changes to the "owner_user_id" field.
+func (m *LibraryMutation) ResetOwnerUserID() {
+	m.owner_user_id = nil
+	delete(m.clearedFields, library.FieldOwnerUserID)
+}
+
+// SetStorageTemplate sets the "storage_template" field.
+func (m *LibraryMutation) SetStorageTemplate(s string) {
+	m.storage_template = &s
+}
+
+// StorageTemplate returns the value of the "storage_template" field in the mutation.
+func (m *LibraryMutation) StorageTemplate() (r string, exists bool) {
+	v := m.storage_template
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStorageTemplate returns the old "storage_template" field's value of the Library entity.
+// If the Library object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LibraryMutation) OldStorageTemplate(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStorageTemplate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStorageTemplate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStorageTemplate: %w", err)
+	}
+	return oldValue.StorageTemplate, nil
+}
+
+// ResetStorageTemplate resets all changes to the "storage_template" field.
+func (m *LibraryMutation) ResetStorageTemplate() {
+	m.storage_template = nil
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *LibraryMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -35707,7 +40861,7 @@ func (m *LibraryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *LibraryMutation) Fields() []string {
-	fields := make([]string, 0, 19)
+	fields := make([]string, 0, 22)
 	if m.name != nil {
 		fields = append(fields, library.FieldName)
 	}
@@ -35759,6 +40913,15 @@ func (m *LibraryMutation) Fields() []string {
 	if m.scan_generation != nil {
 		fields = append(fields, library.FieldScanGeneration)
 	}
+	if m.managed_upload != nil {
+		fields = append(fields, library.FieldManagedUpload)
+	}
+	if m.owner_user_id != nil {
+		fields = append(fields, library.FieldOwnerUserID)
+	}
+	if m.storage_template != nil {
+		fields = append(fields, library.FieldStorageTemplate)
+	}
 	if m.created_at != nil {
 		fields = append(fields, library.FieldCreatedAt)
 	}
@@ -35807,6 +40970,12 @@ func (m *LibraryMutation) Field(name string) (ent.Value, bool) {
 		return m.Hubs()
 	case library.FieldScanGeneration:
 		return m.ScanGeneration()
+	case library.FieldManagedUpload:
+		return m.ManagedUpload()
+	case library.FieldOwnerUserID:
+		return m.OwnerUserID()
+	case library.FieldStorageTemplate:
+		return m.StorageTemplate()
 	case library.FieldCreatedAt:
 		return m.CreatedAt()
 	case library.FieldUpdatedAt:
@@ -35854,6 +41023,12 @@ func (m *LibraryMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldHubs(ctx)
 	case library.FieldScanGeneration:
 		return m.OldScanGeneration(ctx)
+	case library.FieldManagedUpload:
+		return m.OldManagedUpload(ctx)
+	case library.FieldOwnerUserID:
+		return m.OldOwnerUserID(ctx)
+	case library.FieldStorageTemplate:
+		return m.OldStorageTemplate(ctx)
 	case library.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case library.FieldUpdatedAt:
@@ -35986,6 +41161,27 @@ func (m *LibraryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetScanGeneration(v)
 		return nil
+	case library.FieldManagedUpload:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedUpload(v)
+		return nil
+	case library.FieldOwnerUserID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerUserID(v)
+		return nil
+	case library.FieldStorageTemplate:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStorageTemplate(v)
+		return nil
 	case library.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -36069,6 +41265,9 @@ func (m *LibraryMutation) ClearedFields() []string {
 	if m.FieldCleared(library.FieldHubs) {
 		fields = append(fields, library.FieldHubs)
 	}
+	if m.FieldCleared(library.FieldOwnerUserID) {
+		fields = append(fields, library.FieldOwnerUserID)
+	}
 	return fields
 }
 
@@ -36094,6 +41293,9 @@ func (m *LibraryMutation) ClearField(name string) error {
 		return nil
 	case library.FieldHubs:
 		m.ClearHubs()
+		return nil
+	case library.FieldOwnerUserID:
+		m.ClearOwnerUserID()
 		return nil
 	}
 	return fmt.Errorf("unknown Library nullable field %s", name)
@@ -36153,6 +41355,15 @@ func (m *LibraryMutation) ResetField(name string) error {
 		return nil
 	case library.FieldScanGeneration:
 		m.ResetScanGeneration()
+		return nil
+	case library.FieldManagedUpload:
+		m.ResetManagedUpload()
+		return nil
+	case library.FieldOwnerUserID:
+		m.ResetOwnerUserID()
+		return nil
+	case library.FieldStorageTemplate:
+		m.ResetStorageTemplate()
 		return nil
 	case library.FieldCreatedAt:
 		m.ResetCreatedAt()
@@ -45519,6 +50730,21420 @@ func (m *PersonAliasMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown PersonAlias edge %s", name)
+}
+
+// PhotoActivityMutation represents an operation that mutates the PhotoActivity nodes in the graph.
+type PhotoActivityMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	album_id      *core.ID
+	item_id       *core.ID
+	user_id       *core.ID
+	kind          *string
+	comment       *string
+	created_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*PhotoActivity, error)
+	predicates    []predicate.PhotoActivity
+}
+
+var _ ent.Mutation = (*PhotoActivityMutation)(nil)
+
+// photoactivityOption allows management of the mutation configuration using functional options.
+type photoactivityOption func(*PhotoActivityMutation)
+
+// newPhotoActivityMutation creates new mutation for the PhotoActivity entity.
+func newPhotoActivityMutation(c config, op Op, opts ...photoactivityOption) *PhotoActivityMutation {
+	m := &PhotoActivityMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoActivity,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoActivityID sets the ID field of the mutation.
+func withPhotoActivityID(id core.ID) photoactivityOption {
+	return func(m *PhotoActivityMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoActivity
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoActivity, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoActivity.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoActivity sets the old PhotoActivity of the mutation.
+func withPhotoActivity(node *PhotoActivity) photoactivityOption {
+	return func(m *PhotoActivityMutation) {
+		m.oldValue = func(context.Context) (*PhotoActivity, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoActivityMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoActivityMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoActivity entities.
+func (m *PhotoActivityMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoActivityMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoActivityMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoActivity.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetAlbumID sets the "album_id" field.
+func (m *PhotoActivityMutation) SetAlbumID(c core.ID) {
+	m.album_id = &c
+}
+
+// AlbumID returns the value of the "album_id" field in the mutation.
+func (m *PhotoActivityMutation) AlbumID() (r core.ID, exists bool) {
+	v := m.album_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAlbumID returns the old "album_id" field's value of the PhotoActivity entity.
+// If the PhotoActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoActivityMutation) OldAlbumID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAlbumID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAlbumID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAlbumID: %w", err)
+	}
+	return oldValue.AlbumID, nil
+}
+
+// ResetAlbumID resets all changes to the "album_id" field.
+func (m *PhotoActivityMutation) ResetAlbumID() {
+	m.album_id = nil
+}
+
+// SetItemID sets the "item_id" field.
+func (m *PhotoActivityMutation) SetItemID(c core.ID) {
+	m.item_id = &c
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *PhotoActivityMutation) ItemID() (r core.ID, exists bool) {
+	v := m.item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the PhotoActivity entity.
+// If the PhotoActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoActivityMutation) OldItemID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// ClearItemID clears the value of the "item_id" field.
+func (m *PhotoActivityMutation) ClearItemID() {
+	m.item_id = nil
+	m.clearedFields[photoactivity.FieldItemID] = struct{}{}
+}
+
+// ItemIDCleared returns if the "item_id" field was cleared in this mutation.
+func (m *PhotoActivityMutation) ItemIDCleared() bool {
+	_, ok := m.clearedFields[photoactivity.FieldItemID]
+	return ok
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *PhotoActivityMutation) ResetItemID() {
+	m.item_id = nil
+	delete(m.clearedFields, photoactivity.FieldItemID)
+}
+
+// SetUserID sets the "user_id" field.
+func (m *PhotoActivityMutation) SetUserID(c core.ID) {
+	m.user_id = &c
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *PhotoActivityMutation) UserID() (r core.ID, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the PhotoActivity entity.
+// If the PhotoActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoActivityMutation) OldUserID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *PhotoActivityMutation) ResetUserID() {
+	m.user_id = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *PhotoActivityMutation) SetKind(s string) {
+	m.kind = &s
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *PhotoActivityMutation) Kind() (r string, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the PhotoActivity entity.
+// If the PhotoActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoActivityMutation) OldKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *PhotoActivityMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetComment sets the "comment" field.
+func (m *PhotoActivityMutation) SetComment(s string) {
+	m.comment = &s
+}
+
+// Comment returns the value of the "comment" field in the mutation.
+func (m *PhotoActivityMutation) Comment() (r string, exists bool) {
+	v := m.comment
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldComment returns the old "comment" field's value of the PhotoActivity entity.
+// If the PhotoActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoActivityMutation) OldComment(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldComment is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldComment requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldComment: %w", err)
+	}
+	return oldValue.Comment, nil
+}
+
+// ResetComment resets all changes to the "comment" field.
+func (m *PhotoActivityMutation) ResetComment() {
+	m.comment = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoActivityMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoActivityMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoActivity entity.
+// If the PhotoActivity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoActivityMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoActivityMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the PhotoActivityMutation builder.
+func (m *PhotoActivityMutation) Where(ps ...predicate.PhotoActivity) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoActivityMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoActivityMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoActivity, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoActivityMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoActivityMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoActivity).
+func (m *PhotoActivityMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoActivityMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.album_id != nil {
+		fields = append(fields, photoactivity.FieldAlbumID)
+	}
+	if m.item_id != nil {
+		fields = append(fields, photoactivity.FieldItemID)
+	}
+	if m.user_id != nil {
+		fields = append(fields, photoactivity.FieldUserID)
+	}
+	if m.kind != nil {
+		fields = append(fields, photoactivity.FieldKind)
+	}
+	if m.comment != nil {
+		fields = append(fields, photoactivity.FieldComment)
+	}
+	if m.created_at != nil {
+		fields = append(fields, photoactivity.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoActivityMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photoactivity.FieldAlbumID:
+		return m.AlbumID()
+	case photoactivity.FieldItemID:
+		return m.ItemID()
+	case photoactivity.FieldUserID:
+		return m.UserID()
+	case photoactivity.FieldKind:
+		return m.Kind()
+	case photoactivity.FieldComment:
+		return m.Comment()
+	case photoactivity.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoActivityMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photoactivity.FieldAlbumID:
+		return m.OldAlbumID(ctx)
+	case photoactivity.FieldItemID:
+		return m.OldItemID(ctx)
+	case photoactivity.FieldUserID:
+		return m.OldUserID(ctx)
+	case photoactivity.FieldKind:
+		return m.OldKind(ctx)
+	case photoactivity.FieldComment:
+		return m.OldComment(ctx)
+	case photoactivity.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoActivity field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoActivityMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photoactivity.FieldAlbumID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAlbumID(v)
+		return nil
+	case photoactivity.FieldItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case photoactivity.FieldUserID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case photoactivity.FieldKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case photoactivity.FieldComment:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetComment(v)
+		return nil
+	case photoactivity.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoActivity field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoActivityMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoActivityMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoActivityMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown PhotoActivity numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoActivityMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(photoactivity.FieldItemID) {
+		fields = append(fields, photoactivity.FieldItemID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoActivityMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoActivityMutation) ClearField(name string) error {
+	switch name {
+	case photoactivity.FieldItemID:
+		m.ClearItemID()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoActivity nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoActivityMutation) ResetField(name string) error {
+	switch name {
+	case photoactivity.FieldAlbumID:
+		m.ResetAlbumID()
+		return nil
+	case photoactivity.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case photoactivity.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case photoactivity.FieldKind:
+		m.ResetKind()
+		return nil
+	case photoactivity.FieldComment:
+		m.ResetComment()
+		return nil
+	case photoactivity.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoActivity field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoActivityMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoActivityMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoActivityMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoActivityMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoActivityMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoActivityMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoActivityMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoActivity unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoActivityMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoActivity edge %s", name)
+}
+
+// PhotoAlbumMutation represents an operation that mutates the PhotoAlbum nodes in the graph.
+type PhotoAlbumMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *core.ID
+	owner_id         *core.ID
+	name             *string
+	description      *string
+	cover_item_id    *core.ID
+	sort_order       *string
+	pinned           *bool
+	activity_enabled *bool
+	is_smart         *bool
+	smart_rule_json  *string
+	auto_home        *bool
+	start_date       *time.Time
+	end_date         *time.Time
+	asset_count      *int
+	addasset_count   *int
+	update_seq       *int64
+	addupdate_seq    *int64
+	created_at       *time.Time
+	updated_at       *time.Time
+	clearedFields    map[string]struct{}
+	done             bool
+	oldValue         func(context.Context) (*PhotoAlbum, error)
+	predicates       []predicate.PhotoAlbum
+}
+
+var _ ent.Mutation = (*PhotoAlbumMutation)(nil)
+
+// photoalbumOption allows management of the mutation configuration using functional options.
+type photoalbumOption func(*PhotoAlbumMutation)
+
+// newPhotoAlbumMutation creates new mutation for the PhotoAlbum entity.
+func newPhotoAlbumMutation(c config, op Op, opts ...photoalbumOption) *PhotoAlbumMutation {
+	m := &PhotoAlbumMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoAlbum,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoAlbumID sets the ID field of the mutation.
+func withPhotoAlbumID(id core.ID) photoalbumOption {
+	return func(m *PhotoAlbumMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoAlbum
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoAlbum, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoAlbum.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoAlbum sets the old PhotoAlbum of the mutation.
+func withPhotoAlbum(node *PhotoAlbum) photoalbumOption {
+	return func(m *PhotoAlbumMutation) {
+		m.oldValue = func(context.Context) (*PhotoAlbum, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoAlbumMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoAlbumMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoAlbum entities.
+func (m *PhotoAlbumMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoAlbumMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoAlbumMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoAlbum.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetOwnerID sets the "owner_id" field.
+func (m *PhotoAlbumMutation) SetOwnerID(c core.ID) {
+	m.owner_id = &c
+}
+
+// OwnerID returns the value of the "owner_id" field in the mutation.
+func (m *PhotoAlbumMutation) OwnerID() (r core.ID, exists bool) {
+	v := m.owner_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerID returns the old "owner_id" field's value of the PhotoAlbum entity.
+// If the PhotoAlbum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMutation) OldOwnerID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
+	}
+	return oldValue.OwnerID, nil
+}
+
+// ResetOwnerID resets all changes to the "owner_id" field.
+func (m *PhotoAlbumMutation) ResetOwnerID() {
+	m.owner_id = nil
+}
+
+// SetName sets the "name" field.
+func (m *PhotoAlbumMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *PhotoAlbumMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the PhotoAlbum entity.
+// If the PhotoAlbum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *PhotoAlbumMutation) ResetName() {
+	m.name = nil
+}
+
+// SetDescription sets the "description" field.
+func (m *PhotoAlbumMutation) SetDescription(s string) {
+	m.description = &s
+}
+
+// Description returns the value of the "description" field in the mutation.
+func (m *PhotoAlbumMutation) Description() (r string, exists bool) {
+	v := m.description
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDescription returns the old "description" field's value of the PhotoAlbum entity.
+// If the PhotoAlbum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMutation) OldDescription(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDescription is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDescription requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDescription: %w", err)
+	}
+	return oldValue.Description, nil
+}
+
+// ResetDescription resets all changes to the "description" field.
+func (m *PhotoAlbumMutation) ResetDescription() {
+	m.description = nil
+}
+
+// SetCoverItemID sets the "cover_item_id" field.
+func (m *PhotoAlbumMutation) SetCoverItemID(c core.ID) {
+	m.cover_item_id = &c
+}
+
+// CoverItemID returns the value of the "cover_item_id" field in the mutation.
+func (m *PhotoAlbumMutation) CoverItemID() (r core.ID, exists bool) {
+	v := m.cover_item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCoverItemID returns the old "cover_item_id" field's value of the PhotoAlbum entity.
+// If the PhotoAlbum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMutation) OldCoverItemID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCoverItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCoverItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCoverItemID: %w", err)
+	}
+	return oldValue.CoverItemID, nil
+}
+
+// ClearCoverItemID clears the value of the "cover_item_id" field.
+func (m *PhotoAlbumMutation) ClearCoverItemID() {
+	m.cover_item_id = nil
+	m.clearedFields[photoalbum.FieldCoverItemID] = struct{}{}
+}
+
+// CoverItemIDCleared returns if the "cover_item_id" field was cleared in this mutation.
+func (m *PhotoAlbumMutation) CoverItemIDCleared() bool {
+	_, ok := m.clearedFields[photoalbum.FieldCoverItemID]
+	return ok
+}
+
+// ResetCoverItemID resets all changes to the "cover_item_id" field.
+func (m *PhotoAlbumMutation) ResetCoverItemID() {
+	m.cover_item_id = nil
+	delete(m.clearedFields, photoalbum.FieldCoverItemID)
+}
+
+// SetSortOrder sets the "sort_order" field.
+func (m *PhotoAlbumMutation) SetSortOrder(s string) {
+	m.sort_order = &s
+}
+
+// SortOrder returns the value of the "sort_order" field in the mutation.
+func (m *PhotoAlbumMutation) SortOrder() (r string, exists bool) {
+	v := m.sort_order
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSortOrder returns the old "sort_order" field's value of the PhotoAlbum entity.
+// If the PhotoAlbum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMutation) OldSortOrder(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSortOrder is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSortOrder requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSortOrder: %w", err)
+	}
+	return oldValue.SortOrder, nil
+}
+
+// ResetSortOrder resets all changes to the "sort_order" field.
+func (m *PhotoAlbumMutation) ResetSortOrder() {
+	m.sort_order = nil
+}
+
+// SetPinned sets the "pinned" field.
+func (m *PhotoAlbumMutation) SetPinned(b bool) {
+	m.pinned = &b
+}
+
+// Pinned returns the value of the "pinned" field in the mutation.
+func (m *PhotoAlbumMutation) Pinned() (r bool, exists bool) {
+	v := m.pinned
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPinned returns the old "pinned" field's value of the PhotoAlbum entity.
+// If the PhotoAlbum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMutation) OldPinned(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPinned is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPinned requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPinned: %w", err)
+	}
+	return oldValue.Pinned, nil
+}
+
+// ResetPinned resets all changes to the "pinned" field.
+func (m *PhotoAlbumMutation) ResetPinned() {
+	m.pinned = nil
+}
+
+// SetActivityEnabled sets the "activity_enabled" field.
+func (m *PhotoAlbumMutation) SetActivityEnabled(b bool) {
+	m.activity_enabled = &b
+}
+
+// ActivityEnabled returns the value of the "activity_enabled" field in the mutation.
+func (m *PhotoAlbumMutation) ActivityEnabled() (r bool, exists bool) {
+	v := m.activity_enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActivityEnabled returns the old "activity_enabled" field's value of the PhotoAlbum entity.
+// If the PhotoAlbum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMutation) OldActivityEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActivityEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActivityEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActivityEnabled: %w", err)
+	}
+	return oldValue.ActivityEnabled, nil
+}
+
+// ResetActivityEnabled resets all changes to the "activity_enabled" field.
+func (m *PhotoAlbumMutation) ResetActivityEnabled() {
+	m.activity_enabled = nil
+}
+
+// SetIsSmart sets the "is_smart" field.
+func (m *PhotoAlbumMutation) SetIsSmart(b bool) {
+	m.is_smart = &b
+}
+
+// IsSmart returns the value of the "is_smart" field in the mutation.
+func (m *PhotoAlbumMutation) IsSmart() (r bool, exists bool) {
+	v := m.is_smart
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsSmart returns the old "is_smart" field's value of the PhotoAlbum entity.
+// If the PhotoAlbum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMutation) OldIsSmart(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsSmart is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsSmart requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsSmart: %w", err)
+	}
+	return oldValue.IsSmart, nil
+}
+
+// ResetIsSmart resets all changes to the "is_smart" field.
+func (m *PhotoAlbumMutation) ResetIsSmart() {
+	m.is_smart = nil
+}
+
+// SetSmartRuleJSON sets the "smart_rule_json" field.
+func (m *PhotoAlbumMutation) SetSmartRuleJSON(s string) {
+	m.smart_rule_json = &s
+}
+
+// SmartRuleJSON returns the value of the "smart_rule_json" field in the mutation.
+func (m *PhotoAlbumMutation) SmartRuleJSON() (r string, exists bool) {
+	v := m.smart_rule_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSmartRuleJSON returns the old "smart_rule_json" field's value of the PhotoAlbum entity.
+// If the PhotoAlbum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMutation) OldSmartRuleJSON(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSmartRuleJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSmartRuleJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSmartRuleJSON: %w", err)
+	}
+	return oldValue.SmartRuleJSON, nil
+}
+
+// ResetSmartRuleJSON resets all changes to the "smart_rule_json" field.
+func (m *PhotoAlbumMutation) ResetSmartRuleJSON() {
+	m.smart_rule_json = nil
+}
+
+// SetAutoHome sets the "auto_home" field.
+func (m *PhotoAlbumMutation) SetAutoHome(b bool) {
+	m.auto_home = &b
+}
+
+// AutoHome returns the value of the "auto_home" field in the mutation.
+func (m *PhotoAlbumMutation) AutoHome() (r bool, exists bool) {
+	v := m.auto_home
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutoHome returns the old "auto_home" field's value of the PhotoAlbum entity.
+// If the PhotoAlbum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMutation) OldAutoHome(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutoHome is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutoHome requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutoHome: %w", err)
+	}
+	return oldValue.AutoHome, nil
+}
+
+// ResetAutoHome resets all changes to the "auto_home" field.
+func (m *PhotoAlbumMutation) ResetAutoHome() {
+	m.auto_home = nil
+}
+
+// SetStartDate sets the "start_date" field.
+func (m *PhotoAlbumMutation) SetStartDate(t time.Time) {
+	m.start_date = &t
+}
+
+// StartDate returns the value of the "start_date" field in the mutation.
+func (m *PhotoAlbumMutation) StartDate() (r time.Time, exists bool) {
+	v := m.start_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartDate returns the old "start_date" field's value of the PhotoAlbum entity.
+// If the PhotoAlbum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMutation) OldStartDate(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartDate: %w", err)
+	}
+	return oldValue.StartDate, nil
+}
+
+// ClearStartDate clears the value of the "start_date" field.
+func (m *PhotoAlbumMutation) ClearStartDate() {
+	m.start_date = nil
+	m.clearedFields[photoalbum.FieldStartDate] = struct{}{}
+}
+
+// StartDateCleared returns if the "start_date" field was cleared in this mutation.
+func (m *PhotoAlbumMutation) StartDateCleared() bool {
+	_, ok := m.clearedFields[photoalbum.FieldStartDate]
+	return ok
+}
+
+// ResetStartDate resets all changes to the "start_date" field.
+func (m *PhotoAlbumMutation) ResetStartDate() {
+	m.start_date = nil
+	delete(m.clearedFields, photoalbum.FieldStartDate)
+}
+
+// SetEndDate sets the "end_date" field.
+func (m *PhotoAlbumMutation) SetEndDate(t time.Time) {
+	m.end_date = &t
+}
+
+// EndDate returns the value of the "end_date" field in the mutation.
+func (m *PhotoAlbumMutation) EndDate() (r time.Time, exists bool) {
+	v := m.end_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEndDate returns the old "end_date" field's value of the PhotoAlbum entity.
+// If the PhotoAlbum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMutation) OldEndDate(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEndDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEndDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEndDate: %w", err)
+	}
+	return oldValue.EndDate, nil
+}
+
+// ClearEndDate clears the value of the "end_date" field.
+func (m *PhotoAlbumMutation) ClearEndDate() {
+	m.end_date = nil
+	m.clearedFields[photoalbum.FieldEndDate] = struct{}{}
+}
+
+// EndDateCleared returns if the "end_date" field was cleared in this mutation.
+func (m *PhotoAlbumMutation) EndDateCleared() bool {
+	_, ok := m.clearedFields[photoalbum.FieldEndDate]
+	return ok
+}
+
+// ResetEndDate resets all changes to the "end_date" field.
+func (m *PhotoAlbumMutation) ResetEndDate() {
+	m.end_date = nil
+	delete(m.clearedFields, photoalbum.FieldEndDate)
+}
+
+// SetAssetCount sets the "asset_count" field.
+func (m *PhotoAlbumMutation) SetAssetCount(i int) {
+	m.asset_count = &i
+	m.addasset_count = nil
+}
+
+// AssetCount returns the value of the "asset_count" field in the mutation.
+func (m *PhotoAlbumMutation) AssetCount() (r int, exists bool) {
+	v := m.asset_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAssetCount returns the old "asset_count" field's value of the PhotoAlbum entity.
+// If the PhotoAlbum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMutation) OldAssetCount(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAssetCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAssetCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAssetCount: %w", err)
+	}
+	return oldValue.AssetCount, nil
+}
+
+// AddAssetCount adds i to the "asset_count" field.
+func (m *PhotoAlbumMutation) AddAssetCount(i int) {
+	if m.addasset_count != nil {
+		*m.addasset_count += i
+	} else {
+		m.addasset_count = &i
+	}
+}
+
+// AddedAssetCount returns the value that was added to the "asset_count" field in this mutation.
+func (m *PhotoAlbumMutation) AddedAssetCount() (r int, exists bool) {
+	v := m.addasset_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAssetCount resets all changes to the "asset_count" field.
+func (m *PhotoAlbumMutation) ResetAssetCount() {
+	m.asset_count = nil
+	m.addasset_count = nil
+}
+
+// SetUpdateSeq sets the "update_seq" field.
+func (m *PhotoAlbumMutation) SetUpdateSeq(i int64) {
+	m.update_seq = &i
+	m.addupdate_seq = nil
+}
+
+// UpdateSeq returns the value of the "update_seq" field in the mutation.
+func (m *PhotoAlbumMutation) UpdateSeq() (r int64, exists bool) {
+	v := m.update_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateSeq returns the old "update_seq" field's value of the PhotoAlbum entity.
+// If the PhotoAlbum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMutation) OldUpdateSeq(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateSeq is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateSeq requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateSeq: %w", err)
+	}
+	return oldValue.UpdateSeq, nil
+}
+
+// AddUpdateSeq adds i to the "update_seq" field.
+func (m *PhotoAlbumMutation) AddUpdateSeq(i int64) {
+	if m.addupdate_seq != nil {
+		*m.addupdate_seq += i
+	} else {
+		m.addupdate_seq = &i
+	}
+}
+
+// AddedUpdateSeq returns the value that was added to the "update_seq" field in this mutation.
+func (m *PhotoAlbumMutation) AddedUpdateSeq() (r int64, exists bool) {
+	v := m.addupdate_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdateSeq resets all changes to the "update_seq" field.
+func (m *PhotoAlbumMutation) ResetUpdateSeq() {
+	m.update_seq = nil
+	m.addupdate_seq = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoAlbumMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoAlbumMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoAlbum entity.
+// If the PhotoAlbum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoAlbumMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PhotoAlbumMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PhotoAlbumMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PhotoAlbum entity.
+// If the PhotoAlbum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PhotoAlbumMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the PhotoAlbumMutation builder.
+func (m *PhotoAlbumMutation) Where(ps ...predicate.PhotoAlbum) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoAlbumMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoAlbumMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoAlbum, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoAlbumMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoAlbumMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoAlbum).
+func (m *PhotoAlbumMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoAlbumMutation) Fields() []string {
+	fields := make([]string, 0, 16)
+	if m.owner_id != nil {
+		fields = append(fields, photoalbum.FieldOwnerID)
+	}
+	if m.name != nil {
+		fields = append(fields, photoalbum.FieldName)
+	}
+	if m.description != nil {
+		fields = append(fields, photoalbum.FieldDescription)
+	}
+	if m.cover_item_id != nil {
+		fields = append(fields, photoalbum.FieldCoverItemID)
+	}
+	if m.sort_order != nil {
+		fields = append(fields, photoalbum.FieldSortOrder)
+	}
+	if m.pinned != nil {
+		fields = append(fields, photoalbum.FieldPinned)
+	}
+	if m.activity_enabled != nil {
+		fields = append(fields, photoalbum.FieldActivityEnabled)
+	}
+	if m.is_smart != nil {
+		fields = append(fields, photoalbum.FieldIsSmart)
+	}
+	if m.smart_rule_json != nil {
+		fields = append(fields, photoalbum.FieldSmartRuleJSON)
+	}
+	if m.auto_home != nil {
+		fields = append(fields, photoalbum.FieldAutoHome)
+	}
+	if m.start_date != nil {
+		fields = append(fields, photoalbum.FieldStartDate)
+	}
+	if m.end_date != nil {
+		fields = append(fields, photoalbum.FieldEndDate)
+	}
+	if m.asset_count != nil {
+		fields = append(fields, photoalbum.FieldAssetCount)
+	}
+	if m.update_seq != nil {
+		fields = append(fields, photoalbum.FieldUpdateSeq)
+	}
+	if m.created_at != nil {
+		fields = append(fields, photoalbum.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, photoalbum.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoAlbumMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photoalbum.FieldOwnerID:
+		return m.OwnerID()
+	case photoalbum.FieldName:
+		return m.Name()
+	case photoalbum.FieldDescription:
+		return m.Description()
+	case photoalbum.FieldCoverItemID:
+		return m.CoverItemID()
+	case photoalbum.FieldSortOrder:
+		return m.SortOrder()
+	case photoalbum.FieldPinned:
+		return m.Pinned()
+	case photoalbum.FieldActivityEnabled:
+		return m.ActivityEnabled()
+	case photoalbum.FieldIsSmart:
+		return m.IsSmart()
+	case photoalbum.FieldSmartRuleJSON:
+		return m.SmartRuleJSON()
+	case photoalbum.FieldAutoHome:
+		return m.AutoHome()
+	case photoalbum.FieldStartDate:
+		return m.StartDate()
+	case photoalbum.FieldEndDate:
+		return m.EndDate()
+	case photoalbum.FieldAssetCount:
+		return m.AssetCount()
+	case photoalbum.FieldUpdateSeq:
+		return m.UpdateSeq()
+	case photoalbum.FieldCreatedAt:
+		return m.CreatedAt()
+	case photoalbum.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoAlbumMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photoalbum.FieldOwnerID:
+		return m.OldOwnerID(ctx)
+	case photoalbum.FieldName:
+		return m.OldName(ctx)
+	case photoalbum.FieldDescription:
+		return m.OldDescription(ctx)
+	case photoalbum.FieldCoverItemID:
+		return m.OldCoverItemID(ctx)
+	case photoalbum.FieldSortOrder:
+		return m.OldSortOrder(ctx)
+	case photoalbum.FieldPinned:
+		return m.OldPinned(ctx)
+	case photoalbum.FieldActivityEnabled:
+		return m.OldActivityEnabled(ctx)
+	case photoalbum.FieldIsSmart:
+		return m.OldIsSmart(ctx)
+	case photoalbum.FieldSmartRuleJSON:
+		return m.OldSmartRuleJSON(ctx)
+	case photoalbum.FieldAutoHome:
+		return m.OldAutoHome(ctx)
+	case photoalbum.FieldStartDate:
+		return m.OldStartDate(ctx)
+	case photoalbum.FieldEndDate:
+		return m.OldEndDate(ctx)
+	case photoalbum.FieldAssetCount:
+		return m.OldAssetCount(ctx)
+	case photoalbum.FieldUpdateSeq:
+		return m.OldUpdateSeq(ctx)
+	case photoalbum.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case photoalbum.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoAlbum field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoAlbumMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photoalbum.FieldOwnerID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerID(v)
+		return nil
+	case photoalbum.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case photoalbum.FieldDescription:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDescription(v)
+		return nil
+	case photoalbum.FieldCoverItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCoverItemID(v)
+		return nil
+	case photoalbum.FieldSortOrder:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSortOrder(v)
+		return nil
+	case photoalbum.FieldPinned:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPinned(v)
+		return nil
+	case photoalbum.FieldActivityEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActivityEnabled(v)
+		return nil
+	case photoalbum.FieldIsSmart:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsSmart(v)
+		return nil
+	case photoalbum.FieldSmartRuleJSON:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSmartRuleJSON(v)
+		return nil
+	case photoalbum.FieldAutoHome:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutoHome(v)
+		return nil
+	case photoalbum.FieldStartDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartDate(v)
+		return nil
+	case photoalbum.FieldEndDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEndDate(v)
+		return nil
+	case photoalbum.FieldAssetCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAssetCount(v)
+		return nil
+	case photoalbum.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateSeq(v)
+		return nil
+	case photoalbum.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case photoalbum.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoAlbum field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoAlbumMutation) AddedFields() []string {
+	var fields []string
+	if m.addasset_count != nil {
+		fields = append(fields, photoalbum.FieldAssetCount)
+	}
+	if m.addupdate_seq != nil {
+		fields = append(fields, photoalbum.FieldUpdateSeq)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoAlbumMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case photoalbum.FieldAssetCount:
+		return m.AddedAssetCount()
+	case photoalbum.FieldUpdateSeq:
+		return m.AddedUpdateSeq()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoAlbumMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case photoalbum.FieldAssetCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAssetCount(v)
+		return nil
+	case photoalbum.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUpdateSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoAlbum numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoAlbumMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(photoalbum.FieldCoverItemID) {
+		fields = append(fields, photoalbum.FieldCoverItemID)
+	}
+	if m.FieldCleared(photoalbum.FieldStartDate) {
+		fields = append(fields, photoalbum.FieldStartDate)
+	}
+	if m.FieldCleared(photoalbum.FieldEndDate) {
+		fields = append(fields, photoalbum.FieldEndDate)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoAlbumMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoAlbumMutation) ClearField(name string) error {
+	switch name {
+	case photoalbum.FieldCoverItemID:
+		m.ClearCoverItemID()
+		return nil
+	case photoalbum.FieldStartDate:
+		m.ClearStartDate()
+		return nil
+	case photoalbum.FieldEndDate:
+		m.ClearEndDate()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoAlbum nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoAlbumMutation) ResetField(name string) error {
+	switch name {
+	case photoalbum.FieldOwnerID:
+		m.ResetOwnerID()
+		return nil
+	case photoalbum.FieldName:
+		m.ResetName()
+		return nil
+	case photoalbum.FieldDescription:
+		m.ResetDescription()
+		return nil
+	case photoalbum.FieldCoverItemID:
+		m.ResetCoverItemID()
+		return nil
+	case photoalbum.FieldSortOrder:
+		m.ResetSortOrder()
+		return nil
+	case photoalbum.FieldPinned:
+		m.ResetPinned()
+		return nil
+	case photoalbum.FieldActivityEnabled:
+		m.ResetActivityEnabled()
+		return nil
+	case photoalbum.FieldIsSmart:
+		m.ResetIsSmart()
+		return nil
+	case photoalbum.FieldSmartRuleJSON:
+		m.ResetSmartRuleJSON()
+		return nil
+	case photoalbum.FieldAutoHome:
+		m.ResetAutoHome()
+		return nil
+	case photoalbum.FieldStartDate:
+		m.ResetStartDate()
+		return nil
+	case photoalbum.FieldEndDate:
+		m.ResetEndDate()
+		return nil
+	case photoalbum.FieldAssetCount:
+		m.ResetAssetCount()
+		return nil
+	case photoalbum.FieldUpdateSeq:
+		m.ResetUpdateSeq()
+		return nil
+	case photoalbum.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case photoalbum.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoAlbum field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoAlbumMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoAlbumMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoAlbumMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoAlbumMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoAlbumMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoAlbumMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoAlbumMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoAlbum unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoAlbumMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoAlbum edge %s", name)
+}
+
+// PhotoAlbumAssetMutation represents an operation that mutates the PhotoAlbumAsset nodes in the graph.
+type PhotoAlbumAssetMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *core.ID
+	album_id         *core.ID
+	item_id          *core.ID
+	added_by_user_id *core.ID
+	position         *int
+	addposition      *int
+	added_at         *time.Time
+	update_seq       *int64
+	addupdate_seq    *int64
+	clearedFields    map[string]struct{}
+	done             bool
+	oldValue         func(context.Context) (*PhotoAlbumAsset, error)
+	predicates       []predicate.PhotoAlbumAsset
+}
+
+var _ ent.Mutation = (*PhotoAlbumAssetMutation)(nil)
+
+// photoalbumassetOption allows management of the mutation configuration using functional options.
+type photoalbumassetOption func(*PhotoAlbumAssetMutation)
+
+// newPhotoAlbumAssetMutation creates new mutation for the PhotoAlbumAsset entity.
+func newPhotoAlbumAssetMutation(c config, op Op, opts ...photoalbumassetOption) *PhotoAlbumAssetMutation {
+	m := &PhotoAlbumAssetMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoAlbumAsset,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoAlbumAssetID sets the ID field of the mutation.
+func withPhotoAlbumAssetID(id core.ID) photoalbumassetOption {
+	return func(m *PhotoAlbumAssetMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoAlbumAsset
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoAlbumAsset, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoAlbumAsset.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoAlbumAsset sets the old PhotoAlbumAsset of the mutation.
+func withPhotoAlbumAsset(node *PhotoAlbumAsset) photoalbumassetOption {
+	return func(m *PhotoAlbumAssetMutation) {
+		m.oldValue = func(context.Context) (*PhotoAlbumAsset, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoAlbumAssetMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoAlbumAssetMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoAlbumAsset entities.
+func (m *PhotoAlbumAssetMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoAlbumAssetMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoAlbumAssetMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoAlbumAsset.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetAlbumID sets the "album_id" field.
+func (m *PhotoAlbumAssetMutation) SetAlbumID(c core.ID) {
+	m.album_id = &c
+}
+
+// AlbumID returns the value of the "album_id" field in the mutation.
+func (m *PhotoAlbumAssetMutation) AlbumID() (r core.ID, exists bool) {
+	v := m.album_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAlbumID returns the old "album_id" field's value of the PhotoAlbumAsset entity.
+// If the PhotoAlbumAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumAssetMutation) OldAlbumID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAlbumID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAlbumID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAlbumID: %w", err)
+	}
+	return oldValue.AlbumID, nil
+}
+
+// ResetAlbumID resets all changes to the "album_id" field.
+func (m *PhotoAlbumAssetMutation) ResetAlbumID() {
+	m.album_id = nil
+}
+
+// SetItemID sets the "item_id" field.
+func (m *PhotoAlbumAssetMutation) SetItemID(c core.ID) {
+	m.item_id = &c
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *PhotoAlbumAssetMutation) ItemID() (r core.ID, exists bool) {
+	v := m.item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the PhotoAlbumAsset entity.
+// If the PhotoAlbumAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumAssetMutation) OldItemID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *PhotoAlbumAssetMutation) ResetItemID() {
+	m.item_id = nil
+}
+
+// SetAddedByUserID sets the "added_by_user_id" field.
+func (m *PhotoAlbumAssetMutation) SetAddedByUserID(c core.ID) {
+	m.added_by_user_id = &c
+}
+
+// AddedByUserID returns the value of the "added_by_user_id" field in the mutation.
+func (m *PhotoAlbumAssetMutation) AddedByUserID() (r core.ID, exists bool) {
+	v := m.added_by_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAddedByUserID returns the old "added_by_user_id" field's value of the PhotoAlbumAsset entity.
+// If the PhotoAlbumAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumAssetMutation) OldAddedByUserID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAddedByUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAddedByUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAddedByUserID: %w", err)
+	}
+	return oldValue.AddedByUserID, nil
+}
+
+// ResetAddedByUserID resets all changes to the "added_by_user_id" field.
+func (m *PhotoAlbumAssetMutation) ResetAddedByUserID() {
+	m.added_by_user_id = nil
+}
+
+// SetPosition sets the "position" field.
+func (m *PhotoAlbumAssetMutation) SetPosition(i int) {
+	m.position = &i
+	m.addposition = nil
+}
+
+// Position returns the value of the "position" field in the mutation.
+func (m *PhotoAlbumAssetMutation) Position() (r int, exists bool) {
+	v := m.position
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPosition returns the old "position" field's value of the PhotoAlbumAsset entity.
+// If the PhotoAlbumAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumAssetMutation) OldPosition(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPosition is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPosition requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPosition: %w", err)
+	}
+	return oldValue.Position, nil
+}
+
+// AddPosition adds i to the "position" field.
+func (m *PhotoAlbumAssetMutation) AddPosition(i int) {
+	if m.addposition != nil {
+		*m.addposition += i
+	} else {
+		m.addposition = &i
+	}
+}
+
+// AddedPosition returns the value that was added to the "position" field in this mutation.
+func (m *PhotoAlbumAssetMutation) AddedPosition() (r int, exists bool) {
+	v := m.addposition
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPosition resets all changes to the "position" field.
+func (m *PhotoAlbumAssetMutation) ResetPosition() {
+	m.position = nil
+	m.addposition = nil
+}
+
+// SetAddedAt sets the "added_at" field.
+func (m *PhotoAlbumAssetMutation) SetAddedAt(t time.Time) {
+	m.added_at = &t
+}
+
+// AddedAt returns the value of the "added_at" field in the mutation.
+func (m *PhotoAlbumAssetMutation) AddedAt() (r time.Time, exists bool) {
+	v := m.added_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAddedAt returns the old "added_at" field's value of the PhotoAlbumAsset entity.
+// If the PhotoAlbumAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumAssetMutation) OldAddedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAddedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAddedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAddedAt: %w", err)
+	}
+	return oldValue.AddedAt, nil
+}
+
+// ResetAddedAt resets all changes to the "added_at" field.
+func (m *PhotoAlbumAssetMutation) ResetAddedAt() {
+	m.added_at = nil
+}
+
+// SetUpdateSeq sets the "update_seq" field.
+func (m *PhotoAlbumAssetMutation) SetUpdateSeq(i int64) {
+	m.update_seq = &i
+	m.addupdate_seq = nil
+}
+
+// UpdateSeq returns the value of the "update_seq" field in the mutation.
+func (m *PhotoAlbumAssetMutation) UpdateSeq() (r int64, exists bool) {
+	v := m.update_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateSeq returns the old "update_seq" field's value of the PhotoAlbumAsset entity.
+// If the PhotoAlbumAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumAssetMutation) OldUpdateSeq(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateSeq is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateSeq requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateSeq: %w", err)
+	}
+	return oldValue.UpdateSeq, nil
+}
+
+// AddUpdateSeq adds i to the "update_seq" field.
+func (m *PhotoAlbumAssetMutation) AddUpdateSeq(i int64) {
+	if m.addupdate_seq != nil {
+		*m.addupdate_seq += i
+	} else {
+		m.addupdate_seq = &i
+	}
+}
+
+// AddedUpdateSeq returns the value that was added to the "update_seq" field in this mutation.
+func (m *PhotoAlbumAssetMutation) AddedUpdateSeq() (r int64, exists bool) {
+	v := m.addupdate_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdateSeq resets all changes to the "update_seq" field.
+func (m *PhotoAlbumAssetMutation) ResetUpdateSeq() {
+	m.update_seq = nil
+	m.addupdate_seq = nil
+}
+
+// Where appends a list predicates to the PhotoAlbumAssetMutation builder.
+func (m *PhotoAlbumAssetMutation) Where(ps ...predicate.PhotoAlbumAsset) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoAlbumAssetMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoAlbumAssetMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoAlbumAsset, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoAlbumAssetMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoAlbumAssetMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoAlbumAsset).
+func (m *PhotoAlbumAssetMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoAlbumAssetMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.album_id != nil {
+		fields = append(fields, photoalbumasset.FieldAlbumID)
+	}
+	if m.item_id != nil {
+		fields = append(fields, photoalbumasset.FieldItemID)
+	}
+	if m.added_by_user_id != nil {
+		fields = append(fields, photoalbumasset.FieldAddedByUserID)
+	}
+	if m.position != nil {
+		fields = append(fields, photoalbumasset.FieldPosition)
+	}
+	if m.added_at != nil {
+		fields = append(fields, photoalbumasset.FieldAddedAt)
+	}
+	if m.update_seq != nil {
+		fields = append(fields, photoalbumasset.FieldUpdateSeq)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoAlbumAssetMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photoalbumasset.FieldAlbumID:
+		return m.AlbumID()
+	case photoalbumasset.FieldItemID:
+		return m.ItemID()
+	case photoalbumasset.FieldAddedByUserID:
+		return m.AddedByUserID()
+	case photoalbumasset.FieldPosition:
+		return m.Position()
+	case photoalbumasset.FieldAddedAt:
+		return m.AddedAt()
+	case photoalbumasset.FieldUpdateSeq:
+		return m.UpdateSeq()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoAlbumAssetMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photoalbumasset.FieldAlbumID:
+		return m.OldAlbumID(ctx)
+	case photoalbumasset.FieldItemID:
+		return m.OldItemID(ctx)
+	case photoalbumasset.FieldAddedByUserID:
+		return m.OldAddedByUserID(ctx)
+	case photoalbumasset.FieldPosition:
+		return m.OldPosition(ctx)
+	case photoalbumasset.FieldAddedAt:
+		return m.OldAddedAt(ctx)
+	case photoalbumasset.FieldUpdateSeq:
+		return m.OldUpdateSeq(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoAlbumAsset field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoAlbumAssetMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photoalbumasset.FieldAlbumID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAlbumID(v)
+		return nil
+	case photoalbumasset.FieldItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case photoalbumasset.FieldAddedByUserID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAddedByUserID(v)
+		return nil
+	case photoalbumasset.FieldPosition:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPosition(v)
+		return nil
+	case photoalbumasset.FieldAddedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAddedAt(v)
+		return nil
+	case photoalbumasset.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoAlbumAsset field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoAlbumAssetMutation) AddedFields() []string {
+	var fields []string
+	if m.addposition != nil {
+		fields = append(fields, photoalbumasset.FieldPosition)
+	}
+	if m.addupdate_seq != nil {
+		fields = append(fields, photoalbumasset.FieldUpdateSeq)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoAlbumAssetMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case photoalbumasset.FieldPosition:
+		return m.AddedPosition()
+	case photoalbumasset.FieldUpdateSeq:
+		return m.AddedUpdateSeq()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoAlbumAssetMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case photoalbumasset.FieldPosition:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPosition(v)
+		return nil
+	case photoalbumasset.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUpdateSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoAlbumAsset numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoAlbumAssetMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoAlbumAssetMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoAlbumAssetMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PhotoAlbumAsset nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoAlbumAssetMutation) ResetField(name string) error {
+	switch name {
+	case photoalbumasset.FieldAlbumID:
+		m.ResetAlbumID()
+		return nil
+	case photoalbumasset.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case photoalbumasset.FieldAddedByUserID:
+		m.ResetAddedByUserID()
+		return nil
+	case photoalbumasset.FieldPosition:
+		m.ResetPosition()
+		return nil
+	case photoalbumasset.FieldAddedAt:
+		m.ResetAddedAt()
+		return nil
+	case photoalbumasset.FieldUpdateSeq:
+		m.ResetUpdateSeq()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoAlbumAsset field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoAlbumAssetMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoAlbumAssetMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoAlbumAssetMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoAlbumAssetMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoAlbumAssetMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoAlbumAssetMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoAlbumAssetMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoAlbumAsset unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoAlbumAssetMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoAlbumAsset edge %s", name)
+}
+
+// PhotoAlbumMemberMutation represents an operation that mutates the PhotoAlbumMember nodes in the graph.
+type PhotoAlbumMemberMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	album_id      *core.ID
+	user_id       *core.ID
+	role          *string
+	created_at    *time.Time
+	update_seq    *int64
+	addupdate_seq *int64
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*PhotoAlbumMember, error)
+	predicates    []predicate.PhotoAlbumMember
+}
+
+var _ ent.Mutation = (*PhotoAlbumMemberMutation)(nil)
+
+// photoalbummemberOption allows management of the mutation configuration using functional options.
+type photoalbummemberOption func(*PhotoAlbumMemberMutation)
+
+// newPhotoAlbumMemberMutation creates new mutation for the PhotoAlbumMember entity.
+func newPhotoAlbumMemberMutation(c config, op Op, opts ...photoalbummemberOption) *PhotoAlbumMemberMutation {
+	m := &PhotoAlbumMemberMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoAlbumMember,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoAlbumMemberID sets the ID field of the mutation.
+func withPhotoAlbumMemberID(id core.ID) photoalbummemberOption {
+	return func(m *PhotoAlbumMemberMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoAlbumMember
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoAlbumMember, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoAlbumMember.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoAlbumMember sets the old PhotoAlbumMember of the mutation.
+func withPhotoAlbumMember(node *PhotoAlbumMember) photoalbummemberOption {
+	return func(m *PhotoAlbumMemberMutation) {
+		m.oldValue = func(context.Context) (*PhotoAlbumMember, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoAlbumMemberMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoAlbumMemberMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoAlbumMember entities.
+func (m *PhotoAlbumMemberMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoAlbumMemberMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoAlbumMemberMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoAlbumMember.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetAlbumID sets the "album_id" field.
+func (m *PhotoAlbumMemberMutation) SetAlbumID(c core.ID) {
+	m.album_id = &c
+}
+
+// AlbumID returns the value of the "album_id" field in the mutation.
+func (m *PhotoAlbumMemberMutation) AlbumID() (r core.ID, exists bool) {
+	v := m.album_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAlbumID returns the old "album_id" field's value of the PhotoAlbumMember entity.
+// If the PhotoAlbumMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMemberMutation) OldAlbumID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAlbumID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAlbumID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAlbumID: %w", err)
+	}
+	return oldValue.AlbumID, nil
+}
+
+// ResetAlbumID resets all changes to the "album_id" field.
+func (m *PhotoAlbumMemberMutation) ResetAlbumID() {
+	m.album_id = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *PhotoAlbumMemberMutation) SetUserID(c core.ID) {
+	m.user_id = &c
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *PhotoAlbumMemberMutation) UserID() (r core.ID, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the PhotoAlbumMember entity.
+// If the PhotoAlbumMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMemberMutation) OldUserID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *PhotoAlbumMemberMutation) ResetUserID() {
+	m.user_id = nil
+}
+
+// SetRole sets the "role" field.
+func (m *PhotoAlbumMemberMutation) SetRole(s string) {
+	m.role = &s
+}
+
+// Role returns the value of the "role" field in the mutation.
+func (m *PhotoAlbumMemberMutation) Role() (r string, exists bool) {
+	v := m.role
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRole returns the old "role" field's value of the PhotoAlbumMember entity.
+// If the PhotoAlbumMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMemberMutation) OldRole(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRole is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRole requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRole: %w", err)
+	}
+	return oldValue.Role, nil
+}
+
+// ResetRole resets all changes to the "role" field.
+func (m *PhotoAlbumMemberMutation) ResetRole() {
+	m.role = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoAlbumMemberMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoAlbumMemberMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoAlbumMember entity.
+// If the PhotoAlbumMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMemberMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoAlbumMemberMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdateSeq sets the "update_seq" field.
+func (m *PhotoAlbumMemberMutation) SetUpdateSeq(i int64) {
+	m.update_seq = &i
+	m.addupdate_seq = nil
+}
+
+// UpdateSeq returns the value of the "update_seq" field in the mutation.
+func (m *PhotoAlbumMemberMutation) UpdateSeq() (r int64, exists bool) {
+	v := m.update_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateSeq returns the old "update_seq" field's value of the PhotoAlbumMember entity.
+// If the PhotoAlbumMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAlbumMemberMutation) OldUpdateSeq(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateSeq is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateSeq requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateSeq: %w", err)
+	}
+	return oldValue.UpdateSeq, nil
+}
+
+// AddUpdateSeq adds i to the "update_seq" field.
+func (m *PhotoAlbumMemberMutation) AddUpdateSeq(i int64) {
+	if m.addupdate_seq != nil {
+		*m.addupdate_seq += i
+	} else {
+		m.addupdate_seq = &i
+	}
+}
+
+// AddedUpdateSeq returns the value that was added to the "update_seq" field in this mutation.
+func (m *PhotoAlbumMemberMutation) AddedUpdateSeq() (r int64, exists bool) {
+	v := m.addupdate_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdateSeq resets all changes to the "update_seq" field.
+func (m *PhotoAlbumMemberMutation) ResetUpdateSeq() {
+	m.update_seq = nil
+	m.addupdate_seq = nil
+}
+
+// Where appends a list predicates to the PhotoAlbumMemberMutation builder.
+func (m *PhotoAlbumMemberMutation) Where(ps ...predicate.PhotoAlbumMember) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoAlbumMemberMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoAlbumMemberMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoAlbumMember, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoAlbumMemberMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoAlbumMemberMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoAlbumMember).
+func (m *PhotoAlbumMemberMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoAlbumMemberMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.album_id != nil {
+		fields = append(fields, photoalbummember.FieldAlbumID)
+	}
+	if m.user_id != nil {
+		fields = append(fields, photoalbummember.FieldUserID)
+	}
+	if m.role != nil {
+		fields = append(fields, photoalbummember.FieldRole)
+	}
+	if m.created_at != nil {
+		fields = append(fields, photoalbummember.FieldCreatedAt)
+	}
+	if m.update_seq != nil {
+		fields = append(fields, photoalbummember.FieldUpdateSeq)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoAlbumMemberMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photoalbummember.FieldAlbumID:
+		return m.AlbumID()
+	case photoalbummember.FieldUserID:
+		return m.UserID()
+	case photoalbummember.FieldRole:
+		return m.Role()
+	case photoalbummember.FieldCreatedAt:
+		return m.CreatedAt()
+	case photoalbummember.FieldUpdateSeq:
+		return m.UpdateSeq()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoAlbumMemberMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photoalbummember.FieldAlbumID:
+		return m.OldAlbumID(ctx)
+	case photoalbummember.FieldUserID:
+		return m.OldUserID(ctx)
+	case photoalbummember.FieldRole:
+		return m.OldRole(ctx)
+	case photoalbummember.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case photoalbummember.FieldUpdateSeq:
+		return m.OldUpdateSeq(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoAlbumMember field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoAlbumMemberMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photoalbummember.FieldAlbumID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAlbumID(v)
+		return nil
+	case photoalbummember.FieldUserID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case photoalbummember.FieldRole:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRole(v)
+		return nil
+	case photoalbummember.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case photoalbummember.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoAlbumMember field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoAlbumMemberMutation) AddedFields() []string {
+	var fields []string
+	if m.addupdate_seq != nil {
+		fields = append(fields, photoalbummember.FieldUpdateSeq)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoAlbumMemberMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case photoalbummember.FieldUpdateSeq:
+		return m.AddedUpdateSeq()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoAlbumMemberMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case photoalbummember.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUpdateSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoAlbumMember numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoAlbumMemberMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoAlbumMemberMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoAlbumMemberMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PhotoAlbumMember nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoAlbumMemberMutation) ResetField(name string) error {
+	switch name {
+	case photoalbummember.FieldAlbumID:
+		m.ResetAlbumID()
+		return nil
+	case photoalbummember.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case photoalbummember.FieldRole:
+		m.ResetRole()
+		return nil
+	case photoalbummember.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case photoalbummember.FieldUpdateSeq:
+		m.ResetUpdateSeq()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoAlbumMember field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoAlbumMemberMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoAlbumMemberMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoAlbumMemberMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoAlbumMemberMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoAlbumMemberMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoAlbumMemberMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoAlbumMemberMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoAlbumMember unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoAlbumMemberMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoAlbumMember edge %s", name)
+}
+
+// PhotoAssetMutation represents an operation that mutates the PhotoAsset nodes in the graph.
+type PhotoAssetMutation struct {
+	config
+	op                      Op
+	typ                     string
+	id                      *core.ID
+	library_id              *core.ID
+	owner_id                *core.ID
+	media_type              *string
+	original_file_name      *string
+	taken_at                *time.Time
+	local_offset_minutes    *int
+	addlocal_offset_minutes *int
+	local_taken_date        *int
+	addlocal_taken_date     *int
+	taken_month             *int
+	addtaken_month          *int
+	width                   *int
+	addwidth                *int
+	height                  *int
+	addheight               *int
+	aspect_ratio            *float64
+	addaspect_ratio         *float64
+	duration_ms             *int
+	addduration_ms          *int
+	file_size               *int64
+	addfile_size            *int64
+	content_hash            *[]byte
+	phash                   *int64
+	addphash                *int64
+	thumbhash               *[]byte
+	palette                 *[]string
+	appendpalette           []string
+	visibility              *string
+	live_photo_video_id     *core.ID
+	motion_offset           *int64
+	addmotion_offset        *int64
+	motion_length           *int64
+	addmotion_length        *int64
+	stack_id                *core.ID
+	duplicate_group_id      *core.ID
+	device_id               *string
+	device_asset_id         *string
+	is_edited               *bool
+	is_offline              *bool
+	dismissed_duplicate     *bool
+	trashed_at              *time.Time
+	update_seq              *int64
+	addupdate_seq           *int64
+	created_at              *time.Time
+	updated_at              *time.Time
+	clearedFields           map[string]struct{}
+	done                    bool
+	oldValue                func(context.Context) (*PhotoAsset, error)
+	predicates              []predicate.PhotoAsset
+}
+
+var _ ent.Mutation = (*PhotoAssetMutation)(nil)
+
+// photoassetOption allows management of the mutation configuration using functional options.
+type photoassetOption func(*PhotoAssetMutation)
+
+// newPhotoAssetMutation creates new mutation for the PhotoAsset entity.
+func newPhotoAssetMutation(c config, op Op, opts ...photoassetOption) *PhotoAssetMutation {
+	m := &PhotoAssetMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoAsset,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoAssetID sets the ID field of the mutation.
+func withPhotoAssetID(id core.ID) photoassetOption {
+	return func(m *PhotoAssetMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoAsset
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoAsset, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoAsset.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoAsset sets the old PhotoAsset of the mutation.
+func withPhotoAsset(node *PhotoAsset) photoassetOption {
+	return func(m *PhotoAssetMutation) {
+		m.oldValue = func(context.Context) (*PhotoAsset, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoAssetMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoAssetMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoAsset entities.
+func (m *PhotoAssetMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoAssetMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoAssetMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoAsset.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetLibraryID sets the "library_id" field.
+func (m *PhotoAssetMutation) SetLibraryID(c core.ID) {
+	m.library_id = &c
+}
+
+// LibraryID returns the value of the "library_id" field in the mutation.
+func (m *PhotoAssetMutation) LibraryID() (r core.ID, exists bool) {
+	v := m.library_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLibraryID returns the old "library_id" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldLibraryID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLibraryID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLibraryID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLibraryID: %w", err)
+	}
+	return oldValue.LibraryID, nil
+}
+
+// ResetLibraryID resets all changes to the "library_id" field.
+func (m *PhotoAssetMutation) ResetLibraryID() {
+	m.library_id = nil
+}
+
+// SetOwnerID sets the "owner_id" field.
+func (m *PhotoAssetMutation) SetOwnerID(c core.ID) {
+	m.owner_id = &c
+}
+
+// OwnerID returns the value of the "owner_id" field in the mutation.
+func (m *PhotoAssetMutation) OwnerID() (r core.ID, exists bool) {
+	v := m.owner_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerID returns the old "owner_id" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldOwnerID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
+	}
+	return oldValue.OwnerID, nil
+}
+
+// ResetOwnerID resets all changes to the "owner_id" field.
+func (m *PhotoAssetMutation) ResetOwnerID() {
+	m.owner_id = nil
+}
+
+// SetMediaType sets the "media_type" field.
+func (m *PhotoAssetMutation) SetMediaType(s string) {
+	m.media_type = &s
+}
+
+// MediaType returns the value of the "media_type" field in the mutation.
+func (m *PhotoAssetMutation) MediaType() (r string, exists bool) {
+	v := m.media_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMediaType returns the old "media_type" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldMediaType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMediaType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMediaType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMediaType: %w", err)
+	}
+	return oldValue.MediaType, nil
+}
+
+// ResetMediaType resets all changes to the "media_type" field.
+func (m *PhotoAssetMutation) ResetMediaType() {
+	m.media_type = nil
+}
+
+// SetOriginalFileName sets the "original_file_name" field.
+func (m *PhotoAssetMutation) SetOriginalFileName(s string) {
+	m.original_file_name = &s
+}
+
+// OriginalFileName returns the value of the "original_file_name" field in the mutation.
+func (m *PhotoAssetMutation) OriginalFileName() (r string, exists bool) {
+	v := m.original_file_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOriginalFileName returns the old "original_file_name" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldOriginalFileName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOriginalFileName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOriginalFileName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOriginalFileName: %w", err)
+	}
+	return oldValue.OriginalFileName, nil
+}
+
+// ResetOriginalFileName resets all changes to the "original_file_name" field.
+func (m *PhotoAssetMutation) ResetOriginalFileName() {
+	m.original_file_name = nil
+}
+
+// SetTakenAt sets the "taken_at" field.
+func (m *PhotoAssetMutation) SetTakenAt(t time.Time) {
+	m.taken_at = &t
+}
+
+// TakenAt returns the value of the "taken_at" field in the mutation.
+func (m *PhotoAssetMutation) TakenAt() (r time.Time, exists bool) {
+	v := m.taken_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTakenAt returns the old "taken_at" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldTakenAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTakenAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTakenAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTakenAt: %w", err)
+	}
+	return oldValue.TakenAt, nil
+}
+
+// ResetTakenAt resets all changes to the "taken_at" field.
+func (m *PhotoAssetMutation) ResetTakenAt() {
+	m.taken_at = nil
+}
+
+// SetLocalOffsetMinutes sets the "local_offset_minutes" field.
+func (m *PhotoAssetMutation) SetLocalOffsetMinutes(i int) {
+	m.local_offset_minutes = &i
+	m.addlocal_offset_minutes = nil
+}
+
+// LocalOffsetMinutes returns the value of the "local_offset_minutes" field in the mutation.
+func (m *PhotoAssetMutation) LocalOffsetMinutes() (r int, exists bool) {
+	v := m.local_offset_minutes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLocalOffsetMinutes returns the old "local_offset_minutes" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldLocalOffsetMinutes(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLocalOffsetMinutes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLocalOffsetMinutes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLocalOffsetMinutes: %w", err)
+	}
+	return oldValue.LocalOffsetMinutes, nil
+}
+
+// AddLocalOffsetMinutes adds i to the "local_offset_minutes" field.
+func (m *PhotoAssetMutation) AddLocalOffsetMinutes(i int) {
+	if m.addlocal_offset_minutes != nil {
+		*m.addlocal_offset_minutes += i
+	} else {
+		m.addlocal_offset_minutes = &i
+	}
+}
+
+// AddedLocalOffsetMinutes returns the value that was added to the "local_offset_minutes" field in this mutation.
+func (m *PhotoAssetMutation) AddedLocalOffsetMinutes() (r int, exists bool) {
+	v := m.addlocal_offset_minutes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLocalOffsetMinutes resets all changes to the "local_offset_minutes" field.
+func (m *PhotoAssetMutation) ResetLocalOffsetMinutes() {
+	m.local_offset_minutes = nil
+	m.addlocal_offset_minutes = nil
+}
+
+// SetLocalTakenDate sets the "local_taken_date" field.
+func (m *PhotoAssetMutation) SetLocalTakenDate(i int) {
+	m.local_taken_date = &i
+	m.addlocal_taken_date = nil
+}
+
+// LocalTakenDate returns the value of the "local_taken_date" field in the mutation.
+func (m *PhotoAssetMutation) LocalTakenDate() (r int, exists bool) {
+	v := m.local_taken_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLocalTakenDate returns the old "local_taken_date" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldLocalTakenDate(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLocalTakenDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLocalTakenDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLocalTakenDate: %w", err)
+	}
+	return oldValue.LocalTakenDate, nil
+}
+
+// AddLocalTakenDate adds i to the "local_taken_date" field.
+func (m *PhotoAssetMutation) AddLocalTakenDate(i int) {
+	if m.addlocal_taken_date != nil {
+		*m.addlocal_taken_date += i
+	} else {
+		m.addlocal_taken_date = &i
+	}
+}
+
+// AddedLocalTakenDate returns the value that was added to the "local_taken_date" field in this mutation.
+func (m *PhotoAssetMutation) AddedLocalTakenDate() (r int, exists bool) {
+	v := m.addlocal_taken_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLocalTakenDate resets all changes to the "local_taken_date" field.
+func (m *PhotoAssetMutation) ResetLocalTakenDate() {
+	m.local_taken_date = nil
+	m.addlocal_taken_date = nil
+}
+
+// SetTakenMonth sets the "taken_month" field.
+func (m *PhotoAssetMutation) SetTakenMonth(i int) {
+	m.taken_month = &i
+	m.addtaken_month = nil
+}
+
+// TakenMonth returns the value of the "taken_month" field in the mutation.
+func (m *PhotoAssetMutation) TakenMonth() (r int, exists bool) {
+	v := m.taken_month
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTakenMonth returns the old "taken_month" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldTakenMonth(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTakenMonth is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTakenMonth requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTakenMonth: %w", err)
+	}
+	return oldValue.TakenMonth, nil
+}
+
+// AddTakenMonth adds i to the "taken_month" field.
+func (m *PhotoAssetMutation) AddTakenMonth(i int) {
+	if m.addtaken_month != nil {
+		*m.addtaken_month += i
+	} else {
+		m.addtaken_month = &i
+	}
+}
+
+// AddedTakenMonth returns the value that was added to the "taken_month" field in this mutation.
+func (m *PhotoAssetMutation) AddedTakenMonth() (r int, exists bool) {
+	v := m.addtaken_month
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTakenMonth resets all changes to the "taken_month" field.
+func (m *PhotoAssetMutation) ResetTakenMonth() {
+	m.taken_month = nil
+	m.addtaken_month = nil
+}
+
+// SetWidth sets the "width" field.
+func (m *PhotoAssetMutation) SetWidth(i int) {
+	m.width = &i
+	m.addwidth = nil
+}
+
+// Width returns the value of the "width" field in the mutation.
+func (m *PhotoAssetMutation) Width() (r int, exists bool) {
+	v := m.width
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWidth returns the old "width" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldWidth(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWidth is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWidth requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWidth: %w", err)
+	}
+	return oldValue.Width, nil
+}
+
+// AddWidth adds i to the "width" field.
+func (m *PhotoAssetMutation) AddWidth(i int) {
+	if m.addwidth != nil {
+		*m.addwidth += i
+	} else {
+		m.addwidth = &i
+	}
+}
+
+// AddedWidth returns the value that was added to the "width" field in this mutation.
+func (m *PhotoAssetMutation) AddedWidth() (r int, exists bool) {
+	v := m.addwidth
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetWidth resets all changes to the "width" field.
+func (m *PhotoAssetMutation) ResetWidth() {
+	m.width = nil
+	m.addwidth = nil
+}
+
+// SetHeight sets the "height" field.
+func (m *PhotoAssetMutation) SetHeight(i int) {
+	m.height = &i
+	m.addheight = nil
+}
+
+// Height returns the value of the "height" field in the mutation.
+func (m *PhotoAssetMutation) Height() (r int, exists bool) {
+	v := m.height
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHeight returns the old "height" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldHeight(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHeight is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHeight requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHeight: %w", err)
+	}
+	return oldValue.Height, nil
+}
+
+// AddHeight adds i to the "height" field.
+func (m *PhotoAssetMutation) AddHeight(i int) {
+	if m.addheight != nil {
+		*m.addheight += i
+	} else {
+		m.addheight = &i
+	}
+}
+
+// AddedHeight returns the value that was added to the "height" field in this mutation.
+func (m *PhotoAssetMutation) AddedHeight() (r int, exists bool) {
+	v := m.addheight
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetHeight resets all changes to the "height" field.
+func (m *PhotoAssetMutation) ResetHeight() {
+	m.height = nil
+	m.addheight = nil
+}
+
+// SetAspectRatio sets the "aspect_ratio" field.
+func (m *PhotoAssetMutation) SetAspectRatio(f float64) {
+	m.aspect_ratio = &f
+	m.addaspect_ratio = nil
+}
+
+// AspectRatio returns the value of the "aspect_ratio" field in the mutation.
+func (m *PhotoAssetMutation) AspectRatio() (r float64, exists bool) {
+	v := m.aspect_ratio
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAspectRatio returns the old "aspect_ratio" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldAspectRatio(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAspectRatio is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAspectRatio requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAspectRatio: %w", err)
+	}
+	return oldValue.AspectRatio, nil
+}
+
+// AddAspectRatio adds f to the "aspect_ratio" field.
+func (m *PhotoAssetMutation) AddAspectRatio(f float64) {
+	if m.addaspect_ratio != nil {
+		*m.addaspect_ratio += f
+	} else {
+		m.addaspect_ratio = &f
+	}
+}
+
+// AddedAspectRatio returns the value that was added to the "aspect_ratio" field in this mutation.
+func (m *PhotoAssetMutation) AddedAspectRatio() (r float64, exists bool) {
+	v := m.addaspect_ratio
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAspectRatio resets all changes to the "aspect_ratio" field.
+func (m *PhotoAssetMutation) ResetAspectRatio() {
+	m.aspect_ratio = nil
+	m.addaspect_ratio = nil
+}
+
+// SetDurationMs sets the "duration_ms" field.
+func (m *PhotoAssetMutation) SetDurationMs(i int) {
+	m.duration_ms = &i
+	m.addduration_ms = nil
+}
+
+// DurationMs returns the value of the "duration_ms" field in the mutation.
+func (m *PhotoAssetMutation) DurationMs() (r int, exists bool) {
+	v := m.duration_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDurationMs returns the old "duration_ms" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldDurationMs(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDurationMs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDurationMs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDurationMs: %w", err)
+	}
+	return oldValue.DurationMs, nil
+}
+
+// AddDurationMs adds i to the "duration_ms" field.
+func (m *PhotoAssetMutation) AddDurationMs(i int) {
+	if m.addduration_ms != nil {
+		*m.addduration_ms += i
+	} else {
+		m.addduration_ms = &i
+	}
+}
+
+// AddedDurationMs returns the value that was added to the "duration_ms" field in this mutation.
+func (m *PhotoAssetMutation) AddedDurationMs() (r int, exists bool) {
+	v := m.addduration_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDurationMs resets all changes to the "duration_ms" field.
+func (m *PhotoAssetMutation) ResetDurationMs() {
+	m.duration_ms = nil
+	m.addduration_ms = nil
+}
+
+// SetFileSize sets the "file_size" field.
+func (m *PhotoAssetMutation) SetFileSize(i int64) {
+	m.file_size = &i
+	m.addfile_size = nil
+}
+
+// FileSize returns the value of the "file_size" field in the mutation.
+func (m *PhotoAssetMutation) FileSize() (r int64, exists bool) {
+	v := m.file_size
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFileSize returns the old "file_size" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldFileSize(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFileSize is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFileSize requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFileSize: %w", err)
+	}
+	return oldValue.FileSize, nil
+}
+
+// AddFileSize adds i to the "file_size" field.
+func (m *PhotoAssetMutation) AddFileSize(i int64) {
+	if m.addfile_size != nil {
+		*m.addfile_size += i
+	} else {
+		m.addfile_size = &i
+	}
+}
+
+// AddedFileSize returns the value that was added to the "file_size" field in this mutation.
+func (m *PhotoAssetMutation) AddedFileSize() (r int64, exists bool) {
+	v := m.addfile_size
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFileSize resets all changes to the "file_size" field.
+func (m *PhotoAssetMutation) ResetFileSize() {
+	m.file_size = nil
+	m.addfile_size = nil
+}
+
+// SetContentHash sets the "content_hash" field.
+func (m *PhotoAssetMutation) SetContentHash(b []byte) {
+	m.content_hash = &b
+}
+
+// ContentHash returns the value of the "content_hash" field in the mutation.
+func (m *PhotoAssetMutation) ContentHash() (r []byte, exists bool) {
+	v := m.content_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldContentHash returns the old "content_hash" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldContentHash(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContentHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContentHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContentHash: %w", err)
+	}
+	return oldValue.ContentHash, nil
+}
+
+// ClearContentHash clears the value of the "content_hash" field.
+func (m *PhotoAssetMutation) ClearContentHash() {
+	m.content_hash = nil
+	m.clearedFields[photoasset.FieldContentHash] = struct{}{}
+}
+
+// ContentHashCleared returns if the "content_hash" field was cleared in this mutation.
+func (m *PhotoAssetMutation) ContentHashCleared() bool {
+	_, ok := m.clearedFields[photoasset.FieldContentHash]
+	return ok
+}
+
+// ResetContentHash resets all changes to the "content_hash" field.
+func (m *PhotoAssetMutation) ResetContentHash() {
+	m.content_hash = nil
+	delete(m.clearedFields, photoasset.FieldContentHash)
+}
+
+// SetPhash sets the "phash" field.
+func (m *PhotoAssetMutation) SetPhash(i int64) {
+	m.phash = &i
+	m.addphash = nil
+}
+
+// Phash returns the value of the "phash" field in the mutation.
+func (m *PhotoAssetMutation) Phash() (r int64, exists bool) {
+	v := m.phash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPhash returns the old "phash" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldPhash(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPhash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPhash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPhash: %w", err)
+	}
+	return oldValue.Phash, nil
+}
+
+// AddPhash adds i to the "phash" field.
+func (m *PhotoAssetMutation) AddPhash(i int64) {
+	if m.addphash != nil {
+		*m.addphash += i
+	} else {
+		m.addphash = &i
+	}
+}
+
+// AddedPhash returns the value that was added to the "phash" field in this mutation.
+func (m *PhotoAssetMutation) AddedPhash() (r int64, exists bool) {
+	v := m.addphash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPhash resets all changes to the "phash" field.
+func (m *PhotoAssetMutation) ResetPhash() {
+	m.phash = nil
+	m.addphash = nil
+}
+
+// SetThumbhash sets the "thumbhash" field.
+func (m *PhotoAssetMutation) SetThumbhash(b []byte) {
+	m.thumbhash = &b
+}
+
+// Thumbhash returns the value of the "thumbhash" field in the mutation.
+func (m *PhotoAssetMutation) Thumbhash() (r []byte, exists bool) {
+	v := m.thumbhash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldThumbhash returns the old "thumbhash" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldThumbhash(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldThumbhash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldThumbhash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldThumbhash: %w", err)
+	}
+	return oldValue.Thumbhash, nil
+}
+
+// ClearThumbhash clears the value of the "thumbhash" field.
+func (m *PhotoAssetMutation) ClearThumbhash() {
+	m.thumbhash = nil
+	m.clearedFields[photoasset.FieldThumbhash] = struct{}{}
+}
+
+// ThumbhashCleared returns if the "thumbhash" field was cleared in this mutation.
+func (m *PhotoAssetMutation) ThumbhashCleared() bool {
+	_, ok := m.clearedFields[photoasset.FieldThumbhash]
+	return ok
+}
+
+// ResetThumbhash resets all changes to the "thumbhash" field.
+func (m *PhotoAssetMutation) ResetThumbhash() {
+	m.thumbhash = nil
+	delete(m.clearedFields, photoasset.FieldThumbhash)
+}
+
+// SetPalette sets the "palette" field.
+func (m *PhotoAssetMutation) SetPalette(s []string) {
+	m.palette = &s
+	m.appendpalette = nil
+}
+
+// Palette returns the value of the "palette" field in the mutation.
+func (m *PhotoAssetMutation) Palette() (r []string, exists bool) {
+	v := m.palette
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPalette returns the old "palette" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldPalette(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPalette is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPalette requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPalette: %w", err)
+	}
+	return oldValue.Palette, nil
+}
+
+// AppendPalette adds s to the "palette" field.
+func (m *PhotoAssetMutation) AppendPalette(s []string) {
+	m.appendpalette = append(m.appendpalette, s...)
+}
+
+// AppendedPalette returns the list of values that were appended to the "palette" field in this mutation.
+func (m *PhotoAssetMutation) AppendedPalette() ([]string, bool) {
+	if len(m.appendpalette) == 0 {
+		return nil, false
+	}
+	return m.appendpalette, true
+}
+
+// ClearPalette clears the value of the "palette" field.
+func (m *PhotoAssetMutation) ClearPalette() {
+	m.palette = nil
+	m.appendpalette = nil
+	m.clearedFields[photoasset.FieldPalette] = struct{}{}
+}
+
+// PaletteCleared returns if the "palette" field was cleared in this mutation.
+func (m *PhotoAssetMutation) PaletteCleared() bool {
+	_, ok := m.clearedFields[photoasset.FieldPalette]
+	return ok
+}
+
+// ResetPalette resets all changes to the "palette" field.
+func (m *PhotoAssetMutation) ResetPalette() {
+	m.palette = nil
+	m.appendpalette = nil
+	delete(m.clearedFields, photoasset.FieldPalette)
+}
+
+// SetVisibility sets the "visibility" field.
+func (m *PhotoAssetMutation) SetVisibility(s string) {
+	m.visibility = &s
+}
+
+// Visibility returns the value of the "visibility" field in the mutation.
+func (m *PhotoAssetMutation) Visibility() (r string, exists bool) {
+	v := m.visibility
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVisibility returns the old "visibility" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldVisibility(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVisibility is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVisibility requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVisibility: %w", err)
+	}
+	return oldValue.Visibility, nil
+}
+
+// ResetVisibility resets all changes to the "visibility" field.
+func (m *PhotoAssetMutation) ResetVisibility() {
+	m.visibility = nil
+}
+
+// SetLivePhotoVideoID sets the "live_photo_video_id" field.
+func (m *PhotoAssetMutation) SetLivePhotoVideoID(c core.ID) {
+	m.live_photo_video_id = &c
+}
+
+// LivePhotoVideoID returns the value of the "live_photo_video_id" field in the mutation.
+func (m *PhotoAssetMutation) LivePhotoVideoID() (r core.ID, exists bool) {
+	v := m.live_photo_video_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLivePhotoVideoID returns the old "live_photo_video_id" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldLivePhotoVideoID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLivePhotoVideoID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLivePhotoVideoID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLivePhotoVideoID: %w", err)
+	}
+	return oldValue.LivePhotoVideoID, nil
+}
+
+// ClearLivePhotoVideoID clears the value of the "live_photo_video_id" field.
+func (m *PhotoAssetMutation) ClearLivePhotoVideoID() {
+	m.live_photo_video_id = nil
+	m.clearedFields[photoasset.FieldLivePhotoVideoID] = struct{}{}
+}
+
+// LivePhotoVideoIDCleared returns if the "live_photo_video_id" field was cleared in this mutation.
+func (m *PhotoAssetMutation) LivePhotoVideoIDCleared() bool {
+	_, ok := m.clearedFields[photoasset.FieldLivePhotoVideoID]
+	return ok
+}
+
+// ResetLivePhotoVideoID resets all changes to the "live_photo_video_id" field.
+func (m *PhotoAssetMutation) ResetLivePhotoVideoID() {
+	m.live_photo_video_id = nil
+	delete(m.clearedFields, photoasset.FieldLivePhotoVideoID)
+}
+
+// SetMotionOffset sets the "motion_offset" field.
+func (m *PhotoAssetMutation) SetMotionOffset(i int64) {
+	m.motion_offset = &i
+	m.addmotion_offset = nil
+}
+
+// MotionOffset returns the value of the "motion_offset" field in the mutation.
+func (m *PhotoAssetMutation) MotionOffset() (r int64, exists bool) {
+	v := m.motion_offset
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMotionOffset returns the old "motion_offset" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldMotionOffset(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMotionOffset is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMotionOffset requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMotionOffset: %w", err)
+	}
+	return oldValue.MotionOffset, nil
+}
+
+// AddMotionOffset adds i to the "motion_offset" field.
+func (m *PhotoAssetMutation) AddMotionOffset(i int64) {
+	if m.addmotion_offset != nil {
+		*m.addmotion_offset += i
+	} else {
+		m.addmotion_offset = &i
+	}
+}
+
+// AddedMotionOffset returns the value that was added to the "motion_offset" field in this mutation.
+func (m *PhotoAssetMutation) AddedMotionOffset() (r int64, exists bool) {
+	v := m.addmotion_offset
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetMotionOffset resets all changes to the "motion_offset" field.
+func (m *PhotoAssetMutation) ResetMotionOffset() {
+	m.motion_offset = nil
+	m.addmotion_offset = nil
+}
+
+// SetMotionLength sets the "motion_length" field.
+func (m *PhotoAssetMutation) SetMotionLength(i int64) {
+	m.motion_length = &i
+	m.addmotion_length = nil
+}
+
+// MotionLength returns the value of the "motion_length" field in the mutation.
+func (m *PhotoAssetMutation) MotionLength() (r int64, exists bool) {
+	v := m.motion_length
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMotionLength returns the old "motion_length" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldMotionLength(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMotionLength is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMotionLength requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMotionLength: %w", err)
+	}
+	return oldValue.MotionLength, nil
+}
+
+// AddMotionLength adds i to the "motion_length" field.
+func (m *PhotoAssetMutation) AddMotionLength(i int64) {
+	if m.addmotion_length != nil {
+		*m.addmotion_length += i
+	} else {
+		m.addmotion_length = &i
+	}
+}
+
+// AddedMotionLength returns the value that was added to the "motion_length" field in this mutation.
+func (m *PhotoAssetMutation) AddedMotionLength() (r int64, exists bool) {
+	v := m.addmotion_length
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetMotionLength resets all changes to the "motion_length" field.
+func (m *PhotoAssetMutation) ResetMotionLength() {
+	m.motion_length = nil
+	m.addmotion_length = nil
+}
+
+// SetStackID sets the "stack_id" field.
+func (m *PhotoAssetMutation) SetStackID(c core.ID) {
+	m.stack_id = &c
+}
+
+// StackID returns the value of the "stack_id" field in the mutation.
+func (m *PhotoAssetMutation) StackID() (r core.ID, exists bool) {
+	v := m.stack_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStackID returns the old "stack_id" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldStackID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStackID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStackID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStackID: %w", err)
+	}
+	return oldValue.StackID, nil
+}
+
+// ClearStackID clears the value of the "stack_id" field.
+func (m *PhotoAssetMutation) ClearStackID() {
+	m.stack_id = nil
+	m.clearedFields[photoasset.FieldStackID] = struct{}{}
+}
+
+// StackIDCleared returns if the "stack_id" field was cleared in this mutation.
+func (m *PhotoAssetMutation) StackIDCleared() bool {
+	_, ok := m.clearedFields[photoasset.FieldStackID]
+	return ok
+}
+
+// ResetStackID resets all changes to the "stack_id" field.
+func (m *PhotoAssetMutation) ResetStackID() {
+	m.stack_id = nil
+	delete(m.clearedFields, photoasset.FieldStackID)
+}
+
+// SetDuplicateGroupID sets the "duplicate_group_id" field.
+func (m *PhotoAssetMutation) SetDuplicateGroupID(c core.ID) {
+	m.duplicate_group_id = &c
+}
+
+// DuplicateGroupID returns the value of the "duplicate_group_id" field in the mutation.
+func (m *PhotoAssetMutation) DuplicateGroupID() (r core.ID, exists bool) {
+	v := m.duplicate_group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDuplicateGroupID returns the old "duplicate_group_id" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldDuplicateGroupID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDuplicateGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDuplicateGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDuplicateGroupID: %w", err)
+	}
+	return oldValue.DuplicateGroupID, nil
+}
+
+// ClearDuplicateGroupID clears the value of the "duplicate_group_id" field.
+func (m *PhotoAssetMutation) ClearDuplicateGroupID() {
+	m.duplicate_group_id = nil
+	m.clearedFields[photoasset.FieldDuplicateGroupID] = struct{}{}
+}
+
+// DuplicateGroupIDCleared returns if the "duplicate_group_id" field was cleared in this mutation.
+func (m *PhotoAssetMutation) DuplicateGroupIDCleared() bool {
+	_, ok := m.clearedFields[photoasset.FieldDuplicateGroupID]
+	return ok
+}
+
+// ResetDuplicateGroupID resets all changes to the "duplicate_group_id" field.
+func (m *PhotoAssetMutation) ResetDuplicateGroupID() {
+	m.duplicate_group_id = nil
+	delete(m.clearedFields, photoasset.FieldDuplicateGroupID)
+}
+
+// SetDeviceID sets the "device_id" field.
+func (m *PhotoAssetMutation) SetDeviceID(s string) {
+	m.device_id = &s
+}
+
+// DeviceID returns the value of the "device_id" field in the mutation.
+func (m *PhotoAssetMutation) DeviceID() (r string, exists bool) {
+	v := m.device_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeviceID returns the old "device_id" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldDeviceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeviceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeviceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeviceID: %w", err)
+	}
+	return oldValue.DeviceID, nil
+}
+
+// ResetDeviceID resets all changes to the "device_id" field.
+func (m *PhotoAssetMutation) ResetDeviceID() {
+	m.device_id = nil
+}
+
+// SetDeviceAssetID sets the "device_asset_id" field.
+func (m *PhotoAssetMutation) SetDeviceAssetID(s string) {
+	m.device_asset_id = &s
+}
+
+// DeviceAssetID returns the value of the "device_asset_id" field in the mutation.
+func (m *PhotoAssetMutation) DeviceAssetID() (r string, exists bool) {
+	v := m.device_asset_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeviceAssetID returns the old "device_asset_id" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldDeviceAssetID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeviceAssetID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeviceAssetID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeviceAssetID: %w", err)
+	}
+	return oldValue.DeviceAssetID, nil
+}
+
+// ResetDeviceAssetID resets all changes to the "device_asset_id" field.
+func (m *PhotoAssetMutation) ResetDeviceAssetID() {
+	m.device_asset_id = nil
+}
+
+// SetIsEdited sets the "is_edited" field.
+func (m *PhotoAssetMutation) SetIsEdited(b bool) {
+	m.is_edited = &b
+}
+
+// IsEdited returns the value of the "is_edited" field in the mutation.
+func (m *PhotoAssetMutation) IsEdited() (r bool, exists bool) {
+	v := m.is_edited
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsEdited returns the old "is_edited" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldIsEdited(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsEdited is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsEdited requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsEdited: %w", err)
+	}
+	return oldValue.IsEdited, nil
+}
+
+// ResetIsEdited resets all changes to the "is_edited" field.
+func (m *PhotoAssetMutation) ResetIsEdited() {
+	m.is_edited = nil
+}
+
+// SetIsOffline sets the "is_offline" field.
+func (m *PhotoAssetMutation) SetIsOffline(b bool) {
+	m.is_offline = &b
+}
+
+// IsOffline returns the value of the "is_offline" field in the mutation.
+func (m *PhotoAssetMutation) IsOffline() (r bool, exists bool) {
+	v := m.is_offline
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsOffline returns the old "is_offline" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldIsOffline(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsOffline is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsOffline requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsOffline: %w", err)
+	}
+	return oldValue.IsOffline, nil
+}
+
+// ResetIsOffline resets all changes to the "is_offline" field.
+func (m *PhotoAssetMutation) ResetIsOffline() {
+	m.is_offline = nil
+}
+
+// SetDismissedDuplicate sets the "dismissed_duplicate" field.
+func (m *PhotoAssetMutation) SetDismissedDuplicate(b bool) {
+	m.dismissed_duplicate = &b
+}
+
+// DismissedDuplicate returns the value of the "dismissed_duplicate" field in the mutation.
+func (m *PhotoAssetMutation) DismissedDuplicate() (r bool, exists bool) {
+	v := m.dismissed_duplicate
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDismissedDuplicate returns the old "dismissed_duplicate" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldDismissedDuplicate(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDismissedDuplicate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDismissedDuplicate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDismissedDuplicate: %w", err)
+	}
+	return oldValue.DismissedDuplicate, nil
+}
+
+// ResetDismissedDuplicate resets all changes to the "dismissed_duplicate" field.
+func (m *PhotoAssetMutation) ResetDismissedDuplicate() {
+	m.dismissed_duplicate = nil
+}
+
+// SetTrashedAt sets the "trashed_at" field.
+func (m *PhotoAssetMutation) SetTrashedAt(t time.Time) {
+	m.trashed_at = &t
+}
+
+// TrashedAt returns the value of the "trashed_at" field in the mutation.
+func (m *PhotoAssetMutation) TrashedAt() (r time.Time, exists bool) {
+	v := m.trashed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTrashedAt returns the old "trashed_at" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldTrashedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTrashedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTrashedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTrashedAt: %w", err)
+	}
+	return oldValue.TrashedAt, nil
+}
+
+// ClearTrashedAt clears the value of the "trashed_at" field.
+func (m *PhotoAssetMutation) ClearTrashedAt() {
+	m.trashed_at = nil
+	m.clearedFields[photoasset.FieldTrashedAt] = struct{}{}
+}
+
+// TrashedAtCleared returns if the "trashed_at" field was cleared in this mutation.
+func (m *PhotoAssetMutation) TrashedAtCleared() bool {
+	_, ok := m.clearedFields[photoasset.FieldTrashedAt]
+	return ok
+}
+
+// ResetTrashedAt resets all changes to the "trashed_at" field.
+func (m *PhotoAssetMutation) ResetTrashedAt() {
+	m.trashed_at = nil
+	delete(m.clearedFields, photoasset.FieldTrashedAt)
+}
+
+// SetUpdateSeq sets the "update_seq" field.
+func (m *PhotoAssetMutation) SetUpdateSeq(i int64) {
+	m.update_seq = &i
+	m.addupdate_seq = nil
+}
+
+// UpdateSeq returns the value of the "update_seq" field in the mutation.
+func (m *PhotoAssetMutation) UpdateSeq() (r int64, exists bool) {
+	v := m.update_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateSeq returns the old "update_seq" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldUpdateSeq(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateSeq is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateSeq requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateSeq: %w", err)
+	}
+	return oldValue.UpdateSeq, nil
+}
+
+// AddUpdateSeq adds i to the "update_seq" field.
+func (m *PhotoAssetMutation) AddUpdateSeq(i int64) {
+	if m.addupdate_seq != nil {
+		*m.addupdate_seq += i
+	} else {
+		m.addupdate_seq = &i
+	}
+}
+
+// AddedUpdateSeq returns the value that was added to the "update_seq" field in this mutation.
+func (m *PhotoAssetMutation) AddedUpdateSeq() (r int64, exists bool) {
+	v := m.addupdate_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdateSeq resets all changes to the "update_seq" field.
+func (m *PhotoAssetMutation) ResetUpdateSeq() {
+	m.update_seq = nil
+	m.addupdate_seq = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoAssetMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoAssetMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoAssetMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PhotoAssetMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PhotoAssetMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PhotoAsset entity.
+// If the PhotoAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PhotoAssetMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the PhotoAssetMutation builder.
+func (m *PhotoAssetMutation) Where(ps ...predicate.PhotoAsset) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoAssetMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoAssetMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoAsset, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoAssetMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoAssetMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoAsset).
+func (m *PhotoAssetMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoAssetMutation) Fields() []string {
+	fields := make([]string, 0, 32)
+	if m.library_id != nil {
+		fields = append(fields, photoasset.FieldLibraryID)
+	}
+	if m.owner_id != nil {
+		fields = append(fields, photoasset.FieldOwnerID)
+	}
+	if m.media_type != nil {
+		fields = append(fields, photoasset.FieldMediaType)
+	}
+	if m.original_file_name != nil {
+		fields = append(fields, photoasset.FieldOriginalFileName)
+	}
+	if m.taken_at != nil {
+		fields = append(fields, photoasset.FieldTakenAt)
+	}
+	if m.local_offset_minutes != nil {
+		fields = append(fields, photoasset.FieldLocalOffsetMinutes)
+	}
+	if m.local_taken_date != nil {
+		fields = append(fields, photoasset.FieldLocalTakenDate)
+	}
+	if m.taken_month != nil {
+		fields = append(fields, photoasset.FieldTakenMonth)
+	}
+	if m.width != nil {
+		fields = append(fields, photoasset.FieldWidth)
+	}
+	if m.height != nil {
+		fields = append(fields, photoasset.FieldHeight)
+	}
+	if m.aspect_ratio != nil {
+		fields = append(fields, photoasset.FieldAspectRatio)
+	}
+	if m.duration_ms != nil {
+		fields = append(fields, photoasset.FieldDurationMs)
+	}
+	if m.file_size != nil {
+		fields = append(fields, photoasset.FieldFileSize)
+	}
+	if m.content_hash != nil {
+		fields = append(fields, photoasset.FieldContentHash)
+	}
+	if m.phash != nil {
+		fields = append(fields, photoasset.FieldPhash)
+	}
+	if m.thumbhash != nil {
+		fields = append(fields, photoasset.FieldThumbhash)
+	}
+	if m.palette != nil {
+		fields = append(fields, photoasset.FieldPalette)
+	}
+	if m.visibility != nil {
+		fields = append(fields, photoasset.FieldVisibility)
+	}
+	if m.live_photo_video_id != nil {
+		fields = append(fields, photoasset.FieldLivePhotoVideoID)
+	}
+	if m.motion_offset != nil {
+		fields = append(fields, photoasset.FieldMotionOffset)
+	}
+	if m.motion_length != nil {
+		fields = append(fields, photoasset.FieldMotionLength)
+	}
+	if m.stack_id != nil {
+		fields = append(fields, photoasset.FieldStackID)
+	}
+	if m.duplicate_group_id != nil {
+		fields = append(fields, photoasset.FieldDuplicateGroupID)
+	}
+	if m.device_id != nil {
+		fields = append(fields, photoasset.FieldDeviceID)
+	}
+	if m.device_asset_id != nil {
+		fields = append(fields, photoasset.FieldDeviceAssetID)
+	}
+	if m.is_edited != nil {
+		fields = append(fields, photoasset.FieldIsEdited)
+	}
+	if m.is_offline != nil {
+		fields = append(fields, photoasset.FieldIsOffline)
+	}
+	if m.dismissed_duplicate != nil {
+		fields = append(fields, photoasset.FieldDismissedDuplicate)
+	}
+	if m.trashed_at != nil {
+		fields = append(fields, photoasset.FieldTrashedAt)
+	}
+	if m.update_seq != nil {
+		fields = append(fields, photoasset.FieldUpdateSeq)
+	}
+	if m.created_at != nil {
+		fields = append(fields, photoasset.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, photoasset.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoAssetMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photoasset.FieldLibraryID:
+		return m.LibraryID()
+	case photoasset.FieldOwnerID:
+		return m.OwnerID()
+	case photoasset.FieldMediaType:
+		return m.MediaType()
+	case photoasset.FieldOriginalFileName:
+		return m.OriginalFileName()
+	case photoasset.FieldTakenAt:
+		return m.TakenAt()
+	case photoasset.FieldLocalOffsetMinutes:
+		return m.LocalOffsetMinutes()
+	case photoasset.FieldLocalTakenDate:
+		return m.LocalTakenDate()
+	case photoasset.FieldTakenMonth:
+		return m.TakenMonth()
+	case photoasset.FieldWidth:
+		return m.Width()
+	case photoasset.FieldHeight:
+		return m.Height()
+	case photoasset.FieldAspectRatio:
+		return m.AspectRatio()
+	case photoasset.FieldDurationMs:
+		return m.DurationMs()
+	case photoasset.FieldFileSize:
+		return m.FileSize()
+	case photoasset.FieldContentHash:
+		return m.ContentHash()
+	case photoasset.FieldPhash:
+		return m.Phash()
+	case photoasset.FieldThumbhash:
+		return m.Thumbhash()
+	case photoasset.FieldPalette:
+		return m.Palette()
+	case photoasset.FieldVisibility:
+		return m.Visibility()
+	case photoasset.FieldLivePhotoVideoID:
+		return m.LivePhotoVideoID()
+	case photoasset.FieldMotionOffset:
+		return m.MotionOffset()
+	case photoasset.FieldMotionLength:
+		return m.MotionLength()
+	case photoasset.FieldStackID:
+		return m.StackID()
+	case photoasset.FieldDuplicateGroupID:
+		return m.DuplicateGroupID()
+	case photoasset.FieldDeviceID:
+		return m.DeviceID()
+	case photoasset.FieldDeviceAssetID:
+		return m.DeviceAssetID()
+	case photoasset.FieldIsEdited:
+		return m.IsEdited()
+	case photoasset.FieldIsOffline:
+		return m.IsOffline()
+	case photoasset.FieldDismissedDuplicate:
+		return m.DismissedDuplicate()
+	case photoasset.FieldTrashedAt:
+		return m.TrashedAt()
+	case photoasset.FieldUpdateSeq:
+		return m.UpdateSeq()
+	case photoasset.FieldCreatedAt:
+		return m.CreatedAt()
+	case photoasset.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoAssetMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photoasset.FieldLibraryID:
+		return m.OldLibraryID(ctx)
+	case photoasset.FieldOwnerID:
+		return m.OldOwnerID(ctx)
+	case photoasset.FieldMediaType:
+		return m.OldMediaType(ctx)
+	case photoasset.FieldOriginalFileName:
+		return m.OldOriginalFileName(ctx)
+	case photoasset.FieldTakenAt:
+		return m.OldTakenAt(ctx)
+	case photoasset.FieldLocalOffsetMinutes:
+		return m.OldLocalOffsetMinutes(ctx)
+	case photoasset.FieldLocalTakenDate:
+		return m.OldLocalTakenDate(ctx)
+	case photoasset.FieldTakenMonth:
+		return m.OldTakenMonth(ctx)
+	case photoasset.FieldWidth:
+		return m.OldWidth(ctx)
+	case photoasset.FieldHeight:
+		return m.OldHeight(ctx)
+	case photoasset.FieldAspectRatio:
+		return m.OldAspectRatio(ctx)
+	case photoasset.FieldDurationMs:
+		return m.OldDurationMs(ctx)
+	case photoasset.FieldFileSize:
+		return m.OldFileSize(ctx)
+	case photoasset.FieldContentHash:
+		return m.OldContentHash(ctx)
+	case photoasset.FieldPhash:
+		return m.OldPhash(ctx)
+	case photoasset.FieldThumbhash:
+		return m.OldThumbhash(ctx)
+	case photoasset.FieldPalette:
+		return m.OldPalette(ctx)
+	case photoasset.FieldVisibility:
+		return m.OldVisibility(ctx)
+	case photoasset.FieldLivePhotoVideoID:
+		return m.OldLivePhotoVideoID(ctx)
+	case photoasset.FieldMotionOffset:
+		return m.OldMotionOffset(ctx)
+	case photoasset.FieldMotionLength:
+		return m.OldMotionLength(ctx)
+	case photoasset.FieldStackID:
+		return m.OldStackID(ctx)
+	case photoasset.FieldDuplicateGroupID:
+		return m.OldDuplicateGroupID(ctx)
+	case photoasset.FieldDeviceID:
+		return m.OldDeviceID(ctx)
+	case photoasset.FieldDeviceAssetID:
+		return m.OldDeviceAssetID(ctx)
+	case photoasset.FieldIsEdited:
+		return m.OldIsEdited(ctx)
+	case photoasset.FieldIsOffline:
+		return m.OldIsOffline(ctx)
+	case photoasset.FieldDismissedDuplicate:
+		return m.OldDismissedDuplicate(ctx)
+	case photoasset.FieldTrashedAt:
+		return m.OldTrashedAt(ctx)
+	case photoasset.FieldUpdateSeq:
+		return m.OldUpdateSeq(ctx)
+	case photoasset.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case photoasset.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoAsset field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoAssetMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photoasset.FieldLibraryID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLibraryID(v)
+		return nil
+	case photoasset.FieldOwnerID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerID(v)
+		return nil
+	case photoasset.FieldMediaType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMediaType(v)
+		return nil
+	case photoasset.FieldOriginalFileName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOriginalFileName(v)
+		return nil
+	case photoasset.FieldTakenAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTakenAt(v)
+		return nil
+	case photoasset.FieldLocalOffsetMinutes:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLocalOffsetMinutes(v)
+		return nil
+	case photoasset.FieldLocalTakenDate:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLocalTakenDate(v)
+		return nil
+	case photoasset.FieldTakenMonth:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTakenMonth(v)
+		return nil
+	case photoasset.FieldWidth:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWidth(v)
+		return nil
+	case photoasset.FieldHeight:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHeight(v)
+		return nil
+	case photoasset.FieldAspectRatio:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAspectRatio(v)
+		return nil
+	case photoasset.FieldDurationMs:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDurationMs(v)
+		return nil
+	case photoasset.FieldFileSize:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFileSize(v)
+		return nil
+	case photoasset.FieldContentHash:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContentHash(v)
+		return nil
+	case photoasset.FieldPhash:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPhash(v)
+		return nil
+	case photoasset.FieldThumbhash:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetThumbhash(v)
+		return nil
+	case photoasset.FieldPalette:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPalette(v)
+		return nil
+	case photoasset.FieldVisibility:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVisibility(v)
+		return nil
+	case photoasset.FieldLivePhotoVideoID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLivePhotoVideoID(v)
+		return nil
+	case photoasset.FieldMotionOffset:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMotionOffset(v)
+		return nil
+	case photoasset.FieldMotionLength:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMotionLength(v)
+		return nil
+	case photoasset.FieldStackID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStackID(v)
+		return nil
+	case photoasset.FieldDuplicateGroupID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDuplicateGroupID(v)
+		return nil
+	case photoasset.FieldDeviceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeviceID(v)
+		return nil
+	case photoasset.FieldDeviceAssetID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeviceAssetID(v)
+		return nil
+	case photoasset.FieldIsEdited:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsEdited(v)
+		return nil
+	case photoasset.FieldIsOffline:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsOffline(v)
+		return nil
+	case photoasset.FieldDismissedDuplicate:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDismissedDuplicate(v)
+		return nil
+	case photoasset.FieldTrashedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTrashedAt(v)
+		return nil
+	case photoasset.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateSeq(v)
+		return nil
+	case photoasset.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case photoasset.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoAsset field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoAssetMutation) AddedFields() []string {
+	var fields []string
+	if m.addlocal_offset_minutes != nil {
+		fields = append(fields, photoasset.FieldLocalOffsetMinutes)
+	}
+	if m.addlocal_taken_date != nil {
+		fields = append(fields, photoasset.FieldLocalTakenDate)
+	}
+	if m.addtaken_month != nil {
+		fields = append(fields, photoasset.FieldTakenMonth)
+	}
+	if m.addwidth != nil {
+		fields = append(fields, photoasset.FieldWidth)
+	}
+	if m.addheight != nil {
+		fields = append(fields, photoasset.FieldHeight)
+	}
+	if m.addaspect_ratio != nil {
+		fields = append(fields, photoasset.FieldAspectRatio)
+	}
+	if m.addduration_ms != nil {
+		fields = append(fields, photoasset.FieldDurationMs)
+	}
+	if m.addfile_size != nil {
+		fields = append(fields, photoasset.FieldFileSize)
+	}
+	if m.addphash != nil {
+		fields = append(fields, photoasset.FieldPhash)
+	}
+	if m.addmotion_offset != nil {
+		fields = append(fields, photoasset.FieldMotionOffset)
+	}
+	if m.addmotion_length != nil {
+		fields = append(fields, photoasset.FieldMotionLength)
+	}
+	if m.addupdate_seq != nil {
+		fields = append(fields, photoasset.FieldUpdateSeq)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoAssetMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case photoasset.FieldLocalOffsetMinutes:
+		return m.AddedLocalOffsetMinutes()
+	case photoasset.FieldLocalTakenDate:
+		return m.AddedLocalTakenDate()
+	case photoasset.FieldTakenMonth:
+		return m.AddedTakenMonth()
+	case photoasset.FieldWidth:
+		return m.AddedWidth()
+	case photoasset.FieldHeight:
+		return m.AddedHeight()
+	case photoasset.FieldAspectRatio:
+		return m.AddedAspectRatio()
+	case photoasset.FieldDurationMs:
+		return m.AddedDurationMs()
+	case photoasset.FieldFileSize:
+		return m.AddedFileSize()
+	case photoasset.FieldPhash:
+		return m.AddedPhash()
+	case photoasset.FieldMotionOffset:
+		return m.AddedMotionOffset()
+	case photoasset.FieldMotionLength:
+		return m.AddedMotionLength()
+	case photoasset.FieldUpdateSeq:
+		return m.AddedUpdateSeq()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoAssetMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case photoasset.FieldLocalOffsetMinutes:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLocalOffsetMinutes(v)
+		return nil
+	case photoasset.FieldLocalTakenDate:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLocalTakenDate(v)
+		return nil
+	case photoasset.FieldTakenMonth:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTakenMonth(v)
+		return nil
+	case photoasset.FieldWidth:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddWidth(v)
+		return nil
+	case photoasset.FieldHeight:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddHeight(v)
+		return nil
+	case photoasset.FieldAspectRatio:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAspectRatio(v)
+		return nil
+	case photoasset.FieldDurationMs:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDurationMs(v)
+		return nil
+	case photoasset.FieldFileSize:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFileSize(v)
+		return nil
+	case photoasset.FieldPhash:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPhash(v)
+		return nil
+	case photoasset.FieldMotionOffset:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMotionOffset(v)
+		return nil
+	case photoasset.FieldMotionLength:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMotionLength(v)
+		return nil
+	case photoasset.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUpdateSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoAsset numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoAssetMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(photoasset.FieldContentHash) {
+		fields = append(fields, photoasset.FieldContentHash)
+	}
+	if m.FieldCleared(photoasset.FieldThumbhash) {
+		fields = append(fields, photoasset.FieldThumbhash)
+	}
+	if m.FieldCleared(photoasset.FieldPalette) {
+		fields = append(fields, photoasset.FieldPalette)
+	}
+	if m.FieldCleared(photoasset.FieldLivePhotoVideoID) {
+		fields = append(fields, photoasset.FieldLivePhotoVideoID)
+	}
+	if m.FieldCleared(photoasset.FieldStackID) {
+		fields = append(fields, photoasset.FieldStackID)
+	}
+	if m.FieldCleared(photoasset.FieldDuplicateGroupID) {
+		fields = append(fields, photoasset.FieldDuplicateGroupID)
+	}
+	if m.FieldCleared(photoasset.FieldTrashedAt) {
+		fields = append(fields, photoasset.FieldTrashedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoAssetMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoAssetMutation) ClearField(name string) error {
+	switch name {
+	case photoasset.FieldContentHash:
+		m.ClearContentHash()
+		return nil
+	case photoasset.FieldThumbhash:
+		m.ClearThumbhash()
+		return nil
+	case photoasset.FieldPalette:
+		m.ClearPalette()
+		return nil
+	case photoasset.FieldLivePhotoVideoID:
+		m.ClearLivePhotoVideoID()
+		return nil
+	case photoasset.FieldStackID:
+		m.ClearStackID()
+		return nil
+	case photoasset.FieldDuplicateGroupID:
+		m.ClearDuplicateGroupID()
+		return nil
+	case photoasset.FieldTrashedAt:
+		m.ClearTrashedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoAsset nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoAssetMutation) ResetField(name string) error {
+	switch name {
+	case photoasset.FieldLibraryID:
+		m.ResetLibraryID()
+		return nil
+	case photoasset.FieldOwnerID:
+		m.ResetOwnerID()
+		return nil
+	case photoasset.FieldMediaType:
+		m.ResetMediaType()
+		return nil
+	case photoasset.FieldOriginalFileName:
+		m.ResetOriginalFileName()
+		return nil
+	case photoasset.FieldTakenAt:
+		m.ResetTakenAt()
+		return nil
+	case photoasset.FieldLocalOffsetMinutes:
+		m.ResetLocalOffsetMinutes()
+		return nil
+	case photoasset.FieldLocalTakenDate:
+		m.ResetLocalTakenDate()
+		return nil
+	case photoasset.FieldTakenMonth:
+		m.ResetTakenMonth()
+		return nil
+	case photoasset.FieldWidth:
+		m.ResetWidth()
+		return nil
+	case photoasset.FieldHeight:
+		m.ResetHeight()
+		return nil
+	case photoasset.FieldAspectRatio:
+		m.ResetAspectRatio()
+		return nil
+	case photoasset.FieldDurationMs:
+		m.ResetDurationMs()
+		return nil
+	case photoasset.FieldFileSize:
+		m.ResetFileSize()
+		return nil
+	case photoasset.FieldContentHash:
+		m.ResetContentHash()
+		return nil
+	case photoasset.FieldPhash:
+		m.ResetPhash()
+		return nil
+	case photoasset.FieldThumbhash:
+		m.ResetThumbhash()
+		return nil
+	case photoasset.FieldPalette:
+		m.ResetPalette()
+		return nil
+	case photoasset.FieldVisibility:
+		m.ResetVisibility()
+		return nil
+	case photoasset.FieldLivePhotoVideoID:
+		m.ResetLivePhotoVideoID()
+		return nil
+	case photoasset.FieldMotionOffset:
+		m.ResetMotionOffset()
+		return nil
+	case photoasset.FieldMotionLength:
+		m.ResetMotionLength()
+		return nil
+	case photoasset.FieldStackID:
+		m.ResetStackID()
+		return nil
+	case photoasset.FieldDuplicateGroupID:
+		m.ResetDuplicateGroupID()
+		return nil
+	case photoasset.FieldDeviceID:
+		m.ResetDeviceID()
+		return nil
+	case photoasset.FieldDeviceAssetID:
+		m.ResetDeviceAssetID()
+		return nil
+	case photoasset.FieldIsEdited:
+		m.ResetIsEdited()
+		return nil
+	case photoasset.FieldIsOffline:
+		m.ResetIsOffline()
+		return nil
+	case photoasset.FieldDismissedDuplicate:
+		m.ResetDismissedDuplicate()
+		return nil
+	case photoasset.FieldTrashedAt:
+		m.ResetTrashedAt()
+		return nil
+	case photoasset.FieldUpdateSeq:
+		m.ResetUpdateSeq()
+		return nil
+	case photoasset.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case photoasset.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoAsset field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoAssetMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoAssetMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoAssetMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoAssetMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoAssetMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoAssetMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoAssetMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoAsset unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoAssetMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoAsset edge %s", name)
+}
+
+// PhotoAssetMetadataMutation represents an operation that mutates the PhotoAssetMetadata nodes in the graph.
+type PhotoAssetMetadataMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	item_id       *core.ID
+	key           *string
+	value_json    *string
+	update_seq    *int64
+	addupdate_seq *int64
+	updated_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*PhotoAssetMetadata, error)
+	predicates    []predicate.PhotoAssetMetadata
+}
+
+var _ ent.Mutation = (*PhotoAssetMetadataMutation)(nil)
+
+// photoassetmetadataOption allows management of the mutation configuration using functional options.
+type photoassetmetadataOption func(*PhotoAssetMetadataMutation)
+
+// newPhotoAssetMetadataMutation creates new mutation for the PhotoAssetMetadata entity.
+func newPhotoAssetMetadataMutation(c config, op Op, opts ...photoassetmetadataOption) *PhotoAssetMetadataMutation {
+	m := &PhotoAssetMetadataMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoAssetMetadata,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoAssetMetadataID sets the ID field of the mutation.
+func withPhotoAssetMetadataID(id core.ID) photoassetmetadataOption {
+	return func(m *PhotoAssetMetadataMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoAssetMetadata
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoAssetMetadata, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoAssetMetadata.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoAssetMetadata sets the old PhotoAssetMetadata of the mutation.
+func withPhotoAssetMetadata(node *PhotoAssetMetadata) photoassetmetadataOption {
+	return func(m *PhotoAssetMetadataMutation) {
+		m.oldValue = func(context.Context) (*PhotoAssetMetadata, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoAssetMetadataMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoAssetMetadataMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoAssetMetadata entities.
+func (m *PhotoAssetMetadataMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoAssetMetadataMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoAssetMetadataMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoAssetMetadata.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetItemID sets the "item_id" field.
+func (m *PhotoAssetMetadataMutation) SetItemID(c core.ID) {
+	m.item_id = &c
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *PhotoAssetMetadataMutation) ItemID() (r core.ID, exists bool) {
+	v := m.item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the PhotoAssetMetadata entity.
+// If the PhotoAssetMetadata object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMetadataMutation) OldItemID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *PhotoAssetMetadataMutation) ResetItemID() {
+	m.item_id = nil
+}
+
+// SetKey sets the "key" field.
+func (m *PhotoAssetMetadataMutation) SetKey(s string) {
+	m.key = &s
+}
+
+// Key returns the value of the "key" field in the mutation.
+func (m *PhotoAssetMetadataMutation) Key() (r string, exists bool) {
+	v := m.key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKey returns the old "key" field's value of the PhotoAssetMetadata entity.
+// If the PhotoAssetMetadata object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMetadataMutation) OldKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKey: %w", err)
+	}
+	return oldValue.Key, nil
+}
+
+// ResetKey resets all changes to the "key" field.
+func (m *PhotoAssetMetadataMutation) ResetKey() {
+	m.key = nil
+}
+
+// SetValueJSON sets the "value_json" field.
+func (m *PhotoAssetMetadataMutation) SetValueJSON(s string) {
+	m.value_json = &s
+}
+
+// ValueJSON returns the value of the "value_json" field in the mutation.
+func (m *PhotoAssetMetadataMutation) ValueJSON() (r string, exists bool) {
+	v := m.value_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldValueJSON returns the old "value_json" field's value of the PhotoAssetMetadata entity.
+// If the PhotoAssetMetadata object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMetadataMutation) OldValueJSON(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldValueJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldValueJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldValueJSON: %w", err)
+	}
+	return oldValue.ValueJSON, nil
+}
+
+// ResetValueJSON resets all changes to the "value_json" field.
+func (m *PhotoAssetMetadataMutation) ResetValueJSON() {
+	m.value_json = nil
+}
+
+// SetUpdateSeq sets the "update_seq" field.
+func (m *PhotoAssetMetadataMutation) SetUpdateSeq(i int64) {
+	m.update_seq = &i
+	m.addupdate_seq = nil
+}
+
+// UpdateSeq returns the value of the "update_seq" field in the mutation.
+func (m *PhotoAssetMetadataMutation) UpdateSeq() (r int64, exists bool) {
+	v := m.update_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateSeq returns the old "update_seq" field's value of the PhotoAssetMetadata entity.
+// If the PhotoAssetMetadata object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMetadataMutation) OldUpdateSeq(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateSeq is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateSeq requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateSeq: %w", err)
+	}
+	return oldValue.UpdateSeq, nil
+}
+
+// AddUpdateSeq adds i to the "update_seq" field.
+func (m *PhotoAssetMetadataMutation) AddUpdateSeq(i int64) {
+	if m.addupdate_seq != nil {
+		*m.addupdate_seq += i
+	} else {
+		m.addupdate_seq = &i
+	}
+}
+
+// AddedUpdateSeq returns the value that was added to the "update_seq" field in this mutation.
+func (m *PhotoAssetMetadataMutation) AddedUpdateSeq() (r int64, exists bool) {
+	v := m.addupdate_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdateSeq resets all changes to the "update_seq" field.
+func (m *PhotoAssetMetadataMutation) ResetUpdateSeq() {
+	m.update_seq = nil
+	m.addupdate_seq = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PhotoAssetMetadataMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PhotoAssetMetadataMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PhotoAssetMetadata entity.
+// If the PhotoAssetMetadata object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoAssetMetadataMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PhotoAssetMetadataMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the PhotoAssetMetadataMutation builder.
+func (m *PhotoAssetMetadataMutation) Where(ps ...predicate.PhotoAssetMetadata) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoAssetMetadataMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoAssetMetadataMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoAssetMetadata, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoAssetMetadataMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoAssetMetadataMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoAssetMetadata).
+func (m *PhotoAssetMetadataMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoAssetMetadataMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.item_id != nil {
+		fields = append(fields, photoassetmetadata.FieldItemID)
+	}
+	if m.key != nil {
+		fields = append(fields, photoassetmetadata.FieldKey)
+	}
+	if m.value_json != nil {
+		fields = append(fields, photoassetmetadata.FieldValueJSON)
+	}
+	if m.update_seq != nil {
+		fields = append(fields, photoassetmetadata.FieldUpdateSeq)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, photoassetmetadata.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoAssetMetadataMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photoassetmetadata.FieldItemID:
+		return m.ItemID()
+	case photoassetmetadata.FieldKey:
+		return m.Key()
+	case photoassetmetadata.FieldValueJSON:
+		return m.ValueJSON()
+	case photoassetmetadata.FieldUpdateSeq:
+		return m.UpdateSeq()
+	case photoassetmetadata.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoAssetMetadataMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photoassetmetadata.FieldItemID:
+		return m.OldItemID(ctx)
+	case photoassetmetadata.FieldKey:
+		return m.OldKey(ctx)
+	case photoassetmetadata.FieldValueJSON:
+		return m.OldValueJSON(ctx)
+	case photoassetmetadata.FieldUpdateSeq:
+		return m.OldUpdateSeq(ctx)
+	case photoassetmetadata.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoAssetMetadata field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoAssetMetadataMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photoassetmetadata.FieldItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case photoassetmetadata.FieldKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKey(v)
+		return nil
+	case photoassetmetadata.FieldValueJSON:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetValueJSON(v)
+		return nil
+	case photoassetmetadata.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateSeq(v)
+		return nil
+	case photoassetmetadata.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoAssetMetadata field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoAssetMetadataMutation) AddedFields() []string {
+	var fields []string
+	if m.addupdate_seq != nil {
+		fields = append(fields, photoassetmetadata.FieldUpdateSeq)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoAssetMetadataMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case photoassetmetadata.FieldUpdateSeq:
+		return m.AddedUpdateSeq()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoAssetMetadataMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case photoassetmetadata.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUpdateSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoAssetMetadata numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoAssetMetadataMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoAssetMetadataMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoAssetMetadataMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PhotoAssetMetadata nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoAssetMetadataMutation) ResetField(name string) error {
+	switch name {
+	case photoassetmetadata.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case photoassetmetadata.FieldKey:
+		m.ResetKey()
+		return nil
+	case photoassetmetadata.FieldValueJSON:
+		m.ResetValueJSON()
+		return nil
+	case photoassetmetadata.FieldUpdateSeq:
+		m.ResetUpdateSeq()
+		return nil
+	case photoassetmetadata.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoAssetMetadata field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoAssetMetadataMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoAssetMetadataMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoAssetMetadataMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoAssetMetadataMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoAssetMetadataMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoAssetMetadataMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoAssetMetadataMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoAssetMetadata unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoAssetMetadataMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoAssetMetadata edge %s", name)
+}
+
+// PhotoClusterGroupMutation represents an operation that mutates the PhotoClusterGroup nodes in the graph.
+type PhotoClusterGroupMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	name          *string
+	owner_id      *core.ID
+	created_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*PhotoClusterGroup, error)
+	predicates    []predicate.PhotoClusterGroup
+}
+
+var _ ent.Mutation = (*PhotoClusterGroupMutation)(nil)
+
+// photoclustergroupOption allows management of the mutation configuration using functional options.
+type photoclustergroupOption func(*PhotoClusterGroupMutation)
+
+// newPhotoClusterGroupMutation creates new mutation for the PhotoClusterGroup entity.
+func newPhotoClusterGroupMutation(c config, op Op, opts ...photoclustergroupOption) *PhotoClusterGroupMutation {
+	m := &PhotoClusterGroupMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoClusterGroup,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoClusterGroupID sets the ID field of the mutation.
+func withPhotoClusterGroupID(id core.ID) photoclustergroupOption {
+	return func(m *PhotoClusterGroupMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoClusterGroup
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoClusterGroup, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoClusterGroup.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoClusterGroup sets the old PhotoClusterGroup of the mutation.
+func withPhotoClusterGroup(node *PhotoClusterGroup) photoclustergroupOption {
+	return func(m *PhotoClusterGroupMutation) {
+		m.oldValue = func(context.Context) (*PhotoClusterGroup, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoClusterGroupMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoClusterGroupMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoClusterGroup entities.
+func (m *PhotoClusterGroupMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoClusterGroupMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoClusterGroupMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoClusterGroup.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetName sets the "name" field.
+func (m *PhotoClusterGroupMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *PhotoClusterGroupMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the PhotoClusterGroup entity.
+// If the PhotoClusterGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoClusterGroupMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *PhotoClusterGroupMutation) ResetName() {
+	m.name = nil
+}
+
+// SetOwnerID sets the "owner_id" field.
+func (m *PhotoClusterGroupMutation) SetOwnerID(c core.ID) {
+	m.owner_id = &c
+}
+
+// OwnerID returns the value of the "owner_id" field in the mutation.
+func (m *PhotoClusterGroupMutation) OwnerID() (r core.ID, exists bool) {
+	v := m.owner_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerID returns the old "owner_id" field's value of the PhotoClusterGroup entity.
+// If the PhotoClusterGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoClusterGroupMutation) OldOwnerID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
+	}
+	return oldValue.OwnerID, nil
+}
+
+// ResetOwnerID resets all changes to the "owner_id" field.
+func (m *PhotoClusterGroupMutation) ResetOwnerID() {
+	m.owner_id = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoClusterGroupMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoClusterGroupMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoClusterGroup entity.
+// If the PhotoClusterGroup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoClusterGroupMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoClusterGroupMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the PhotoClusterGroupMutation builder.
+func (m *PhotoClusterGroupMutation) Where(ps ...predicate.PhotoClusterGroup) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoClusterGroupMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoClusterGroupMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoClusterGroup, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoClusterGroupMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoClusterGroupMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoClusterGroup).
+func (m *PhotoClusterGroupMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoClusterGroupMutation) Fields() []string {
+	fields := make([]string, 0, 3)
+	if m.name != nil {
+		fields = append(fields, photoclustergroup.FieldName)
+	}
+	if m.owner_id != nil {
+		fields = append(fields, photoclustergroup.FieldOwnerID)
+	}
+	if m.created_at != nil {
+		fields = append(fields, photoclustergroup.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoClusterGroupMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photoclustergroup.FieldName:
+		return m.Name()
+	case photoclustergroup.FieldOwnerID:
+		return m.OwnerID()
+	case photoclustergroup.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoClusterGroupMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photoclustergroup.FieldName:
+		return m.OldName(ctx)
+	case photoclustergroup.FieldOwnerID:
+		return m.OldOwnerID(ctx)
+	case photoclustergroup.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoClusterGroup field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoClusterGroupMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photoclustergroup.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case photoclustergroup.FieldOwnerID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerID(v)
+		return nil
+	case photoclustergroup.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoClusterGroup field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoClusterGroupMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoClusterGroupMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoClusterGroupMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown PhotoClusterGroup numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoClusterGroupMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoClusterGroupMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoClusterGroupMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PhotoClusterGroup nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoClusterGroupMutation) ResetField(name string) error {
+	switch name {
+	case photoclustergroup.FieldName:
+		m.ResetName()
+		return nil
+	case photoclustergroup.FieldOwnerID:
+		m.ResetOwnerID()
+		return nil
+	case photoclustergroup.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoClusterGroup field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoClusterGroupMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoClusterGroupMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoClusterGroupMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoClusterGroupMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoClusterGroupMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoClusterGroupMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoClusterGroupMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoClusterGroup unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoClusterGroupMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoClusterGroup edge %s", name)
+}
+
+// PhotoClusterGroupMemberMutation represents an operation that mutates the PhotoClusterGroupMember nodes in the graph.
+type PhotoClusterGroupMemberMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	group_id      *core.ID
+	user_id       *core.ID
+	status        *string
+	created_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*PhotoClusterGroupMember, error)
+	predicates    []predicate.PhotoClusterGroupMember
+}
+
+var _ ent.Mutation = (*PhotoClusterGroupMemberMutation)(nil)
+
+// photoclustergroupmemberOption allows management of the mutation configuration using functional options.
+type photoclustergroupmemberOption func(*PhotoClusterGroupMemberMutation)
+
+// newPhotoClusterGroupMemberMutation creates new mutation for the PhotoClusterGroupMember entity.
+func newPhotoClusterGroupMemberMutation(c config, op Op, opts ...photoclustergroupmemberOption) *PhotoClusterGroupMemberMutation {
+	m := &PhotoClusterGroupMemberMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoClusterGroupMember,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoClusterGroupMemberID sets the ID field of the mutation.
+func withPhotoClusterGroupMemberID(id core.ID) photoclustergroupmemberOption {
+	return func(m *PhotoClusterGroupMemberMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoClusterGroupMember
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoClusterGroupMember, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoClusterGroupMember.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoClusterGroupMember sets the old PhotoClusterGroupMember of the mutation.
+func withPhotoClusterGroupMember(node *PhotoClusterGroupMember) photoclustergroupmemberOption {
+	return func(m *PhotoClusterGroupMemberMutation) {
+		m.oldValue = func(context.Context) (*PhotoClusterGroupMember, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoClusterGroupMemberMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoClusterGroupMemberMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoClusterGroupMember entities.
+func (m *PhotoClusterGroupMemberMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoClusterGroupMemberMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoClusterGroupMemberMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoClusterGroupMember.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetGroupID sets the "group_id" field.
+func (m *PhotoClusterGroupMemberMutation) SetGroupID(c core.ID) {
+	m.group_id = &c
+}
+
+// GroupID returns the value of the "group_id" field in the mutation.
+func (m *PhotoClusterGroupMemberMutation) GroupID() (r core.ID, exists bool) {
+	v := m.group_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGroupID returns the old "group_id" field's value of the PhotoClusterGroupMember entity.
+// If the PhotoClusterGroupMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoClusterGroupMemberMutation) OldGroupID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGroupID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGroupID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGroupID: %w", err)
+	}
+	return oldValue.GroupID, nil
+}
+
+// ResetGroupID resets all changes to the "group_id" field.
+func (m *PhotoClusterGroupMemberMutation) ResetGroupID() {
+	m.group_id = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *PhotoClusterGroupMemberMutation) SetUserID(c core.ID) {
+	m.user_id = &c
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *PhotoClusterGroupMemberMutation) UserID() (r core.ID, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the PhotoClusterGroupMember entity.
+// If the PhotoClusterGroupMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoClusterGroupMemberMutation) OldUserID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *PhotoClusterGroupMemberMutation) ResetUserID() {
+	m.user_id = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *PhotoClusterGroupMemberMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *PhotoClusterGroupMemberMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the PhotoClusterGroupMember entity.
+// If the PhotoClusterGroupMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoClusterGroupMemberMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *PhotoClusterGroupMemberMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoClusterGroupMemberMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoClusterGroupMemberMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoClusterGroupMember entity.
+// If the PhotoClusterGroupMember object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoClusterGroupMemberMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoClusterGroupMemberMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the PhotoClusterGroupMemberMutation builder.
+func (m *PhotoClusterGroupMemberMutation) Where(ps ...predicate.PhotoClusterGroupMember) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoClusterGroupMemberMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoClusterGroupMemberMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoClusterGroupMember, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoClusterGroupMemberMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoClusterGroupMemberMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoClusterGroupMember).
+func (m *PhotoClusterGroupMemberMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoClusterGroupMemberMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.group_id != nil {
+		fields = append(fields, photoclustergroupmember.FieldGroupID)
+	}
+	if m.user_id != nil {
+		fields = append(fields, photoclustergroupmember.FieldUserID)
+	}
+	if m.status != nil {
+		fields = append(fields, photoclustergroupmember.FieldStatus)
+	}
+	if m.created_at != nil {
+		fields = append(fields, photoclustergroupmember.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoClusterGroupMemberMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photoclustergroupmember.FieldGroupID:
+		return m.GroupID()
+	case photoclustergroupmember.FieldUserID:
+		return m.UserID()
+	case photoclustergroupmember.FieldStatus:
+		return m.Status()
+	case photoclustergroupmember.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoClusterGroupMemberMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photoclustergroupmember.FieldGroupID:
+		return m.OldGroupID(ctx)
+	case photoclustergroupmember.FieldUserID:
+		return m.OldUserID(ctx)
+	case photoclustergroupmember.FieldStatus:
+		return m.OldStatus(ctx)
+	case photoclustergroupmember.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoClusterGroupMember field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoClusterGroupMemberMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photoclustergroupmember.FieldGroupID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGroupID(v)
+		return nil
+	case photoclustergroupmember.FieldUserID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case photoclustergroupmember.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case photoclustergroupmember.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoClusterGroupMember field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoClusterGroupMemberMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoClusterGroupMemberMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoClusterGroupMemberMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown PhotoClusterGroupMember numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoClusterGroupMemberMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoClusterGroupMemberMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoClusterGroupMemberMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PhotoClusterGroupMember nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoClusterGroupMemberMutation) ResetField(name string) error {
+	switch name {
+	case photoclustergroupmember.FieldGroupID:
+		m.ResetGroupID()
+		return nil
+	case photoclustergroupmember.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case photoclustergroupmember.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case photoclustergroupmember.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoClusterGroupMember field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoClusterGroupMemberMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoClusterGroupMemberMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoClusterGroupMemberMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoClusterGroupMemberMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoClusterGroupMemberMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoClusterGroupMemberMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoClusterGroupMemberMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoClusterGroupMember unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoClusterGroupMemberMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoClusterGroupMember edge %s", name)
+}
+
+// PhotoEmbeddingMutation represents an operation that mutates the PhotoEmbedding nodes in the graph.
+type PhotoEmbeddingMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	item_id       *core.ID
+	model         *string
+	dim           *int
+	adddim        *int
+	scale         *float32
+	addscale      *float32
+	quantized     *[]byte
+	updated_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*PhotoEmbedding, error)
+	predicates    []predicate.PhotoEmbedding
+}
+
+var _ ent.Mutation = (*PhotoEmbeddingMutation)(nil)
+
+// photoembeddingOption allows management of the mutation configuration using functional options.
+type photoembeddingOption func(*PhotoEmbeddingMutation)
+
+// newPhotoEmbeddingMutation creates new mutation for the PhotoEmbedding entity.
+func newPhotoEmbeddingMutation(c config, op Op, opts ...photoembeddingOption) *PhotoEmbeddingMutation {
+	m := &PhotoEmbeddingMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoEmbedding,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoEmbeddingID sets the ID field of the mutation.
+func withPhotoEmbeddingID(id core.ID) photoembeddingOption {
+	return func(m *PhotoEmbeddingMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoEmbedding
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoEmbedding, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoEmbedding.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoEmbedding sets the old PhotoEmbedding of the mutation.
+func withPhotoEmbedding(node *PhotoEmbedding) photoembeddingOption {
+	return func(m *PhotoEmbeddingMutation) {
+		m.oldValue = func(context.Context) (*PhotoEmbedding, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoEmbeddingMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoEmbeddingMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoEmbedding entities.
+func (m *PhotoEmbeddingMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoEmbeddingMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoEmbeddingMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoEmbedding.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetItemID sets the "item_id" field.
+func (m *PhotoEmbeddingMutation) SetItemID(c core.ID) {
+	m.item_id = &c
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *PhotoEmbeddingMutation) ItemID() (r core.ID, exists bool) {
+	v := m.item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the PhotoEmbedding entity.
+// If the PhotoEmbedding object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoEmbeddingMutation) OldItemID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *PhotoEmbeddingMutation) ResetItemID() {
+	m.item_id = nil
+}
+
+// SetModel sets the "model" field.
+func (m *PhotoEmbeddingMutation) SetModel(s string) {
+	m.model = &s
+}
+
+// Model returns the value of the "model" field in the mutation.
+func (m *PhotoEmbeddingMutation) Model() (r string, exists bool) {
+	v := m.model
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldModel returns the old "model" field's value of the PhotoEmbedding entity.
+// If the PhotoEmbedding object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoEmbeddingMutation) OldModel(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldModel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldModel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldModel: %w", err)
+	}
+	return oldValue.Model, nil
+}
+
+// ResetModel resets all changes to the "model" field.
+func (m *PhotoEmbeddingMutation) ResetModel() {
+	m.model = nil
+}
+
+// SetDim sets the "dim" field.
+func (m *PhotoEmbeddingMutation) SetDim(i int) {
+	m.dim = &i
+	m.adddim = nil
+}
+
+// Dim returns the value of the "dim" field in the mutation.
+func (m *PhotoEmbeddingMutation) Dim() (r int, exists bool) {
+	v := m.dim
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDim returns the old "dim" field's value of the PhotoEmbedding entity.
+// If the PhotoEmbedding object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoEmbeddingMutation) OldDim(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDim is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDim requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDim: %w", err)
+	}
+	return oldValue.Dim, nil
+}
+
+// AddDim adds i to the "dim" field.
+func (m *PhotoEmbeddingMutation) AddDim(i int) {
+	if m.adddim != nil {
+		*m.adddim += i
+	} else {
+		m.adddim = &i
+	}
+}
+
+// AddedDim returns the value that was added to the "dim" field in this mutation.
+func (m *PhotoEmbeddingMutation) AddedDim() (r int, exists bool) {
+	v := m.adddim
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDim resets all changes to the "dim" field.
+func (m *PhotoEmbeddingMutation) ResetDim() {
+	m.dim = nil
+	m.adddim = nil
+}
+
+// SetScale sets the "scale" field.
+func (m *PhotoEmbeddingMutation) SetScale(f float32) {
+	m.scale = &f
+	m.addscale = nil
+}
+
+// Scale returns the value of the "scale" field in the mutation.
+func (m *PhotoEmbeddingMutation) Scale() (r float32, exists bool) {
+	v := m.scale
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldScale returns the old "scale" field's value of the PhotoEmbedding entity.
+// If the PhotoEmbedding object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoEmbeddingMutation) OldScale(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldScale is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldScale requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldScale: %w", err)
+	}
+	return oldValue.Scale, nil
+}
+
+// AddScale adds f to the "scale" field.
+func (m *PhotoEmbeddingMutation) AddScale(f float32) {
+	if m.addscale != nil {
+		*m.addscale += f
+	} else {
+		m.addscale = &f
+	}
+}
+
+// AddedScale returns the value that was added to the "scale" field in this mutation.
+func (m *PhotoEmbeddingMutation) AddedScale() (r float32, exists bool) {
+	v := m.addscale
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetScale resets all changes to the "scale" field.
+func (m *PhotoEmbeddingMutation) ResetScale() {
+	m.scale = nil
+	m.addscale = nil
+}
+
+// SetQuantized sets the "quantized" field.
+func (m *PhotoEmbeddingMutation) SetQuantized(b []byte) {
+	m.quantized = &b
+}
+
+// Quantized returns the value of the "quantized" field in the mutation.
+func (m *PhotoEmbeddingMutation) Quantized() (r []byte, exists bool) {
+	v := m.quantized
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldQuantized returns the old "quantized" field's value of the PhotoEmbedding entity.
+// If the PhotoEmbedding object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoEmbeddingMutation) OldQuantized(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldQuantized is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldQuantized requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQuantized: %w", err)
+	}
+	return oldValue.Quantized, nil
+}
+
+// ResetQuantized resets all changes to the "quantized" field.
+func (m *PhotoEmbeddingMutation) ResetQuantized() {
+	m.quantized = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PhotoEmbeddingMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PhotoEmbeddingMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PhotoEmbedding entity.
+// If the PhotoEmbedding object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoEmbeddingMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PhotoEmbeddingMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the PhotoEmbeddingMutation builder.
+func (m *PhotoEmbeddingMutation) Where(ps ...predicate.PhotoEmbedding) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoEmbeddingMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoEmbeddingMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoEmbedding, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoEmbeddingMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoEmbeddingMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoEmbedding).
+func (m *PhotoEmbeddingMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoEmbeddingMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.item_id != nil {
+		fields = append(fields, photoembedding.FieldItemID)
+	}
+	if m.model != nil {
+		fields = append(fields, photoembedding.FieldModel)
+	}
+	if m.dim != nil {
+		fields = append(fields, photoembedding.FieldDim)
+	}
+	if m.scale != nil {
+		fields = append(fields, photoembedding.FieldScale)
+	}
+	if m.quantized != nil {
+		fields = append(fields, photoembedding.FieldQuantized)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, photoembedding.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoEmbeddingMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photoembedding.FieldItemID:
+		return m.ItemID()
+	case photoembedding.FieldModel:
+		return m.Model()
+	case photoembedding.FieldDim:
+		return m.Dim()
+	case photoembedding.FieldScale:
+		return m.Scale()
+	case photoembedding.FieldQuantized:
+		return m.Quantized()
+	case photoembedding.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoEmbeddingMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photoembedding.FieldItemID:
+		return m.OldItemID(ctx)
+	case photoembedding.FieldModel:
+		return m.OldModel(ctx)
+	case photoembedding.FieldDim:
+		return m.OldDim(ctx)
+	case photoembedding.FieldScale:
+		return m.OldScale(ctx)
+	case photoembedding.FieldQuantized:
+		return m.OldQuantized(ctx)
+	case photoembedding.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoEmbedding field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoEmbeddingMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photoembedding.FieldItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case photoembedding.FieldModel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetModel(v)
+		return nil
+	case photoembedding.FieldDim:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDim(v)
+		return nil
+	case photoembedding.FieldScale:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetScale(v)
+		return nil
+	case photoembedding.FieldQuantized:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQuantized(v)
+		return nil
+	case photoembedding.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoEmbedding field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoEmbeddingMutation) AddedFields() []string {
+	var fields []string
+	if m.adddim != nil {
+		fields = append(fields, photoembedding.FieldDim)
+	}
+	if m.addscale != nil {
+		fields = append(fields, photoembedding.FieldScale)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoEmbeddingMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case photoembedding.FieldDim:
+		return m.AddedDim()
+	case photoembedding.FieldScale:
+		return m.AddedScale()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoEmbeddingMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case photoembedding.FieldDim:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDim(v)
+		return nil
+	case photoembedding.FieldScale:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddScale(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoEmbedding numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoEmbeddingMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoEmbeddingMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoEmbeddingMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PhotoEmbedding nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoEmbeddingMutation) ResetField(name string) error {
+	switch name {
+	case photoembedding.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case photoembedding.FieldModel:
+		m.ResetModel()
+		return nil
+	case photoembedding.FieldDim:
+		m.ResetDim()
+		return nil
+	case photoembedding.FieldScale:
+		m.ResetScale()
+		return nil
+	case photoembedding.FieldQuantized:
+		m.ResetQuantized()
+		return nil
+	case photoembedding.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoEmbedding field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoEmbeddingMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoEmbeddingMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoEmbeddingMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoEmbeddingMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoEmbeddingMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoEmbeddingMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoEmbeddingMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoEmbedding unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoEmbeddingMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoEmbedding edge %s", name)
+}
+
+// PhotoFaceMutation represents an operation that mutates the PhotoFace nodes in the graph.
+type PhotoFaceMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	item_id       *core.ID
+	person_id     *core.ID
+	x1            *float32
+	addx1         *float32
+	y1            *float32
+	addy1         *float32
+	x2            *float32
+	addx2         *float32
+	y2            *float32
+	addy2         *float32
+	source        *string
+	score         *float32
+	addscore      *float32
+	hidden        *bool
+	embedding     *[]byte
+	update_seq    *int64
+	addupdate_seq *int64
+	updated_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*PhotoFace, error)
+	predicates    []predicate.PhotoFace
+}
+
+var _ ent.Mutation = (*PhotoFaceMutation)(nil)
+
+// photofaceOption allows management of the mutation configuration using functional options.
+type photofaceOption func(*PhotoFaceMutation)
+
+// newPhotoFaceMutation creates new mutation for the PhotoFace entity.
+func newPhotoFaceMutation(c config, op Op, opts ...photofaceOption) *PhotoFaceMutation {
+	m := &PhotoFaceMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoFace,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoFaceID sets the ID field of the mutation.
+func withPhotoFaceID(id core.ID) photofaceOption {
+	return func(m *PhotoFaceMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoFace
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoFace, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoFace.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoFace sets the old PhotoFace of the mutation.
+func withPhotoFace(node *PhotoFace) photofaceOption {
+	return func(m *PhotoFaceMutation) {
+		m.oldValue = func(context.Context) (*PhotoFace, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoFaceMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoFaceMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoFace entities.
+func (m *PhotoFaceMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoFaceMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoFaceMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoFace.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetItemID sets the "item_id" field.
+func (m *PhotoFaceMutation) SetItemID(c core.ID) {
+	m.item_id = &c
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *PhotoFaceMutation) ItemID() (r core.ID, exists bool) {
+	v := m.item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the PhotoFace entity.
+// If the PhotoFace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoFaceMutation) OldItemID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *PhotoFaceMutation) ResetItemID() {
+	m.item_id = nil
+}
+
+// SetPersonID sets the "person_id" field.
+func (m *PhotoFaceMutation) SetPersonID(c core.ID) {
+	m.person_id = &c
+}
+
+// PersonID returns the value of the "person_id" field in the mutation.
+func (m *PhotoFaceMutation) PersonID() (r core.ID, exists bool) {
+	v := m.person_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPersonID returns the old "person_id" field's value of the PhotoFace entity.
+// If the PhotoFace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoFaceMutation) OldPersonID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPersonID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPersonID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPersonID: %w", err)
+	}
+	return oldValue.PersonID, nil
+}
+
+// ClearPersonID clears the value of the "person_id" field.
+func (m *PhotoFaceMutation) ClearPersonID() {
+	m.person_id = nil
+	m.clearedFields[photoface.FieldPersonID] = struct{}{}
+}
+
+// PersonIDCleared returns if the "person_id" field was cleared in this mutation.
+func (m *PhotoFaceMutation) PersonIDCleared() bool {
+	_, ok := m.clearedFields[photoface.FieldPersonID]
+	return ok
+}
+
+// ResetPersonID resets all changes to the "person_id" field.
+func (m *PhotoFaceMutation) ResetPersonID() {
+	m.person_id = nil
+	delete(m.clearedFields, photoface.FieldPersonID)
+}
+
+// SetX1 sets the "x1" field.
+func (m *PhotoFaceMutation) SetX1(f float32) {
+	m.x1 = &f
+	m.addx1 = nil
+}
+
+// X1 returns the value of the "x1" field in the mutation.
+func (m *PhotoFaceMutation) X1() (r float32, exists bool) {
+	v := m.x1
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldX1 returns the old "x1" field's value of the PhotoFace entity.
+// If the PhotoFace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoFaceMutation) OldX1(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldX1 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldX1 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldX1: %w", err)
+	}
+	return oldValue.X1, nil
+}
+
+// AddX1 adds f to the "x1" field.
+func (m *PhotoFaceMutation) AddX1(f float32) {
+	if m.addx1 != nil {
+		*m.addx1 += f
+	} else {
+		m.addx1 = &f
+	}
+}
+
+// AddedX1 returns the value that was added to the "x1" field in this mutation.
+func (m *PhotoFaceMutation) AddedX1() (r float32, exists bool) {
+	v := m.addx1
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetX1 resets all changes to the "x1" field.
+func (m *PhotoFaceMutation) ResetX1() {
+	m.x1 = nil
+	m.addx1 = nil
+}
+
+// SetY1 sets the "y1" field.
+func (m *PhotoFaceMutation) SetY1(f float32) {
+	m.y1 = &f
+	m.addy1 = nil
+}
+
+// Y1 returns the value of the "y1" field in the mutation.
+func (m *PhotoFaceMutation) Y1() (r float32, exists bool) {
+	v := m.y1
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldY1 returns the old "y1" field's value of the PhotoFace entity.
+// If the PhotoFace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoFaceMutation) OldY1(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldY1 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldY1 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldY1: %w", err)
+	}
+	return oldValue.Y1, nil
+}
+
+// AddY1 adds f to the "y1" field.
+func (m *PhotoFaceMutation) AddY1(f float32) {
+	if m.addy1 != nil {
+		*m.addy1 += f
+	} else {
+		m.addy1 = &f
+	}
+}
+
+// AddedY1 returns the value that was added to the "y1" field in this mutation.
+func (m *PhotoFaceMutation) AddedY1() (r float32, exists bool) {
+	v := m.addy1
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetY1 resets all changes to the "y1" field.
+func (m *PhotoFaceMutation) ResetY1() {
+	m.y1 = nil
+	m.addy1 = nil
+}
+
+// SetX2 sets the "x2" field.
+func (m *PhotoFaceMutation) SetX2(f float32) {
+	m.x2 = &f
+	m.addx2 = nil
+}
+
+// X2 returns the value of the "x2" field in the mutation.
+func (m *PhotoFaceMutation) X2() (r float32, exists bool) {
+	v := m.x2
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldX2 returns the old "x2" field's value of the PhotoFace entity.
+// If the PhotoFace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoFaceMutation) OldX2(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldX2 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldX2 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldX2: %w", err)
+	}
+	return oldValue.X2, nil
+}
+
+// AddX2 adds f to the "x2" field.
+func (m *PhotoFaceMutation) AddX2(f float32) {
+	if m.addx2 != nil {
+		*m.addx2 += f
+	} else {
+		m.addx2 = &f
+	}
+}
+
+// AddedX2 returns the value that was added to the "x2" field in this mutation.
+func (m *PhotoFaceMutation) AddedX2() (r float32, exists bool) {
+	v := m.addx2
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetX2 resets all changes to the "x2" field.
+func (m *PhotoFaceMutation) ResetX2() {
+	m.x2 = nil
+	m.addx2 = nil
+}
+
+// SetY2 sets the "y2" field.
+func (m *PhotoFaceMutation) SetY2(f float32) {
+	m.y2 = &f
+	m.addy2 = nil
+}
+
+// Y2 returns the value of the "y2" field in the mutation.
+func (m *PhotoFaceMutation) Y2() (r float32, exists bool) {
+	v := m.y2
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldY2 returns the old "y2" field's value of the PhotoFace entity.
+// If the PhotoFace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoFaceMutation) OldY2(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldY2 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldY2 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldY2: %w", err)
+	}
+	return oldValue.Y2, nil
+}
+
+// AddY2 adds f to the "y2" field.
+func (m *PhotoFaceMutation) AddY2(f float32) {
+	if m.addy2 != nil {
+		*m.addy2 += f
+	} else {
+		m.addy2 = &f
+	}
+}
+
+// AddedY2 returns the value that was added to the "y2" field in this mutation.
+func (m *PhotoFaceMutation) AddedY2() (r float32, exists bool) {
+	v := m.addy2
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetY2 resets all changes to the "y2" field.
+func (m *PhotoFaceMutation) ResetY2() {
+	m.y2 = nil
+	m.addy2 = nil
+}
+
+// SetSource sets the "source" field.
+func (m *PhotoFaceMutation) SetSource(s string) {
+	m.source = &s
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *PhotoFaceMutation) Source() (r string, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the PhotoFace entity.
+// If the PhotoFace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoFaceMutation) OldSource(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *PhotoFaceMutation) ResetSource() {
+	m.source = nil
+}
+
+// SetScore sets the "score" field.
+func (m *PhotoFaceMutation) SetScore(f float32) {
+	m.score = &f
+	m.addscore = nil
+}
+
+// Score returns the value of the "score" field in the mutation.
+func (m *PhotoFaceMutation) Score() (r float32, exists bool) {
+	v := m.score
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldScore returns the old "score" field's value of the PhotoFace entity.
+// If the PhotoFace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoFaceMutation) OldScore(ctx context.Context) (v float32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldScore is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldScore requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldScore: %w", err)
+	}
+	return oldValue.Score, nil
+}
+
+// AddScore adds f to the "score" field.
+func (m *PhotoFaceMutation) AddScore(f float32) {
+	if m.addscore != nil {
+		*m.addscore += f
+	} else {
+		m.addscore = &f
+	}
+}
+
+// AddedScore returns the value that was added to the "score" field in this mutation.
+func (m *PhotoFaceMutation) AddedScore() (r float32, exists bool) {
+	v := m.addscore
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetScore resets all changes to the "score" field.
+func (m *PhotoFaceMutation) ResetScore() {
+	m.score = nil
+	m.addscore = nil
+}
+
+// SetHidden sets the "hidden" field.
+func (m *PhotoFaceMutation) SetHidden(b bool) {
+	m.hidden = &b
+}
+
+// Hidden returns the value of the "hidden" field in the mutation.
+func (m *PhotoFaceMutation) Hidden() (r bool, exists bool) {
+	v := m.hidden
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHidden returns the old "hidden" field's value of the PhotoFace entity.
+// If the PhotoFace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoFaceMutation) OldHidden(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHidden is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHidden requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHidden: %w", err)
+	}
+	return oldValue.Hidden, nil
+}
+
+// ResetHidden resets all changes to the "hidden" field.
+func (m *PhotoFaceMutation) ResetHidden() {
+	m.hidden = nil
+}
+
+// SetEmbedding sets the "embedding" field.
+func (m *PhotoFaceMutation) SetEmbedding(b []byte) {
+	m.embedding = &b
+}
+
+// Embedding returns the value of the "embedding" field in the mutation.
+func (m *PhotoFaceMutation) Embedding() (r []byte, exists bool) {
+	v := m.embedding
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmbedding returns the old "embedding" field's value of the PhotoFace entity.
+// If the PhotoFace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoFaceMutation) OldEmbedding(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmbedding is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmbedding requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmbedding: %w", err)
+	}
+	return oldValue.Embedding, nil
+}
+
+// ClearEmbedding clears the value of the "embedding" field.
+func (m *PhotoFaceMutation) ClearEmbedding() {
+	m.embedding = nil
+	m.clearedFields[photoface.FieldEmbedding] = struct{}{}
+}
+
+// EmbeddingCleared returns if the "embedding" field was cleared in this mutation.
+func (m *PhotoFaceMutation) EmbeddingCleared() bool {
+	_, ok := m.clearedFields[photoface.FieldEmbedding]
+	return ok
+}
+
+// ResetEmbedding resets all changes to the "embedding" field.
+func (m *PhotoFaceMutation) ResetEmbedding() {
+	m.embedding = nil
+	delete(m.clearedFields, photoface.FieldEmbedding)
+}
+
+// SetUpdateSeq sets the "update_seq" field.
+func (m *PhotoFaceMutation) SetUpdateSeq(i int64) {
+	m.update_seq = &i
+	m.addupdate_seq = nil
+}
+
+// UpdateSeq returns the value of the "update_seq" field in the mutation.
+func (m *PhotoFaceMutation) UpdateSeq() (r int64, exists bool) {
+	v := m.update_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateSeq returns the old "update_seq" field's value of the PhotoFace entity.
+// If the PhotoFace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoFaceMutation) OldUpdateSeq(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateSeq is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateSeq requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateSeq: %w", err)
+	}
+	return oldValue.UpdateSeq, nil
+}
+
+// AddUpdateSeq adds i to the "update_seq" field.
+func (m *PhotoFaceMutation) AddUpdateSeq(i int64) {
+	if m.addupdate_seq != nil {
+		*m.addupdate_seq += i
+	} else {
+		m.addupdate_seq = &i
+	}
+}
+
+// AddedUpdateSeq returns the value that was added to the "update_seq" field in this mutation.
+func (m *PhotoFaceMutation) AddedUpdateSeq() (r int64, exists bool) {
+	v := m.addupdate_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdateSeq resets all changes to the "update_seq" field.
+func (m *PhotoFaceMutation) ResetUpdateSeq() {
+	m.update_seq = nil
+	m.addupdate_seq = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PhotoFaceMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PhotoFaceMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PhotoFace entity.
+// If the PhotoFace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoFaceMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PhotoFaceMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the PhotoFaceMutation builder.
+func (m *PhotoFaceMutation) Where(ps ...predicate.PhotoFace) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoFaceMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoFaceMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoFace, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoFaceMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoFaceMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoFace).
+func (m *PhotoFaceMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoFaceMutation) Fields() []string {
+	fields := make([]string, 0, 12)
+	if m.item_id != nil {
+		fields = append(fields, photoface.FieldItemID)
+	}
+	if m.person_id != nil {
+		fields = append(fields, photoface.FieldPersonID)
+	}
+	if m.x1 != nil {
+		fields = append(fields, photoface.FieldX1)
+	}
+	if m.y1 != nil {
+		fields = append(fields, photoface.FieldY1)
+	}
+	if m.x2 != nil {
+		fields = append(fields, photoface.FieldX2)
+	}
+	if m.y2 != nil {
+		fields = append(fields, photoface.FieldY2)
+	}
+	if m.source != nil {
+		fields = append(fields, photoface.FieldSource)
+	}
+	if m.score != nil {
+		fields = append(fields, photoface.FieldScore)
+	}
+	if m.hidden != nil {
+		fields = append(fields, photoface.FieldHidden)
+	}
+	if m.embedding != nil {
+		fields = append(fields, photoface.FieldEmbedding)
+	}
+	if m.update_seq != nil {
+		fields = append(fields, photoface.FieldUpdateSeq)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, photoface.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoFaceMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photoface.FieldItemID:
+		return m.ItemID()
+	case photoface.FieldPersonID:
+		return m.PersonID()
+	case photoface.FieldX1:
+		return m.X1()
+	case photoface.FieldY1:
+		return m.Y1()
+	case photoface.FieldX2:
+		return m.X2()
+	case photoface.FieldY2:
+		return m.Y2()
+	case photoface.FieldSource:
+		return m.Source()
+	case photoface.FieldScore:
+		return m.Score()
+	case photoface.FieldHidden:
+		return m.Hidden()
+	case photoface.FieldEmbedding:
+		return m.Embedding()
+	case photoface.FieldUpdateSeq:
+		return m.UpdateSeq()
+	case photoface.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoFaceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photoface.FieldItemID:
+		return m.OldItemID(ctx)
+	case photoface.FieldPersonID:
+		return m.OldPersonID(ctx)
+	case photoface.FieldX1:
+		return m.OldX1(ctx)
+	case photoface.FieldY1:
+		return m.OldY1(ctx)
+	case photoface.FieldX2:
+		return m.OldX2(ctx)
+	case photoface.FieldY2:
+		return m.OldY2(ctx)
+	case photoface.FieldSource:
+		return m.OldSource(ctx)
+	case photoface.FieldScore:
+		return m.OldScore(ctx)
+	case photoface.FieldHidden:
+		return m.OldHidden(ctx)
+	case photoface.FieldEmbedding:
+		return m.OldEmbedding(ctx)
+	case photoface.FieldUpdateSeq:
+		return m.OldUpdateSeq(ctx)
+	case photoface.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoFace field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoFaceMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photoface.FieldItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case photoface.FieldPersonID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPersonID(v)
+		return nil
+	case photoface.FieldX1:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetX1(v)
+		return nil
+	case photoface.FieldY1:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetY1(v)
+		return nil
+	case photoface.FieldX2:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetX2(v)
+		return nil
+	case photoface.FieldY2:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetY2(v)
+		return nil
+	case photoface.FieldSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case photoface.FieldScore:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetScore(v)
+		return nil
+	case photoface.FieldHidden:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHidden(v)
+		return nil
+	case photoface.FieldEmbedding:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmbedding(v)
+		return nil
+	case photoface.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateSeq(v)
+		return nil
+	case photoface.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoFace field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoFaceMutation) AddedFields() []string {
+	var fields []string
+	if m.addx1 != nil {
+		fields = append(fields, photoface.FieldX1)
+	}
+	if m.addy1 != nil {
+		fields = append(fields, photoface.FieldY1)
+	}
+	if m.addx2 != nil {
+		fields = append(fields, photoface.FieldX2)
+	}
+	if m.addy2 != nil {
+		fields = append(fields, photoface.FieldY2)
+	}
+	if m.addscore != nil {
+		fields = append(fields, photoface.FieldScore)
+	}
+	if m.addupdate_seq != nil {
+		fields = append(fields, photoface.FieldUpdateSeq)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoFaceMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case photoface.FieldX1:
+		return m.AddedX1()
+	case photoface.FieldY1:
+		return m.AddedY1()
+	case photoface.FieldX2:
+		return m.AddedX2()
+	case photoface.FieldY2:
+		return m.AddedY2()
+	case photoface.FieldScore:
+		return m.AddedScore()
+	case photoface.FieldUpdateSeq:
+		return m.AddedUpdateSeq()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoFaceMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case photoface.FieldX1:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddX1(v)
+		return nil
+	case photoface.FieldY1:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddY1(v)
+		return nil
+	case photoface.FieldX2:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddX2(v)
+		return nil
+	case photoface.FieldY2:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddY2(v)
+		return nil
+	case photoface.FieldScore:
+		v, ok := value.(float32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddScore(v)
+		return nil
+	case photoface.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUpdateSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoFace numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoFaceMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(photoface.FieldPersonID) {
+		fields = append(fields, photoface.FieldPersonID)
+	}
+	if m.FieldCleared(photoface.FieldEmbedding) {
+		fields = append(fields, photoface.FieldEmbedding)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoFaceMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoFaceMutation) ClearField(name string) error {
+	switch name {
+	case photoface.FieldPersonID:
+		m.ClearPersonID()
+		return nil
+	case photoface.FieldEmbedding:
+		m.ClearEmbedding()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoFace nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoFaceMutation) ResetField(name string) error {
+	switch name {
+	case photoface.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case photoface.FieldPersonID:
+		m.ResetPersonID()
+		return nil
+	case photoface.FieldX1:
+		m.ResetX1()
+		return nil
+	case photoface.FieldY1:
+		m.ResetY1()
+		return nil
+	case photoface.FieldX2:
+		m.ResetX2()
+		return nil
+	case photoface.FieldY2:
+		m.ResetY2()
+		return nil
+	case photoface.FieldSource:
+		m.ResetSource()
+		return nil
+	case photoface.FieldScore:
+		m.ResetScore()
+		return nil
+	case photoface.FieldHidden:
+		m.ResetHidden()
+		return nil
+	case photoface.FieldEmbedding:
+		m.ResetEmbedding()
+		return nil
+	case photoface.FieldUpdateSeq:
+		m.ResetUpdateSeq()
+		return nil
+	case photoface.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoFace field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoFaceMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoFaceMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoFaceMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoFaceMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoFaceMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoFaceMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoFaceMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoFace unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoFaceMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoFace edge %s", name)
+}
+
+// PhotoIntegrityReportMutation represents an operation that mutates the PhotoIntegrityReport nodes in the graph.
+type PhotoIntegrityReportMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	kind          *string
+	library_id    *core.ID
+	item_id       *core.ID
+	_path         *string
+	expected_hash *string
+	actual_hash   *string
+	file_size     *int64
+	addfile_size  *int64
+	resolved      *bool
+	created_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*PhotoIntegrityReport, error)
+	predicates    []predicate.PhotoIntegrityReport
+}
+
+var _ ent.Mutation = (*PhotoIntegrityReportMutation)(nil)
+
+// photointegrityreportOption allows management of the mutation configuration using functional options.
+type photointegrityreportOption func(*PhotoIntegrityReportMutation)
+
+// newPhotoIntegrityReportMutation creates new mutation for the PhotoIntegrityReport entity.
+func newPhotoIntegrityReportMutation(c config, op Op, opts ...photointegrityreportOption) *PhotoIntegrityReportMutation {
+	m := &PhotoIntegrityReportMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoIntegrityReport,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoIntegrityReportID sets the ID field of the mutation.
+func withPhotoIntegrityReportID(id core.ID) photointegrityreportOption {
+	return func(m *PhotoIntegrityReportMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoIntegrityReport
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoIntegrityReport, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoIntegrityReport.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoIntegrityReport sets the old PhotoIntegrityReport of the mutation.
+func withPhotoIntegrityReport(node *PhotoIntegrityReport) photointegrityreportOption {
+	return func(m *PhotoIntegrityReportMutation) {
+		m.oldValue = func(context.Context) (*PhotoIntegrityReport, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoIntegrityReportMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoIntegrityReportMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoIntegrityReport entities.
+func (m *PhotoIntegrityReportMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoIntegrityReportMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoIntegrityReportMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoIntegrityReport.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetKind sets the "kind" field.
+func (m *PhotoIntegrityReportMutation) SetKind(s string) {
+	m.kind = &s
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *PhotoIntegrityReportMutation) Kind() (r string, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the PhotoIntegrityReport entity.
+// If the PhotoIntegrityReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoIntegrityReportMutation) OldKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *PhotoIntegrityReportMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetLibraryID sets the "library_id" field.
+func (m *PhotoIntegrityReportMutation) SetLibraryID(c core.ID) {
+	m.library_id = &c
+}
+
+// LibraryID returns the value of the "library_id" field in the mutation.
+func (m *PhotoIntegrityReportMutation) LibraryID() (r core.ID, exists bool) {
+	v := m.library_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLibraryID returns the old "library_id" field's value of the PhotoIntegrityReport entity.
+// If the PhotoIntegrityReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoIntegrityReportMutation) OldLibraryID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLibraryID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLibraryID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLibraryID: %w", err)
+	}
+	return oldValue.LibraryID, nil
+}
+
+// ResetLibraryID resets all changes to the "library_id" field.
+func (m *PhotoIntegrityReportMutation) ResetLibraryID() {
+	m.library_id = nil
+}
+
+// SetItemID sets the "item_id" field.
+func (m *PhotoIntegrityReportMutation) SetItemID(c core.ID) {
+	m.item_id = &c
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *PhotoIntegrityReportMutation) ItemID() (r core.ID, exists bool) {
+	v := m.item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the PhotoIntegrityReport entity.
+// If the PhotoIntegrityReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoIntegrityReportMutation) OldItemID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// ClearItemID clears the value of the "item_id" field.
+func (m *PhotoIntegrityReportMutation) ClearItemID() {
+	m.item_id = nil
+	m.clearedFields[photointegrityreport.FieldItemID] = struct{}{}
+}
+
+// ItemIDCleared returns if the "item_id" field was cleared in this mutation.
+func (m *PhotoIntegrityReportMutation) ItemIDCleared() bool {
+	_, ok := m.clearedFields[photointegrityreport.FieldItemID]
+	return ok
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *PhotoIntegrityReportMutation) ResetItemID() {
+	m.item_id = nil
+	delete(m.clearedFields, photointegrityreport.FieldItemID)
+}
+
+// SetPath sets the "path" field.
+func (m *PhotoIntegrityReportMutation) SetPath(s string) {
+	m._path = &s
+}
+
+// Path returns the value of the "path" field in the mutation.
+func (m *PhotoIntegrityReportMutation) Path() (r string, exists bool) {
+	v := m._path
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPath returns the old "path" field's value of the PhotoIntegrityReport entity.
+// If the PhotoIntegrityReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoIntegrityReportMutation) OldPath(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPath is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPath requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPath: %w", err)
+	}
+	return oldValue.Path, nil
+}
+
+// ResetPath resets all changes to the "path" field.
+func (m *PhotoIntegrityReportMutation) ResetPath() {
+	m._path = nil
+}
+
+// SetExpectedHash sets the "expected_hash" field.
+func (m *PhotoIntegrityReportMutation) SetExpectedHash(s string) {
+	m.expected_hash = &s
+}
+
+// ExpectedHash returns the value of the "expected_hash" field in the mutation.
+func (m *PhotoIntegrityReportMutation) ExpectedHash() (r string, exists bool) {
+	v := m.expected_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpectedHash returns the old "expected_hash" field's value of the PhotoIntegrityReport entity.
+// If the PhotoIntegrityReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoIntegrityReportMutation) OldExpectedHash(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpectedHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpectedHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpectedHash: %w", err)
+	}
+	return oldValue.ExpectedHash, nil
+}
+
+// ResetExpectedHash resets all changes to the "expected_hash" field.
+func (m *PhotoIntegrityReportMutation) ResetExpectedHash() {
+	m.expected_hash = nil
+}
+
+// SetActualHash sets the "actual_hash" field.
+func (m *PhotoIntegrityReportMutation) SetActualHash(s string) {
+	m.actual_hash = &s
+}
+
+// ActualHash returns the value of the "actual_hash" field in the mutation.
+func (m *PhotoIntegrityReportMutation) ActualHash() (r string, exists bool) {
+	v := m.actual_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActualHash returns the old "actual_hash" field's value of the PhotoIntegrityReport entity.
+// If the PhotoIntegrityReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoIntegrityReportMutation) OldActualHash(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActualHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActualHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActualHash: %w", err)
+	}
+	return oldValue.ActualHash, nil
+}
+
+// ResetActualHash resets all changes to the "actual_hash" field.
+func (m *PhotoIntegrityReportMutation) ResetActualHash() {
+	m.actual_hash = nil
+}
+
+// SetFileSize sets the "file_size" field.
+func (m *PhotoIntegrityReportMutation) SetFileSize(i int64) {
+	m.file_size = &i
+	m.addfile_size = nil
+}
+
+// FileSize returns the value of the "file_size" field in the mutation.
+func (m *PhotoIntegrityReportMutation) FileSize() (r int64, exists bool) {
+	v := m.file_size
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFileSize returns the old "file_size" field's value of the PhotoIntegrityReport entity.
+// If the PhotoIntegrityReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoIntegrityReportMutation) OldFileSize(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFileSize is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFileSize requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFileSize: %w", err)
+	}
+	return oldValue.FileSize, nil
+}
+
+// AddFileSize adds i to the "file_size" field.
+func (m *PhotoIntegrityReportMutation) AddFileSize(i int64) {
+	if m.addfile_size != nil {
+		*m.addfile_size += i
+	} else {
+		m.addfile_size = &i
+	}
+}
+
+// AddedFileSize returns the value that was added to the "file_size" field in this mutation.
+func (m *PhotoIntegrityReportMutation) AddedFileSize() (r int64, exists bool) {
+	v := m.addfile_size
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFileSize resets all changes to the "file_size" field.
+func (m *PhotoIntegrityReportMutation) ResetFileSize() {
+	m.file_size = nil
+	m.addfile_size = nil
+}
+
+// SetResolved sets the "resolved" field.
+func (m *PhotoIntegrityReportMutation) SetResolved(b bool) {
+	m.resolved = &b
+}
+
+// Resolved returns the value of the "resolved" field in the mutation.
+func (m *PhotoIntegrityReportMutation) Resolved() (r bool, exists bool) {
+	v := m.resolved
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResolved returns the old "resolved" field's value of the PhotoIntegrityReport entity.
+// If the PhotoIntegrityReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoIntegrityReportMutation) OldResolved(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResolved is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResolved requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResolved: %w", err)
+	}
+	return oldValue.Resolved, nil
+}
+
+// ResetResolved resets all changes to the "resolved" field.
+func (m *PhotoIntegrityReportMutation) ResetResolved() {
+	m.resolved = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoIntegrityReportMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoIntegrityReportMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoIntegrityReport entity.
+// If the PhotoIntegrityReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoIntegrityReportMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoIntegrityReportMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the PhotoIntegrityReportMutation builder.
+func (m *PhotoIntegrityReportMutation) Where(ps ...predicate.PhotoIntegrityReport) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoIntegrityReportMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoIntegrityReportMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoIntegrityReport, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoIntegrityReportMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoIntegrityReportMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoIntegrityReport).
+func (m *PhotoIntegrityReportMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoIntegrityReportMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.kind != nil {
+		fields = append(fields, photointegrityreport.FieldKind)
+	}
+	if m.library_id != nil {
+		fields = append(fields, photointegrityreport.FieldLibraryID)
+	}
+	if m.item_id != nil {
+		fields = append(fields, photointegrityreport.FieldItemID)
+	}
+	if m._path != nil {
+		fields = append(fields, photointegrityreport.FieldPath)
+	}
+	if m.expected_hash != nil {
+		fields = append(fields, photointegrityreport.FieldExpectedHash)
+	}
+	if m.actual_hash != nil {
+		fields = append(fields, photointegrityreport.FieldActualHash)
+	}
+	if m.file_size != nil {
+		fields = append(fields, photointegrityreport.FieldFileSize)
+	}
+	if m.resolved != nil {
+		fields = append(fields, photointegrityreport.FieldResolved)
+	}
+	if m.created_at != nil {
+		fields = append(fields, photointegrityreport.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoIntegrityReportMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photointegrityreport.FieldKind:
+		return m.Kind()
+	case photointegrityreport.FieldLibraryID:
+		return m.LibraryID()
+	case photointegrityreport.FieldItemID:
+		return m.ItemID()
+	case photointegrityreport.FieldPath:
+		return m.Path()
+	case photointegrityreport.FieldExpectedHash:
+		return m.ExpectedHash()
+	case photointegrityreport.FieldActualHash:
+		return m.ActualHash()
+	case photointegrityreport.FieldFileSize:
+		return m.FileSize()
+	case photointegrityreport.FieldResolved:
+		return m.Resolved()
+	case photointegrityreport.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoIntegrityReportMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photointegrityreport.FieldKind:
+		return m.OldKind(ctx)
+	case photointegrityreport.FieldLibraryID:
+		return m.OldLibraryID(ctx)
+	case photointegrityreport.FieldItemID:
+		return m.OldItemID(ctx)
+	case photointegrityreport.FieldPath:
+		return m.OldPath(ctx)
+	case photointegrityreport.FieldExpectedHash:
+		return m.OldExpectedHash(ctx)
+	case photointegrityreport.FieldActualHash:
+		return m.OldActualHash(ctx)
+	case photointegrityreport.FieldFileSize:
+		return m.OldFileSize(ctx)
+	case photointegrityreport.FieldResolved:
+		return m.OldResolved(ctx)
+	case photointegrityreport.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoIntegrityReport field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoIntegrityReportMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photointegrityreport.FieldKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case photointegrityreport.FieldLibraryID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLibraryID(v)
+		return nil
+	case photointegrityreport.FieldItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case photointegrityreport.FieldPath:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPath(v)
+		return nil
+	case photointegrityreport.FieldExpectedHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpectedHash(v)
+		return nil
+	case photointegrityreport.FieldActualHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActualHash(v)
+		return nil
+	case photointegrityreport.FieldFileSize:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFileSize(v)
+		return nil
+	case photointegrityreport.FieldResolved:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResolved(v)
+		return nil
+	case photointegrityreport.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoIntegrityReport field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoIntegrityReportMutation) AddedFields() []string {
+	var fields []string
+	if m.addfile_size != nil {
+		fields = append(fields, photointegrityreport.FieldFileSize)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoIntegrityReportMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case photointegrityreport.FieldFileSize:
+		return m.AddedFileSize()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoIntegrityReportMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case photointegrityreport.FieldFileSize:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFileSize(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoIntegrityReport numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoIntegrityReportMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(photointegrityreport.FieldItemID) {
+		fields = append(fields, photointegrityreport.FieldItemID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoIntegrityReportMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoIntegrityReportMutation) ClearField(name string) error {
+	switch name {
+	case photointegrityreport.FieldItemID:
+		m.ClearItemID()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoIntegrityReport nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoIntegrityReportMutation) ResetField(name string) error {
+	switch name {
+	case photointegrityreport.FieldKind:
+		m.ResetKind()
+		return nil
+	case photointegrityreport.FieldLibraryID:
+		m.ResetLibraryID()
+		return nil
+	case photointegrityreport.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case photointegrityreport.FieldPath:
+		m.ResetPath()
+		return nil
+	case photointegrityreport.FieldExpectedHash:
+		m.ResetExpectedHash()
+		return nil
+	case photointegrityreport.FieldActualHash:
+		m.ResetActualHash()
+		return nil
+	case photointegrityreport.FieldFileSize:
+		m.ResetFileSize()
+		return nil
+	case photointegrityreport.FieldResolved:
+		m.ResetResolved()
+		return nil
+	case photointegrityreport.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoIntegrityReport field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoIntegrityReportMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoIntegrityReportMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoIntegrityReportMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoIntegrityReportMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoIntegrityReportMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoIntegrityReportMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoIntegrityReportMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoIntegrityReport unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoIntegrityReportMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoIntegrityReport edge %s", name)
+}
+
+// PhotoMemoryMutation represents an operation that mutates the PhotoMemory nodes in the graph.
+type PhotoMemoryMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *core.ID
+	owner_id       *core.ID
+	kind           *string
+	title          *string
+	subtitle       *string
+	memory_date    *time.Time
+	show_at        *time.Time
+	hide_at        *time.Time
+	seen           *bool
+	saved          *bool
+	item_ids       *[]core.ID
+	appenditem_ids []core.ID
+	update_seq     *int64
+	addupdate_seq  *int64
+	created_at     *time.Time
+	updated_at     *time.Time
+	clearedFields  map[string]struct{}
+	done           bool
+	oldValue       func(context.Context) (*PhotoMemory, error)
+	predicates     []predicate.PhotoMemory
+}
+
+var _ ent.Mutation = (*PhotoMemoryMutation)(nil)
+
+// photomemoryOption allows management of the mutation configuration using functional options.
+type photomemoryOption func(*PhotoMemoryMutation)
+
+// newPhotoMemoryMutation creates new mutation for the PhotoMemory entity.
+func newPhotoMemoryMutation(c config, op Op, opts ...photomemoryOption) *PhotoMemoryMutation {
+	m := &PhotoMemoryMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoMemory,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoMemoryID sets the ID field of the mutation.
+func withPhotoMemoryID(id core.ID) photomemoryOption {
+	return func(m *PhotoMemoryMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoMemory
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoMemory, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoMemory.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoMemory sets the old PhotoMemory of the mutation.
+func withPhotoMemory(node *PhotoMemory) photomemoryOption {
+	return func(m *PhotoMemoryMutation) {
+		m.oldValue = func(context.Context) (*PhotoMemory, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoMemoryMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoMemoryMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoMemory entities.
+func (m *PhotoMemoryMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoMemoryMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoMemoryMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoMemory.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetOwnerID sets the "owner_id" field.
+func (m *PhotoMemoryMutation) SetOwnerID(c core.ID) {
+	m.owner_id = &c
+}
+
+// OwnerID returns the value of the "owner_id" field in the mutation.
+func (m *PhotoMemoryMutation) OwnerID() (r core.ID, exists bool) {
+	v := m.owner_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerID returns the old "owner_id" field's value of the PhotoMemory entity.
+// If the PhotoMemory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoMemoryMutation) OldOwnerID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
+	}
+	return oldValue.OwnerID, nil
+}
+
+// ResetOwnerID resets all changes to the "owner_id" field.
+func (m *PhotoMemoryMutation) ResetOwnerID() {
+	m.owner_id = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *PhotoMemoryMutation) SetKind(s string) {
+	m.kind = &s
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *PhotoMemoryMutation) Kind() (r string, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the PhotoMemory entity.
+// If the PhotoMemory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoMemoryMutation) OldKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *PhotoMemoryMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetTitle sets the "title" field.
+func (m *PhotoMemoryMutation) SetTitle(s string) {
+	m.title = &s
+}
+
+// Title returns the value of the "title" field in the mutation.
+func (m *PhotoMemoryMutation) Title() (r string, exists bool) {
+	v := m.title
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTitle returns the old "title" field's value of the PhotoMemory entity.
+// If the PhotoMemory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoMemoryMutation) OldTitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
+	}
+	return oldValue.Title, nil
+}
+
+// ResetTitle resets all changes to the "title" field.
+func (m *PhotoMemoryMutation) ResetTitle() {
+	m.title = nil
+}
+
+// SetSubtitle sets the "subtitle" field.
+func (m *PhotoMemoryMutation) SetSubtitle(s string) {
+	m.subtitle = &s
+}
+
+// Subtitle returns the value of the "subtitle" field in the mutation.
+func (m *PhotoMemoryMutation) Subtitle() (r string, exists bool) {
+	v := m.subtitle
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSubtitle returns the old "subtitle" field's value of the PhotoMemory entity.
+// If the PhotoMemory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoMemoryMutation) OldSubtitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSubtitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSubtitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubtitle: %w", err)
+	}
+	return oldValue.Subtitle, nil
+}
+
+// ResetSubtitle resets all changes to the "subtitle" field.
+func (m *PhotoMemoryMutation) ResetSubtitle() {
+	m.subtitle = nil
+}
+
+// SetMemoryDate sets the "memory_date" field.
+func (m *PhotoMemoryMutation) SetMemoryDate(t time.Time) {
+	m.memory_date = &t
+}
+
+// MemoryDate returns the value of the "memory_date" field in the mutation.
+func (m *PhotoMemoryMutation) MemoryDate() (r time.Time, exists bool) {
+	v := m.memory_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMemoryDate returns the old "memory_date" field's value of the PhotoMemory entity.
+// If the PhotoMemory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoMemoryMutation) OldMemoryDate(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMemoryDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMemoryDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMemoryDate: %w", err)
+	}
+	return oldValue.MemoryDate, nil
+}
+
+// ResetMemoryDate resets all changes to the "memory_date" field.
+func (m *PhotoMemoryMutation) ResetMemoryDate() {
+	m.memory_date = nil
+}
+
+// SetShowAt sets the "show_at" field.
+func (m *PhotoMemoryMutation) SetShowAt(t time.Time) {
+	m.show_at = &t
+}
+
+// ShowAt returns the value of the "show_at" field in the mutation.
+func (m *PhotoMemoryMutation) ShowAt() (r time.Time, exists bool) {
+	v := m.show_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldShowAt returns the old "show_at" field's value of the PhotoMemory entity.
+// If the PhotoMemory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoMemoryMutation) OldShowAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldShowAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldShowAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldShowAt: %w", err)
+	}
+	return oldValue.ShowAt, nil
+}
+
+// ClearShowAt clears the value of the "show_at" field.
+func (m *PhotoMemoryMutation) ClearShowAt() {
+	m.show_at = nil
+	m.clearedFields[photomemory.FieldShowAt] = struct{}{}
+}
+
+// ShowAtCleared returns if the "show_at" field was cleared in this mutation.
+func (m *PhotoMemoryMutation) ShowAtCleared() bool {
+	_, ok := m.clearedFields[photomemory.FieldShowAt]
+	return ok
+}
+
+// ResetShowAt resets all changes to the "show_at" field.
+func (m *PhotoMemoryMutation) ResetShowAt() {
+	m.show_at = nil
+	delete(m.clearedFields, photomemory.FieldShowAt)
+}
+
+// SetHideAt sets the "hide_at" field.
+func (m *PhotoMemoryMutation) SetHideAt(t time.Time) {
+	m.hide_at = &t
+}
+
+// HideAt returns the value of the "hide_at" field in the mutation.
+func (m *PhotoMemoryMutation) HideAt() (r time.Time, exists bool) {
+	v := m.hide_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHideAt returns the old "hide_at" field's value of the PhotoMemory entity.
+// If the PhotoMemory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoMemoryMutation) OldHideAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHideAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHideAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHideAt: %w", err)
+	}
+	return oldValue.HideAt, nil
+}
+
+// ClearHideAt clears the value of the "hide_at" field.
+func (m *PhotoMemoryMutation) ClearHideAt() {
+	m.hide_at = nil
+	m.clearedFields[photomemory.FieldHideAt] = struct{}{}
+}
+
+// HideAtCleared returns if the "hide_at" field was cleared in this mutation.
+func (m *PhotoMemoryMutation) HideAtCleared() bool {
+	_, ok := m.clearedFields[photomemory.FieldHideAt]
+	return ok
+}
+
+// ResetHideAt resets all changes to the "hide_at" field.
+func (m *PhotoMemoryMutation) ResetHideAt() {
+	m.hide_at = nil
+	delete(m.clearedFields, photomemory.FieldHideAt)
+}
+
+// SetSeen sets the "seen" field.
+func (m *PhotoMemoryMutation) SetSeen(b bool) {
+	m.seen = &b
+}
+
+// Seen returns the value of the "seen" field in the mutation.
+func (m *PhotoMemoryMutation) Seen() (r bool, exists bool) {
+	v := m.seen
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSeen returns the old "seen" field's value of the PhotoMemory entity.
+// If the PhotoMemory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoMemoryMutation) OldSeen(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSeen is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSeen requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSeen: %w", err)
+	}
+	return oldValue.Seen, nil
+}
+
+// ResetSeen resets all changes to the "seen" field.
+func (m *PhotoMemoryMutation) ResetSeen() {
+	m.seen = nil
+}
+
+// SetSaved sets the "saved" field.
+func (m *PhotoMemoryMutation) SetSaved(b bool) {
+	m.saved = &b
+}
+
+// Saved returns the value of the "saved" field in the mutation.
+func (m *PhotoMemoryMutation) Saved() (r bool, exists bool) {
+	v := m.saved
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSaved returns the old "saved" field's value of the PhotoMemory entity.
+// If the PhotoMemory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoMemoryMutation) OldSaved(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSaved is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSaved requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSaved: %w", err)
+	}
+	return oldValue.Saved, nil
+}
+
+// ResetSaved resets all changes to the "saved" field.
+func (m *PhotoMemoryMutation) ResetSaved() {
+	m.saved = nil
+}
+
+// SetItemIds sets the "item_ids" field.
+func (m *PhotoMemoryMutation) SetItemIds(c []core.ID) {
+	m.item_ids = &c
+	m.appenditem_ids = nil
+}
+
+// ItemIds returns the value of the "item_ids" field in the mutation.
+func (m *PhotoMemoryMutation) ItemIds() (r []core.ID, exists bool) {
+	v := m.item_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemIds returns the old "item_ids" field's value of the PhotoMemory entity.
+// If the PhotoMemory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoMemoryMutation) OldItemIds(ctx context.Context) (v []core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemIds: %w", err)
+	}
+	return oldValue.ItemIds, nil
+}
+
+// AppendItemIds adds c to the "item_ids" field.
+func (m *PhotoMemoryMutation) AppendItemIds(c []core.ID) {
+	m.appenditem_ids = append(m.appenditem_ids, c...)
+}
+
+// AppendedItemIds returns the list of values that were appended to the "item_ids" field in this mutation.
+func (m *PhotoMemoryMutation) AppendedItemIds() ([]core.ID, bool) {
+	if len(m.appenditem_ids) == 0 {
+		return nil, false
+	}
+	return m.appenditem_ids, true
+}
+
+// ClearItemIds clears the value of the "item_ids" field.
+func (m *PhotoMemoryMutation) ClearItemIds() {
+	m.item_ids = nil
+	m.appenditem_ids = nil
+	m.clearedFields[photomemory.FieldItemIds] = struct{}{}
+}
+
+// ItemIdsCleared returns if the "item_ids" field was cleared in this mutation.
+func (m *PhotoMemoryMutation) ItemIdsCleared() bool {
+	_, ok := m.clearedFields[photomemory.FieldItemIds]
+	return ok
+}
+
+// ResetItemIds resets all changes to the "item_ids" field.
+func (m *PhotoMemoryMutation) ResetItemIds() {
+	m.item_ids = nil
+	m.appenditem_ids = nil
+	delete(m.clearedFields, photomemory.FieldItemIds)
+}
+
+// SetUpdateSeq sets the "update_seq" field.
+func (m *PhotoMemoryMutation) SetUpdateSeq(i int64) {
+	m.update_seq = &i
+	m.addupdate_seq = nil
+}
+
+// UpdateSeq returns the value of the "update_seq" field in the mutation.
+func (m *PhotoMemoryMutation) UpdateSeq() (r int64, exists bool) {
+	v := m.update_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateSeq returns the old "update_seq" field's value of the PhotoMemory entity.
+// If the PhotoMemory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoMemoryMutation) OldUpdateSeq(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateSeq is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateSeq requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateSeq: %w", err)
+	}
+	return oldValue.UpdateSeq, nil
+}
+
+// AddUpdateSeq adds i to the "update_seq" field.
+func (m *PhotoMemoryMutation) AddUpdateSeq(i int64) {
+	if m.addupdate_seq != nil {
+		*m.addupdate_seq += i
+	} else {
+		m.addupdate_seq = &i
+	}
+}
+
+// AddedUpdateSeq returns the value that was added to the "update_seq" field in this mutation.
+func (m *PhotoMemoryMutation) AddedUpdateSeq() (r int64, exists bool) {
+	v := m.addupdate_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdateSeq resets all changes to the "update_seq" field.
+func (m *PhotoMemoryMutation) ResetUpdateSeq() {
+	m.update_seq = nil
+	m.addupdate_seq = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoMemoryMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoMemoryMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoMemory entity.
+// If the PhotoMemory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoMemoryMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoMemoryMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PhotoMemoryMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PhotoMemoryMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PhotoMemory entity.
+// If the PhotoMemory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoMemoryMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PhotoMemoryMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the PhotoMemoryMutation builder.
+func (m *PhotoMemoryMutation) Where(ps ...predicate.PhotoMemory) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoMemoryMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoMemoryMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoMemory, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoMemoryMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoMemoryMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoMemory).
+func (m *PhotoMemoryMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoMemoryMutation) Fields() []string {
+	fields := make([]string, 0, 13)
+	if m.owner_id != nil {
+		fields = append(fields, photomemory.FieldOwnerID)
+	}
+	if m.kind != nil {
+		fields = append(fields, photomemory.FieldKind)
+	}
+	if m.title != nil {
+		fields = append(fields, photomemory.FieldTitle)
+	}
+	if m.subtitle != nil {
+		fields = append(fields, photomemory.FieldSubtitle)
+	}
+	if m.memory_date != nil {
+		fields = append(fields, photomemory.FieldMemoryDate)
+	}
+	if m.show_at != nil {
+		fields = append(fields, photomemory.FieldShowAt)
+	}
+	if m.hide_at != nil {
+		fields = append(fields, photomemory.FieldHideAt)
+	}
+	if m.seen != nil {
+		fields = append(fields, photomemory.FieldSeen)
+	}
+	if m.saved != nil {
+		fields = append(fields, photomemory.FieldSaved)
+	}
+	if m.item_ids != nil {
+		fields = append(fields, photomemory.FieldItemIds)
+	}
+	if m.update_seq != nil {
+		fields = append(fields, photomemory.FieldUpdateSeq)
+	}
+	if m.created_at != nil {
+		fields = append(fields, photomemory.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, photomemory.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoMemoryMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photomemory.FieldOwnerID:
+		return m.OwnerID()
+	case photomemory.FieldKind:
+		return m.Kind()
+	case photomemory.FieldTitle:
+		return m.Title()
+	case photomemory.FieldSubtitle:
+		return m.Subtitle()
+	case photomemory.FieldMemoryDate:
+		return m.MemoryDate()
+	case photomemory.FieldShowAt:
+		return m.ShowAt()
+	case photomemory.FieldHideAt:
+		return m.HideAt()
+	case photomemory.FieldSeen:
+		return m.Seen()
+	case photomemory.FieldSaved:
+		return m.Saved()
+	case photomemory.FieldItemIds:
+		return m.ItemIds()
+	case photomemory.FieldUpdateSeq:
+		return m.UpdateSeq()
+	case photomemory.FieldCreatedAt:
+		return m.CreatedAt()
+	case photomemory.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoMemoryMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photomemory.FieldOwnerID:
+		return m.OldOwnerID(ctx)
+	case photomemory.FieldKind:
+		return m.OldKind(ctx)
+	case photomemory.FieldTitle:
+		return m.OldTitle(ctx)
+	case photomemory.FieldSubtitle:
+		return m.OldSubtitle(ctx)
+	case photomemory.FieldMemoryDate:
+		return m.OldMemoryDate(ctx)
+	case photomemory.FieldShowAt:
+		return m.OldShowAt(ctx)
+	case photomemory.FieldHideAt:
+		return m.OldHideAt(ctx)
+	case photomemory.FieldSeen:
+		return m.OldSeen(ctx)
+	case photomemory.FieldSaved:
+		return m.OldSaved(ctx)
+	case photomemory.FieldItemIds:
+		return m.OldItemIds(ctx)
+	case photomemory.FieldUpdateSeq:
+		return m.OldUpdateSeq(ctx)
+	case photomemory.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case photomemory.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoMemory field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoMemoryMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photomemory.FieldOwnerID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerID(v)
+		return nil
+	case photomemory.FieldKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case photomemory.FieldTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTitle(v)
+		return nil
+	case photomemory.FieldSubtitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSubtitle(v)
+		return nil
+	case photomemory.FieldMemoryDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMemoryDate(v)
+		return nil
+	case photomemory.FieldShowAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetShowAt(v)
+		return nil
+	case photomemory.FieldHideAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHideAt(v)
+		return nil
+	case photomemory.FieldSeen:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSeen(v)
+		return nil
+	case photomemory.FieldSaved:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSaved(v)
+		return nil
+	case photomemory.FieldItemIds:
+		v, ok := value.([]core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemIds(v)
+		return nil
+	case photomemory.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateSeq(v)
+		return nil
+	case photomemory.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case photomemory.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoMemory field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoMemoryMutation) AddedFields() []string {
+	var fields []string
+	if m.addupdate_seq != nil {
+		fields = append(fields, photomemory.FieldUpdateSeq)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoMemoryMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case photomemory.FieldUpdateSeq:
+		return m.AddedUpdateSeq()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoMemoryMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case photomemory.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUpdateSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoMemory numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoMemoryMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(photomemory.FieldShowAt) {
+		fields = append(fields, photomemory.FieldShowAt)
+	}
+	if m.FieldCleared(photomemory.FieldHideAt) {
+		fields = append(fields, photomemory.FieldHideAt)
+	}
+	if m.FieldCleared(photomemory.FieldItemIds) {
+		fields = append(fields, photomemory.FieldItemIds)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoMemoryMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoMemoryMutation) ClearField(name string) error {
+	switch name {
+	case photomemory.FieldShowAt:
+		m.ClearShowAt()
+		return nil
+	case photomemory.FieldHideAt:
+		m.ClearHideAt()
+		return nil
+	case photomemory.FieldItemIds:
+		m.ClearItemIds()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoMemory nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoMemoryMutation) ResetField(name string) error {
+	switch name {
+	case photomemory.FieldOwnerID:
+		m.ResetOwnerID()
+		return nil
+	case photomemory.FieldKind:
+		m.ResetKind()
+		return nil
+	case photomemory.FieldTitle:
+		m.ResetTitle()
+		return nil
+	case photomemory.FieldSubtitle:
+		m.ResetSubtitle()
+		return nil
+	case photomemory.FieldMemoryDate:
+		m.ResetMemoryDate()
+		return nil
+	case photomemory.FieldShowAt:
+		m.ResetShowAt()
+		return nil
+	case photomemory.FieldHideAt:
+		m.ResetHideAt()
+		return nil
+	case photomemory.FieldSeen:
+		m.ResetSeen()
+		return nil
+	case photomemory.FieldSaved:
+		m.ResetSaved()
+		return nil
+	case photomemory.FieldItemIds:
+		m.ResetItemIds()
+		return nil
+	case photomemory.FieldUpdateSeq:
+		m.ResetUpdateSeq()
+		return nil
+	case photomemory.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case photomemory.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoMemory field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoMemoryMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoMemoryMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoMemoryMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoMemoryMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoMemoryMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoMemoryMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoMemoryMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoMemory unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoMemoryMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoMemory edge %s", name)
+}
+
+// PhotoPartnerMutation represents an operation that mutates the PhotoPartner nodes in the graph.
+type PhotoPartnerMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *core.ID
+	shared_by_id   *core.ID
+	shared_with_id *core.ID
+	in_timeline    *bool
+	created_at     *time.Time
+	update_seq     *int64
+	addupdate_seq  *int64
+	clearedFields  map[string]struct{}
+	done           bool
+	oldValue       func(context.Context) (*PhotoPartner, error)
+	predicates     []predicate.PhotoPartner
+}
+
+var _ ent.Mutation = (*PhotoPartnerMutation)(nil)
+
+// photopartnerOption allows management of the mutation configuration using functional options.
+type photopartnerOption func(*PhotoPartnerMutation)
+
+// newPhotoPartnerMutation creates new mutation for the PhotoPartner entity.
+func newPhotoPartnerMutation(c config, op Op, opts ...photopartnerOption) *PhotoPartnerMutation {
+	m := &PhotoPartnerMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoPartner,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoPartnerID sets the ID field of the mutation.
+func withPhotoPartnerID(id core.ID) photopartnerOption {
+	return func(m *PhotoPartnerMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoPartner
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoPartner, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoPartner.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoPartner sets the old PhotoPartner of the mutation.
+func withPhotoPartner(node *PhotoPartner) photopartnerOption {
+	return func(m *PhotoPartnerMutation) {
+		m.oldValue = func(context.Context) (*PhotoPartner, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoPartnerMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoPartnerMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoPartner entities.
+func (m *PhotoPartnerMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoPartnerMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoPartnerMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoPartner.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetSharedByID sets the "shared_by_id" field.
+func (m *PhotoPartnerMutation) SetSharedByID(c core.ID) {
+	m.shared_by_id = &c
+}
+
+// SharedByID returns the value of the "shared_by_id" field in the mutation.
+func (m *PhotoPartnerMutation) SharedByID() (r core.ID, exists bool) {
+	v := m.shared_by_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSharedByID returns the old "shared_by_id" field's value of the PhotoPartner entity.
+// If the PhotoPartner object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPartnerMutation) OldSharedByID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSharedByID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSharedByID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSharedByID: %w", err)
+	}
+	return oldValue.SharedByID, nil
+}
+
+// ResetSharedByID resets all changes to the "shared_by_id" field.
+func (m *PhotoPartnerMutation) ResetSharedByID() {
+	m.shared_by_id = nil
+}
+
+// SetSharedWithID sets the "shared_with_id" field.
+func (m *PhotoPartnerMutation) SetSharedWithID(c core.ID) {
+	m.shared_with_id = &c
+}
+
+// SharedWithID returns the value of the "shared_with_id" field in the mutation.
+func (m *PhotoPartnerMutation) SharedWithID() (r core.ID, exists bool) {
+	v := m.shared_with_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSharedWithID returns the old "shared_with_id" field's value of the PhotoPartner entity.
+// If the PhotoPartner object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPartnerMutation) OldSharedWithID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSharedWithID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSharedWithID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSharedWithID: %w", err)
+	}
+	return oldValue.SharedWithID, nil
+}
+
+// ResetSharedWithID resets all changes to the "shared_with_id" field.
+func (m *PhotoPartnerMutation) ResetSharedWithID() {
+	m.shared_with_id = nil
+}
+
+// SetInTimeline sets the "in_timeline" field.
+func (m *PhotoPartnerMutation) SetInTimeline(b bool) {
+	m.in_timeline = &b
+}
+
+// InTimeline returns the value of the "in_timeline" field in the mutation.
+func (m *PhotoPartnerMutation) InTimeline() (r bool, exists bool) {
+	v := m.in_timeline
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInTimeline returns the old "in_timeline" field's value of the PhotoPartner entity.
+// If the PhotoPartner object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPartnerMutation) OldInTimeline(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInTimeline is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInTimeline requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInTimeline: %w", err)
+	}
+	return oldValue.InTimeline, nil
+}
+
+// ResetInTimeline resets all changes to the "in_timeline" field.
+func (m *PhotoPartnerMutation) ResetInTimeline() {
+	m.in_timeline = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoPartnerMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoPartnerMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoPartner entity.
+// If the PhotoPartner object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPartnerMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoPartnerMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdateSeq sets the "update_seq" field.
+func (m *PhotoPartnerMutation) SetUpdateSeq(i int64) {
+	m.update_seq = &i
+	m.addupdate_seq = nil
+}
+
+// UpdateSeq returns the value of the "update_seq" field in the mutation.
+func (m *PhotoPartnerMutation) UpdateSeq() (r int64, exists bool) {
+	v := m.update_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateSeq returns the old "update_seq" field's value of the PhotoPartner entity.
+// If the PhotoPartner object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPartnerMutation) OldUpdateSeq(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateSeq is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateSeq requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateSeq: %w", err)
+	}
+	return oldValue.UpdateSeq, nil
+}
+
+// AddUpdateSeq adds i to the "update_seq" field.
+func (m *PhotoPartnerMutation) AddUpdateSeq(i int64) {
+	if m.addupdate_seq != nil {
+		*m.addupdate_seq += i
+	} else {
+		m.addupdate_seq = &i
+	}
+}
+
+// AddedUpdateSeq returns the value that was added to the "update_seq" field in this mutation.
+func (m *PhotoPartnerMutation) AddedUpdateSeq() (r int64, exists bool) {
+	v := m.addupdate_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdateSeq resets all changes to the "update_seq" field.
+func (m *PhotoPartnerMutation) ResetUpdateSeq() {
+	m.update_seq = nil
+	m.addupdate_seq = nil
+}
+
+// Where appends a list predicates to the PhotoPartnerMutation builder.
+func (m *PhotoPartnerMutation) Where(ps ...predicate.PhotoPartner) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoPartnerMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoPartnerMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoPartner, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoPartnerMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoPartnerMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoPartner).
+func (m *PhotoPartnerMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoPartnerMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.shared_by_id != nil {
+		fields = append(fields, photopartner.FieldSharedByID)
+	}
+	if m.shared_with_id != nil {
+		fields = append(fields, photopartner.FieldSharedWithID)
+	}
+	if m.in_timeline != nil {
+		fields = append(fields, photopartner.FieldInTimeline)
+	}
+	if m.created_at != nil {
+		fields = append(fields, photopartner.FieldCreatedAt)
+	}
+	if m.update_seq != nil {
+		fields = append(fields, photopartner.FieldUpdateSeq)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoPartnerMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photopartner.FieldSharedByID:
+		return m.SharedByID()
+	case photopartner.FieldSharedWithID:
+		return m.SharedWithID()
+	case photopartner.FieldInTimeline:
+		return m.InTimeline()
+	case photopartner.FieldCreatedAt:
+		return m.CreatedAt()
+	case photopartner.FieldUpdateSeq:
+		return m.UpdateSeq()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoPartnerMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photopartner.FieldSharedByID:
+		return m.OldSharedByID(ctx)
+	case photopartner.FieldSharedWithID:
+		return m.OldSharedWithID(ctx)
+	case photopartner.FieldInTimeline:
+		return m.OldInTimeline(ctx)
+	case photopartner.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case photopartner.FieldUpdateSeq:
+		return m.OldUpdateSeq(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoPartner field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoPartnerMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photopartner.FieldSharedByID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSharedByID(v)
+		return nil
+	case photopartner.FieldSharedWithID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSharedWithID(v)
+		return nil
+	case photopartner.FieldInTimeline:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInTimeline(v)
+		return nil
+	case photopartner.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case photopartner.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoPartner field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoPartnerMutation) AddedFields() []string {
+	var fields []string
+	if m.addupdate_seq != nil {
+		fields = append(fields, photopartner.FieldUpdateSeq)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoPartnerMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case photopartner.FieldUpdateSeq:
+		return m.AddedUpdateSeq()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoPartnerMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case photopartner.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUpdateSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoPartner numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoPartnerMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoPartnerMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoPartnerMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PhotoPartner nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoPartnerMutation) ResetField(name string) error {
+	switch name {
+	case photopartner.FieldSharedByID:
+		m.ResetSharedByID()
+		return nil
+	case photopartner.FieldSharedWithID:
+		m.ResetSharedWithID()
+		return nil
+	case photopartner.FieldInTimeline:
+		m.ResetInTimeline()
+		return nil
+	case photopartner.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case photopartner.FieldUpdateSeq:
+		m.ResetUpdateSeq()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoPartner field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoPartnerMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoPartnerMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoPartnerMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoPartnerMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoPartnerMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoPartnerMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoPartnerMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoPartner unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoPartnerMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoPartner edge %s", name)
+}
+
+// PhotoPersonMutation represents an operation that mutates the PhotoPerson nodes in the graph.
+type PhotoPersonMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *core.ID
+	owner_id       *core.ID
+	name           *string
+	birth_date     *time.Time
+	cover_face_id  *core.ID
+	linked_user_id *core.ID
+	hidden         *bool
+	favorite       *bool
+	is_pet         *bool
+	update_seq     *int64
+	addupdate_seq  *int64
+	created_at     *time.Time
+	updated_at     *time.Time
+	clearedFields  map[string]struct{}
+	done           bool
+	oldValue       func(context.Context) (*PhotoPerson, error)
+	predicates     []predicate.PhotoPerson
+}
+
+var _ ent.Mutation = (*PhotoPersonMutation)(nil)
+
+// photopersonOption allows management of the mutation configuration using functional options.
+type photopersonOption func(*PhotoPersonMutation)
+
+// newPhotoPersonMutation creates new mutation for the PhotoPerson entity.
+func newPhotoPersonMutation(c config, op Op, opts ...photopersonOption) *PhotoPersonMutation {
+	m := &PhotoPersonMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoPerson,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoPersonID sets the ID field of the mutation.
+func withPhotoPersonID(id core.ID) photopersonOption {
+	return func(m *PhotoPersonMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoPerson
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoPerson, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoPerson.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoPerson sets the old PhotoPerson of the mutation.
+func withPhotoPerson(node *PhotoPerson) photopersonOption {
+	return func(m *PhotoPersonMutation) {
+		m.oldValue = func(context.Context) (*PhotoPerson, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoPersonMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoPersonMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoPerson entities.
+func (m *PhotoPersonMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoPersonMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoPersonMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoPerson.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetOwnerID sets the "owner_id" field.
+func (m *PhotoPersonMutation) SetOwnerID(c core.ID) {
+	m.owner_id = &c
+}
+
+// OwnerID returns the value of the "owner_id" field in the mutation.
+func (m *PhotoPersonMutation) OwnerID() (r core.ID, exists bool) {
+	v := m.owner_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerID returns the old "owner_id" field's value of the PhotoPerson entity.
+// If the PhotoPerson object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPersonMutation) OldOwnerID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
+	}
+	return oldValue.OwnerID, nil
+}
+
+// ResetOwnerID resets all changes to the "owner_id" field.
+func (m *PhotoPersonMutation) ResetOwnerID() {
+	m.owner_id = nil
+}
+
+// SetName sets the "name" field.
+func (m *PhotoPersonMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *PhotoPersonMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the PhotoPerson entity.
+// If the PhotoPerson object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPersonMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *PhotoPersonMutation) ResetName() {
+	m.name = nil
+}
+
+// SetBirthDate sets the "birth_date" field.
+func (m *PhotoPersonMutation) SetBirthDate(t time.Time) {
+	m.birth_date = &t
+}
+
+// BirthDate returns the value of the "birth_date" field in the mutation.
+func (m *PhotoPersonMutation) BirthDate() (r time.Time, exists bool) {
+	v := m.birth_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBirthDate returns the old "birth_date" field's value of the PhotoPerson entity.
+// If the PhotoPerson object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPersonMutation) OldBirthDate(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBirthDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBirthDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBirthDate: %w", err)
+	}
+	return oldValue.BirthDate, nil
+}
+
+// ClearBirthDate clears the value of the "birth_date" field.
+func (m *PhotoPersonMutation) ClearBirthDate() {
+	m.birth_date = nil
+	m.clearedFields[photoperson.FieldBirthDate] = struct{}{}
+}
+
+// BirthDateCleared returns if the "birth_date" field was cleared in this mutation.
+func (m *PhotoPersonMutation) BirthDateCleared() bool {
+	_, ok := m.clearedFields[photoperson.FieldBirthDate]
+	return ok
+}
+
+// ResetBirthDate resets all changes to the "birth_date" field.
+func (m *PhotoPersonMutation) ResetBirthDate() {
+	m.birth_date = nil
+	delete(m.clearedFields, photoperson.FieldBirthDate)
+}
+
+// SetCoverFaceID sets the "cover_face_id" field.
+func (m *PhotoPersonMutation) SetCoverFaceID(c core.ID) {
+	m.cover_face_id = &c
+}
+
+// CoverFaceID returns the value of the "cover_face_id" field in the mutation.
+func (m *PhotoPersonMutation) CoverFaceID() (r core.ID, exists bool) {
+	v := m.cover_face_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCoverFaceID returns the old "cover_face_id" field's value of the PhotoPerson entity.
+// If the PhotoPerson object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPersonMutation) OldCoverFaceID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCoverFaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCoverFaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCoverFaceID: %w", err)
+	}
+	return oldValue.CoverFaceID, nil
+}
+
+// ClearCoverFaceID clears the value of the "cover_face_id" field.
+func (m *PhotoPersonMutation) ClearCoverFaceID() {
+	m.cover_face_id = nil
+	m.clearedFields[photoperson.FieldCoverFaceID] = struct{}{}
+}
+
+// CoverFaceIDCleared returns if the "cover_face_id" field was cleared in this mutation.
+func (m *PhotoPersonMutation) CoverFaceIDCleared() bool {
+	_, ok := m.clearedFields[photoperson.FieldCoverFaceID]
+	return ok
+}
+
+// ResetCoverFaceID resets all changes to the "cover_face_id" field.
+func (m *PhotoPersonMutation) ResetCoverFaceID() {
+	m.cover_face_id = nil
+	delete(m.clearedFields, photoperson.FieldCoverFaceID)
+}
+
+// SetLinkedUserID sets the "linked_user_id" field.
+func (m *PhotoPersonMutation) SetLinkedUserID(c core.ID) {
+	m.linked_user_id = &c
+}
+
+// LinkedUserID returns the value of the "linked_user_id" field in the mutation.
+func (m *PhotoPersonMutation) LinkedUserID() (r core.ID, exists bool) {
+	v := m.linked_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLinkedUserID returns the old "linked_user_id" field's value of the PhotoPerson entity.
+// If the PhotoPerson object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPersonMutation) OldLinkedUserID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLinkedUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLinkedUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLinkedUserID: %w", err)
+	}
+	return oldValue.LinkedUserID, nil
+}
+
+// ClearLinkedUserID clears the value of the "linked_user_id" field.
+func (m *PhotoPersonMutation) ClearLinkedUserID() {
+	m.linked_user_id = nil
+	m.clearedFields[photoperson.FieldLinkedUserID] = struct{}{}
+}
+
+// LinkedUserIDCleared returns if the "linked_user_id" field was cleared in this mutation.
+func (m *PhotoPersonMutation) LinkedUserIDCleared() bool {
+	_, ok := m.clearedFields[photoperson.FieldLinkedUserID]
+	return ok
+}
+
+// ResetLinkedUserID resets all changes to the "linked_user_id" field.
+func (m *PhotoPersonMutation) ResetLinkedUserID() {
+	m.linked_user_id = nil
+	delete(m.clearedFields, photoperson.FieldLinkedUserID)
+}
+
+// SetHidden sets the "hidden" field.
+func (m *PhotoPersonMutation) SetHidden(b bool) {
+	m.hidden = &b
+}
+
+// Hidden returns the value of the "hidden" field in the mutation.
+func (m *PhotoPersonMutation) Hidden() (r bool, exists bool) {
+	v := m.hidden
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHidden returns the old "hidden" field's value of the PhotoPerson entity.
+// If the PhotoPerson object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPersonMutation) OldHidden(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHidden is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHidden requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHidden: %w", err)
+	}
+	return oldValue.Hidden, nil
+}
+
+// ResetHidden resets all changes to the "hidden" field.
+func (m *PhotoPersonMutation) ResetHidden() {
+	m.hidden = nil
+}
+
+// SetFavorite sets the "favorite" field.
+func (m *PhotoPersonMutation) SetFavorite(b bool) {
+	m.favorite = &b
+}
+
+// Favorite returns the value of the "favorite" field in the mutation.
+func (m *PhotoPersonMutation) Favorite() (r bool, exists bool) {
+	v := m.favorite
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFavorite returns the old "favorite" field's value of the PhotoPerson entity.
+// If the PhotoPerson object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPersonMutation) OldFavorite(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFavorite is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFavorite requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFavorite: %w", err)
+	}
+	return oldValue.Favorite, nil
+}
+
+// ResetFavorite resets all changes to the "favorite" field.
+func (m *PhotoPersonMutation) ResetFavorite() {
+	m.favorite = nil
+}
+
+// SetIsPet sets the "is_pet" field.
+func (m *PhotoPersonMutation) SetIsPet(b bool) {
+	m.is_pet = &b
+}
+
+// IsPet returns the value of the "is_pet" field in the mutation.
+func (m *PhotoPersonMutation) IsPet() (r bool, exists bool) {
+	v := m.is_pet
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsPet returns the old "is_pet" field's value of the PhotoPerson entity.
+// If the PhotoPerson object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPersonMutation) OldIsPet(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsPet is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsPet requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsPet: %w", err)
+	}
+	return oldValue.IsPet, nil
+}
+
+// ResetIsPet resets all changes to the "is_pet" field.
+func (m *PhotoPersonMutation) ResetIsPet() {
+	m.is_pet = nil
+}
+
+// SetUpdateSeq sets the "update_seq" field.
+func (m *PhotoPersonMutation) SetUpdateSeq(i int64) {
+	m.update_seq = &i
+	m.addupdate_seq = nil
+}
+
+// UpdateSeq returns the value of the "update_seq" field in the mutation.
+func (m *PhotoPersonMutation) UpdateSeq() (r int64, exists bool) {
+	v := m.update_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateSeq returns the old "update_seq" field's value of the PhotoPerson entity.
+// If the PhotoPerson object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPersonMutation) OldUpdateSeq(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateSeq is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateSeq requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateSeq: %w", err)
+	}
+	return oldValue.UpdateSeq, nil
+}
+
+// AddUpdateSeq adds i to the "update_seq" field.
+func (m *PhotoPersonMutation) AddUpdateSeq(i int64) {
+	if m.addupdate_seq != nil {
+		*m.addupdate_seq += i
+	} else {
+		m.addupdate_seq = &i
+	}
+}
+
+// AddedUpdateSeq returns the value that was added to the "update_seq" field in this mutation.
+func (m *PhotoPersonMutation) AddedUpdateSeq() (r int64, exists bool) {
+	v := m.addupdate_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdateSeq resets all changes to the "update_seq" field.
+func (m *PhotoPersonMutation) ResetUpdateSeq() {
+	m.update_seq = nil
+	m.addupdate_seq = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoPersonMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoPersonMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoPerson entity.
+// If the PhotoPerson object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPersonMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoPersonMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PhotoPersonMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PhotoPersonMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PhotoPerson entity.
+// If the PhotoPerson object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPersonMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PhotoPersonMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the PhotoPersonMutation builder.
+func (m *PhotoPersonMutation) Where(ps ...predicate.PhotoPerson) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoPersonMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoPersonMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoPerson, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoPersonMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoPersonMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoPerson).
+func (m *PhotoPersonMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoPersonMutation) Fields() []string {
+	fields := make([]string, 0, 11)
+	if m.owner_id != nil {
+		fields = append(fields, photoperson.FieldOwnerID)
+	}
+	if m.name != nil {
+		fields = append(fields, photoperson.FieldName)
+	}
+	if m.birth_date != nil {
+		fields = append(fields, photoperson.FieldBirthDate)
+	}
+	if m.cover_face_id != nil {
+		fields = append(fields, photoperson.FieldCoverFaceID)
+	}
+	if m.linked_user_id != nil {
+		fields = append(fields, photoperson.FieldLinkedUserID)
+	}
+	if m.hidden != nil {
+		fields = append(fields, photoperson.FieldHidden)
+	}
+	if m.favorite != nil {
+		fields = append(fields, photoperson.FieldFavorite)
+	}
+	if m.is_pet != nil {
+		fields = append(fields, photoperson.FieldIsPet)
+	}
+	if m.update_seq != nil {
+		fields = append(fields, photoperson.FieldUpdateSeq)
+	}
+	if m.created_at != nil {
+		fields = append(fields, photoperson.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, photoperson.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoPersonMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photoperson.FieldOwnerID:
+		return m.OwnerID()
+	case photoperson.FieldName:
+		return m.Name()
+	case photoperson.FieldBirthDate:
+		return m.BirthDate()
+	case photoperson.FieldCoverFaceID:
+		return m.CoverFaceID()
+	case photoperson.FieldLinkedUserID:
+		return m.LinkedUserID()
+	case photoperson.FieldHidden:
+		return m.Hidden()
+	case photoperson.FieldFavorite:
+		return m.Favorite()
+	case photoperson.FieldIsPet:
+		return m.IsPet()
+	case photoperson.FieldUpdateSeq:
+		return m.UpdateSeq()
+	case photoperson.FieldCreatedAt:
+		return m.CreatedAt()
+	case photoperson.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoPersonMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photoperson.FieldOwnerID:
+		return m.OldOwnerID(ctx)
+	case photoperson.FieldName:
+		return m.OldName(ctx)
+	case photoperson.FieldBirthDate:
+		return m.OldBirthDate(ctx)
+	case photoperson.FieldCoverFaceID:
+		return m.OldCoverFaceID(ctx)
+	case photoperson.FieldLinkedUserID:
+		return m.OldLinkedUserID(ctx)
+	case photoperson.FieldHidden:
+		return m.OldHidden(ctx)
+	case photoperson.FieldFavorite:
+		return m.OldFavorite(ctx)
+	case photoperson.FieldIsPet:
+		return m.OldIsPet(ctx)
+	case photoperson.FieldUpdateSeq:
+		return m.OldUpdateSeq(ctx)
+	case photoperson.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case photoperson.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoPerson field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoPersonMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photoperson.FieldOwnerID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerID(v)
+		return nil
+	case photoperson.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case photoperson.FieldBirthDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBirthDate(v)
+		return nil
+	case photoperson.FieldCoverFaceID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCoverFaceID(v)
+		return nil
+	case photoperson.FieldLinkedUserID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLinkedUserID(v)
+		return nil
+	case photoperson.FieldHidden:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHidden(v)
+		return nil
+	case photoperson.FieldFavorite:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFavorite(v)
+		return nil
+	case photoperson.FieldIsPet:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsPet(v)
+		return nil
+	case photoperson.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateSeq(v)
+		return nil
+	case photoperson.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case photoperson.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoPerson field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoPersonMutation) AddedFields() []string {
+	var fields []string
+	if m.addupdate_seq != nil {
+		fields = append(fields, photoperson.FieldUpdateSeq)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoPersonMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case photoperson.FieldUpdateSeq:
+		return m.AddedUpdateSeq()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoPersonMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case photoperson.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUpdateSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoPerson numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoPersonMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(photoperson.FieldBirthDate) {
+		fields = append(fields, photoperson.FieldBirthDate)
+	}
+	if m.FieldCleared(photoperson.FieldCoverFaceID) {
+		fields = append(fields, photoperson.FieldCoverFaceID)
+	}
+	if m.FieldCleared(photoperson.FieldLinkedUserID) {
+		fields = append(fields, photoperson.FieldLinkedUserID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoPersonMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoPersonMutation) ClearField(name string) error {
+	switch name {
+	case photoperson.FieldBirthDate:
+		m.ClearBirthDate()
+		return nil
+	case photoperson.FieldCoverFaceID:
+		m.ClearCoverFaceID()
+		return nil
+	case photoperson.FieldLinkedUserID:
+		m.ClearLinkedUserID()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoPerson nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoPersonMutation) ResetField(name string) error {
+	switch name {
+	case photoperson.FieldOwnerID:
+		m.ResetOwnerID()
+		return nil
+	case photoperson.FieldName:
+		m.ResetName()
+		return nil
+	case photoperson.FieldBirthDate:
+		m.ResetBirthDate()
+		return nil
+	case photoperson.FieldCoverFaceID:
+		m.ResetCoverFaceID()
+		return nil
+	case photoperson.FieldLinkedUserID:
+		m.ResetLinkedUserID()
+		return nil
+	case photoperson.FieldHidden:
+		m.ResetHidden()
+		return nil
+	case photoperson.FieldFavorite:
+		m.ResetFavorite()
+		return nil
+	case photoperson.FieldIsPet:
+		m.ResetIsPet()
+		return nil
+	case photoperson.FieldUpdateSeq:
+		m.ResetUpdateSeq()
+		return nil
+	case photoperson.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case photoperson.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoPerson field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoPersonMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoPersonMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoPersonMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoPersonMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoPersonMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoPersonMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoPersonMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoPerson unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoPersonMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoPerson edge %s", name)
+}
+
+// PhotoPersonShareMutation represents an operation that mutates the PhotoPersonShare nodes in the graph.
+type PhotoPersonShareMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *core.ID
+	person_id           *core.ID
+	shared_with_user_id *core.ID
+	created_at          *time.Time
+	clearedFields       map[string]struct{}
+	done                bool
+	oldValue            func(context.Context) (*PhotoPersonShare, error)
+	predicates          []predicate.PhotoPersonShare
+}
+
+var _ ent.Mutation = (*PhotoPersonShareMutation)(nil)
+
+// photopersonshareOption allows management of the mutation configuration using functional options.
+type photopersonshareOption func(*PhotoPersonShareMutation)
+
+// newPhotoPersonShareMutation creates new mutation for the PhotoPersonShare entity.
+func newPhotoPersonShareMutation(c config, op Op, opts ...photopersonshareOption) *PhotoPersonShareMutation {
+	m := &PhotoPersonShareMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoPersonShare,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoPersonShareID sets the ID field of the mutation.
+func withPhotoPersonShareID(id core.ID) photopersonshareOption {
+	return func(m *PhotoPersonShareMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoPersonShare
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoPersonShare, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoPersonShare.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoPersonShare sets the old PhotoPersonShare of the mutation.
+func withPhotoPersonShare(node *PhotoPersonShare) photopersonshareOption {
+	return func(m *PhotoPersonShareMutation) {
+		m.oldValue = func(context.Context) (*PhotoPersonShare, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoPersonShareMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoPersonShareMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoPersonShare entities.
+func (m *PhotoPersonShareMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoPersonShareMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoPersonShareMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoPersonShare.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetPersonID sets the "person_id" field.
+func (m *PhotoPersonShareMutation) SetPersonID(c core.ID) {
+	m.person_id = &c
+}
+
+// PersonID returns the value of the "person_id" field in the mutation.
+func (m *PhotoPersonShareMutation) PersonID() (r core.ID, exists bool) {
+	v := m.person_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPersonID returns the old "person_id" field's value of the PhotoPersonShare entity.
+// If the PhotoPersonShare object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPersonShareMutation) OldPersonID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPersonID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPersonID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPersonID: %w", err)
+	}
+	return oldValue.PersonID, nil
+}
+
+// ResetPersonID resets all changes to the "person_id" field.
+func (m *PhotoPersonShareMutation) ResetPersonID() {
+	m.person_id = nil
+}
+
+// SetSharedWithUserID sets the "shared_with_user_id" field.
+func (m *PhotoPersonShareMutation) SetSharedWithUserID(c core.ID) {
+	m.shared_with_user_id = &c
+}
+
+// SharedWithUserID returns the value of the "shared_with_user_id" field in the mutation.
+func (m *PhotoPersonShareMutation) SharedWithUserID() (r core.ID, exists bool) {
+	v := m.shared_with_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSharedWithUserID returns the old "shared_with_user_id" field's value of the PhotoPersonShare entity.
+// If the PhotoPersonShare object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPersonShareMutation) OldSharedWithUserID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSharedWithUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSharedWithUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSharedWithUserID: %w", err)
+	}
+	return oldValue.SharedWithUserID, nil
+}
+
+// ResetSharedWithUserID resets all changes to the "shared_with_user_id" field.
+func (m *PhotoPersonShareMutation) ResetSharedWithUserID() {
+	m.shared_with_user_id = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoPersonShareMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoPersonShareMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoPersonShare entity.
+// If the PhotoPersonShare object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoPersonShareMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoPersonShareMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the PhotoPersonShareMutation builder.
+func (m *PhotoPersonShareMutation) Where(ps ...predicate.PhotoPersonShare) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoPersonShareMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoPersonShareMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoPersonShare, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoPersonShareMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoPersonShareMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoPersonShare).
+func (m *PhotoPersonShareMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoPersonShareMutation) Fields() []string {
+	fields := make([]string, 0, 3)
+	if m.person_id != nil {
+		fields = append(fields, photopersonshare.FieldPersonID)
+	}
+	if m.shared_with_user_id != nil {
+		fields = append(fields, photopersonshare.FieldSharedWithUserID)
+	}
+	if m.created_at != nil {
+		fields = append(fields, photopersonshare.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoPersonShareMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photopersonshare.FieldPersonID:
+		return m.PersonID()
+	case photopersonshare.FieldSharedWithUserID:
+		return m.SharedWithUserID()
+	case photopersonshare.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoPersonShareMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photopersonshare.FieldPersonID:
+		return m.OldPersonID(ctx)
+	case photopersonshare.FieldSharedWithUserID:
+		return m.OldSharedWithUserID(ctx)
+	case photopersonshare.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoPersonShare field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoPersonShareMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photopersonshare.FieldPersonID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPersonID(v)
+		return nil
+	case photopersonshare.FieldSharedWithUserID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSharedWithUserID(v)
+		return nil
+	case photopersonshare.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoPersonShare field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoPersonShareMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoPersonShareMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoPersonShareMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown PhotoPersonShare numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoPersonShareMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoPersonShareMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoPersonShareMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PhotoPersonShare nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoPersonShareMutation) ResetField(name string) error {
+	switch name {
+	case photopersonshare.FieldPersonID:
+		m.ResetPersonID()
+		return nil
+	case photopersonshare.FieldSharedWithUserID:
+		m.ResetSharedWithUserID()
+		return nil
+	case photopersonshare.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoPersonShare field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoPersonShareMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoPersonShareMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoPersonShareMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoPersonShareMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoPersonShareMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoPersonShareMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoPersonShareMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoPersonShare unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoPersonShareMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoPersonShare edge %s", name)
+}
+
+// PhotoSharedLinkMutation represents an operation that mutates the PhotoSharedLink nodes in the graph.
+type PhotoSharedLinkMutation struct {
+	config
+	op                     Op
+	typ                    string
+	id                     *core.ID
+	owner_id               *core.ID
+	token_hash             *string
+	slug                   *string
+	kind                   *string
+	album_id               *core.ID
+	item_ids               *[]core.ID
+	appenditem_ids         []core.ID
+	title                  *string
+	description            *string
+	password_hash          *string
+	expires_at             *time.Time
+	allow_download         *bool
+	show_exif              *bool
+	allow_upload           *bool
+	upload_target_album_id *core.ID
+	created_at             *time.Time
+	updated_at             *time.Time
+	clearedFields          map[string]struct{}
+	done                   bool
+	oldValue               func(context.Context) (*PhotoSharedLink, error)
+	predicates             []predicate.PhotoSharedLink
+}
+
+var _ ent.Mutation = (*PhotoSharedLinkMutation)(nil)
+
+// photosharedlinkOption allows management of the mutation configuration using functional options.
+type photosharedlinkOption func(*PhotoSharedLinkMutation)
+
+// newPhotoSharedLinkMutation creates new mutation for the PhotoSharedLink entity.
+func newPhotoSharedLinkMutation(c config, op Op, opts ...photosharedlinkOption) *PhotoSharedLinkMutation {
+	m := &PhotoSharedLinkMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoSharedLink,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoSharedLinkID sets the ID field of the mutation.
+func withPhotoSharedLinkID(id core.ID) photosharedlinkOption {
+	return func(m *PhotoSharedLinkMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoSharedLink
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoSharedLink, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoSharedLink.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoSharedLink sets the old PhotoSharedLink of the mutation.
+func withPhotoSharedLink(node *PhotoSharedLink) photosharedlinkOption {
+	return func(m *PhotoSharedLinkMutation) {
+		m.oldValue = func(context.Context) (*PhotoSharedLink, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoSharedLinkMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoSharedLinkMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoSharedLink entities.
+func (m *PhotoSharedLinkMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoSharedLinkMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoSharedLinkMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoSharedLink.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetOwnerID sets the "owner_id" field.
+func (m *PhotoSharedLinkMutation) SetOwnerID(c core.ID) {
+	m.owner_id = &c
+}
+
+// OwnerID returns the value of the "owner_id" field in the mutation.
+func (m *PhotoSharedLinkMutation) OwnerID() (r core.ID, exists bool) {
+	v := m.owner_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerID returns the old "owner_id" field's value of the PhotoSharedLink entity.
+// If the PhotoSharedLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSharedLinkMutation) OldOwnerID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
+	}
+	return oldValue.OwnerID, nil
+}
+
+// ResetOwnerID resets all changes to the "owner_id" field.
+func (m *PhotoSharedLinkMutation) ResetOwnerID() {
+	m.owner_id = nil
+}
+
+// SetTokenHash sets the "token_hash" field.
+func (m *PhotoSharedLinkMutation) SetTokenHash(s string) {
+	m.token_hash = &s
+}
+
+// TokenHash returns the value of the "token_hash" field in the mutation.
+func (m *PhotoSharedLinkMutation) TokenHash() (r string, exists bool) {
+	v := m.token_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTokenHash returns the old "token_hash" field's value of the PhotoSharedLink entity.
+// If the PhotoSharedLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSharedLinkMutation) OldTokenHash(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTokenHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTokenHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenHash: %w", err)
+	}
+	return oldValue.TokenHash, nil
+}
+
+// ResetTokenHash resets all changes to the "token_hash" field.
+func (m *PhotoSharedLinkMutation) ResetTokenHash() {
+	m.token_hash = nil
+}
+
+// SetSlug sets the "slug" field.
+func (m *PhotoSharedLinkMutation) SetSlug(s string) {
+	m.slug = &s
+}
+
+// Slug returns the value of the "slug" field in the mutation.
+func (m *PhotoSharedLinkMutation) Slug() (r string, exists bool) {
+	v := m.slug
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSlug returns the old "slug" field's value of the PhotoSharedLink entity.
+// If the PhotoSharedLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSharedLinkMutation) OldSlug(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSlug is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSlug requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSlug: %w", err)
+	}
+	return oldValue.Slug, nil
+}
+
+// ClearSlug clears the value of the "slug" field.
+func (m *PhotoSharedLinkMutation) ClearSlug() {
+	m.slug = nil
+	m.clearedFields[photosharedlink.FieldSlug] = struct{}{}
+}
+
+// SlugCleared returns if the "slug" field was cleared in this mutation.
+func (m *PhotoSharedLinkMutation) SlugCleared() bool {
+	_, ok := m.clearedFields[photosharedlink.FieldSlug]
+	return ok
+}
+
+// ResetSlug resets all changes to the "slug" field.
+func (m *PhotoSharedLinkMutation) ResetSlug() {
+	m.slug = nil
+	delete(m.clearedFields, photosharedlink.FieldSlug)
+}
+
+// SetKind sets the "kind" field.
+func (m *PhotoSharedLinkMutation) SetKind(s string) {
+	m.kind = &s
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *PhotoSharedLinkMutation) Kind() (r string, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the PhotoSharedLink entity.
+// If the PhotoSharedLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSharedLinkMutation) OldKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *PhotoSharedLinkMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetAlbumID sets the "album_id" field.
+func (m *PhotoSharedLinkMutation) SetAlbumID(c core.ID) {
+	m.album_id = &c
+}
+
+// AlbumID returns the value of the "album_id" field in the mutation.
+func (m *PhotoSharedLinkMutation) AlbumID() (r core.ID, exists bool) {
+	v := m.album_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAlbumID returns the old "album_id" field's value of the PhotoSharedLink entity.
+// If the PhotoSharedLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSharedLinkMutation) OldAlbumID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAlbumID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAlbumID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAlbumID: %w", err)
+	}
+	return oldValue.AlbumID, nil
+}
+
+// ClearAlbumID clears the value of the "album_id" field.
+func (m *PhotoSharedLinkMutation) ClearAlbumID() {
+	m.album_id = nil
+	m.clearedFields[photosharedlink.FieldAlbumID] = struct{}{}
+}
+
+// AlbumIDCleared returns if the "album_id" field was cleared in this mutation.
+func (m *PhotoSharedLinkMutation) AlbumIDCleared() bool {
+	_, ok := m.clearedFields[photosharedlink.FieldAlbumID]
+	return ok
+}
+
+// ResetAlbumID resets all changes to the "album_id" field.
+func (m *PhotoSharedLinkMutation) ResetAlbumID() {
+	m.album_id = nil
+	delete(m.clearedFields, photosharedlink.FieldAlbumID)
+}
+
+// SetItemIds sets the "item_ids" field.
+func (m *PhotoSharedLinkMutation) SetItemIds(c []core.ID) {
+	m.item_ids = &c
+	m.appenditem_ids = nil
+}
+
+// ItemIds returns the value of the "item_ids" field in the mutation.
+func (m *PhotoSharedLinkMutation) ItemIds() (r []core.ID, exists bool) {
+	v := m.item_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemIds returns the old "item_ids" field's value of the PhotoSharedLink entity.
+// If the PhotoSharedLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSharedLinkMutation) OldItemIds(ctx context.Context) (v []core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemIds: %w", err)
+	}
+	return oldValue.ItemIds, nil
+}
+
+// AppendItemIds adds c to the "item_ids" field.
+func (m *PhotoSharedLinkMutation) AppendItemIds(c []core.ID) {
+	m.appenditem_ids = append(m.appenditem_ids, c...)
+}
+
+// AppendedItemIds returns the list of values that were appended to the "item_ids" field in this mutation.
+func (m *PhotoSharedLinkMutation) AppendedItemIds() ([]core.ID, bool) {
+	if len(m.appenditem_ids) == 0 {
+		return nil, false
+	}
+	return m.appenditem_ids, true
+}
+
+// ClearItemIds clears the value of the "item_ids" field.
+func (m *PhotoSharedLinkMutation) ClearItemIds() {
+	m.item_ids = nil
+	m.appenditem_ids = nil
+	m.clearedFields[photosharedlink.FieldItemIds] = struct{}{}
+}
+
+// ItemIdsCleared returns if the "item_ids" field was cleared in this mutation.
+func (m *PhotoSharedLinkMutation) ItemIdsCleared() bool {
+	_, ok := m.clearedFields[photosharedlink.FieldItemIds]
+	return ok
+}
+
+// ResetItemIds resets all changes to the "item_ids" field.
+func (m *PhotoSharedLinkMutation) ResetItemIds() {
+	m.item_ids = nil
+	m.appenditem_ids = nil
+	delete(m.clearedFields, photosharedlink.FieldItemIds)
+}
+
+// SetTitle sets the "title" field.
+func (m *PhotoSharedLinkMutation) SetTitle(s string) {
+	m.title = &s
+}
+
+// Title returns the value of the "title" field in the mutation.
+func (m *PhotoSharedLinkMutation) Title() (r string, exists bool) {
+	v := m.title
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTitle returns the old "title" field's value of the PhotoSharedLink entity.
+// If the PhotoSharedLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSharedLinkMutation) OldTitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
+	}
+	return oldValue.Title, nil
+}
+
+// ResetTitle resets all changes to the "title" field.
+func (m *PhotoSharedLinkMutation) ResetTitle() {
+	m.title = nil
+}
+
+// SetDescription sets the "description" field.
+func (m *PhotoSharedLinkMutation) SetDescription(s string) {
+	m.description = &s
+}
+
+// Description returns the value of the "description" field in the mutation.
+func (m *PhotoSharedLinkMutation) Description() (r string, exists bool) {
+	v := m.description
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDescription returns the old "description" field's value of the PhotoSharedLink entity.
+// If the PhotoSharedLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSharedLinkMutation) OldDescription(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDescription is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDescription requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDescription: %w", err)
+	}
+	return oldValue.Description, nil
+}
+
+// ResetDescription resets all changes to the "description" field.
+func (m *PhotoSharedLinkMutation) ResetDescription() {
+	m.description = nil
+}
+
+// SetPasswordHash sets the "password_hash" field.
+func (m *PhotoSharedLinkMutation) SetPasswordHash(s string) {
+	m.password_hash = &s
+}
+
+// PasswordHash returns the value of the "password_hash" field in the mutation.
+func (m *PhotoSharedLinkMutation) PasswordHash() (r string, exists bool) {
+	v := m.password_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPasswordHash returns the old "password_hash" field's value of the PhotoSharedLink entity.
+// If the PhotoSharedLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSharedLinkMutation) OldPasswordHash(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPasswordHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPasswordHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPasswordHash: %w", err)
+	}
+	return oldValue.PasswordHash, nil
+}
+
+// ResetPasswordHash resets all changes to the "password_hash" field.
+func (m *PhotoSharedLinkMutation) ResetPasswordHash() {
+	m.password_hash = nil
+}
+
+// SetExpiresAt sets the "expires_at" field.
+func (m *PhotoSharedLinkMutation) SetExpiresAt(t time.Time) {
+	m.expires_at = &t
+}
+
+// ExpiresAt returns the value of the "expires_at" field in the mutation.
+func (m *PhotoSharedLinkMutation) ExpiresAt() (r time.Time, exists bool) {
+	v := m.expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the PhotoSharedLink entity.
+// If the PhotoSharedLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSharedLinkMutation) OldExpiresAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// ClearExpiresAt clears the value of the "expires_at" field.
+func (m *PhotoSharedLinkMutation) ClearExpiresAt() {
+	m.expires_at = nil
+	m.clearedFields[photosharedlink.FieldExpiresAt] = struct{}{}
+}
+
+// ExpiresAtCleared returns if the "expires_at" field was cleared in this mutation.
+func (m *PhotoSharedLinkMutation) ExpiresAtCleared() bool {
+	_, ok := m.clearedFields[photosharedlink.FieldExpiresAt]
+	return ok
+}
+
+// ResetExpiresAt resets all changes to the "expires_at" field.
+func (m *PhotoSharedLinkMutation) ResetExpiresAt() {
+	m.expires_at = nil
+	delete(m.clearedFields, photosharedlink.FieldExpiresAt)
+}
+
+// SetAllowDownload sets the "allow_download" field.
+func (m *PhotoSharedLinkMutation) SetAllowDownload(b bool) {
+	m.allow_download = &b
+}
+
+// AllowDownload returns the value of the "allow_download" field in the mutation.
+func (m *PhotoSharedLinkMutation) AllowDownload() (r bool, exists bool) {
+	v := m.allow_download
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAllowDownload returns the old "allow_download" field's value of the PhotoSharedLink entity.
+// If the PhotoSharedLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSharedLinkMutation) OldAllowDownload(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAllowDownload is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAllowDownload requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAllowDownload: %w", err)
+	}
+	return oldValue.AllowDownload, nil
+}
+
+// ResetAllowDownload resets all changes to the "allow_download" field.
+func (m *PhotoSharedLinkMutation) ResetAllowDownload() {
+	m.allow_download = nil
+}
+
+// SetShowExif sets the "show_exif" field.
+func (m *PhotoSharedLinkMutation) SetShowExif(b bool) {
+	m.show_exif = &b
+}
+
+// ShowExif returns the value of the "show_exif" field in the mutation.
+func (m *PhotoSharedLinkMutation) ShowExif() (r bool, exists bool) {
+	v := m.show_exif
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldShowExif returns the old "show_exif" field's value of the PhotoSharedLink entity.
+// If the PhotoSharedLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSharedLinkMutation) OldShowExif(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldShowExif is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldShowExif requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldShowExif: %w", err)
+	}
+	return oldValue.ShowExif, nil
+}
+
+// ResetShowExif resets all changes to the "show_exif" field.
+func (m *PhotoSharedLinkMutation) ResetShowExif() {
+	m.show_exif = nil
+}
+
+// SetAllowUpload sets the "allow_upload" field.
+func (m *PhotoSharedLinkMutation) SetAllowUpload(b bool) {
+	m.allow_upload = &b
+}
+
+// AllowUpload returns the value of the "allow_upload" field in the mutation.
+func (m *PhotoSharedLinkMutation) AllowUpload() (r bool, exists bool) {
+	v := m.allow_upload
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAllowUpload returns the old "allow_upload" field's value of the PhotoSharedLink entity.
+// If the PhotoSharedLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSharedLinkMutation) OldAllowUpload(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAllowUpload is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAllowUpload requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAllowUpload: %w", err)
+	}
+	return oldValue.AllowUpload, nil
+}
+
+// ResetAllowUpload resets all changes to the "allow_upload" field.
+func (m *PhotoSharedLinkMutation) ResetAllowUpload() {
+	m.allow_upload = nil
+}
+
+// SetUploadTargetAlbumID sets the "upload_target_album_id" field.
+func (m *PhotoSharedLinkMutation) SetUploadTargetAlbumID(c core.ID) {
+	m.upload_target_album_id = &c
+}
+
+// UploadTargetAlbumID returns the value of the "upload_target_album_id" field in the mutation.
+func (m *PhotoSharedLinkMutation) UploadTargetAlbumID() (r core.ID, exists bool) {
+	v := m.upload_target_album_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUploadTargetAlbumID returns the old "upload_target_album_id" field's value of the PhotoSharedLink entity.
+// If the PhotoSharedLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSharedLinkMutation) OldUploadTargetAlbumID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUploadTargetAlbumID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUploadTargetAlbumID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUploadTargetAlbumID: %w", err)
+	}
+	return oldValue.UploadTargetAlbumID, nil
+}
+
+// ClearUploadTargetAlbumID clears the value of the "upload_target_album_id" field.
+func (m *PhotoSharedLinkMutation) ClearUploadTargetAlbumID() {
+	m.upload_target_album_id = nil
+	m.clearedFields[photosharedlink.FieldUploadTargetAlbumID] = struct{}{}
+}
+
+// UploadTargetAlbumIDCleared returns if the "upload_target_album_id" field was cleared in this mutation.
+func (m *PhotoSharedLinkMutation) UploadTargetAlbumIDCleared() bool {
+	_, ok := m.clearedFields[photosharedlink.FieldUploadTargetAlbumID]
+	return ok
+}
+
+// ResetUploadTargetAlbumID resets all changes to the "upload_target_album_id" field.
+func (m *PhotoSharedLinkMutation) ResetUploadTargetAlbumID() {
+	m.upload_target_album_id = nil
+	delete(m.clearedFields, photosharedlink.FieldUploadTargetAlbumID)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoSharedLinkMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoSharedLinkMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoSharedLink entity.
+// If the PhotoSharedLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSharedLinkMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoSharedLinkMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PhotoSharedLinkMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PhotoSharedLinkMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PhotoSharedLink entity.
+// If the PhotoSharedLink object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSharedLinkMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PhotoSharedLinkMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the PhotoSharedLinkMutation builder.
+func (m *PhotoSharedLinkMutation) Where(ps ...predicate.PhotoSharedLink) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoSharedLinkMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoSharedLinkMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoSharedLink, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoSharedLinkMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoSharedLinkMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoSharedLink).
+func (m *PhotoSharedLinkMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoSharedLinkMutation) Fields() []string {
+	fields := make([]string, 0, 16)
+	if m.owner_id != nil {
+		fields = append(fields, photosharedlink.FieldOwnerID)
+	}
+	if m.token_hash != nil {
+		fields = append(fields, photosharedlink.FieldTokenHash)
+	}
+	if m.slug != nil {
+		fields = append(fields, photosharedlink.FieldSlug)
+	}
+	if m.kind != nil {
+		fields = append(fields, photosharedlink.FieldKind)
+	}
+	if m.album_id != nil {
+		fields = append(fields, photosharedlink.FieldAlbumID)
+	}
+	if m.item_ids != nil {
+		fields = append(fields, photosharedlink.FieldItemIds)
+	}
+	if m.title != nil {
+		fields = append(fields, photosharedlink.FieldTitle)
+	}
+	if m.description != nil {
+		fields = append(fields, photosharedlink.FieldDescription)
+	}
+	if m.password_hash != nil {
+		fields = append(fields, photosharedlink.FieldPasswordHash)
+	}
+	if m.expires_at != nil {
+		fields = append(fields, photosharedlink.FieldExpiresAt)
+	}
+	if m.allow_download != nil {
+		fields = append(fields, photosharedlink.FieldAllowDownload)
+	}
+	if m.show_exif != nil {
+		fields = append(fields, photosharedlink.FieldShowExif)
+	}
+	if m.allow_upload != nil {
+		fields = append(fields, photosharedlink.FieldAllowUpload)
+	}
+	if m.upload_target_album_id != nil {
+		fields = append(fields, photosharedlink.FieldUploadTargetAlbumID)
+	}
+	if m.created_at != nil {
+		fields = append(fields, photosharedlink.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, photosharedlink.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoSharedLinkMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photosharedlink.FieldOwnerID:
+		return m.OwnerID()
+	case photosharedlink.FieldTokenHash:
+		return m.TokenHash()
+	case photosharedlink.FieldSlug:
+		return m.Slug()
+	case photosharedlink.FieldKind:
+		return m.Kind()
+	case photosharedlink.FieldAlbumID:
+		return m.AlbumID()
+	case photosharedlink.FieldItemIds:
+		return m.ItemIds()
+	case photosharedlink.FieldTitle:
+		return m.Title()
+	case photosharedlink.FieldDescription:
+		return m.Description()
+	case photosharedlink.FieldPasswordHash:
+		return m.PasswordHash()
+	case photosharedlink.FieldExpiresAt:
+		return m.ExpiresAt()
+	case photosharedlink.FieldAllowDownload:
+		return m.AllowDownload()
+	case photosharedlink.FieldShowExif:
+		return m.ShowExif()
+	case photosharedlink.FieldAllowUpload:
+		return m.AllowUpload()
+	case photosharedlink.FieldUploadTargetAlbumID:
+		return m.UploadTargetAlbumID()
+	case photosharedlink.FieldCreatedAt:
+		return m.CreatedAt()
+	case photosharedlink.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoSharedLinkMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photosharedlink.FieldOwnerID:
+		return m.OldOwnerID(ctx)
+	case photosharedlink.FieldTokenHash:
+		return m.OldTokenHash(ctx)
+	case photosharedlink.FieldSlug:
+		return m.OldSlug(ctx)
+	case photosharedlink.FieldKind:
+		return m.OldKind(ctx)
+	case photosharedlink.FieldAlbumID:
+		return m.OldAlbumID(ctx)
+	case photosharedlink.FieldItemIds:
+		return m.OldItemIds(ctx)
+	case photosharedlink.FieldTitle:
+		return m.OldTitle(ctx)
+	case photosharedlink.FieldDescription:
+		return m.OldDescription(ctx)
+	case photosharedlink.FieldPasswordHash:
+		return m.OldPasswordHash(ctx)
+	case photosharedlink.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	case photosharedlink.FieldAllowDownload:
+		return m.OldAllowDownload(ctx)
+	case photosharedlink.FieldShowExif:
+		return m.OldShowExif(ctx)
+	case photosharedlink.FieldAllowUpload:
+		return m.OldAllowUpload(ctx)
+	case photosharedlink.FieldUploadTargetAlbumID:
+		return m.OldUploadTargetAlbumID(ctx)
+	case photosharedlink.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case photosharedlink.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoSharedLink field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoSharedLinkMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photosharedlink.FieldOwnerID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerID(v)
+		return nil
+	case photosharedlink.FieldTokenHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTokenHash(v)
+		return nil
+	case photosharedlink.FieldSlug:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSlug(v)
+		return nil
+	case photosharedlink.FieldKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case photosharedlink.FieldAlbumID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAlbumID(v)
+		return nil
+	case photosharedlink.FieldItemIds:
+		v, ok := value.([]core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemIds(v)
+		return nil
+	case photosharedlink.FieldTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTitle(v)
+		return nil
+	case photosharedlink.FieldDescription:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDescription(v)
+		return nil
+	case photosharedlink.FieldPasswordHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPasswordHash(v)
+		return nil
+	case photosharedlink.FieldExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpiresAt(v)
+		return nil
+	case photosharedlink.FieldAllowDownload:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAllowDownload(v)
+		return nil
+	case photosharedlink.FieldShowExif:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetShowExif(v)
+		return nil
+	case photosharedlink.FieldAllowUpload:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAllowUpload(v)
+		return nil
+	case photosharedlink.FieldUploadTargetAlbumID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUploadTargetAlbumID(v)
+		return nil
+	case photosharedlink.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case photosharedlink.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoSharedLink field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoSharedLinkMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoSharedLinkMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoSharedLinkMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown PhotoSharedLink numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoSharedLinkMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(photosharedlink.FieldSlug) {
+		fields = append(fields, photosharedlink.FieldSlug)
+	}
+	if m.FieldCleared(photosharedlink.FieldAlbumID) {
+		fields = append(fields, photosharedlink.FieldAlbumID)
+	}
+	if m.FieldCleared(photosharedlink.FieldItemIds) {
+		fields = append(fields, photosharedlink.FieldItemIds)
+	}
+	if m.FieldCleared(photosharedlink.FieldExpiresAt) {
+		fields = append(fields, photosharedlink.FieldExpiresAt)
+	}
+	if m.FieldCleared(photosharedlink.FieldUploadTargetAlbumID) {
+		fields = append(fields, photosharedlink.FieldUploadTargetAlbumID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoSharedLinkMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoSharedLinkMutation) ClearField(name string) error {
+	switch name {
+	case photosharedlink.FieldSlug:
+		m.ClearSlug()
+		return nil
+	case photosharedlink.FieldAlbumID:
+		m.ClearAlbumID()
+		return nil
+	case photosharedlink.FieldItemIds:
+		m.ClearItemIds()
+		return nil
+	case photosharedlink.FieldExpiresAt:
+		m.ClearExpiresAt()
+		return nil
+	case photosharedlink.FieldUploadTargetAlbumID:
+		m.ClearUploadTargetAlbumID()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoSharedLink nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoSharedLinkMutation) ResetField(name string) error {
+	switch name {
+	case photosharedlink.FieldOwnerID:
+		m.ResetOwnerID()
+		return nil
+	case photosharedlink.FieldTokenHash:
+		m.ResetTokenHash()
+		return nil
+	case photosharedlink.FieldSlug:
+		m.ResetSlug()
+		return nil
+	case photosharedlink.FieldKind:
+		m.ResetKind()
+		return nil
+	case photosharedlink.FieldAlbumID:
+		m.ResetAlbumID()
+		return nil
+	case photosharedlink.FieldItemIds:
+		m.ResetItemIds()
+		return nil
+	case photosharedlink.FieldTitle:
+		m.ResetTitle()
+		return nil
+	case photosharedlink.FieldDescription:
+		m.ResetDescription()
+		return nil
+	case photosharedlink.FieldPasswordHash:
+		m.ResetPasswordHash()
+		return nil
+	case photosharedlink.FieldExpiresAt:
+		m.ResetExpiresAt()
+		return nil
+	case photosharedlink.FieldAllowDownload:
+		m.ResetAllowDownload()
+		return nil
+	case photosharedlink.FieldShowExif:
+		m.ResetShowExif()
+		return nil
+	case photosharedlink.FieldAllowUpload:
+		m.ResetAllowUpload()
+		return nil
+	case photosharedlink.FieldUploadTargetAlbumID:
+		m.ResetUploadTargetAlbumID()
+		return nil
+	case photosharedlink.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case photosharedlink.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoSharedLink field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoSharedLinkMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoSharedLinkMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoSharedLinkMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoSharedLinkMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoSharedLinkMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoSharedLinkMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoSharedLinkMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoSharedLink unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoSharedLinkMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoSharedLink edge %s", name)
+}
+
+// PhotoStackMutation represents an operation that mutates the PhotoStack nodes in the graph.
+type PhotoStackMutation struct {
+	config
+	op              Op
+	typ             string
+	id              *core.ID
+	owner_id        *core.ID
+	primary_item_id *core.ID
+	kind            *string
+	update_seq      *int64
+	addupdate_seq   *int64
+	created_at      *time.Time
+	updated_at      *time.Time
+	clearedFields   map[string]struct{}
+	done            bool
+	oldValue        func(context.Context) (*PhotoStack, error)
+	predicates      []predicate.PhotoStack
+}
+
+var _ ent.Mutation = (*PhotoStackMutation)(nil)
+
+// photostackOption allows management of the mutation configuration using functional options.
+type photostackOption func(*PhotoStackMutation)
+
+// newPhotoStackMutation creates new mutation for the PhotoStack entity.
+func newPhotoStackMutation(c config, op Op, opts ...photostackOption) *PhotoStackMutation {
+	m := &PhotoStackMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoStack,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoStackID sets the ID field of the mutation.
+func withPhotoStackID(id core.ID) photostackOption {
+	return func(m *PhotoStackMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoStack
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoStack, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoStack.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoStack sets the old PhotoStack of the mutation.
+func withPhotoStack(node *PhotoStack) photostackOption {
+	return func(m *PhotoStackMutation) {
+		m.oldValue = func(context.Context) (*PhotoStack, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoStackMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoStackMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoStack entities.
+func (m *PhotoStackMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoStackMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoStackMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoStack.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetOwnerID sets the "owner_id" field.
+func (m *PhotoStackMutation) SetOwnerID(c core.ID) {
+	m.owner_id = &c
+}
+
+// OwnerID returns the value of the "owner_id" field in the mutation.
+func (m *PhotoStackMutation) OwnerID() (r core.ID, exists bool) {
+	v := m.owner_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerID returns the old "owner_id" field's value of the PhotoStack entity.
+// If the PhotoStack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoStackMutation) OldOwnerID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
+	}
+	return oldValue.OwnerID, nil
+}
+
+// ResetOwnerID resets all changes to the "owner_id" field.
+func (m *PhotoStackMutation) ResetOwnerID() {
+	m.owner_id = nil
+}
+
+// SetPrimaryItemID sets the "primary_item_id" field.
+func (m *PhotoStackMutation) SetPrimaryItemID(c core.ID) {
+	m.primary_item_id = &c
+}
+
+// PrimaryItemID returns the value of the "primary_item_id" field in the mutation.
+func (m *PhotoStackMutation) PrimaryItemID() (r core.ID, exists bool) {
+	v := m.primary_item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPrimaryItemID returns the old "primary_item_id" field's value of the PhotoStack entity.
+// If the PhotoStack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoStackMutation) OldPrimaryItemID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPrimaryItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPrimaryItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPrimaryItemID: %w", err)
+	}
+	return oldValue.PrimaryItemID, nil
+}
+
+// ResetPrimaryItemID resets all changes to the "primary_item_id" field.
+func (m *PhotoStackMutation) ResetPrimaryItemID() {
+	m.primary_item_id = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *PhotoStackMutation) SetKind(s string) {
+	m.kind = &s
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *PhotoStackMutation) Kind() (r string, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the PhotoStack entity.
+// If the PhotoStack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoStackMutation) OldKind(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *PhotoStackMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetUpdateSeq sets the "update_seq" field.
+func (m *PhotoStackMutation) SetUpdateSeq(i int64) {
+	m.update_seq = &i
+	m.addupdate_seq = nil
+}
+
+// UpdateSeq returns the value of the "update_seq" field in the mutation.
+func (m *PhotoStackMutation) UpdateSeq() (r int64, exists bool) {
+	v := m.update_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateSeq returns the old "update_seq" field's value of the PhotoStack entity.
+// If the PhotoStack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoStackMutation) OldUpdateSeq(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateSeq is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateSeq requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateSeq: %w", err)
+	}
+	return oldValue.UpdateSeq, nil
+}
+
+// AddUpdateSeq adds i to the "update_seq" field.
+func (m *PhotoStackMutation) AddUpdateSeq(i int64) {
+	if m.addupdate_seq != nil {
+		*m.addupdate_seq += i
+	} else {
+		m.addupdate_seq = &i
+	}
+}
+
+// AddedUpdateSeq returns the value that was added to the "update_seq" field in this mutation.
+func (m *PhotoStackMutation) AddedUpdateSeq() (r int64, exists bool) {
+	v := m.addupdate_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdateSeq resets all changes to the "update_seq" field.
+func (m *PhotoStackMutation) ResetUpdateSeq() {
+	m.update_seq = nil
+	m.addupdate_seq = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoStackMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoStackMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoStack entity.
+// If the PhotoStack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoStackMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoStackMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PhotoStackMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PhotoStackMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PhotoStack entity.
+// If the PhotoStack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoStackMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PhotoStackMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the PhotoStackMutation builder.
+func (m *PhotoStackMutation) Where(ps ...predicate.PhotoStack) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoStackMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoStackMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoStack, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoStackMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoStackMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoStack).
+func (m *PhotoStackMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoStackMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.owner_id != nil {
+		fields = append(fields, photostack.FieldOwnerID)
+	}
+	if m.primary_item_id != nil {
+		fields = append(fields, photostack.FieldPrimaryItemID)
+	}
+	if m.kind != nil {
+		fields = append(fields, photostack.FieldKind)
+	}
+	if m.update_seq != nil {
+		fields = append(fields, photostack.FieldUpdateSeq)
+	}
+	if m.created_at != nil {
+		fields = append(fields, photostack.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, photostack.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoStackMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photostack.FieldOwnerID:
+		return m.OwnerID()
+	case photostack.FieldPrimaryItemID:
+		return m.PrimaryItemID()
+	case photostack.FieldKind:
+		return m.Kind()
+	case photostack.FieldUpdateSeq:
+		return m.UpdateSeq()
+	case photostack.FieldCreatedAt:
+		return m.CreatedAt()
+	case photostack.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoStackMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photostack.FieldOwnerID:
+		return m.OldOwnerID(ctx)
+	case photostack.FieldPrimaryItemID:
+		return m.OldPrimaryItemID(ctx)
+	case photostack.FieldKind:
+		return m.OldKind(ctx)
+	case photostack.FieldUpdateSeq:
+		return m.OldUpdateSeq(ctx)
+	case photostack.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case photostack.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoStack field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoStackMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photostack.FieldOwnerID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerID(v)
+		return nil
+	case photostack.FieldPrimaryItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPrimaryItemID(v)
+		return nil
+	case photostack.FieldKind:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case photostack.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateSeq(v)
+		return nil
+	case photostack.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case photostack.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoStack field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoStackMutation) AddedFields() []string {
+	var fields []string
+	if m.addupdate_seq != nil {
+		fields = append(fields, photostack.FieldUpdateSeq)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoStackMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case photostack.FieldUpdateSeq:
+		return m.AddedUpdateSeq()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoStackMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case photostack.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUpdateSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoStack numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoStackMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoStackMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoStackMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PhotoStack nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoStackMutation) ResetField(name string) error {
+	switch name {
+	case photostack.FieldOwnerID:
+		m.ResetOwnerID()
+		return nil
+	case photostack.FieldPrimaryItemID:
+		m.ResetPrimaryItemID()
+		return nil
+	case photostack.FieldKind:
+		m.ResetKind()
+		return nil
+	case photostack.FieldUpdateSeq:
+		m.ResetUpdateSeq()
+		return nil
+	case photostack.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case photostack.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoStack field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoStackMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoStackMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoStackMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoStackMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoStackMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoStackMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoStackMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoStack unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoStackMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoStack edge %s", name)
+}
+
+// PhotoStorageMoveMutation represents an operation that mutates the PhotoStorageMove nodes in the graph.
+type PhotoStorageMoveMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	item_id       *core.ID
+	old_path      *string
+	new_path      *string
+	status        *string
+	created_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*PhotoStorageMove, error)
+	predicates    []predicate.PhotoStorageMove
+}
+
+var _ ent.Mutation = (*PhotoStorageMoveMutation)(nil)
+
+// photostoragemoveOption allows management of the mutation configuration using functional options.
+type photostoragemoveOption func(*PhotoStorageMoveMutation)
+
+// newPhotoStorageMoveMutation creates new mutation for the PhotoStorageMove entity.
+func newPhotoStorageMoveMutation(c config, op Op, opts ...photostoragemoveOption) *PhotoStorageMoveMutation {
+	m := &PhotoStorageMoveMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoStorageMove,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoStorageMoveID sets the ID field of the mutation.
+func withPhotoStorageMoveID(id core.ID) photostoragemoveOption {
+	return func(m *PhotoStorageMoveMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoStorageMove
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoStorageMove, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoStorageMove.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoStorageMove sets the old PhotoStorageMove of the mutation.
+func withPhotoStorageMove(node *PhotoStorageMove) photostoragemoveOption {
+	return func(m *PhotoStorageMoveMutation) {
+		m.oldValue = func(context.Context) (*PhotoStorageMove, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoStorageMoveMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoStorageMoveMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoStorageMove entities.
+func (m *PhotoStorageMoveMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoStorageMoveMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoStorageMoveMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoStorageMove.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetItemID sets the "item_id" field.
+func (m *PhotoStorageMoveMutation) SetItemID(c core.ID) {
+	m.item_id = &c
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *PhotoStorageMoveMutation) ItemID() (r core.ID, exists bool) {
+	v := m.item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the PhotoStorageMove entity.
+// If the PhotoStorageMove object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoStorageMoveMutation) OldItemID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *PhotoStorageMoveMutation) ResetItemID() {
+	m.item_id = nil
+}
+
+// SetOldPath sets the "old_path" field.
+func (m *PhotoStorageMoveMutation) SetOldPath(s string) {
+	m.old_path = &s
+}
+
+// OldPath returns the value of the "old_path" field in the mutation.
+func (m *PhotoStorageMoveMutation) OldPath() (r string, exists bool) {
+	v := m.old_path
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOldPath returns the old "old_path" field's value of the PhotoStorageMove entity.
+// If the PhotoStorageMove object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoStorageMoveMutation) OldOldPath(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOldPath is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOldPath requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOldPath: %w", err)
+	}
+	return oldValue.OldPath, nil
+}
+
+// ResetOldPath resets all changes to the "old_path" field.
+func (m *PhotoStorageMoveMutation) ResetOldPath() {
+	m.old_path = nil
+}
+
+// SetNewPath sets the "new_path" field.
+func (m *PhotoStorageMoveMutation) SetNewPath(s string) {
+	m.new_path = &s
+}
+
+// NewPath returns the value of the "new_path" field in the mutation.
+func (m *PhotoStorageMoveMutation) NewPath() (r string, exists bool) {
+	v := m.new_path
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNewPath returns the old "new_path" field's value of the PhotoStorageMove entity.
+// If the PhotoStorageMove object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoStorageMoveMutation) OldNewPath(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNewPath is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNewPath requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNewPath: %w", err)
+	}
+	return oldValue.NewPath, nil
+}
+
+// ResetNewPath resets all changes to the "new_path" field.
+func (m *PhotoStorageMoveMutation) ResetNewPath() {
+	m.new_path = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *PhotoStorageMoveMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *PhotoStorageMoveMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the PhotoStorageMove entity.
+// If the PhotoStorageMove object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoStorageMoveMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *PhotoStorageMoveMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoStorageMoveMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoStorageMoveMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoStorageMove entity.
+// If the PhotoStorageMove object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoStorageMoveMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoStorageMoveMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the PhotoStorageMoveMutation builder.
+func (m *PhotoStorageMoveMutation) Where(ps ...predicate.PhotoStorageMove) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoStorageMoveMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoStorageMoveMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoStorageMove, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoStorageMoveMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoStorageMoveMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoStorageMove).
+func (m *PhotoStorageMoveMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoStorageMoveMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.item_id != nil {
+		fields = append(fields, photostoragemove.FieldItemID)
+	}
+	if m.old_path != nil {
+		fields = append(fields, photostoragemove.FieldOldPath)
+	}
+	if m.new_path != nil {
+		fields = append(fields, photostoragemove.FieldNewPath)
+	}
+	if m.status != nil {
+		fields = append(fields, photostoragemove.FieldStatus)
+	}
+	if m.created_at != nil {
+		fields = append(fields, photostoragemove.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoStorageMoveMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photostoragemove.FieldItemID:
+		return m.ItemID()
+	case photostoragemove.FieldOldPath:
+		return m.OldPath()
+	case photostoragemove.FieldNewPath:
+		return m.NewPath()
+	case photostoragemove.FieldStatus:
+		return m.Status()
+	case photostoragemove.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoStorageMoveMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photostoragemove.FieldItemID:
+		return m.OldItemID(ctx)
+	case photostoragemove.FieldOldPath:
+		return m.OldOldPath(ctx)
+	case photostoragemove.FieldNewPath:
+		return m.OldNewPath(ctx)
+	case photostoragemove.FieldStatus:
+		return m.OldStatus(ctx)
+	case photostoragemove.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoStorageMove field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoStorageMoveMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photostoragemove.FieldItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case photostoragemove.FieldOldPath:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOldPath(v)
+		return nil
+	case photostoragemove.FieldNewPath:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNewPath(v)
+		return nil
+	case photostoragemove.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case photostoragemove.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoStorageMove field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoStorageMoveMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoStorageMoveMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoStorageMoveMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown PhotoStorageMove numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoStorageMoveMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoStorageMoveMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoStorageMoveMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PhotoStorageMove nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoStorageMoveMutation) ResetField(name string) error {
+	switch name {
+	case photostoragemove.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case photostoragemove.FieldOldPath:
+		m.ResetOldPath()
+		return nil
+	case photostoragemove.FieldNewPath:
+		m.ResetNewPath()
+		return nil
+	case photostoragemove.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case photostoragemove.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoStorageMove field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoStorageMoveMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoStorageMoveMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoStorageMoveMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoStorageMoveMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoStorageMoveMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoStorageMoveMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoStorageMoveMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoStorageMove unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoStorageMoveMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoStorageMove edge %s", name)
+}
+
+// PhotoSyncCursorMutation represents an operation that mutates the PhotoSyncCursor nodes in the graph.
+type PhotoSyncCursorMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	session_id    *core.ID
+	entity        *string
+	last_seq      *int64
+	addlast_seq   *int64
+	updated_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*PhotoSyncCursor, error)
+	predicates    []predicate.PhotoSyncCursor
+}
+
+var _ ent.Mutation = (*PhotoSyncCursorMutation)(nil)
+
+// photosynccursorOption allows management of the mutation configuration using functional options.
+type photosynccursorOption func(*PhotoSyncCursorMutation)
+
+// newPhotoSyncCursorMutation creates new mutation for the PhotoSyncCursor entity.
+func newPhotoSyncCursorMutation(c config, op Op, opts ...photosynccursorOption) *PhotoSyncCursorMutation {
+	m := &PhotoSyncCursorMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoSyncCursor,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoSyncCursorID sets the ID field of the mutation.
+func withPhotoSyncCursorID(id core.ID) photosynccursorOption {
+	return func(m *PhotoSyncCursorMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoSyncCursor
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoSyncCursor, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoSyncCursor.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoSyncCursor sets the old PhotoSyncCursor of the mutation.
+func withPhotoSyncCursor(node *PhotoSyncCursor) photosynccursorOption {
+	return func(m *PhotoSyncCursorMutation) {
+		m.oldValue = func(context.Context) (*PhotoSyncCursor, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoSyncCursorMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoSyncCursorMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoSyncCursor entities.
+func (m *PhotoSyncCursorMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoSyncCursorMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoSyncCursorMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoSyncCursor.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetSessionID sets the "session_id" field.
+func (m *PhotoSyncCursorMutation) SetSessionID(c core.ID) {
+	m.session_id = &c
+}
+
+// SessionID returns the value of the "session_id" field in the mutation.
+func (m *PhotoSyncCursorMutation) SessionID() (r core.ID, exists bool) {
+	v := m.session_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSessionID returns the old "session_id" field's value of the PhotoSyncCursor entity.
+// If the PhotoSyncCursor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSyncCursorMutation) OldSessionID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSessionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSessionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSessionID: %w", err)
+	}
+	return oldValue.SessionID, nil
+}
+
+// ResetSessionID resets all changes to the "session_id" field.
+func (m *PhotoSyncCursorMutation) ResetSessionID() {
+	m.session_id = nil
+}
+
+// SetEntity sets the "entity" field.
+func (m *PhotoSyncCursorMutation) SetEntity(s string) {
+	m.entity = &s
+}
+
+// Entity returns the value of the "entity" field in the mutation.
+func (m *PhotoSyncCursorMutation) Entity() (r string, exists bool) {
+	v := m.entity
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEntity returns the old "entity" field's value of the PhotoSyncCursor entity.
+// If the PhotoSyncCursor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSyncCursorMutation) OldEntity(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEntity is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEntity requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEntity: %w", err)
+	}
+	return oldValue.Entity, nil
+}
+
+// ResetEntity resets all changes to the "entity" field.
+func (m *PhotoSyncCursorMutation) ResetEntity() {
+	m.entity = nil
+}
+
+// SetLastSeq sets the "last_seq" field.
+func (m *PhotoSyncCursorMutation) SetLastSeq(i int64) {
+	m.last_seq = &i
+	m.addlast_seq = nil
+}
+
+// LastSeq returns the value of the "last_seq" field in the mutation.
+func (m *PhotoSyncCursorMutation) LastSeq() (r int64, exists bool) {
+	v := m.last_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastSeq returns the old "last_seq" field's value of the PhotoSyncCursor entity.
+// If the PhotoSyncCursor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSyncCursorMutation) OldLastSeq(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastSeq is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastSeq requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastSeq: %w", err)
+	}
+	return oldValue.LastSeq, nil
+}
+
+// AddLastSeq adds i to the "last_seq" field.
+func (m *PhotoSyncCursorMutation) AddLastSeq(i int64) {
+	if m.addlast_seq != nil {
+		*m.addlast_seq += i
+	} else {
+		m.addlast_seq = &i
+	}
+}
+
+// AddedLastSeq returns the value that was added to the "last_seq" field in this mutation.
+func (m *PhotoSyncCursorMutation) AddedLastSeq() (r int64, exists bool) {
+	v := m.addlast_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLastSeq resets all changes to the "last_seq" field.
+func (m *PhotoSyncCursorMutation) ResetLastSeq() {
+	m.last_seq = nil
+	m.addlast_seq = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PhotoSyncCursorMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PhotoSyncCursorMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PhotoSyncCursor entity.
+// If the PhotoSyncCursor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoSyncCursorMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PhotoSyncCursorMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the PhotoSyncCursorMutation builder.
+func (m *PhotoSyncCursorMutation) Where(ps ...predicate.PhotoSyncCursor) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoSyncCursorMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoSyncCursorMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoSyncCursor, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoSyncCursorMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoSyncCursorMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoSyncCursor).
+func (m *PhotoSyncCursorMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoSyncCursorMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.session_id != nil {
+		fields = append(fields, photosynccursor.FieldSessionID)
+	}
+	if m.entity != nil {
+		fields = append(fields, photosynccursor.FieldEntity)
+	}
+	if m.last_seq != nil {
+		fields = append(fields, photosynccursor.FieldLastSeq)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, photosynccursor.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoSyncCursorMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photosynccursor.FieldSessionID:
+		return m.SessionID()
+	case photosynccursor.FieldEntity:
+		return m.Entity()
+	case photosynccursor.FieldLastSeq:
+		return m.LastSeq()
+	case photosynccursor.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoSyncCursorMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photosynccursor.FieldSessionID:
+		return m.OldSessionID(ctx)
+	case photosynccursor.FieldEntity:
+		return m.OldEntity(ctx)
+	case photosynccursor.FieldLastSeq:
+		return m.OldLastSeq(ctx)
+	case photosynccursor.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoSyncCursor field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoSyncCursorMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photosynccursor.FieldSessionID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSessionID(v)
+		return nil
+	case photosynccursor.FieldEntity:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEntity(v)
+		return nil
+	case photosynccursor.FieldLastSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastSeq(v)
+		return nil
+	case photosynccursor.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoSyncCursor field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoSyncCursorMutation) AddedFields() []string {
+	var fields []string
+	if m.addlast_seq != nil {
+		fields = append(fields, photosynccursor.FieldLastSeq)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoSyncCursorMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case photosynccursor.FieldLastSeq:
+		return m.AddedLastSeq()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoSyncCursorMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case photosynccursor.FieldLastSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoSyncCursor numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoSyncCursorMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoSyncCursorMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoSyncCursorMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PhotoSyncCursor nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoSyncCursorMutation) ResetField(name string) error {
+	switch name {
+	case photosynccursor.FieldSessionID:
+		m.ResetSessionID()
+		return nil
+	case photosynccursor.FieldEntity:
+		m.ResetEntity()
+		return nil
+	case photosynccursor.FieldLastSeq:
+		m.ResetLastSeq()
+		return nil
+	case photosynccursor.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoSyncCursor field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoSyncCursorMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoSyncCursorMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoSyncCursorMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoSyncCursorMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoSyncCursorMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoSyncCursorMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoSyncCursorMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoSyncCursor unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoSyncCursorMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoSyncCursor edge %s", name)
+}
+
+// PhotoTagMutation represents an operation that mutates the PhotoTag nodes in the graph.
+type PhotoTagMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	owner_id      *core.ID
+	name          *string
+	value         *string
+	parent_id     *core.ID
+	color         *string
+	update_seq    *int64
+	addupdate_seq *int64
+	created_at    *time.Time
+	updated_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*PhotoTag, error)
+	predicates    []predicate.PhotoTag
+}
+
+var _ ent.Mutation = (*PhotoTagMutation)(nil)
+
+// phototagOption allows management of the mutation configuration using functional options.
+type phototagOption func(*PhotoTagMutation)
+
+// newPhotoTagMutation creates new mutation for the PhotoTag entity.
+func newPhotoTagMutation(c config, op Op, opts ...phototagOption) *PhotoTagMutation {
+	m := &PhotoTagMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoTag,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoTagID sets the ID field of the mutation.
+func withPhotoTagID(id core.ID) phototagOption {
+	return func(m *PhotoTagMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoTag
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoTag, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoTag.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoTag sets the old PhotoTag of the mutation.
+func withPhotoTag(node *PhotoTag) phototagOption {
+	return func(m *PhotoTagMutation) {
+		m.oldValue = func(context.Context) (*PhotoTag, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoTagMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoTagMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoTag entities.
+func (m *PhotoTagMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoTagMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoTagMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoTag.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetOwnerID sets the "owner_id" field.
+func (m *PhotoTagMutation) SetOwnerID(c core.ID) {
+	m.owner_id = &c
+}
+
+// OwnerID returns the value of the "owner_id" field in the mutation.
+func (m *PhotoTagMutation) OwnerID() (r core.ID, exists bool) {
+	v := m.owner_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerID returns the old "owner_id" field's value of the PhotoTag entity.
+// If the PhotoTag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoTagMutation) OldOwnerID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
+	}
+	return oldValue.OwnerID, nil
+}
+
+// ResetOwnerID resets all changes to the "owner_id" field.
+func (m *PhotoTagMutation) ResetOwnerID() {
+	m.owner_id = nil
+}
+
+// SetName sets the "name" field.
+func (m *PhotoTagMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *PhotoTagMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the PhotoTag entity.
+// If the PhotoTag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoTagMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *PhotoTagMutation) ResetName() {
+	m.name = nil
+}
+
+// SetValue sets the "value" field.
+func (m *PhotoTagMutation) SetValue(s string) {
+	m.value = &s
+}
+
+// Value returns the value of the "value" field in the mutation.
+func (m *PhotoTagMutation) Value() (r string, exists bool) {
+	v := m.value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldValue returns the old "value" field's value of the PhotoTag entity.
+// If the PhotoTag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoTagMutation) OldValue(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldValue is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldValue requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldValue: %w", err)
+	}
+	return oldValue.Value, nil
+}
+
+// ResetValue resets all changes to the "value" field.
+func (m *PhotoTagMutation) ResetValue() {
+	m.value = nil
+}
+
+// SetParentID sets the "parent_id" field.
+func (m *PhotoTagMutation) SetParentID(c core.ID) {
+	m.parent_id = &c
+}
+
+// ParentID returns the value of the "parent_id" field in the mutation.
+func (m *PhotoTagMutation) ParentID() (r core.ID, exists bool) {
+	v := m.parent_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldParentID returns the old "parent_id" field's value of the PhotoTag entity.
+// If the PhotoTag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoTagMutation) OldParentID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldParentID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldParentID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldParentID: %w", err)
+	}
+	return oldValue.ParentID, nil
+}
+
+// ClearParentID clears the value of the "parent_id" field.
+func (m *PhotoTagMutation) ClearParentID() {
+	m.parent_id = nil
+	m.clearedFields[phototag.FieldParentID] = struct{}{}
+}
+
+// ParentIDCleared returns if the "parent_id" field was cleared in this mutation.
+func (m *PhotoTagMutation) ParentIDCleared() bool {
+	_, ok := m.clearedFields[phototag.FieldParentID]
+	return ok
+}
+
+// ResetParentID resets all changes to the "parent_id" field.
+func (m *PhotoTagMutation) ResetParentID() {
+	m.parent_id = nil
+	delete(m.clearedFields, phototag.FieldParentID)
+}
+
+// SetColor sets the "color" field.
+func (m *PhotoTagMutation) SetColor(s string) {
+	m.color = &s
+}
+
+// Color returns the value of the "color" field in the mutation.
+func (m *PhotoTagMutation) Color() (r string, exists bool) {
+	v := m.color
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldColor returns the old "color" field's value of the PhotoTag entity.
+// If the PhotoTag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoTagMutation) OldColor(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldColor is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldColor requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldColor: %w", err)
+	}
+	return oldValue.Color, nil
+}
+
+// ResetColor resets all changes to the "color" field.
+func (m *PhotoTagMutation) ResetColor() {
+	m.color = nil
+}
+
+// SetUpdateSeq sets the "update_seq" field.
+func (m *PhotoTagMutation) SetUpdateSeq(i int64) {
+	m.update_seq = &i
+	m.addupdate_seq = nil
+}
+
+// UpdateSeq returns the value of the "update_seq" field in the mutation.
+func (m *PhotoTagMutation) UpdateSeq() (r int64, exists bool) {
+	v := m.update_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateSeq returns the old "update_seq" field's value of the PhotoTag entity.
+// If the PhotoTag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoTagMutation) OldUpdateSeq(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateSeq is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateSeq requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateSeq: %w", err)
+	}
+	return oldValue.UpdateSeq, nil
+}
+
+// AddUpdateSeq adds i to the "update_seq" field.
+func (m *PhotoTagMutation) AddUpdateSeq(i int64) {
+	if m.addupdate_seq != nil {
+		*m.addupdate_seq += i
+	} else {
+		m.addupdate_seq = &i
+	}
+}
+
+// AddedUpdateSeq returns the value that was added to the "update_seq" field in this mutation.
+func (m *PhotoTagMutation) AddedUpdateSeq() (r int64, exists bool) {
+	v := m.addupdate_seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdateSeq resets all changes to the "update_seq" field.
+func (m *PhotoTagMutation) ResetUpdateSeq() {
+	m.update_seq = nil
+	m.addupdate_seq = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoTagMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoTagMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoTag entity.
+// If the PhotoTag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoTagMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoTagMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PhotoTagMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PhotoTagMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PhotoTag entity.
+// If the PhotoTag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoTagMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PhotoTagMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the PhotoTagMutation builder.
+func (m *PhotoTagMutation) Where(ps ...predicate.PhotoTag) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoTagMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoTagMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoTag, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoTagMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoTagMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoTag).
+func (m *PhotoTagMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoTagMutation) Fields() []string {
+	fields := make([]string, 0, 8)
+	if m.owner_id != nil {
+		fields = append(fields, phototag.FieldOwnerID)
+	}
+	if m.name != nil {
+		fields = append(fields, phototag.FieldName)
+	}
+	if m.value != nil {
+		fields = append(fields, phototag.FieldValue)
+	}
+	if m.parent_id != nil {
+		fields = append(fields, phototag.FieldParentID)
+	}
+	if m.color != nil {
+		fields = append(fields, phototag.FieldColor)
+	}
+	if m.update_seq != nil {
+		fields = append(fields, phototag.FieldUpdateSeq)
+	}
+	if m.created_at != nil {
+		fields = append(fields, phototag.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, phototag.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoTagMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case phototag.FieldOwnerID:
+		return m.OwnerID()
+	case phototag.FieldName:
+		return m.Name()
+	case phototag.FieldValue:
+		return m.Value()
+	case phototag.FieldParentID:
+		return m.ParentID()
+	case phototag.FieldColor:
+		return m.Color()
+	case phototag.FieldUpdateSeq:
+		return m.UpdateSeq()
+	case phototag.FieldCreatedAt:
+		return m.CreatedAt()
+	case phototag.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoTagMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case phototag.FieldOwnerID:
+		return m.OldOwnerID(ctx)
+	case phototag.FieldName:
+		return m.OldName(ctx)
+	case phototag.FieldValue:
+		return m.OldValue(ctx)
+	case phototag.FieldParentID:
+		return m.OldParentID(ctx)
+	case phototag.FieldColor:
+		return m.OldColor(ctx)
+	case phototag.FieldUpdateSeq:
+		return m.OldUpdateSeq(ctx)
+	case phototag.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case phototag.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoTag field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoTagMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case phototag.FieldOwnerID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerID(v)
+		return nil
+	case phototag.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case phototag.FieldValue:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetValue(v)
+		return nil
+	case phototag.FieldParentID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetParentID(v)
+		return nil
+	case phototag.FieldColor:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetColor(v)
+		return nil
+	case phototag.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateSeq(v)
+		return nil
+	case phototag.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case phototag.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoTag field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoTagMutation) AddedFields() []string {
+	var fields []string
+	if m.addupdate_seq != nil {
+		fields = append(fields, phototag.FieldUpdateSeq)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoTagMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case phototag.FieldUpdateSeq:
+		return m.AddedUpdateSeq()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoTagMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case phototag.FieldUpdateSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUpdateSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoTag numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoTagMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(phototag.FieldParentID) {
+		fields = append(fields, phototag.FieldParentID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoTagMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoTagMutation) ClearField(name string) error {
+	switch name {
+	case phototag.FieldParentID:
+		m.ClearParentID()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoTag nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoTagMutation) ResetField(name string) error {
+	switch name {
+	case phototag.FieldOwnerID:
+		m.ResetOwnerID()
+		return nil
+	case phototag.FieldName:
+		m.ResetName()
+		return nil
+	case phototag.FieldValue:
+		m.ResetValue()
+		return nil
+	case phototag.FieldParentID:
+		m.ResetParentID()
+		return nil
+	case phototag.FieldColor:
+		m.ResetColor()
+		return nil
+	case phototag.FieldUpdateSeq:
+		m.ResetUpdateSeq()
+		return nil
+	case phototag.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case phototag.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoTag field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoTagMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoTagMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoTagMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoTagMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoTagMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoTagMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoTagMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoTag unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoTagMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoTag edge %s", name)
+}
+
+// PhotoTagAssetMutation represents an operation that mutates the PhotoTagAsset nodes in the graph.
+type PhotoTagAssetMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	tag_id        *core.ID
+	item_id       *core.ID
+	created_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*PhotoTagAsset, error)
+	predicates    []predicate.PhotoTagAsset
+}
+
+var _ ent.Mutation = (*PhotoTagAssetMutation)(nil)
+
+// phototagassetOption allows management of the mutation configuration using functional options.
+type phototagassetOption func(*PhotoTagAssetMutation)
+
+// newPhotoTagAssetMutation creates new mutation for the PhotoTagAsset entity.
+func newPhotoTagAssetMutation(c config, op Op, opts ...phototagassetOption) *PhotoTagAssetMutation {
+	m := &PhotoTagAssetMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoTagAsset,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoTagAssetID sets the ID field of the mutation.
+func withPhotoTagAssetID(id core.ID) phototagassetOption {
+	return func(m *PhotoTagAssetMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoTagAsset
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoTagAsset, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoTagAsset.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoTagAsset sets the old PhotoTagAsset of the mutation.
+func withPhotoTagAsset(node *PhotoTagAsset) phototagassetOption {
+	return func(m *PhotoTagAssetMutation) {
+		m.oldValue = func(context.Context) (*PhotoTagAsset, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoTagAssetMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoTagAssetMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoTagAsset entities.
+func (m *PhotoTagAssetMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoTagAssetMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoTagAssetMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoTagAsset.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetTagID sets the "tag_id" field.
+func (m *PhotoTagAssetMutation) SetTagID(c core.ID) {
+	m.tag_id = &c
+}
+
+// TagID returns the value of the "tag_id" field in the mutation.
+func (m *PhotoTagAssetMutation) TagID() (r core.ID, exists bool) {
+	v := m.tag_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTagID returns the old "tag_id" field's value of the PhotoTagAsset entity.
+// If the PhotoTagAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoTagAssetMutation) OldTagID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTagID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTagID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTagID: %w", err)
+	}
+	return oldValue.TagID, nil
+}
+
+// ResetTagID resets all changes to the "tag_id" field.
+func (m *PhotoTagAssetMutation) ResetTagID() {
+	m.tag_id = nil
+}
+
+// SetItemID sets the "item_id" field.
+func (m *PhotoTagAssetMutation) SetItemID(c core.ID) {
+	m.item_id = &c
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *PhotoTagAssetMutation) ItemID() (r core.ID, exists bool) {
+	v := m.item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the PhotoTagAsset entity.
+// If the PhotoTagAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoTagAssetMutation) OldItemID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *PhotoTagAssetMutation) ResetItemID() {
+	m.item_id = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoTagAssetMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoTagAssetMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoTagAsset entity.
+// If the PhotoTagAsset object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoTagAssetMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoTagAssetMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the PhotoTagAssetMutation builder.
+func (m *PhotoTagAssetMutation) Where(ps ...predicate.PhotoTagAsset) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoTagAssetMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoTagAssetMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoTagAsset, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoTagAssetMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoTagAssetMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoTagAsset).
+func (m *PhotoTagAssetMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoTagAssetMutation) Fields() []string {
+	fields := make([]string, 0, 3)
+	if m.tag_id != nil {
+		fields = append(fields, phototagasset.FieldTagID)
+	}
+	if m.item_id != nil {
+		fields = append(fields, phototagasset.FieldItemID)
+	}
+	if m.created_at != nil {
+		fields = append(fields, phototagasset.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoTagAssetMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case phototagasset.FieldTagID:
+		return m.TagID()
+	case phototagasset.FieldItemID:
+		return m.ItemID()
+	case phototagasset.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoTagAssetMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case phototagasset.FieldTagID:
+		return m.OldTagID(ctx)
+	case phototagasset.FieldItemID:
+		return m.OldItemID(ctx)
+	case phototagasset.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoTagAsset field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoTagAssetMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case phototagasset.FieldTagID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTagID(v)
+		return nil
+	case phototagasset.FieldItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case phototagasset.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoTagAsset field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoTagAssetMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoTagAssetMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoTagAssetMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown PhotoTagAsset numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoTagAssetMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoTagAssetMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoTagAssetMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PhotoTagAsset nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoTagAssetMutation) ResetField(name string) error {
+	switch name {
+	case phototagasset.FieldTagID:
+		m.ResetTagID()
+		return nil
+	case phototagasset.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case phototagasset.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoTagAsset field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoTagAssetMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoTagAssetMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoTagAssetMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoTagAssetMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoTagAssetMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoTagAssetMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoTagAssetMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoTagAsset unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoTagAssetMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoTagAsset edge %s", name)
+}
+
+// PhotoTombstoneMutation represents an operation that mutates the PhotoTombstone nodes in the graph.
+type PhotoTombstoneMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	seq           *int64
+	addseq        *int64
+	owner_id      *core.ID
+	entity        *string
+	entity_id     *string
+	deleted_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*PhotoTombstone, error)
+	predicates    []predicate.PhotoTombstone
+}
+
+var _ ent.Mutation = (*PhotoTombstoneMutation)(nil)
+
+// phototombstoneOption allows management of the mutation configuration using functional options.
+type phototombstoneOption func(*PhotoTombstoneMutation)
+
+// newPhotoTombstoneMutation creates new mutation for the PhotoTombstone entity.
+func newPhotoTombstoneMutation(c config, op Op, opts ...phototombstoneOption) *PhotoTombstoneMutation {
+	m := &PhotoTombstoneMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoTombstone,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoTombstoneID sets the ID field of the mutation.
+func withPhotoTombstoneID(id core.ID) phototombstoneOption {
+	return func(m *PhotoTombstoneMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoTombstone
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoTombstone, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoTombstone.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoTombstone sets the old PhotoTombstone of the mutation.
+func withPhotoTombstone(node *PhotoTombstone) phototombstoneOption {
+	return func(m *PhotoTombstoneMutation) {
+		m.oldValue = func(context.Context) (*PhotoTombstone, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoTombstoneMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoTombstoneMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoTombstone entities.
+func (m *PhotoTombstoneMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoTombstoneMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoTombstoneMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoTombstone.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetSeq sets the "seq" field.
+func (m *PhotoTombstoneMutation) SetSeq(i int64) {
+	m.seq = &i
+	m.addseq = nil
+}
+
+// Seq returns the value of the "seq" field in the mutation.
+func (m *PhotoTombstoneMutation) Seq() (r int64, exists bool) {
+	v := m.seq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSeq returns the old "seq" field's value of the PhotoTombstone entity.
+// If the PhotoTombstone object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoTombstoneMutation) OldSeq(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSeq is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSeq requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSeq: %w", err)
+	}
+	return oldValue.Seq, nil
+}
+
+// AddSeq adds i to the "seq" field.
+func (m *PhotoTombstoneMutation) AddSeq(i int64) {
+	if m.addseq != nil {
+		*m.addseq += i
+	} else {
+		m.addseq = &i
+	}
+}
+
+// AddedSeq returns the value that was added to the "seq" field in this mutation.
+func (m *PhotoTombstoneMutation) AddedSeq() (r int64, exists bool) {
+	v := m.addseq
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSeq resets all changes to the "seq" field.
+func (m *PhotoTombstoneMutation) ResetSeq() {
+	m.seq = nil
+	m.addseq = nil
+}
+
+// SetOwnerID sets the "owner_id" field.
+func (m *PhotoTombstoneMutation) SetOwnerID(c core.ID) {
+	m.owner_id = &c
+}
+
+// OwnerID returns the value of the "owner_id" field in the mutation.
+func (m *PhotoTombstoneMutation) OwnerID() (r core.ID, exists bool) {
+	v := m.owner_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerID returns the old "owner_id" field's value of the PhotoTombstone entity.
+// If the PhotoTombstone object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoTombstoneMutation) OldOwnerID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
+	}
+	return oldValue.OwnerID, nil
+}
+
+// ResetOwnerID resets all changes to the "owner_id" field.
+func (m *PhotoTombstoneMutation) ResetOwnerID() {
+	m.owner_id = nil
+}
+
+// SetEntity sets the "entity" field.
+func (m *PhotoTombstoneMutation) SetEntity(s string) {
+	m.entity = &s
+}
+
+// Entity returns the value of the "entity" field in the mutation.
+func (m *PhotoTombstoneMutation) Entity() (r string, exists bool) {
+	v := m.entity
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEntity returns the old "entity" field's value of the PhotoTombstone entity.
+// If the PhotoTombstone object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoTombstoneMutation) OldEntity(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEntity is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEntity requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEntity: %w", err)
+	}
+	return oldValue.Entity, nil
+}
+
+// ResetEntity resets all changes to the "entity" field.
+func (m *PhotoTombstoneMutation) ResetEntity() {
+	m.entity = nil
+}
+
+// SetEntityID sets the "entity_id" field.
+func (m *PhotoTombstoneMutation) SetEntityID(s string) {
+	m.entity_id = &s
+}
+
+// EntityID returns the value of the "entity_id" field in the mutation.
+func (m *PhotoTombstoneMutation) EntityID() (r string, exists bool) {
+	v := m.entity_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEntityID returns the old "entity_id" field's value of the PhotoTombstone entity.
+// If the PhotoTombstone object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoTombstoneMutation) OldEntityID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEntityID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEntityID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEntityID: %w", err)
+	}
+	return oldValue.EntityID, nil
+}
+
+// ResetEntityID resets all changes to the "entity_id" field.
+func (m *PhotoTombstoneMutation) ResetEntityID() {
+	m.entity_id = nil
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *PhotoTombstoneMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *PhotoTombstoneMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the PhotoTombstone entity.
+// If the PhotoTombstone object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoTombstoneMutation) OldDeletedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *PhotoTombstoneMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+}
+
+// Where appends a list predicates to the PhotoTombstoneMutation builder.
+func (m *PhotoTombstoneMutation) Where(ps ...predicate.PhotoTombstone) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoTombstoneMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoTombstoneMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoTombstone, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoTombstoneMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoTombstoneMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoTombstone).
+func (m *PhotoTombstoneMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoTombstoneMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.seq != nil {
+		fields = append(fields, phototombstone.FieldSeq)
+	}
+	if m.owner_id != nil {
+		fields = append(fields, phototombstone.FieldOwnerID)
+	}
+	if m.entity != nil {
+		fields = append(fields, phototombstone.FieldEntity)
+	}
+	if m.entity_id != nil {
+		fields = append(fields, phototombstone.FieldEntityID)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, phototombstone.FieldDeletedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoTombstoneMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case phototombstone.FieldSeq:
+		return m.Seq()
+	case phototombstone.FieldOwnerID:
+		return m.OwnerID()
+	case phototombstone.FieldEntity:
+		return m.Entity()
+	case phototombstone.FieldEntityID:
+		return m.EntityID()
+	case phototombstone.FieldDeletedAt:
+		return m.DeletedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoTombstoneMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case phototombstone.FieldSeq:
+		return m.OldSeq(ctx)
+	case phototombstone.FieldOwnerID:
+		return m.OldOwnerID(ctx)
+	case phototombstone.FieldEntity:
+		return m.OldEntity(ctx)
+	case phototombstone.FieldEntityID:
+		return m.OldEntityID(ctx)
+	case phototombstone.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoTombstone field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoTombstoneMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case phototombstone.FieldSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSeq(v)
+		return nil
+	case phototombstone.FieldOwnerID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerID(v)
+		return nil
+	case phototombstone.FieldEntity:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEntity(v)
+		return nil
+	case phototombstone.FieldEntityID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEntityID(v)
+		return nil
+	case phototombstone.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoTombstone field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoTombstoneMutation) AddedFields() []string {
+	var fields []string
+	if m.addseq != nil {
+		fields = append(fields, phototombstone.FieldSeq)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoTombstoneMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case phototombstone.FieldSeq:
+		return m.AddedSeq()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoTombstoneMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case phototombstone.FieldSeq:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSeq(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoTombstone numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoTombstoneMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoTombstoneMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoTombstoneMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PhotoTombstone nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoTombstoneMutation) ResetField(name string) error {
+	switch name {
+	case phototombstone.FieldSeq:
+		m.ResetSeq()
+		return nil
+	case phototombstone.FieldOwnerID:
+		m.ResetOwnerID()
+		return nil
+	case phototombstone.FieldEntity:
+		m.ResetEntity()
+		return nil
+	case phototombstone.FieldEntityID:
+		m.ResetEntityID()
+		return nil
+	case phototombstone.FieldDeletedAt:
+		m.ResetDeletedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoTombstone field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoTombstoneMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoTombstoneMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoTombstoneMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoTombstoneMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoTombstoneMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoTombstoneMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoTombstoneMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoTombstone unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoTombstoneMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoTombstone edge %s", name)
+}
+
+// PhotoUploadSessionMutation represents an operation that mutates the PhotoUploadSession nodes in the graph.
+type PhotoUploadSessionMutation struct {
+	config
+	op                      Op
+	typ                     string
+	id                      *string
+	user_id                 *core.ID
+	library_id              *core.ID
+	temp_path               *string
+	filename                *string
+	content_type            *string
+	expected_sha256         *string
+	device_id               *string
+	device_asset_id         *string
+	taken_at                *time.Time
+	local_offset_minutes    *int
+	addlocal_offset_minutes *int
+	live_photo_video_id     *core.ID
+	is_live_photo_motion    *bool
+	album_id                *core.ID
+	expected_length         *int64
+	addexpected_length      *int64
+	_offset                 *int64
+	add_offset              *int64
+	created_at              *time.Time
+	updated_at              *time.Time
+	clearedFields           map[string]struct{}
+	done                    bool
+	oldValue                func(context.Context) (*PhotoUploadSession, error)
+	predicates              []predicate.PhotoUploadSession
+}
+
+var _ ent.Mutation = (*PhotoUploadSessionMutation)(nil)
+
+// photouploadsessionOption allows management of the mutation configuration using functional options.
+type photouploadsessionOption func(*PhotoUploadSessionMutation)
+
+// newPhotoUploadSessionMutation creates new mutation for the PhotoUploadSession entity.
+func newPhotoUploadSessionMutation(c config, op Op, opts ...photouploadsessionOption) *PhotoUploadSessionMutation {
+	m := &PhotoUploadSessionMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoUploadSession,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoUploadSessionID sets the ID field of the mutation.
+func withPhotoUploadSessionID(id string) photouploadsessionOption {
+	return func(m *PhotoUploadSessionMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoUploadSession
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoUploadSession, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoUploadSession.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoUploadSession sets the old PhotoUploadSession of the mutation.
+func withPhotoUploadSession(node *PhotoUploadSession) photouploadsessionOption {
+	return func(m *PhotoUploadSessionMutation) {
+		m.oldValue = func(context.Context) (*PhotoUploadSession, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoUploadSessionMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoUploadSessionMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoUploadSession entities.
+func (m *PhotoUploadSessionMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoUploadSessionMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoUploadSessionMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoUploadSession.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *PhotoUploadSessionMutation) SetUserID(c core.ID) {
+	m.user_id = &c
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *PhotoUploadSessionMutation) UserID() (r core.ID, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the PhotoUploadSession entity.
+// If the PhotoUploadSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUploadSessionMutation) OldUserID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *PhotoUploadSessionMutation) ResetUserID() {
+	m.user_id = nil
+}
+
+// SetLibraryID sets the "library_id" field.
+func (m *PhotoUploadSessionMutation) SetLibraryID(c core.ID) {
+	m.library_id = &c
+}
+
+// LibraryID returns the value of the "library_id" field in the mutation.
+func (m *PhotoUploadSessionMutation) LibraryID() (r core.ID, exists bool) {
+	v := m.library_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLibraryID returns the old "library_id" field's value of the PhotoUploadSession entity.
+// If the PhotoUploadSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUploadSessionMutation) OldLibraryID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLibraryID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLibraryID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLibraryID: %w", err)
+	}
+	return oldValue.LibraryID, nil
+}
+
+// ResetLibraryID resets all changes to the "library_id" field.
+func (m *PhotoUploadSessionMutation) ResetLibraryID() {
+	m.library_id = nil
+}
+
+// SetTempPath sets the "temp_path" field.
+func (m *PhotoUploadSessionMutation) SetTempPath(s string) {
+	m.temp_path = &s
+}
+
+// TempPath returns the value of the "temp_path" field in the mutation.
+func (m *PhotoUploadSessionMutation) TempPath() (r string, exists bool) {
+	v := m.temp_path
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTempPath returns the old "temp_path" field's value of the PhotoUploadSession entity.
+// If the PhotoUploadSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUploadSessionMutation) OldTempPath(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTempPath is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTempPath requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTempPath: %w", err)
+	}
+	return oldValue.TempPath, nil
+}
+
+// ResetTempPath resets all changes to the "temp_path" field.
+func (m *PhotoUploadSessionMutation) ResetTempPath() {
+	m.temp_path = nil
+}
+
+// SetFilename sets the "filename" field.
+func (m *PhotoUploadSessionMutation) SetFilename(s string) {
+	m.filename = &s
+}
+
+// Filename returns the value of the "filename" field in the mutation.
+func (m *PhotoUploadSessionMutation) Filename() (r string, exists bool) {
+	v := m.filename
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFilename returns the old "filename" field's value of the PhotoUploadSession entity.
+// If the PhotoUploadSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUploadSessionMutation) OldFilename(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFilename is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFilename requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFilename: %w", err)
+	}
+	return oldValue.Filename, nil
+}
+
+// ResetFilename resets all changes to the "filename" field.
+func (m *PhotoUploadSessionMutation) ResetFilename() {
+	m.filename = nil
+}
+
+// SetContentType sets the "content_type" field.
+func (m *PhotoUploadSessionMutation) SetContentType(s string) {
+	m.content_type = &s
+}
+
+// ContentType returns the value of the "content_type" field in the mutation.
+func (m *PhotoUploadSessionMutation) ContentType() (r string, exists bool) {
+	v := m.content_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldContentType returns the old "content_type" field's value of the PhotoUploadSession entity.
+// If the PhotoUploadSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUploadSessionMutation) OldContentType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContentType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContentType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContentType: %w", err)
+	}
+	return oldValue.ContentType, nil
+}
+
+// ResetContentType resets all changes to the "content_type" field.
+func (m *PhotoUploadSessionMutation) ResetContentType() {
+	m.content_type = nil
+}
+
+// SetExpectedSha256 sets the "expected_sha256" field.
+func (m *PhotoUploadSessionMutation) SetExpectedSha256(s string) {
+	m.expected_sha256 = &s
+}
+
+// ExpectedSha256 returns the value of the "expected_sha256" field in the mutation.
+func (m *PhotoUploadSessionMutation) ExpectedSha256() (r string, exists bool) {
+	v := m.expected_sha256
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpectedSha256 returns the old "expected_sha256" field's value of the PhotoUploadSession entity.
+// If the PhotoUploadSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUploadSessionMutation) OldExpectedSha256(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpectedSha256 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpectedSha256 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpectedSha256: %w", err)
+	}
+	return oldValue.ExpectedSha256, nil
+}
+
+// ResetExpectedSha256 resets all changes to the "expected_sha256" field.
+func (m *PhotoUploadSessionMutation) ResetExpectedSha256() {
+	m.expected_sha256 = nil
+}
+
+// SetDeviceID sets the "device_id" field.
+func (m *PhotoUploadSessionMutation) SetDeviceID(s string) {
+	m.device_id = &s
+}
+
+// DeviceID returns the value of the "device_id" field in the mutation.
+func (m *PhotoUploadSessionMutation) DeviceID() (r string, exists bool) {
+	v := m.device_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeviceID returns the old "device_id" field's value of the PhotoUploadSession entity.
+// If the PhotoUploadSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUploadSessionMutation) OldDeviceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeviceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeviceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeviceID: %w", err)
+	}
+	return oldValue.DeviceID, nil
+}
+
+// ResetDeviceID resets all changes to the "device_id" field.
+func (m *PhotoUploadSessionMutation) ResetDeviceID() {
+	m.device_id = nil
+}
+
+// SetDeviceAssetID sets the "device_asset_id" field.
+func (m *PhotoUploadSessionMutation) SetDeviceAssetID(s string) {
+	m.device_asset_id = &s
+}
+
+// DeviceAssetID returns the value of the "device_asset_id" field in the mutation.
+func (m *PhotoUploadSessionMutation) DeviceAssetID() (r string, exists bool) {
+	v := m.device_asset_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeviceAssetID returns the old "device_asset_id" field's value of the PhotoUploadSession entity.
+// If the PhotoUploadSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUploadSessionMutation) OldDeviceAssetID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeviceAssetID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeviceAssetID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeviceAssetID: %w", err)
+	}
+	return oldValue.DeviceAssetID, nil
+}
+
+// ResetDeviceAssetID resets all changes to the "device_asset_id" field.
+func (m *PhotoUploadSessionMutation) ResetDeviceAssetID() {
+	m.device_asset_id = nil
+}
+
+// SetTakenAt sets the "taken_at" field.
+func (m *PhotoUploadSessionMutation) SetTakenAt(t time.Time) {
+	m.taken_at = &t
+}
+
+// TakenAt returns the value of the "taken_at" field in the mutation.
+func (m *PhotoUploadSessionMutation) TakenAt() (r time.Time, exists bool) {
+	v := m.taken_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTakenAt returns the old "taken_at" field's value of the PhotoUploadSession entity.
+// If the PhotoUploadSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUploadSessionMutation) OldTakenAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTakenAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTakenAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTakenAt: %w", err)
+	}
+	return oldValue.TakenAt, nil
+}
+
+// ClearTakenAt clears the value of the "taken_at" field.
+func (m *PhotoUploadSessionMutation) ClearTakenAt() {
+	m.taken_at = nil
+	m.clearedFields[photouploadsession.FieldTakenAt] = struct{}{}
+}
+
+// TakenAtCleared returns if the "taken_at" field was cleared in this mutation.
+func (m *PhotoUploadSessionMutation) TakenAtCleared() bool {
+	_, ok := m.clearedFields[photouploadsession.FieldTakenAt]
+	return ok
+}
+
+// ResetTakenAt resets all changes to the "taken_at" field.
+func (m *PhotoUploadSessionMutation) ResetTakenAt() {
+	m.taken_at = nil
+	delete(m.clearedFields, photouploadsession.FieldTakenAt)
+}
+
+// SetLocalOffsetMinutes sets the "local_offset_minutes" field.
+func (m *PhotoUploadSessionMutation) SetLocalOffsetMinutes(i int) {
+	m.local_offset_minutes = &i
+	m.addlocal_offset_minutes = nil
+}
+
+// LocalOffsetMinutes returns the value of the "local_offset_minutes" field in the mutation.
+func (m *PhotoUploadSessionMutation) LocalOffsetMinutes() (r int, exists bool) {
+	v := m.local_offset_minutes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLocalOffsetMinutes returns the old "local_offset_minutes" field's value of the PhotoUploadSession entity.
+// If the PhotoUploadSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUploadSessionMutation) OldLocalOffsetMinutes(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLocalOffsetMinutes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLocalOffsetMinutes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLocalOffsetMinutes: %w", err)
+	}
+	return oldValue.LocalOffsetMinutes, nil
+}
+
+// AddLocalOffsetMinutes adds i to the "local_offset_minutes" field.
+func (m *PhotoUploadSessionMutation) AddLocalOffsetMinutes(i int) {
+	if m.addlocal_offset_minutes != nil {
+		*m.addlocal_offset_minutes += i
+	} else {
+		m.addlocal_offset_minutes = &i
+	}
+}
+
+// AddedLocalOffsetMinutes returns the value that was added to the "local_offset_minutes" field in this mutation.
+func (m *PhotoUploadSessionMutation) AddedLocalOffsetMinutes() (r int, exists bool) {
+	v := m.addlocal_offset_minutes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLocalOffsetMinutes resets all changes to the "local_offset_minutes" field.
+func (m *PhotoUploadSessionMutation) ResetLocalOffsetMinutes() {
+	m.local_offset_minutes = nil
+	m.addlocal_offset_minutes = nil
+}
+
+// SetLivePhotoVideoID sets the "live_photo_video_id" field.
+func (m *PhotoUploadSessionMutation) SetLivePhotoVideoID(c core.ID) {
+	m.live_photo_video_id = &c
+}
+
+// LivePhotoVideoID returns the value of the "live_photo_video_id" field in the mutation.
+func (m *PhotoUploadSessionMutation) LivePhotoVideoID() (r core.ID, exists bool) {
+	v := m.live_photo_video_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLivePhotoVideoID returns the old "live_photo_video_id" field's value of the PhotoUploadSession entity.
+// If the PhotoUploadSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUploadSessionMutation) OldLivePhotoVideoID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLivePhotoVideoID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLivePhotoVideoID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLivePhotoVideoID: %w", err)
+	}
+	return oldValue.LivePhotoVideoID, nil
+}
+
+// ClearLivePhotoVideoID clears the value of the "live_photo_video_id" field.
+func (m *PhotoUploadSessionMutation) ClearLivePhotoVideoID() {
+	m.live_photo_video_id = nil
+	m.clearedFields[photouploadsession.FieldLivePhotoVideoID] = struct{}{}
+}
+
+// LivePhotoVideoIDCleared returns if the "live_photo_video_id" field was cleared in this mutation.
+func (m *PhotoUploadSessionMutation) LivePhotoVideoIDCleared() bool {
+	_, ok := m.clearedFields[photouploadsession.FieldLivePhotoVideoID]
+	return ok
+}
+
+// ResetLivePhotoVideoID resets all changes to the "live_photo_video_id" field.
+func (m *PhotoUploadSessionMutation) ResetLivePhotoVideoID() {
+	m.live_photo_video_id = nil
+	delete(m.clearedFields, photouploadsession.FieldLivePhotoVideoID)
+}
+
+// SetIsLivePhotoMotion sets the "is_live_photo_motion" field.
+func (m *PhotoUploadSessionMutation) SetIsLivePhotoMotion(b bool) {
+	m.is_live_photo_motion = &b
+}
+
+// IsLivePhotoMotion returns the value of the "is_live_photo_motion" field in the mutation.
+func (m *PhotoUploadSessionMutation) IsLivePhotoMotion() (r bool, exists bool) {
+	v := m.is_live_photo_motion
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsLivePhotoMotion returns the old "is_live_photo_motion" field's value of the PhotoUploadSession entity.
+// If the PhotoUploadSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUploadSessionMutation) OldIsLivePhotoMotion(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsLivePhotoMotion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsLivePhotoMotion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsLivePhotoMotion: %w", err)
+	}
+	return oldValue.IsLivePhotoMotion, nil
+}
+
+// ResetIsLivePhotoMotion resets all changes to the "is_live_photo_motion" field.
+func (m *PhotoUploadSessionMutation) ResetIsLivePhotoMotion() {
+	m.is_live_photo_motion = nil
+}
+
+// SetAlbumID sets the "album_id" field.
+func (m *PhotoUploadSessionMutation) SetAlbumID(c core.ID) {
+	m.album_id = &c
+}
+
+// AlbumID returns the value of the "album_id" field in the mutation.
+func (m *PhotoUploadSessionMutation) AlbumID() (r core.ID, exists bool) {
+	v := m.album_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAlbumID returns the old "album_id" field's value of the PhotoUploadSession entity.
+// If the PhotoUploadSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUploadSessionMutation) OldAlbumID(ctx context.Context) (v *core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAlbumID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAlbumID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAlbumID: %w", err)
+	}
+	return oldValue.AlbumID, nil
+}
+
+// ClearAlbumID clears the value of the "album_id" field.
+func (m *PhotoUploadSessionMutation) ClearAlbumID() {
+	m.album_id = nil
+	m.clearedFields[photouploadsession.FieldAlbumID] = struct{}{}
+}
+
+// AlbumIDCleared returns if the "album_id" field was cleared in this mutation.
+func (m *PhotoUploadSessionMutation) AlbumIDCleared() bool {
+	_, ok := m.clearedFields[photouploadsession.FieldAlbumID]
+	return ok
+}
+
+// ResetAlbumID resets all changes to the "album_id" field.
+func (m *PhotoUploadSessionMutation) ResetAlbumID() {
+	m.album_id = nil
+	delete(m.clearedFields, photouploadsession.FieldAlbumID)
+}
+
+// SetExpectedLength sets the "expected_length" field.
+func (m *PhotoUploadSessionMutation) SetExpectedLength(i int64) {
+	m.expected_length = &i
+	m.addexpected_length = nil
+}
+
+// ExpectedLength returns the value of the "expected_length" field in the mutation.
+func (m *PhotoUploadSessionMutation) ExpectedLength() (r int64, exists bool) {
+	v := m.expected_length
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpectedLength returns the old "expected_length" field's value of the PhotoUploadSession entity.
+// If the PhotoUploadSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUploadSessionMutation) OldExpectedLength(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpectedLength is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpectedLength requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpectedLength: %w", err)
+	}
+	return oldValue.ExpectedLength, nil
+}
+
+// AddExpectedLength adds i to the "expected_length" field.
+func (m *PhotoUploadSessionMutation) AddExpectedLength(i int64) {
+	if m.addexpected_length != nil {
+		*m.addexpected_length += i
+	} else {
+		m.addexpected_length = &i
+	}
+}
+
+// AddedExpectedLength returns the value that was added to the "expected_length" field in this mutation.
+func (m *PhotoUploadSessionMutation) AddedExpectedLength() (r int64, exists bool) {
+	v := m.addexpected_length
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetExpectedLength resets all changes to the "expected_length" field.
+func (m *PhotoUploadSessionMutation) ResetExpectedLength() {
+	m.expected_length = nil
+	m.addexpected_length = nil
+}
+
+// SetOffset sets the "offset" field.
+func (m *PhotoUploadSessionMutation) SetOffset(i int64) {
+	m._offset = &i
+	m.add_offset = nil
+}
+
+// Offset returns the value of the "offset" field in the mutation.
+func (m *PhotoUploadSessionMutation) Offset() (r int64, exists bool) {
+	v := m._offset
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOffset returns the old "offset" field's value of the PhotoUploadSession entity.
+// If the PhotoUploadSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUploadSessionMutation) OldOffset(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOffset is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOffset requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOffset: %w", err)
+	}
+	return oldValue.Offset, nil
+}
+
+// AddOffset adds i to the "offset" field.
+func (m *PhotoUploadSessionMutation) AddOffset(i int64) {
+	if m.add_offset != nil {
+		*m.add_offset += i
+	} else {
+		m.add_offset = &i
+	}
+}
+
+// AddedOffset returns the value that was added to the "offset" field in this mutation.
+func (m *PhotoUploadSessionMutation) AddedOffset() (r int64, exists bool) {
+	v := m.add_offset
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOffset resets all changes to the "offset" field.
+func (m *PhotoUploadSessionMutation) ResetOffset() {
+	m._offset = nil
+	m.add_offset = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoUploadSessionMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoUploadSessionMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoUploadSession entity.
+// If the PhotoUploadSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUploadSessionMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoUploadSessionMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PhotoUploadSessionMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PhotoUploadSessionMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PhotoUploadSession entity.
+// If the PhotoUploadSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUploadSessionMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PhotoUploadSessionMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the PhotoUploadSessionMutation builder.
+func (m *PhotoUploadSessionMutation) Where(ps ...predicate.PhotoUploadSession) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoUploadSessionMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoUploadSessionMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoUploadSession, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoUploadSessionMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoUploadSessionMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoUploadSession).
+func (m *PhotoUploadSessionMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoUploadSessionMutation) Fields() []string {
+	fields := make([]string, 0, 17)
+	if m.user_id != nil {
+		fields = append(fields, photouploadsession.FieldUserID)
+	}
+	if m.library_id != nil {
+		fields = append(fields, photouploadsession.FieldLibraryID)
+	}
+	if m.temp_path != nil {
+		fields = append(fields, photouploadsession.FieldTempPath)
+	}
+	if m.filename != nil {
+		fields = append(fields, photouploadsession.FieldFilename)
+	}
+	if m.content_type != nil {
+		fields = append(fields, photouploadsession.FieldContentType)
+	}
+	if m.expected_sha256 != nil {
+		fields = append(fields, photouploadsession.FieldExpectedSha256)
+	}
+	if m.device_id != nil {
+		fields = append(fields, photouploadsession.FieldDeviceID)
+	}
+	if m.device_asset_id != nil {
+		fields = append(fields, photouploadsession.FieldDeviceAssetID)
+	}
+	if m.taken_at != nil {
+		fields = append(fields, photouploadsession.FieldTakenAt)
+	}
+	if m.local_offset_minutes != nil {
+		fields = append(fields, photouploadsession.FieldLocalOffsetMinutes)
+	}
+	if m.live_photo_video_id != nil {
+		fields = append(fields, photouploadsession.FieldLivePhotoVideoID)
+	}
+	if m.is_live_photo_motion != nil {
+		fields = append(fields, photouploadsession.FieldIsLivePhotoMotion)
+	}
+	if m.album_id != nil {
+		fields = append(fields, photouploadsession.FieldAlbumID)
+	}
+	if m.expected_length != nil {
+		fields = append(fields, photouploadsession.FieldExpectedLength)
+	}
+	if m._offset != nil {
+		fields = append(fields, photouploadsession.FieldOffset)
+	}
+	if m.created_at != nil {
+		fields = append(fields, photouploadsession.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, photouploadsession.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoUploadSessionMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photouploadsession.FieldUserID:
+		return m.UserID()
+	case photouploadsession.FieldLibraryID:
+		return m.LibraryID()
+	case photouploadsession.FieldTempPath:
+		return m.TempPath()
+	case photouploadsession.FieldFilename:
+		return m.Filename()
+	case photouploadsession.FieldContentType:
+		return m.ContentType()
+	case photouploadsession.FieldExpectedSha256:
+		return m.ExpectedSha256()
+	case photouploadsession.FieldDeviceID:
+		return m.DeviceID()
+	case photouploadsession.FieldDeviceAssetID:
+		return m.DeviceAssetID()
+	case photouploadsession.FieldTakenAt:
+		return m.TakenAt()
+	case photouploadsession.FieldLocalOffsetMinutes:
+		return m.LocalOffsetMinutes()
+	case photouploadsession.FieldLivePhotoVideoID:
+		return m.LivePhotoVideoID()
+	case photouploadsession.FieldIsLivePhotoMotion:
+		return m.IsLivePhotoMotion()
+	case photouploadsession.FieldAlbumID:
+		return m.AlbumID()
+	case photouploadsession.FieldExpectedLength:
+		return m.ExpectedLength()
+	case photouploadsession.FieldOffset:
+		return m.Offset()
+	case photouploadsession.FieldCreatedAt:
+		return m.CreatedAt()
+	case photouploadsession.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoUploadSessionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photouploadsession.FieldUserID:
+		return m.OldUserID(ctx)
+	case photouploadsession.FieldLibraryID:
+		return m.OldLibraryID(ctx)
+	case photouploadsession.FieldTempPath:
+		return m.OldTempPath(ctx)
+	case photouploadsession.FieldFilename:
+		return m.OldFilename(ctx)
+	case photouploadsession.FieldContentType:
+		return m.OldContentType(ctx)
+	case photouploadsession.FieldExpectedSha256:
+		return m.OldExpectedSha256(ctx)
+	case photouploadsession.FieldDeviceID:
+		return m.OldDeviceID(ctx)
+	case photouploadsession.FieldDeviceAssetID:
+		return m.OldDeviceAssetID(ctx)
+	case photouploadsession.FieldTakenAt:
+		return m.OldTakenAt(ctx)
+	case photouploadsession.FieldLocalOffsetMinutes:
+		return m.OldLocalOffsetMinutes(ctx)
+	case photouploadsession.FieldLivePhotoVideoID:
+		return m.OldLivePhotoVideoID(ctx)
+	case photouploadsession.FieldIsLivePhotoMotion:
+		return m.OldIsLivePhotoMotion(ctx)
+	case photouploadsession.FieldAlbumID:
+		return m.OldAlbumID(ctx)
+	case photouploadsession.FieldExpectedLength:
+		return m.OldExpectedLength(ctx)
+	case photouploadsession.FieldOffset:
+		return m.OldOffset(ctx)
+	case photouploadsession.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case photouploadsession.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoUploadSession field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoUploadSessionMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photouploadsession.FieldUserID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case photouploadsession.FieldLibraryID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLibraryID(v)
+		return nil
+	case photouploadsession.FieldTempPath:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTempPath(v)
+		return nil
+	case photouploadsession.FieldFilename:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFilename(v)
+		return nil
+	case photouploadsession.FieldContentType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContentType(v)
+		return nil
+	case photouploadsession.FieldExpectedSha256:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpectedSha256(v)
+		return nil
+	case photouploadsession.FieldDeviceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeviceID(v)
+		return nil
+	case photouploadsession.FieldDeviceAssetID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeviceAssetID(v)
+		return nil
+	case photouploadsession.FieldTakenAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTakenAt(v)
+		return nil
+	case photouploadsession.FieldLocalOffsetMinutes:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLocalOffsetMinutes(v)
+		return nil
+	case photouploadsession.FieldLivePhotoVideoID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLivePhotoVideoID(v)
+		return nil
+	case photouploadsession.FieldIsLivePhotoMotion:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsLivePhotoMotion(v)
+		return nil
+	case photouploadsession.FieldAlbumID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAlbumID(v)
+		return nil
+	case photouploadsession.FieldExpectedLength:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpectedLength(v)
+		return nil
+	case photouploadsession.FieldOffset:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOffset(v)
+		return nil
+	case photouploadsession.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case photouploadsession.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoUploadSession field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoUploadSessionMutation) AddedFields() []string {
+	var fields []string
+	if m.addlocal_offset_minutes != nil {
+		fields = append(fields, photouploadsession.FieldLocalOffsetMinutes)
+	}
+	if m.addexpected_length != nil {
+		fields = append(fields, photouploadsession.FieldExpectedLength)
+	}
+	if m.add_offset != nil {
+		fields = append(fields, photouploadsession.FieldOffset)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoUploadSessionMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case photouploadsession.FieldLocalOffsetMinutes:
+		return m.AddedLocalOffsetMinutes()
+	case photouploadsession.FieldExpectedLength:
+		return m.AddedExpectedLength()
+	case photouploadsession.FieldOffset:
+		return m.AddedOffset()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoUploadSessionMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case photouploadsession.FieldLocalOffsetMinutes:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLocalOffsetMinutes(v)
+		return nil
+	case photouploadsession.FieldExpectedLength:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddExpectedLength(v)
+		return nil
+	case photouploadsession.FieldOffset:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOffset(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoUploadSession numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoUploadSessionMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(photouploadsession.FieldTakenAt) {
+		fields = append(fields, photouploadsession.FieldTakenAt)
+	}
+	if m.FieldCleared(photouploadsession.FieldLivePhotoVideoID) {
+		fields = append(fields, photouploadsession.FieldLivePhotoVideoID)
+	}
+	if m.FieldCleared(photouploadsession.FieldAlbumID) {
+		fields = append(fields, photouploadsession.FieldAlbumID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoUploadSessionMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoUploadSessionMutation) ClearField(name string) error {
+	switch name {
+	case photouploadsession.FieldTakenAt:
+		m.ClearTakenAt()
+		return nil
+	case photouploadsession.FieldLivePhotoVideoID:
+		m.ClearLivePhotoVideoID()
+		return nil
+	case photouploadsession.FieldAlbumID:
+		m.ClearAlbumID()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoUploadSession nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoUploadSessionMutation) ResetField(name string) error {
+	switch name {
+	case photouploadsession.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case photouploadsession.FieldLibraryID:
+		m.ResetLibraryID()
+		return nil
+	case photouploadsession.FieldTempPath:
+		m.ResetTempPath()
+		return nil
+	case photouploadsession.FieldFilename:
+		m.ResetFilename()
+		return nil
+	case photouploadsession.FieldContentType:
+		m.ResetContentType()
+		return nil
+	case photouploadsession.FieldExpectedSha256:
+		m.ResetExpectedSha256()
+		return nil
+	case photouploadsession.FieldDeviceID:
+		m.ResetDeviceID()
+		return nil
+	case photouploadsession.FieldDeviceAssetID:
+		m.ResetDeviceAssetID()
+		return nil
+	case photouploadsession.FieldTakenAt:
+		m.ResetTakenAt()
+		return nil
+	case photouploadsession.FieldLocalOffsetMinutes:
+		m.ResetLocalOffsetMinutes()
+		return nil
+	case photouploadsession.FieldLivePhotoVideoID:
+		m.ResetLivePhotoVideoID()
+		return nil
+	case photouploadsession.FieldIsLivePhotoMotion:
+		m.ResetIsLivePhotoMotion()
+		return nil
+	case photouploadsession.FieldAlbumID:
+		m.ResetAlbumID()
+		return nil
+	case photouploadsession.FieldExpectedLength:
+		m.ResetExpectedLength()
+		return nil
+	case photouploadsession.FieldOffset:
+		m.ResetOffset()
+		return nil
+	case photouploadsession.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case photouploadsession.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoUploadSession field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoUploadSessionMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoUploadSessionMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoUploadSessionMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoUploadSessionMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoUploadSessionMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoUploadSessionMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoUploadSessionMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoUploadSession unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoUploadSessionMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoUploadSession edge %s", name)
+}
+
+// PhotoUserSettingsMutation represents an operation that mutates the PhotoUserSettings nodes in the graph.
+type PhotoUserSettingsMutation struct {
+	config
+	op                         Op
+	typ                        string
+	id                         *core.ID
+	quota_bytes                *int64
+	addquota_bytes             *int64
+	storage_label              *string
+	memories_enabled           *bool
+	memory_slide_ms            *int
+	addmemory_slide_ms         *int
+	archive_split_mb           *int
+	addarchive_split_mb        *int
+	include_motion_in_download *bool
+	hover_play_live            *bool
+	show_original_in_lightbox  *bool
+	confirm_permanent_delete   *bool
+	people_min_faces           *int
+	addpeople_min_faces        *int
+	updated_at                 *time.Time
+	clearedFields              map[string]struct{}
+	done                       bool
+	oldValue                   func(context.Context) (*PhotoUserSettings, error)
+	predicates                 []predicate.PhotoUserSettings
+}
+
+var _ ent.Mutation = (*PhotoUserSettingsMutation)(nil)
+
+// photousersettingsOption allows management of the mutation configuration using functional options.
+type photousersettingsOption func(*PhotoUserSettingsMutation)
+
+// newPhotoUserSettingsMutation creates new mutation for the PhotoUserSettings entity.
+func newPhotoUserSettingsMutation(c config, op Op, opts ...photousersettingsOption) *PhotoUserSettingsMutation {
+	m := &PhotoUserSettingsMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoUserSettings,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoUserSettingsID sets the ID field of the mutation.
+func withPhotoUserSettingsID(id core.ID) photousersettingsOption {
+	return func(m *PhotoUserSettingsMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoUserSettings
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoUserSettings, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoUserSettings.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoUserSettings sets the old PhotoUserSettings of the mutation.
+func withPhotoUserSettings(node *PhotoUserSettings) photousersettingsOption {
+	return func(m *PhotoUserSettingsMutation) {
+		m.oldValue = func(context.Context) (*PhotoUserSettings, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoUserSettingsMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoUserSettingsMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoUserSettings entities.
+func (m *PhotoUserSettingsMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoUserSettingsMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoUserSettingsMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoUserSettings.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetQuotaBytes sets the "quota_bytes" field.
+func (m *PhotoUserSettingsMutation) SetQuotaBytes(i int64) {
+	m.quota_bytes = &i
+	m.addquota_bytes = nil
+}
+
+// QuotaBytes returns the value of the "quota_bytes" field in the mutation.
+func (m *PhotoUserSettingsMutation) QuotaBytes() (r int64, exists bool) {
+	v := m.quota_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldQuotaBytes returns the old "quota_bytes" field's value of the PhotoUserSettings entity.
+// If the PhotoUserSettings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUserSettingsMutation) OldQuotaBytes(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldQuotaBytes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldQuotaBytes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQuotaBytes: %w", err)
+	}
+	return oldValue.QuotaBytes, nil
+}
+
+// AddQuotaBytes adds i to the "quota_bytes" field.
+func (m *PhotoUserSettingsMutation) AddQuotaBytes(i int64) {
+	if m.addquota_bytes != nil {
+		*m.addquota_bytes += i
+	} else {
+		m.addquota_bytes = &i
+	}
+}
+
+// AddedQuotaBytes returns the value that was added to the "quota_bytes" field in this mutation.
+func (m *PhotoUserSettingsMutation) AddedQuotaBytes() (r int64, exists bool) {
+	v := m.addquota_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetQuotaBytes resets all changes to the "quota_bytes" field.
+func (m *PhotoUserSettingsMutation) ResetQuotaBytes() {
+	m.quota_bytes = nil
+	m.addquota_bytes = nil
+}
+
+// SetStorageLabel sets the "storage_label" field.
+func (m *PhotoUserSettingsMutation) SetStorageLabel(s string) {
+	m.storage_label = &s
+}
+
+// StorageLabel returns the value of the "storage_label" field in the mutation.
+func (m *PhotoUserSettingsMutation) StorageLabel() (r string, exists bool) {
+	v := m.storage_label
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStorageLabel returns the old "storage_label" field's value of the PhotoUserSettings entity.
+// If the PhotoUserSettings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUserSettingsMutation) OldStorageLabel(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStorageLabel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStorageLabel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStorageLabel: %w", err)
+	}
+	return oldValue.StorageLabel, nil
+}
+
+// ResetStorageLabel resets all changes to the "storage_label" field.
+func (m *PhotoUserSettingsMutation) ResetStorageLabel() {
+	m.storage_label = nil
+}
+
+// SetMemoriesEnabled sets the "memories_enabled" field.
+func (m *PhotoUserSettingsMutation) SetMemoriesEnabled(b bool) {
+	m.memories_enabled = &b
+}
+
+// MemoriesEnabled returns the value of the "memories_enabled" field in the mutation.
+func (m *PhotoUserSettingsMutation) MemoriesEnabled() (r bool, exists bool) {
+	v := m.memories_enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMemoriesEnabled returns the old "memories_enabled" field's value of the PhotoUserSettings entity.
+// If the PhotoUserSettings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUserSettingsMutation) OldMemoriesEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMemoriesEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMemoriesEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMemoriesEnabled: %w", err)
+	}
+	return oldValue.MemoriesEnabled, nil
+}
+
+// ResetMemoriesEnabled resets all changes to the "memories_enabled" field.
+func (m *PhotoUserSettingsMutation) ResetMemoriesEnabled() {
+	m.memories_enabled = nil
+}
+
+// SetMemorySlideMs sets the "memory_slide_ms" field.
+func (m *PhotoUserSettingsMutation) SetMemorySlideMs(i int) {
+	m.memory_slide_ms = &i
+	m.addmemory_slide_ms = nil
+}
+
+// MemorySlideMs returns the value of the "memory_slide_ms" field in the mutation.
+func (m *PhotoUserSettingsMutation) MemorySlideMs() (r int, exists bool) {
+	v := m.memory_slide_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMemorySlideMs returns the old "memory_slide_ms" field's value of the PhotoUserSettings entity.
+// If the PhotoUserSettings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUserSettingsMutation) OldMemorySlideMs(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMemorySlideMs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMemorySlideMs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMemorySlideMs: %w", err)
+	}
+	return oldValue.MemorySlideMs, nil
+}
+
+// AddMemorySlideMs adds i to the "memory_slide_ms" field.
+func (m *PhotoUserSettingsMutation) AddMemorySlideMs(i int) {
+	if m.addmemory_slide_ms != nil {
+		*m.addmemory_slide_ms += i
+	} else {
+		m.addmemory_slide_ms = &i
+	}
+}
+
+// AddedMemorySlideMs returns the value that was added to the "memory_slide_ms" field in this mutation.
+func (m *PhotoUserSettingsMutation) AddedMemorySlideMs() (r int, exists bool) {
+	v := m.addmemory_slide_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetMemorySlideMs resets all changes to the "memory_slide_ms" field.
+func (m *PhotoUserSettingsMutation) ResetMemorySlideMs() {
+	m.memory_slide_ms = nil
+	m.addmemory_slide_ms = nil
+}
+
+// SetArchiveSplitMB sets the "archive_split_mb" field.
+func (m *PhotoUserSettingsMutation) SetArchiveSplitMB(i int) {
+	m.archive_split_mb = &i
+	m.addarchive_split_mb = nil
+}
+
+// ArchiveSplitMB returns the value of the "archive_split_mb" field in the mutation.
+func (m *PhotoUserSettingsMutation) ArchiveSplitMB() (r int, exists bool) {
+	v := m.archive_split_mb
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldArchiveSplitMB returns the old "archive_split_mb" field's value of the PhotoUserSettings entity.
+// If the PhotoUserSettings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUserSettingsMutation) OldArchiveSplitMB(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldArchiveSplitMB is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldArchiveSplitMB requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldArchiveSplitMB: %w", err)
+	}
+	return oldValue.ArchiveSplitMB, nil
+}
+
+// AddArchiveSplitMB adds i to the "archive_split_mb" field.
+func (m *PhotoUserSettingsMutation) AddArchiveSplitMB(i int) {
+	if m.addarchive_split_mb != nil {
+		*m.addarchive_split_mb += i
+	} else {
+		m.addarchive_split_mb = &i
+	}
+}
+
+// AddedArchiveSplitMB returns the value that was added to the "archive_split_mb" field in this mutation.
+func (m *PhotoUserSettingsMutation) AddedArchiveSplitMB() (r int, exists bool) {
+	v := m.addarchive_split_mb
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetArchiveSplitMB resets all changes to the "archive_split_mb" field.
+func (m *PhotoUserSettingsMutation) ResetArchiveSplitMB() {
+	m.archive_split_mb = nil
+	m.addarchive_split_mb = nil
+}
+
+// SetIncludeMotionInDownload sets the "include_motion_in_download" field.
+func (m *PhotoUserSettingsMutation) SetIncludeMotionInDownload(b bool) {
+	m.include_motion_in_download = &b
+}
+
+// IncludeMotionInDownload returns the value of the "include_motion_in_download" field in the mutation.
+func (m *PhotoUserSettingsMutation) IncludeMotionInDownload() (r bool, exists bool) {
+	v := m.include_motion_in_download
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIncludeMotionInDownload returns the old "include_motion_in_download" field's value of the PhotoUserSettings entity.
+// If the PhotoUserSettings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUserSettingsMutation) OldIncludeMotionInDownload(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIncludeMotionInDownload is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIncludeMotionInDownload requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIncludeMotionInDownload: %w", err)
+	}
+	return oldValue.IncludeMotionInDownload, nil
+}
+
+// ResetIncludeMotionInDownload resets all changes to the "include_motion_in_download" field.
+func (m *PhotoUserSettingsMutation) ResetIncludeMotionInDownload() {
+	m.include_motion_in_download = nil
+}
+
+// SetHoverPlayLive sets the "hover_play_live" field.
+func (m *PhotoUserSettingsMutation) SetHoverPlayLive(b bool) {
+	m.hover_play_live = &b
+}
+
+// HoverPlayLive returns the value of the "hover_play_live" field in the mutation.
+func (m *PhotoUserSettingsMutation) HoverPlayLive() (r bool, exists bool) {
+	v := m.hover_play_live
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHoverPlayLive returns the old "hover_play_live" field's value of the PhotoUserSettings entity.
+// If the PhotoUserSettings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUserSettingsMutation) OldHoverPlayLive(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHoverPlayLive is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHoverPlayLive requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHoverPlayLive: %w", err)
+	}
+	return oldValue.HoverPlayLive, nil
+}
+
+// ResetHoverPlayLive resets all changes to the "hover_play_live" field.
+func (m *PhotoUserSettingsMutation) ResetHoverPlayLive() {
+	m.hover_play_live = nil
+}
+
+// SetShowOriginalInLightbox sets the "show_original_in_lightbox" field.
+func (m *PhotoUserSettingsMutation) SetShowOriginalInLightbox(b bool) {
+	m.show_original_in_lightbox = &b
+}
+
+// ShowOriginalInLightbox returns the value of the "show_original_in_lightbox" field in the mutation.
+func (m *PhotoUserSettingsMutation) ShowOriginalInLightbox() (r bool, exists bool) {
+	v := m.show_original_in_lightbox
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldShowOriginalInLightbox returns the old "show_original_in_lightbox" field's value of the PhotoUserSettings entity.
+// If the PhotoUserSettings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUserSettingsMutation) OldShowOriginalInLightbox(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldShowOriginalInLightbox is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldShowOriginalInLightbox requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldShowOriginalInLightbox: %w", err)
+	}
+	return oldValue.ShowOriginalInLightbox, nil
+}
+
+// ResetShowOriginalInLightbox resets all changes to the "show_original_in_lightbox" field.
+func (m *PhotoUserSettingsMutation) ResetShowOriginalInLightbox() {
+	m.show_original_in_lightbox = nil
+}
+
+// SetConfirmPermanentDelete sets the "confirm_permanent_delete" field.
+func (m *PhotoUserSettingsMutation) SetConfirmPermanentDelete(b bool) {
+	m.confirm_permanent_delete = &b
+}
+
+// ConfirmPermanentDelete returns the value of the "confirm_permanent_delete" field in the mutation.
+func (m *PhotoUserSettingsMutation) ConfirmPermanentDelete() (r bool, exists bool) {
+	v := m.confirm_permanent_delete
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConfirmPermanentDelete returns the old "confirm_permanent_delete" field's value of the PhotoUserSettings entity.
+// If the PhotoUserSettings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUserSettingsMutation) OldConfirmPermanentDelete(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConfirmPermanentDelete is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConfirmPermanentDelete requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConfirmPermanentDelete: %w", err)
+	}
+	return oldValue.ConfirmPermanentDelete, nil
+}
+
+// ResetConfirmPermanentDelete resets all changes to the "confirm_permanent_delete" field.
+func (m *PhotoUserSettingsMutation) ResetConfirmPermanentDelete() {
+	m.confirm_permanent_delete = nil
+}
+
+// SetPeopleMinFaces sets the "people_min_faces" field.
+func (m *PhotoUserSettingsMutation) SetPeopleMinFaces(i int) {
+	m.people_min_faces = &i
+	m.addpeople_min_faces = nil
+}
+
+// PeopleMinFaces returns the value of the "people_min_faces" field in the mutation.
+func (m *PhotoUserSettingsMutation) PeopleMinFaces() (r int, exists bool) {
+	v := m.people_min_faces
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPeopleMinFaces returns the old "people_min_faces" field's value of the PhotoUserSettings entity.
+// If the PhotoUserSettings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUserSettingsMutation) OldPeopleMinFaces(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPeopleMinFaces is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPeopleMinFaces requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPeopleMinFaces: %w", err)
+	}
+	return oldValue.PeopleMinFaces, nil
+}
+
+// AddPeopleMinFaces adds i to the "people_min_faces" field.
+func (m *PhotoUserSettingsMutation) AddPeopleMinFaces(i int) {
+	if m.addpeople_min_faces != nil {
+		*m.addpeople_min_faces += i
+	} else {
+		m.addpeople_min_faces = &i
+	}
+}
+
+// AddedPeopleMinFaces returns the value that was added to the "people_min_faces" field in this mutation.
+func (m *PhotoUserSettingsMutation) AddedPeopleMinFaces() (r int, exists bool) {
+	v := m.addpeople_min_faces
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPeopleMinFaces resets all changes to the "people_min_faces" field.
+func (m *PhotoUserSettingsMutation) ResetPeopleMinFaces() {
+	m.people_min_faces = nil
+	m.addpeople_min_faces = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PhotoUserSettingsMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PhotoUserSettingsMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PhotoUserSettings entity.
+// If the PhotoUserSettings object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoUserSettingsMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PhotoUserSettingsMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the PhotoUserSettingsMutation builder.
+func (m *PhotoUserSettingsMutation) Where(ps ...predicate.PhotoUserSettings) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoUserSettingsMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoUserSettingsMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoUserSettings, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoUserSettingsMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoUserSettingsMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoUserSettings).
+func (m *PhotoUserSettingsMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoUserSettingsMutation) Fields() []string {
+	fields := make([]string, 0, 11)
+	if m.quota_bytes != nil {
+		fields = append(fields, photousersettings.FieldQuotaBytes)
+	}
+	if m.storage_label != nil {
+		fields = append(fields, photousersettings.FieldStorageLabel)
+	}
+	if m.memories_enabled != nil {
+		fields = append(fields, photousersettings.FieldMemoriesEnabled)
+	}
+	if m.memory_slide_ms != nil {
+		fields = append(fields, photousersettings.FieldMemorySlideMs)
+	}
+	if m.archive_split_mb != nil {
+		fields = append(fields, photousersettings.FieldArchiveSplitMB)
+	}
+	if m.include_motion_in_download != nil {
+		fields = append(fields, photousersettings.FieldIncludeMotionInDownload)
+	}
+	if m.hover_play_live != nil {
+		fields = append(fields, photousersettings.FieldHoverPlayLive)
+	}
+	if m.show_original_in_lightbox != nil {
+		fields = append(fields, photousersettings.FieldShowOriginalInLightbox)
+	}
+	if m.confirm_permanent_delete != nil {
+		fields = append(fields, photousersettings.FieldConfirmPermanentDelete)
+	}
+	if m.people_min_faces != nil {
+		fields = append(fields, photousersettings.FieldPeopleMinFaces)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, photousersettings.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoUserSettingsMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photousersettings.FieldQuotaBytes:
+		return m.QuotaBytes()
+	case photousersettings.FieldStorageLabel:
+		return m.StorageLabel()
+	case photousersettings.FieldMemoriesEnabled:
+		return m.MemoriesEnabled()
+	case photousersettings.FieldMemorySlideMs:
+		return m.MemorySlideMs()
+	case photousersettings.FieldArchiveSplitMB:
+		return m.ArchiveSplitMB()
+	case photousersettings.FieldIncludeMotionInDownload:
+		return m.IncludeMotionInDownload()
+	case photousersettings.FieldHoverPlayLive:
+		return m.HoverPlayLive()
+	case photousersettings.FieldShowOriginalInLightbox:
+		return m.ShowOriginalInLightbox()
+	case photousersettings.FieldConfirmPermanentDelete:
+		return m.ConfirmPermanentDelete()
+	case photousersettings.FieldPeopleMinFaces:
+		return m.PeopleMinFaces()
+	case photousersettings.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoUserSettingsMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photousersettings.FieldQuotaBytes:
+		return m.OldQuotaBytes(ctx)
+	case photousersettings.FieldStorageLabel:
+		return m.OldStorageLabel(ctx)
+	case photousersettings.FieldMemoriesEnabled:
+		return m.OldMemoriesEnabled(ctx)
+	case photousersettings.FieldMemorySlideMs:
+		return m.OldMemorySlideMs(ctx)
+	case photousersettings.FieldArchiveSplitMB:
+		return m.OldArchiveSplitMB(ctx)
+	case photousersettings.FieldIncludeMotionInDownload:
+		return m.OldIncludeMotionInDownload(ctx)
+	case photousersettings.FieldHoverPlayLive:
+		return m.OldHoverPlayLive(ctx)
+	case photousersettings.FieldShowOriginalInLightbox:
+		return m.OldShowOriginalInLightbox(ctx)
+	case photousersettings.FieldConfirmPermanentDelete:
+		return m.OldConfirmPermanentDelete(ctx)
+	case photousersettings.FieldPeopleMinFaces:
+		return m.OldPeopleMinFaces(ctx)
+	case photousersettings.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoUserSettings field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoUserSettingsMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photousersettings.FieldQuotaBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQuotaBytes(v)
+		return nil
+	case photousersettings.FieldStorageLabel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStorageLabel(v)
+		return nil
+	case photousersettings.FieldMemoriesEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMemoriesEnabled(v)
+		return nil
+	case photousersettings.FieldMemorySlideMs:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMemorySlideMs(v)
+		return nil
+	case photousersettings.FieldArchiveSplitMB:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetArchiveSplitMB(v)
+		return nil
+	case photousersettings.FieldIncludeMotionInDownload:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIncludeMotionInDownload(v)
+		return nil
+	case photousersettings.FieldHoverPlayLive:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHoverPlayLive(v)
+		return nil
+	case photousersettings.FieldShowOriginalInLightbox:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetShowOriginalInLightbox(v)
+		return nil
+	case photousersettings.FieldConfirmPermanentDelete:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConfirmPermanentDelete(v)
+		return nil
+	case photousersettings.FieldPeopleMinFaces:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPeopleMinFaces(v)
+		return nil
+	case photousersettings.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoUserSettings field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoUserSettingsMutation) AddedFields() []string {
+	var fields []string
+	if m.addquota_bytes != nil {
+		fields = append(fields, photousersettings.FieldQuotaBytes)
+	}
+	if m.addmemory_slide_ms != nil {
+		fields = append(fields, photousersettings.FieldMemorySlideMs)
+	}
+	if m.addarchive_split_mb != nil {
+		fields = append(fields, photousersettings.FieldArchiveSplitMB)
+	}
+	if m.addpeople_min_faces != nil {
+		fields = append(fields, photousersettings.FieldPeopleMinFaces)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoUserSettingsMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case photousersettings.FieldQuotaBytes:
+		return m.AddedQuotaBytes()
+	case photousersettings.FieldMemorySlideMs:
+		return m.AddedMemorySlideMs()
+	case photousersettings.FieldArchiveSplitMB:
+		return m.AddedArchiveSplitMB()
+	case photousersettings.FieldPeopleMinFaces:
+		return m.AddedPeopleMinFaces()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoUserSettingsMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case photousersettings.FieldQuotaBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddQuotaBytes(v)
+		return nil
+	case photousersettings.FieldMemorySlideMs:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMemorySlideMs(v)
+		return nil
+	case photousersettings.FieldArchiveSplitMB:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddArchiveSplitMB(v)
+		return nil
+	case photousersettings.FieldPeopleMinFaces:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPeopleMinFaces(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoUserSettings numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoUserSettingsMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoUserSettingsMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoUserSettingsMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PhotoUserSettings nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoUserSettingsMutation) ResetField(name string) error {
+	switch name {
+	case photousersettings.FieldQuotaBytes:
+		m.ResetQuotaBytes()
+		return nil
+	case photousersettings.FieldStorageLabel:
+		m.ResetStorageLabel()
+		return nil
+	case photousersettings.FieldMemoriesEnabled:
+		m.ResetMemoriesEnabled()
+		return nil
+	case photousersettings.FieldMemorySlideMs:
+		m.ResetMemorySlideMs()
+		return nil
+	case photousersettings.FieldArchiveSplitMB:
+		m.ResetArchiveSplitMB()
+		return nil
+	case photousersettings.FieldIncludeMotionInDownload:
+		m.ResetIncludeMotionInDownload()
+		return nil
+	case photousersettings.FieldHoverPlayLive:
+		m.ResetHoverPlayLive()
+		return nil
+	case photousersettings.FieldShowOriginalInLightbox:
+		m.ResetShowOriginalInLightbox()
+		return nil
+	case photousersettings.FieldConfirmPermanentDelete:
+		m.ResetConfirmPermanentDelete()
+		return nil
+	case photousersettings.FieldPeopleMinFaces:
+		m.ResetPeopleMinFaces()
+		return nil
+	case photousersettings.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoUserSettings field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoUserSettingsMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoUserSettingsMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoUserSettingsMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoUserSettingsMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoUserSettingsMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoUserSettingsMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoUserSettingsMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoUserSettings unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoUserSettingsMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoUserSettings edge %s", name)
+}
+
+// PhotoWorkflowMutation represents an operation that mutates the PhotoWorkflow nodes in the graph.
+type PhotoWorkflowMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	owner_id      *core.ID
+	name          *string
+	description   *string
+	enabled       *bool
+	trigger       *string
+	filters_json  *string
+	actions_json  *string
+	created_at    *time.Time
+	updated_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*PhotoWorkflow, error)
+	predicates    []predicate.PhotoWorkflow
+}
+
+var _ ent.Mutation = (*PhotoWorkflowMutation)(nil)
+
+// photoworkflowOption allows management of the mutation configuration using functional options.
+type photoworkflowOption func(*PhotoWorkflowMutation)
+
+// newPhotoWorkflowMutation creates new mutation for the PhotoWorkflow entity.
+func newPhotoWorkflowMutation(c config, op Op, opts ...photoworkflowOption) *PhotoWorkflowMutation {
+	m := &PhotoWorkflowMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoWorkflow,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoWorkflowID sets the ID field of the mutation.
+func withPhotoWorkflowID(id core.ID) photoworkflowOption {
+	return func(m *PhotoWorkflowMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoWorkflow
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoWorkflow, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoWorkflow.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoWorkflow sets the old PhotoWorkflow of the mutation.
+func withPhotoWorkflow(node *PhotoWorkflow) photoworkflowOption {
+	return func(m *PhotoWorkflowMutation) {
+		m.oldValue = func(context.Context) (*PhotoWorkflow, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoWorkflowMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoWorkflowMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoWorkflow entities.
+func (m *PhotoWorkflowMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoWorkflowMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoWorkflowMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoWorkflow.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetOwnerID sets the "owner_id" field.
+func (m *PhotoWorkflowMutation) SetOwnerID(c core.ID) {
+	m.owner_id = &c
+}
+
+// OwnerID returns the value of the "owner_id" field in the mutation.
+func (m *PhotoWorkflowMutation) OwnerID() (r core.ID, exists bool) {
+	v := m.owner_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerID returns the old "owner_id" field's value of the PhotoWorkflow entity.
+// If the PhotoWorkflow object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoWorkflowMutation) OldOwnerID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
+	}
+	return oldValue.OwnerID, nil
+}
+
+// ResetOwnerID resets all changes to the "owner_id" field.
+func (m *PhotoWorkflowMutation) ResetOwnerID() {
+	m.owner_id = nil
+}
+
+// SetName sets the "name" field.
+func (m *PhotoWorkflowMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *PhotoWorkflowMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the PhotoWorkflow entity.
+// If the PhotoWorkflow object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoWorkflowMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *PhotoWorkflowMutation) ResetName() {
+	m.name = nil
+}
+
+// SetDescription sets the "description" field.
+func (m *PhotoWorkflowMutation) SetDescription(s string) {
+	m.description = &s
+}
+
+// Description returns the value of the "description" field in the mutation.
+func (m *PhotoWorkflowMutation) Description() (r string, exists bool) {
+	v := m.description
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDescription returns the old "description" field's value of the PhotoWorkflow entity.
+// If the PhotoWorkflow object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoWorkflowMutation) OldDescription(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDescription is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDescription requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDescription: %w", err)
+	}
+	return oldValue.Description, nil
+}
+
+// ResetDescription resets all changes to the "description" field.
+func (m *PhotoWorkflowMutation) ResetDescription() {
+	m.description = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *PhotoWorkflowMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *PhotoWorkflowMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the PhotoWorkflow entity.
+// If the PhotoWorkflow object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoWorkflowMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *PhotoWorkflowMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetTrigger sets the "trigger" field.
+func (m *PhotoWorkflowMutation) SetTrigger(s string) {
+	m.trigger = &s
+}
+
+// Trigger returns the value of the "trigger" field in the mutation.
+func (m *PhotoWorkflowMutation) Trigger() (r string, exists bool) {
+	v := m.trigger
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTrigger returns the old "trigger" field's value of the PhotoWorkflow entity.
+// If the PhotoWorkflow object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoWorkflowMutation) OldTrigger(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTrigger is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTrigger requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTrigger: %w", err)
+	}
+	return oldValue.Trigger, nil
+}
+
+// ResetTrigger resets all changes to the "trigger" field.
+func (m *PhotoWorkflowMutation) ResetTrigger() {
+	m.trigger = nil
+}
+
+// SetFiltersJSON sets the "filters_json" field.
+func (m *PhotoWorkflowMutation) SetFiltersJSON(s string) {
+	m.filters_json = &s
+}
+
+// FiltersJSON returns the value of the "filters_json" field in the mutation.
+func (m *PhotoWorkflowMutation) FiltersJSON() (r string, exists bool) {
+	v := m.filters_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFiltersJSON returns the old "filters_json" field's value of the PhotoWorkflow entity.
+// If the PhotoWorkflow object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoWorkflowMutation) OldFiltersJSON(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFiltersJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFiltersJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFiltersJSON: %w", err)
+	}
+	return oldValue.FiltersJSON, nil
+}
+
+// ResetFiltersJSON resets all changes to the "filters_json" field.
+func (m *PhotoWorkflowMutation) ResetFiltersJSON() {
+	m.filters_json = nil
+}
+
+// SetActionsJSON sets the "actions_json" field.
+func (m *PhotoWorkflowMutation) SetActionsJSON(s string) {
+	m.actions_json = &s
+}
+
+// ActionsJSON returns the value of the "actions_json" field in the mutation.
+func (m *PhotoWorkflowMutation) ActionsJSON() (r string, exists bool) {
+	v := m.actions_json
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActionsJSON returns the old "actions_json" field's value of the PhotoWorkflow entity.
+// If the PhotoWorkflow object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoWorkflowMutation) OldActionsJSON(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActionsJSON is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActionsJSON requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActionsJSON: %w", err)
+	}
+	return oldValue.ActionsJSON, nil
+}
+
+// ResetActionsJSON resets all changes to the "actions_json" field.
+func (m *PhotoWorkflowMutation) ResetActionsJSON() {
+	m.actions_json = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoWorkflowMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoWorkflowMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoWorkflow entity.
+// If the PhotoWorkflow object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoWorkflowMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoWorkflowMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *PhotoWorkflowMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *PhotoWorkflowMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the PhotoWorkflow entity.
+// If the PhotoWorkflow object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoWorkflowMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *PhotoWorkflowMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the PhotoWorkflowMutation builder.
+func (m *PhotoWorkflowMutation) Where(ps ...predicate.PhotoWorkflow) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoWorkflowMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoWorkflowMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoWorkflow, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoWorkflowMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoWorkflowMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoWorkflow).
+func (m *PhotoWorkflowMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoWorkflowMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.owner_id != nil {
+		fields = append(fields, photoworkflow.FieldOwnerID)
+	}
+	if m.name != nil {
+		fields = append(fields, photoworkflow.FieldName)
+	}
+	if m.description != nil {
+		fields = append(fields, photoworkflow.FieldDescription)
+	}
+	if m.enabled != nil {
+		fields = append(fields, photoworkflow.FieldEnabled)
+	}
+	if m.trigger != nil {
+		fields = append(fields, photoworkflow.FieldTrigger)
+	}
+	if m.filters_json != nil {
+		fields = append(fields, photoworkflow.FieldFiltersJSON)
+	}
+	if m.actions_json != nil {
+		fields = append(fields, photoworkflow.FieldActionsJSON)
+	}
+	if m.created_at != nil {
+		fields = append(fields, photoworkflow.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, photoworkflow.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoWorkflowMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photoworkflow.FieldOwnerID:
+		return m.OwnerID()
+	case photoworkflow.FieldName:
+		return m.Name()
+	case photoworkflow.FieldDescription:
+		return m.Description()
+	case photoworkflow.FieldEnabled:
+		return m.Enabled()
+	case photoworkflow.FieldTrigger:
+		return m.Trigger()
+	case photoworkflow.FieldFiltersJSON:
+		return m.FiltersJSON()
+	case photoworkflow.FieldActionsJSON:
+		return m.ActionsJSON()
+	case photoworkflow.FieldCreatedAt:
+		return m.CreatedAt()
+	case photoworkflow.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoWorkflowMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photoworkflow.FieldOwnerID:
+		return m.OldOwnerID(ctx)
+	case photoworkflow.FieldName:
+		return m.OldName(ctx)
+	case photoworkflow.FieldDescription:
+		return m.OldDescription(ctx)
+	case photoworkflow.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case photoworkflow.FieldTrigger:
+		return m.OldTrigger(ctx)
+	case photoworkflow.FieldFiltersJSON:
+		return m.OldFiltersJSON(ctx)
+	case photoworkflow.FieldActionsJSON:
+		return m.OldActionsJSON(ctx)
+	case photoworkflow.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case photoworkflow.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoWorkflow field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoWorkflowMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photoworkflow.FieldOwnerID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerID(v)
+		return nil
+	case photoworkflow.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case photoworkflow.FieldDescription:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDescription(v)
+		return nil
+	case photoworkflow.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case photoworkflow.FieldTrigger:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTrigger(v)
+		return nil
+	case photoworkflow.FieldFiltersJSON:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFiltersJSON(v)
+		return nil
+	case photoworkflow.FieldActionsJSON:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActionsJSON(v)
+		return nil
+	case photoworkflow.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case photoworkflow.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoWorkflow field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoWorkflowMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoWorkflowMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoWorkflowMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown PhotoWorkflow numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoWorkflowMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoWorkflowMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoWorkflowMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PhotoWorkflow nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoWorkflowMutation) ResetField(name string) error {
+	switch name {
+	case photoworkflow.FieldOwnerID:
+		m.ResetOwnerID()
+		return nil
+	case photoworkflow.FieldName:
+		m.ResetName()
+		return nil
+	case photoworkflow.FieldDescription:
+		m.ResetDescription()
+		return nil
+	case photoworkflow.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case photoworkflow.FieldTrigger:
+		m.ResetTrigger()
+		return nil
+	case photoworkflow.FieldFiltersJSON:
+		m.ResetFiltersJSON()
+		return nil
+	case photoworkflow.FieldActionsJSON:
+		m.ResetActionsJSON()
+		return nil
+	case photoworkflow.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case photoworkflow.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoWorkflow field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoWorkflowMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoWorkflowMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoWorkflowMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoWorkflowMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoWorkflowMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoWorkflowMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoWorkflowMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoWorkflow unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoWorkflowMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoWorkflow edge %s", name)
+}
+
+// PhotoWorkflowLogMutation represents an operation that mutates the PhotoWorkflowLog nodes in the graph.
+type PhotoWorkflowLogMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *core.ID
+	workflow_id   *core.ID
+	item_id       *core.ID
+	status        *string
+	message       *string
+	created_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*PhotoWorkflowLog, error)
+	predicates    []predicate.PhotoWorkflowLog
+}
+
+var _ ent.Mutation = (*PhotoWorkflowLogMutation)(nil)
+
+// photoworkflowlogOption allows management of the mutation configuration using functional options.
+type photoworkflowlogOption func(*PhotoWorkflowLogMutation)
+
+// newPhotoWorkflowLogMutation creates new mutation for the PhotoWorkflowLog entity.
+func newPhotoWorkflowLogMutation(c config, op Op, opts ...photoworkflowlogOption) *PhotoWorkflowLogMutation {
+	m := &PhotoWorkflowLogMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePhotoWorkflowLog,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPhotoWorkflowLogID sets the ID field of the mutation.
+func withPhotoWorkflowLogID(id core.ID) photoworkflowlogOption {
+	return func(m *PhotoWorkflowLogMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PhotoWorkflowLog
+		)
+		m.oldValue = func(ctx context.Context) (*PhotoWorkflowLog, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PhotoWorkflowLog.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPhotoWorkflowLog sets the old PhotoWorkflowLog of the mutation.
+func withPhotoWorkflowLog(node *PhotoWorkflowLog) photoworkflowlogOption {
+	return func(m *PhotoWorkflowLogMutation) {
+		m.oldValue = func(context.Context) (*PhotoWorkflowLog, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PhotoWorkflowLogMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PhotoWorkflowLogMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PhotoWorkflowLog entities.
+func (m *PhotoWorkflowLogMutation) SetID(id core.ID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PhotoWorkflowLogMutation) ID() (id core.ID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PhotoWorkflowLogMutation) IDs(ctx context.Context) ([]core.ID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []core.ID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PhotoWorkflowLog.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetWorkflowID sets the "workflow_id" field.
+func (m *PhotoWorkflowLogMutation) SetWorkflowID(c core.ID) {
+	m.workflow_id = &c
+}
+
+// WorkflowID returns the value of the "workflow_id" field in the mutation.
+func (m *PhotoWorkflowLogMutation) WorkflowID() (r core.ID, exists bool) {
+	v := m.workflow_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkflowID returns the old "workflow_id" field's value of the PhotoWorkflowLog entity.
+// If the PhotoWorkflowLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoWorkflowLogMutation) OldWorkflowID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkflowID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkflowID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkflowID: %w", err)
+	}
+	return oldValue.WorkflowID, nil
+}
+
+// ResetWorkflowID resets all changes to the "workflow_id" field.
+func (m *PhotoWorkflowLogMutation) ResetWorkflowID() {
+	m.workflow_id = nil
+}
+
+// SetItemID sets the "item_id" field.
+func (m *PhotoWorkflowLogMutation) SetItemID(c core.ID) {
+	m.item_id = &c
+}
+
+// ItemID returns the value of the "item_id" field in the mutation.
+func (m *PhotoWorkflowLogMutation) ItemID() (r core.ID, exists bool) {
+	v := m.item_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldItemID returns the old "item_id" field's value of the PhotoWorkflowLog entity.
+// If the PhotoWorkflowLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoWorkflowLogMutation) OldItemID(ctx context.Context) (v core.ID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldItemID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldItemID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemID: %w", err)
+	}
+	return oldValue.ItemID, nil
+}
+
+// ResetItemID resets all changes to the "item_id" field.
+func (m *PhotoWorkflowLogMutation) ResetItemID() {
+	m.item_id = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *PhotoWorkflowLogMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *PhotoWorkflowLogMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the PhotoWorkflowLog entity.
+// If the PhotoWorkflowLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoWorkflowLogMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *PhotoWorkflowLogMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetMessage sets the "message" field.
+func (m *PhotoWorkflowLogMutation) SetMessage(s string) {
+	m.message = &s
+}
+
+// Message returns the value of the "message" field in the mutation.
+func (m *PhotoWorkflowLogMutation) Message() (r string, exists bool) {
+	v := m.message
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMessage returns the old "message" field's value of the PhotoWorkflowLog entity.
+// If the PhotoWorkflowLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoWorkflowLogMutation) OldMessage(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMessage is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMessage requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMessage: %w", err)
+	}
+	return oldValue.Message, nil
+}
+
+// ResetMessage resets all changes to the "message" field.
+func (m *PhotoWorkflowLogMutation) ResetMessage() {
+	m.message = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *PhotoWorkflowLogMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *PhotoWorkflowLogMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the PhotoWorkflowLog entity.
+// If the PhotoWorkflowLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PhotoWorkflowLogMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *PhotoWorkflowLogMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the PhotoWorkflowLogMutation builder.
+func (m *PhotoWorkflowLogMutation) Where(ps ...predicate.PhotoWorkflowLog) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PhotoWorkflowLogMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PhotoWorkflowLogMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PhotoWorkflowLog, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PhotoWorkflowLogMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PhotoWorkflowLogMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PhotoWorkflowLog).
+func (m *PhotoWorkflowLogMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PhotoWorkflowLogMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.workflow_id != nil {
+		fields = append(fields, photoworkflowlog.FieldWorkflowID)
+	}
+	if m.item_id != nil {
+		fields = append(fields, photoworkflowlog.FieldItemID)
+	}
+	if m.status != nil {
+		fields = append(fields, photoworkflowlog.FieldStatus)
+	}
+	if m.message != nil {
+		fields = append(fields, photoworkflowlog.FieldMessage)
+	}
+	if m.created_at != nil {
+		fields = append(fields, photoworkflowlog.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PhotoWorkflowLogMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case photoworkflowlog.FieldWorkflowID:
+		return m.WorkflowID()
+	case photoworkflowlog.FieldItemID:
+		return m.ItemID()
+	case photoworkflowlog.FieldStatus:
+		return m.Status()
+	case photoworkflowlog.FieldMessage:
+		return m.Message()
+	case photoworkflowlog.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PhotoWorkflowLogMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case photoworkflowlog.FieldWorkflowID:
+		return m.OldWorkflowID(ctx)
+	case photoworkflowlog.FieldItemID:
+		return m.OldItemID(ctx)
+	case photoworkflowlog.FieldStatus:
+		return m.OldStatus(ctx)
+	case photoworkflowlog.FieldMessage:
+		return m.OldMessage(ctx)
+	case photoworkflowlog.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PhotoWorkflowLog field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoWorkflowLogMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case photoworkflowlog.FieldWorkflowID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkflowID(v)
+		return nil
+	case photoworkflowlog.FieldItemID:
+		v, ok := value.(core.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetItemID(v)
+		return nil
+	case photoworkflowlog.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case photoworkflowlog.FieldMessage:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMessage(v)
+		return nil
+	case photoworkflowlog.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoWorkflowLog field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PhotoWorkflowLogMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PhotoWorkflowLogMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PhotoWorkflowLogMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown PhotoWorkflowLog numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PhotoWorkflowLogMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PhotoWorkflowLogMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PhotoWorkflowLogMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PhotoWorkflowLog nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PhotoWorkflowLogMutation) ResetField(name string) error {
+	switch name {
+	case photoworkflowlog.FieldWorkflowID:
+		m.ResetWorkflowID()
+		return nil
+	case photoworkflowlog.FieldItemID:
+		m.ResetItemID()
+		return nil
+	case photoworkflowlog.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case photoworkflowlog.FieldMessage:
+		m.ResetMessage()
+		return nil
+	case photoworkflowlog.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PhotoWorkflowLog field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PhotoWorkflowLogMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PhotoWorkflowLogMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PhotoWorkflowLogMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PhotoWorkflowLogMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PhotoWorkflowLogMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PhotoWorkflowLogMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PhotoWorkflowLogMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PhotoWorkflowLog unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PhotoWorkflowLogMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PhotoWorkflowLog edge %s", name)
 }
 
 // PlayEventMutation represents an operation that mutates the PlayEvent nodes in the graph.

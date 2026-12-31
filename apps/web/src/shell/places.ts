@@ -10,9 +10,9 @@ import { parentOf } from "./back.ts";
 import { returnToScroll } from "./up.ts";
 
 /** The wider layouts' places: the pages the sidebar opens, and the user menu's. */
-const sidebarPlaces = /^\/(?:|libraries|discover|music(?:\/(?:charts|liked|library|search))?|search|profile|tools\/[^/]+|s\/[^/]+\/library\/[^/]+)$/;
+const sidebarPlaces = /^\/(?:|libraries|discover|music(?:\/(?:charts|liked|library|search))?|photos(?:\/(?:explore|map|places|people|memories|albums|sharing|favorites|recently-added|tags|archive|folders|utilities|settings))?|search|profile|tools\/[^/]+|s\/[^/]+\/library\/[^/]+)$/;
 /** The phone's: its tabs, search and the user's page; a library is a page of Libraries. */
-const tabPlaces = /^\/(?:|libraries|discover|music(?:\/(?:charts|liked|library|search))?|search|profile|tools\/[^/]+)$/;
+const tabPlaces = /^\/(?:|libraries|discover|music(?:\/(?:charts|liked|library|search))?|photos(?:\/(?:explore|map|places|people|memories|albums|sharing|favorites|recently-added|tags|archive|folders|utilities|settings))?|search|profile|tools\/[^/]+)$/;
 /** The places of the layout shown. */
 let places = sidebarPlaces;
 

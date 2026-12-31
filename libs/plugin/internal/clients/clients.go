@@ -50,6 +50,7 @@ type Set struct {
 	genres        pluginv1connect.GenreProviderServiceClient
 	accountLink   pluginv1connect.AccountLinkServiceClient
 	musicPlatform pluginv1connect.MusicPlatformServiceClient
+	vision        pluginv1connect.VisionProviderServiceClient
 }
 
 // New builds the clients for m over c.
@@ -157,6 +158,9 @@ func New(c connecthttp.HTTPClient, baseURL string, m *pluginv1.Manifest, interce
 	}
 	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_MUSIC_PLATFORM) {
 		s.musicPlatform = pluginv1connect.NewMusicPlatformServiceClient(client)
+	}
+	if manifest.HasCapability(m, pluginv1.Capability_CAPABILITY_VISION_PROVIDER) {
+		s.vision = pluginv1connect.NewVisionProviderServiceClient(client)
 	}
 	return s
 }
@@ -270,3 +274,6 @@ func (s Set) AccountLink() pluginv1connect.AccountLinkServiceClient { return s.a
 
 // MusicPlatform returns the MusicPlatformService client, or nil.
 func (s Set) MusicPlatform() pluginv1connect.MusicPlatformServiceClient { return s.musicPlatform }
+
+// Vision returns the VisionProviderService client, or nil.
+func (s Set) Vision() pluginv1connect.VisionProviderServiceClient { return s.vision }

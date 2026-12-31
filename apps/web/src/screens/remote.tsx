@@ -15,6 +15,7 @@ import { useServerEvents } from "../events.tsx";
 import { t } from "../i18n.ts";
 import { Icon, type IconName } from "../icon.tsx";
 import { useMusicPlayer } from "../music/music-context.tsx";
+import { CinemaSlideshow } from "../photos/cinema-slideshow.tsx";
 import { Button, subtitleOf } from "../ui.tsx";
 import { field } from "../controls/styles.ts";
 import { Modal } from "../controls/dialog.tsx";
@@ -31,6 +32,24 @@ interface Shown {
   timeoutMs?: number;
 }
 
+interface SlideshowCast {
+  server: ServerEntry;
+  itemIds: string[];
+  startIndex: number;
+}
+
+type SlideshowListener = (cast: SlideshowCast) => void;
+const slideshowListeners = new Set<SlideshowListener>();
+
+/** Launches a photo cinema slideshow overlay (used by assistant & remote cast). */
+export function dispatchPhotoSlideshow(server: ServerEntry, itemIds: readonly string[], startIndex = 0): boolean {
+  if (itemIds.length === 0 || slideshowListeners.size === 0) return false;
+  for (const fn of slideshowListeners) {
+    fn({ server, itemIds: [...itemIds], startIndex });
+  }
+  return true;
+}
+
 /**
  * Carries out what other devices ask of this browser outside the player:
  * playing items opens the player on the first at its position, the others
@@ -42,6 +61,14 @@ export function RemoteCommands() {
   const servers = useServersStore();
   const musicPlayer = useMusicPlayer();
   const [message, setMessage] = useState<Shown>();
+  const [slideshow, setSlideshow] = useState<SlideshowCast | null>(null);
+  useEffect(() => {
+    const fn: SlideshowListener = (cast) => setSlideshow(cast);
+    slideshowListeners.add(fn);
+    return () => {
+      slideshowListeners.delete(fn);
+    };
+  }, []);
   useServerEvents((server, e) => {
     if (e.kind.case !== "command") return;
     const { fromUserName, command } = e.kind.value;
@@ -56,6 +83,10 @@ export function RemoteCommands() {
           .client(ItemService, server)
           .getItem({ id: firstId })
           .then(async (res) => {
+            if (res.item?.kind === ItemKind.PHOTO) {
+              setSlideshow({ server, itemIds: [...ids], startIndex: startIdx });
+              return;
+            }
             if (res.item?.kind === ItemKind.TRACK) {
               const fetched = await Promise.all(
                 ids.map((id, i) =>
@@ -106,6 +137,18 @@ export function RemoteCommands() {
       if (before?.isConnected) before.focus({ preventScroll: true });
     };
   }, [tv, shown]);
+  if (!message && !slideshow) return null;
+  if (slideshow && !message) {
+    return (
+      <CinemaSlideshow
+        server={slideshow.server}
+        title={t("photos.slideshow")}
+        itemIds={slideshow.itemIds}
+        initialIndex={slideshow.startIndex}
+        onClose={() => setSlideshow(null)}
+      />
+    );
+  }
   if (!message) return null;
   return (
     <div

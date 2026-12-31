@@ -8,6 +8,9 @@ import (
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/store/internal/ent/activity"
 	"github.com/mavioai/mavio/libs/store/internal/ent/apikey"
+	"github.com/mavioai/mavio/libs/store/internal/ent/assetedit"
+	"github.com/mavioai/mavio/libs/store/internal/ent/assetexif"
+	"github.com/mavioai/mavio/libs/store/internal/ent/assetocr"
 	"github.com/mavioai/mavio/libs/store/internal/ent/audioanalysis"
 	"github.com/mavioai/mavio/libs/store/internal/ent/authsession"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blockedtitle"
@@ -46,6 +49,32 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
 	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoactivity"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoalbum"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoalbumasset"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoalbummember"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoasset"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoassetmetadata"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoclustergroup"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoclustergroupmember"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoembedding"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoface"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photointegrityreport"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photomemory"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photopartner"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoperson"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photopersonshare"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photosharedlink"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photostack"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photostoragemove"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photosynccursor"
+	"github.com/mavioai/mavio/libs/store/internal/ent/phototag"
+	"github.com/mavioai/mavio/libs/store/internal/ent/phototagasset"
+	"github.com/mavioai/mavio/libs/store/internal/ent/phototombstone"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photouploadsession"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photousersettings"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoworkflow"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoworkflowlog"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginaccount"
@@ -103,6 +132,154 @@ func init() {
 	activityDescID := activityFields[0].Descriptor()
 	// activity.DefaultID holds the default value on creation for the id field.
 	activity.DefaultID = activityDescID.Default.(func() core.ID)
+	asseteditFields := schema.AssetEdit{}.Fields()
+	_ = asseteditFields
+	// asseteditDescCropX is the schema descriptor for crop_x field.
+	asseteditDescCropX := asseteditFields[4].Descriptor()
+	// assetedit.DefaultCropX holds the default value on creation for the crop_x field.
+	assetedit.DefaultCropX = asseteditDescCropX.Default.(int)
+	// asseteditDescCropY is the schema descriptor for crop_y field.
+	asseteditDescCropY := asseteditFields[5].Descriptor()
+	// assetedit.DefaultCropY holds the default value on creation for the crop_y field.
+	assetedit.DefaultCropY = asseteditDescCropY.Default.(int)
+	// asseteditDescCropW is the schema descriptor for crop_w field.
+	asseteditDescCropW := asseteditFields[6].Descriptor()
+	// assetedit.DefaultCropW holds the default value on creation for the crop_w field.
+	assetedit.DefaultCropW = asseteditDescCropW.Default.(int)
+	// asseteditDescCropH is the schema descriptor for crop_h field.
+	asseteditDescCropH := asseteditFields[7].Descriptor()
+	// assetedit.DefaultCropH holds the default value on creation for the crop_h field.
+	assetedit.DefaultCropH = asseteditDescCropH.Default.(int)
+	// asseteditDescAngle is the schema descriptor for angle field.
+	asseteditDescAngle := asseteditFields[8].Descriptor()
+	// assetedit.DefaultAngle holds the default value on creation for the angle field.
+	assetedit.DefaultAngle = asseteditDescAngle.Default.(int)
+	// asseteditDescAxis is the schema descriptor for axis field.
+	asseteditDescAxis := asseteditFields[9].Descriptor()
+	// assetedit.DefaultAxis holds the default value on creation for the axis field.
+	assetedit.DefaultAxis = asseteditDescAxis.Default.(string)
+	// asseteditDescUpdateSeq is the schema descriptor for update_seq field.
+	asseteditDescUpdateSeq := asseteditFields[10].Descriptor()
+	// assetedit.DefaultUpdateSeq holds the default value on creation for the update_seq field.
+	assetedit.DefaultUpdateSeq = asseteditDescUpdateSeq.Default.(int64)
+	// asseteditDescUpdatedAt is the schema descriptor for updated_at field.
+	asseteditDescUpdatedAt := asseteditFields[11].Descriptor()
+	// assetedit.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	assetedit.DefaultUpdatedAt = asseteditDescUpdatedAt.Default.(func() time.Time)
+	// assetedit.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	assetedit.UpdateDefaultUpdatedAt = asseteditDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// asseteditDescID is the schema descriptor for id field.
+	asseteditDescID := asseteditFields[0].Descriptor()
+	// assetedit.DefaultID holds the default value on creation for the id field.
+	assetedit.DefaultID = asseteditDescID.Default.(func() core.ID)
+	assetexifFields := schema.AssetExif{}.Fields()
+	_ = assetexifFields
+	// assetexifDescMake is the schema descriptor for make field.
+	assetexifDescMake := assetexifFields[1].Descriptor()
+	// assetexif.DefaultMake holds the default value on creation for the make field.
+	assetexif.DefaultMake = assetexifDescMake.Default.(string)
+	// assetexifDescModel is the schema descriptor for model field.
+	assetexifDescModel := assetexifFields[2].Descriptor()
+	// assetexif.DefaultModel holds the default value on creation for the model field.
+	assetexif.DefaultModel = assetexifDescModel.Default.(string)
+	// assetexifDescLensModel is the schema descriptor for lens_model field.
+	assetexifDescLensModel := assetexifFields[3].Descriptor()
+	// assetexif.DefaultLensModel holds the default value on creation for the lens_model field.
+	assetexif.DefaultLensModel = assetexifDescLensModel.Default.(string)
+	// assetexifDescExposureTime is the schema descriptor for exposure_time field.
+	assetexifDescExposureTime := assetexifFields[6].Descriptor()
+	// assetexif.DefaultExposureTime holds the default value on creation for the exposure_time field.
+	assetexif.DefaultExposureTime = assetexifDescExposureTime.Default.(string)
+	// assetexifDescOrientation is the schema descriptor for orientation field.
+	assetexifDescOrientation := assetexifFields[8].Descriptor()
+	// assetexif.DefaultOrientation holds the default value on creation for the orientation field.
+	assetexif.DefaultOrientation = assetexifDescOrientation.Default.(int)
+	// assetexifDescColorspace is the schema descriptor for colorspace field.
+	assetexifDescColorspace := assetexifFields[9].Descriptor()
+	// assetexif.DefaultColorspace holds the default value on creation for the colorspace field.
+	assetexif.DefaultColorspace = assetexifDescColorspace.Default.(string)
+	// assetexifDescProfileDescription is the schema descriptor for profile_description field.
+	assetexifDescProfileDescription := assetexifFields[10].Descriptor()
+	// assetexif.DefaultProfileDescription holds the default value on creation for the profile_description field.
+	assetexif.DefaultProfileDescription = assetexifDescProfileDescription.Default.(string)
+	// assetexifDescIsHdr is the schema descriptor for is_hdr field.
+	assetexifDescIsHdr := assetexifFields[11].Descriptor()
+	// assetexif.DefaultIsHdr holds the default value on creation for the is_hdr field.
+	assetexif.DefaultIsHdr = assetexifDescIsHdr.Default.(bool)
+	// assetexifDescProjectionType is the schema descriptor for projection_type field.
+	assetexifDescProjectionType := assetexifFields[12].Descriptor()
+	// assetexif.DefaultProjectionType holds the default value on creation for the projection_type field.
+	assetexif.DefaultProjectionType = assetexifDescProjectionType.Default.(string)
+	// assetexifDescTimeZone is the schema descriptor for time_zone field.
+	assetexifDescTimeZone := assetexifFields[13].Descriptor()
+	// assetexif.DefaultTimeZone holds the default value on creation for the time_zone field.
+	assetexif.DefaultTimeZone = assetexifDescTimeZone.Default.(string)
+	// assetexifDescGeohash is the schema descriptor for geohash field.
+	assetexifDescGeohash := assetexifFields[18].Descriptor()
+	// assetexif.DefaultGeohash holds the default value on creation for the geohash field.
+	assetexif.DefaultGeohash = assetexifDescGeohash.Default.(string)
+	// assetexifDescCountry is the schema descriptor for country field.
+	assetexifDescCountry := assetexifFields[19].Descriptor()
+	// assetexif.DefaultCountry holds the default value on creation for the country field.
+	assetexif.DefaultCountry = assetexifDescCountry.Default.(string)
+	// assetexifDescState is the schema descriptor for state field.
+	assetexifDescState := assetexifFields[20].Descriptor()
+	// assetexif.DefaultState holds the default value on creation for the state field.
+	assetexif.DefaultState = assetexifDescState.Default.(string)
+	// assetexifDescCity is the schema descriptor for city field.
+	assetexifDescCity := assetexifFields[21].Descriptor()
+	// assetexif.DefaultCity holds the default value on creation for the city field.
+	assetexif.DefaultCity = assetexifDescCity.Default.(string)
+	// assetexifDescLivePhotoCid is the schema descriptor for live_photo_cid field.
+	assetexifDescLivePhotoCid := assetexifFields[22].Descriptor()
+	// assetexif.DefaultLivePhotoCid holds the default value on creation for the live_photo_cid field.
+	assetexif.DefaultLivePhotoCid = assetexifDescLivePhotoCid.Default.(string)
+	// assetexifDescAutoStackID is the schema descriptor for auto_stack_id field.
+	assetexifDescAutoStackID := assetexifFields[23].Descriptor()
+	// assetexif.DefaultAutoStackID holds the default value on creation for the auto_stack_id field.
+	assetexif.DefaultAutoStackID = assetexifDescAutoStackID.Default.(string)
+	// assetexifDescDescription is the schema descriptor for description field.
+	assetexifDescDescription := assetexifFields[24].Descriptor()
+	// assetexif.DefaultDescription holds the default value on creation for the description field.
+	assetexif.DefaultDescription = assetexifDescDescription.Default.(string)
+	// assetexifDescUpdateSeq is the schema descriptor for update_seq field.
+	assetexifDescUpdateSeq := assetexifFields[28].Descriptor()
+	// assetexif.DefaultUpdateSeq holds the default value on creation for the update_seq field.
+	assetexif.DefaultUpdateSeq = assetexifDescUpdateSeq.Default.(int64)
+	// assetexifDescUpdatedAt is the schema descriptor for updated_at field.
+	assetexifDescUpdatedAt := assetexifFields[29].Descriptor()
+	// assetexif.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	assetexif.DefaultUpdatedAt = assetexifDescUpdatedAt.Default.(func() time.Time)
+	// assetexif.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	assetexif.UpdateDefaultUpdatedAt = assetexifDescUpdatedAt.UpdateDefault.(func() time.Time)
+	assetocrFields := schema.AssetOcr{}.Fields()
+	_ = assetocrFields
+	// assetocrDescSearchKey is the schema descriptor for search_key field.
+	assetocrDescSearchKey := assetocrFields[11].Descriptor()
+	// assetocr.DefaultSearchKey holds the default value on creation for the search_key field.
+	assetocr.DefaultSearchKey = assetocrDescSearchKey.Default.(string)
+	// assetocrDescBoxScore is the schema descriptor for box_score field.
+	assetocrDescBoxScore := assetocrFields[12].Descriptor()
+	// assetocr.DefaultBoxScore holds the default value on creation for the box_score field.
+	assetocr.DefaultBoxScore = assetocrDescBoxScore.Default.(float32)
+	// assetocrDescTextScore is the schema descriptor for text_score field.
+	assetocrDescTextScore := assetocrFields[13].Descriptor()
+	// assetocr.DefaultTextScore holds the default value on creation for the text_score field.
+	assetocr.DefaultTextScore = assetocrDescTextScore.Default.(float32)
+	// assetocrDescUpdateSeq is the schema descriptor for update_seq field.
+	assetocrDescUpdateSeq := assetocrFields[14].Descriptor()
+	// assetocr.DefaultUpdateSeq holds the default value on creation for the update_seq field.
+	assetocr.DefaultUpdateSeq = assetocrDescUpdateSeq.Default.(int64)
+	// assetocrDescUpdatedAt is the schema descriptor for updated_at field.
+	assetocrDescUpdatedAt := assetocrFields[15].Descriptor()
+	// assetocr.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	assetocr.DefaultUpdatedAt = assetocrDescUpdatedAt.Default.(func() time.Time)
+	// assetocr.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	assetocr.UpdateDefaultUpdatedAt = assetocrDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// assetocrDescID is the schema descriptor for id field.
+	assetocrDescID := assetocrFields[0].Descriptor()
+	// assetocr.DefaultID holds the default value on creation for the id field.
+	assetocr.DefaultID = assetocrDescID.Default.(func() core.ID)
 	audioanalysisFields := schema.AudioAnalysis{}.Fields()
 	_ = audioanalysisFields
 	// audioanalysisDescLoudnessLufs is the schema descriptor for loudness_lufs field.
@@ -867,12 +1044,20 @@ func init() {
 	libraryDescScanGeneration := libraryFields[17].Descriptor()
 	// library.DefaultScanGeneration holds the default value on creation for the scan_generation field.
 	library.DefaultScanGeneration = libraryDescScanGeneration.Default.(int64)
+	// libraryDescManagedUpload is the schema descriptor for managed_upload field.
+	libraryDescManagedUpload := libraryFields[18].Descriptor()
+	// library.DefaultManagedUpload holds the default value on creation for the managed_upload field.
+	library.DefaultManagedUpload = libraryDescManagedUpload.Default.(bool)
+	// libraryDescStorageTemplate is the schema descriptor for storage_template field.
+	libraryDescStorageTemplate := libraryFields[20].Descriptor()
+	// library.DefaultStorageTemplate holds the default value on creation for the storage_template field.
+	library.DefaultStorageTemplate = libraryDescStorageTemplate.Default.(string)
 	// libraryDescCreatedAt is the schema descriptor for created_at field.
-	libraryDescCreatedAt := libraryFields[18].Descriptor()
+	libraryDescCreatedAt := libraryFields[21].Descriptor()
 	// library.DefaultCreatedAt holds the default value on creation for the created_at field.
 	library.DefaultCreatedAt = libraryDescCreatedAt.Default.(func() time.Time)
 	// libraryDescUpdatedAt is the schema descriptor for updated_at field.
-	libraryDescUpdatedAt := libraryFields[19].Descriptor()
+	libraryDescUpdatedAt := libraryFields[22].Descriptor()
 	// library.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	library.DefaultUpdatedAt = libraryDescUpdatedAt.Default.(func() time.Time)
 	// library.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -1107,6 +1292,714 @@ func init() {
 	personaliasDescLanguage := personaliasFields[3].Descriptor()
 	// personalias.DefaultLanguage holds the default value on creation for the language field.
 	personalias.DefaultLanguage = personaliasDescLanguage.Default.(string)
+	photoactivityFields := schema.PhotoActivity{}.Fields()
+	_ = photoactivityFields
+	// photoactivityDescComment is the schema descriptor for comment field.
+	photoactivityDescComment := photoactivityFields[5].Descriptor()
+	// photoactivity.DefaultComment holds the default value on creation for the comment field.
+	photoactivity.DefaultComment = photoactivityDescComment.Default.(string)
+	// photoactivityDescCreatedAt is the schema descriptor for created_at field.
+	photoactivityDescCreatedAt := photoactivityFields[6].Descriptor()
+	// photoactivity.DefaultCreatedAt holds the default value on creation for the created_at field.
+	photoactivity.DefaultCreatedAt = photoactivityDescCreatedAt.Default.(func() time.Time)
+	// photoactivityDescID is the schema descriptor for id field.
+	photoactivityDescID := photoactivityFields[0].Descriptor()
+	// photoactivity.DefaultID holds the default value on creation for the id field.
+	photoactivity.DefaultID = photoactivityDescID.Default.(func() core.ID)
+	photoalbumFields := schema.PhotoAlbum{}.Fields()
+	_ = photoalbumFields
+	// photoalbumDescName is the schema descriptor for name field.
+	photoalbumDescName := photoalbumFields[2].Descriptor()
+	// photoalbum.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	photoalbum.NameValidator = photoalbumDescName.Validators[0].(func(string) error)
+	// photoalbumDescDescription is the schema descriptor for description field.
+	photoalbumDescDescription := photoalbumFields[3].Descriptor()
+	// photoalbum.DefaultDescription holds the default value on creation for the description field.
+	photoalbum.DefaultDescription = photoalbumDescDescription.Default.(string)
+	// photoalbumDescSortOrder is the schema descriptor for sort_order field.
+	photoalbumDescSortOrder := photoalbumFields[5].Descriptor()
+	// photoalbum.DefaultSortOrder holds the default value on creation for the sort_order field.
+	photoalbum.DefaultSortOrder = photoalbumDescSortOrder.Default.(string)
+	// photoalbumDescPinned is the schema descriptor for pinned field.
+	photoalbumDescPinned := photoalbumFields[6].Descriptor()
+	// photoalbum.DefaultPinned holds the default value on creation for the pinned field.
+	photoalbum.DefaultPinned = photoalbumDescPinned.Default.(bool)
+	// photoalbumDescActivityEnabled is the schema descriptor for activity_enabled field.
+	photoalbumDescActivityEnabled := photoalbumFields[7].Descriptor()
+	// photoalbum.DefaultActivityEnabled holds the default value on creation for the activity_enabled field.
+	photoalbum.DefaultActivityEnabled = photoalbumDescActivityEnabled.Default.(bool)
+	// photoalbumDescIsSmart is the schema descriptor for is_smart field.
+	photoalbumDescIsSmart := photoalbumFields[8].Descriptor()
+	// photoalbum.DefaultIsSmart holds the default value on creation for the is_smart field.
+	photoalbum.DefaultIsSmart = photoalbumDescIsSmart.Default.(bool)
+	// photoalbumDescSmartRuleJSON is the schema descriptor for smart_rule_json field.
+	photoalbumDescSmartRuleJSON := photoalbumFields[9].Descriptor()
+	// photoalbum.DefaultSmartRuleJSON holds the default value on creation for the smart_rule_json field.
+	photoalbum.DefaultSmartRuleJSON = photoalbumDescSmartRuleJSON.Default.(string)
+	// photoalbumDescAutoHome is the schema descriptor for auto_home field.
+	photoalbumDescAutoHome := photoalbumFields[10].Descriptor()
+	// photoalbum.DefaultAutoHome holds the default value on creation for the auto_home field.
+	photoalbum.DefaultAutoHome = photoalbumDescAutoHome.Default.(bool)
+	// photoalbumDescAssetCount is the schema descriptor for asset_count field.
+	photoalbumDescAssetCount := photoalbumFields[13].Descriptor()
+	// photoalbum.DefaultAssetCount holds the default value on creation for the asset_count field.
+	photoalbum.DefaultAssetCount = photoalbumDescAssetCount.Default.(int)
+	// photoalbumDescUpdateSeq is the schema descriptor for update_seq field.
+	photoalbumDescUpdateSeq := photoalbumFields[14].Descriptor()
+	// photoalbum.DefaultUpdateSeq holds the default value on creation for the update_seq field.
+	photoalbum.DefaultUpdateSeq = photoalbumDescUpdateSeq.Default.(int64)
+	// photoalbumDescCreatedAt is the schema descriptor for created_at field.
+	photoalbumDescCreatedAt := photoalbumFields[15].Descriptor()
+	// photoalbum.DefaultCreatedAt holds the default value on creation for the created_at field.
+	photoalbum.DefaultCreatedAt = photoalbumDescCreatedAt.Default.(func() time.Time)
+	// photoalbumDescUpdatedAt is the schema descriptor for updated_at field.
+	photoalbumDescUpdatedAt := photoalbumFields[16].Descriptor()
+	// photoalbum.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	photoalbum.DefaultUpdatedAt = photoalbumDescUpdatedAt.Default.(func() time.Time)
+	// photoalbum.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	photoalbum.UpdateDefaultUpdatedAt = photoalbumDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// photoalbumDescID is the schema descriptor for id field.
+	photoalbumDescID := photoalbumFields[0].Descriptor()
+	// photoalbum.DefaultID holds the default value on creation for the id field.
+	photoalbum.DefaultID = photoalbumDescID.Default.(func() core.ID)
+	photoalbumassetFields := schema.PhotoAlbumAsset{}.Fields()
+	_ = photoalbumassetFields
+	// photoalbumassetDescPosition is the schema descriptor for position field.
+	photoalbumassetDescPosition := photoalbumassetFields[4].Descriptor()
+	// photoalbumasset.DefaultPosition holds the default value on creation for the position field.
+	photoalbumasset.DefaultPosition = photoalbumassetDescPosition.Default.(int)
+	// photoalbumassetDescAddedAt is the schema descriptor for added_at field.
+	photoalbumassetDescAddedAt := photoalbumassetFields[5].Descriptor()
+	// photoalbumasset.DefaultAddedAt holds the default value on creation for the added_at field.
+	photoalbumasset.DefaultAddedAt = photoalbumassetDescAddedAt.Default.(func() time.Time)
+	// photoalbumassetDescUpdateSeq is the schema descriptor for update_seq field.
+	photoalbumassetDescUpdateSeq := photoalbumassetFields[6].Descriptor()
+	// photoalbumasset.DefaultUpdateSeq holds the default value on creation for the update_seq field.
+	photoalbumasset.DefaultUpdateSeq = photoalbumassetDescUpdateSeq.Default.(int64)
+	// photoalbumassetDescID is the schema descriptor for id field.
+	photoalbumassetDescID := photoalbumassetFields[0].Descriptor()
+	// photoalbumasset.DefaultID holds the default value on creation for the id field.
+	photoalbumasset.DefaultID = photoalbumassetDescID.Default.(func() core.ID)
+	photoalbummemberFields := schema.PhotoAlbumMember{}.Fields()
+	_ = photoalbummemberFields
+	// photoalbummemberDescRole is the schema descriptor for role field.
+	photoalbummemberDescRole := photoalbummemberFields[3].Descriptor()
+	// photoalbummember.DefaultRole holds the default value on creation for the role field.
+	photoalbummember.DefaultRole = photoalbummemberDescRole.Default.(string)
+	// photoalbummemberDescCreatedAt is the schema descriptor for created_at field.
+	photoalbummemberDescCreatedAt := photoalbummemberFields[4].Descriptor()
+	// photoalbummember.DefaultCreatedAt holds the default value on creation for the created_at field.
+	photoalbummember.DefaultCreatedAt = photoalbummemberDescCreatedAt.Default.(func() time.Time)
+	// photoalbummemberDescUpdateSeq is the schema descriptor for update_seq field.
+	photoalbummemberDescUpdateSeq := photoalbummemberFields[5].Descriptor()
+	// photoalbummember.DefaultUpdateSeq holds the default value on creation for the update_seq field.
+	photoalbummember.DefaultUpdateSeq = photoalbummemberDescUpdateSeq.Default.(int64)
+	// photoalbummemberDescID is the schema descriptor for id field.
+	photoalbummemberDescID := photoalbummemberFields[0].Descriptor()
+	// photoalbummember.DefaultID holds the default value on creation for the id field.
+	photoalbummember.DefaultID = photoalbummemberDescID.Default.(func() core.ID)
+	photoassetFields := schema.PhotoAsset{}.Fields()
+	_ = photoassetFields
+	// photoassetDescMediaType is the schema descriptor for media_type field.
+	photoassetDescMediaType := photoassetFields[3].Descriptor()
+	// photoasset.DefaultMediaType holds the default value on creation for the media_type field.
+	photoasset.DefaultMediaType = photoassetDescMediaType.Default.(string)
+	// photoassetDescOriginalFileName is the schema descriptor for original_file_name field.
+	photoassetDescOriginalFileName := photoassetFields[4].Descriptor()
+	// photoasset.DefaultOriginalFileName holds the default value on creation for the original_file_name field.
+	photoasset.DefaultOriginalFileName = photoassetDescOriginalFileName.Default.(string)
+	// photoassetDescLocalOffsetMinutes is the schema descriptor for local_offset_minutes field.
+	photoassetDescLocalOffsetMinutes := photoassetFields[6].Descriptor()
+	// photoasset.DefaultLocalOffsetMinutes holds the default value on creation for the local_offset_minutes field.
+	photoasset.DefaultLocalOffsetMinutes = photoassetDescLocalOffsetMinutes.Default.(int)
+	// photoassetDescLocalTakenDate is the schema descriptor for local_taken_date field.
+	photoassetDescLocalTakenDate := photoassetFields[7].Descriptor()
+	// photoasset.DefaultLocalTakenDate holds the default value on creation for the local_taken_date field.
+	photoasset.DefaultLocalTakenDate = photoassetDescLocalTakenDate.Default.(int)
+	// photoassetDescTakenMonth is the schema descriptor for taken_month field.
+	photoassetDescTakenMonth := photoassetFields[8].Descriptor()
+	// photoasset.DefaultTakenMonth holds the default value on creation for the taken_month field.
+	photoasset.DefaultTakenMonth = photoassetDescTakenMonth.Default.(int)
+	// photoassetDescWidth is the schema descriptor for width field.
+	photoassetDescWidth := photoassetFields[9].Descriptor()
+	// photoasset.DefaultWidth holds the default value on creation for the width field.
+	photoasset.DefaultWidth = photoassetDescWidth.Default.(int)
+	// photoassetDescHeight is the schema descriptor for height field.
+	photoassetDescHeight := photoassetFields[10].Descriptor()
+	// photoasset.DefaultHeight holds the default value on creation for the height field.
+	photoasset.DefaultHeight = photoassetDescHeight.Default.(int)
+	// photoassetDescAspectRatio is the schema descriptor for aspect_ratio field.
+	photoassetDescAspectRatio := photoassetFields[11].Descriptor()
+	// photoasset.DefaultAspectRatio holds the default value on creation for the aspect_ratio field.
+	photoasset.DefaultAspectRatio = photoassetDescAspectRatio.Default.(float64)
+	// photoassetDescDurationMs is the schema descriptor for duration_ms field.
+	photoassetDescDurationMs := photoassetFields[12].Descriptor()
+	// photoasset.DefaultDurationMs holds the default value on creation for the duration_ms field.
+	photoasset.DefaultDurationMs = photoassetDescDurationMs.Default.(int)
+	// photoassetDescFileSize is the schema descriptor for file_size field.
+	photoassetDescFileSize := photoassetFields[13].Descriptor()
+	// photoasset.DefaultFileSize holds the default value on creation for the file_size field.
+	photoasset.DefaultFileSize = photoassetDescFileSize.Default.(int64)
+	// photoassetDescPhash is the schema descriptor for phash field.
+	photoassetDescPhash := photoassetFields[15].Descriptor()
+	// photoasset.DefaultPhash holds the default value on creation for the phash field.
+	photoasset.DefaultPhash = photoassetDescPhash.Default.(int64)
+	// photoassetDescVisibility is the schema descriptor for visibility field.
+	photoassetDescVisibility := photoassetFields[18].Descriptor()
+	// photoasset.DefaultVisibility holds the default value on creation for the visibility field.
+	photoasset.DefaultVisibility = photoassetDescVisibility.Default.(string)
+	// photoassetDescMotionOffset is the schema descriptor for motion_offset field.
+	photoassetDescMotionOffset := photoassetFields[20].Descriptor()
+	// photoasset.DefaultMotionOffset holds the default value on creation for the motion_offset field.
+	photoasset.DefaultMotionOffset = photoassetDescMotionOffset.Default.(int64)
+	// photoassetDescMotionLength is the schema descriptor for motion_length field.
+	photoassetDescMotionLength := photoassetFields[21].Descriptor()
+	// photoasset.DefaultMotionLength holds the default value on creation for the motion_length field.
+	photoasset.DefaultMotionLength = photoassetDescMotionLength.Default.(int64)
+	// photoassetDescDeviceID is the schema descriptor for device_id field.
+	photoassetDescDeviceID := photoassetFields[24].Descriptor()
+	// photoasset.DefaultDeviceID holds the default value on creation for the device_id field.
+	photoasset.DefaultDeviceID = photoassetDescDeviceID.Default.(string)
+	// photoassetDescDeviceAssetID is the schema descriptor for device_asset_id field.
+	photoassetDescDeviceAssetID := photoassetFields[25].Descriptor()
+	// photoasset.DefaultDeviceAssetID holds the default value on creation for the device_asset_id field.
+	photoasset.DefaultDeviceAssetID = photoassetDescDeviceAssetID.Default.(string)
+	// photoassetDescIsEdited is the schema descriptor for is_edited field.
+	photoassetDescIsEdited := photoassetFields[26].Descriptor()
+	// photoasset.DefaultIsEdited holds the default value on creation for the is_edited field.
+	photoasset.DefaultIsEdited = photoassetDescIsEdited.Default.(bool)
+	// photoassetDescIsOffline is the schema descriptor for is_offline field.
+	photoassetDescIsOffline := photoassetFields[27].Descriptor()
+	// photoasset.DefaultIsOffline holds the default value on creation for the is_offline field.
+	photoasset.DefaultIsOffline = photoassetDescIsOffline.Default.(bool)
+	// photoassetDescDismissedDuplicate is the schema descriptor for dismissed_duplicate field.
+	photoassetDescDismissedDuplicate := photoassetFields[28].Descriptor()
+	// photoasset.DefaultDismissedDuplicate holds the default value on creation for the dismissed_duplicate field.
+	photoasset.DefaultDismissedDuplicate = photoassetDescDismissedDuplicate.Default.(bool)
+	// photoassetDescUpdateSeq is the schema descriptor for update_seq field.
+	photoassetDescUpdateSeq := photoassetFields[30].Descriptor()
+	// photoasset.DefaultUpdateSeq holds the default value on creation for the update_seq field.
+	photoasset.DefaultUpdateSeq = photoassetDescUpdateSeq.Default.(int64)
+	// photoassetDescCreatedAt is the schema descriptor for created_at field.
+	photoassetDescCreatedAt := photoassetFields[31].Descriptor()
+	// photoasset.DefaultCreatedAt holds the default value on creation for the created_at field.
+	photoasset.DefaultCreatedAt = photoassetDescCreatedAt.Default.(func() time.Time)
+	// photoassetDescUpdatedAt is the schema descriptor for updated_at field.
+	photoassetDescUpdatedAt := photoassetFields[32].Descriptor()
+	// photoasset.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	photoasset.DefaultUpdatedAt = photoassetDescUpdatedAt.Default.(func() time.Time)
+	// photoasset.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	photoasset.UpdateDefaultUpdatedAt = photoassetDescUpdatedAt.UpdateDefault.(func() time.Time)
+	photoassetmetadataFields := schema.PhotoAssetMetadata{}.Fields()
+	_ = photoassetmetadataFields
+	// photoassetmetadataDescKey is the schema descriptor for key field.
+	photoassetmetadataDescKey := photoassetmetadataFields[2].Descriptor()
+	// photoassetmetadata.KeyValidator is a validator for the "key" field. It is called by the builders before save.
+	photoassetmetadata.KeyValidator = photoassetmetadataDescKey.Validators[0].(func(string) error)
+	// photoassetmetadataDescValueJSON is the schema descriptor for value_json field.
+	photoassetmetadataDescValueJSON := photoassetmetadataFields[3].Descriptor()
+	// photoassetmetadata.DefaultValueJSON holds the default value on creation for the value_json field.
+	photoassetmetadata.DefaultValueJSON = photoassetmetadataDescValueJSON.Default.(string)
+	// photoassetmetadataDescUpdateSeq is the schema descriptor for update_seq field.
+	photoassetmetadataDescUpdateSeq := photoassetmetadataFields[4].Descriptor()
+	// photoassetmetadata.DefaultUpdateSeq holds the default value on creation for the update_seq field.
+	photoassetmetadata.DefaultUpdateSeq = photoassetmetadataDescUpdateSeq.Default.(int64)
+	// photoassetmetadataDescUpdatedAt is the schema descriptor for updated_at field.
+	photoassetmetadataDescUpdatedAt := photoassetmetadataFields[5].Descriptor()
+	// photoassetmetadata.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	photoassetmetadata.DefaultUpdatedAt = photoassetmetadataDescUpdatedAt.Default.(func() time.Time)
+	// photoassetmetadata.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	photoassetmetadata.UpdateDefaultUpdatedAt = photoassetmetadataDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// photoassetmetadataDescID is the schema descriptor for id field.
+	photoassetmetadataDescID := photoassetmetadataFields[0].Descriptor()
+	// photoassetmetadata.DefaultID holds the default value on creation for the id field.
+	photoassetmetadata.DefaultID = photoassetmetadataDescID.Default.(func() core.ID)
+	photoclustergroupFields := schema.PhotoClusterGroup{}.Fields()
+	_ = photoclustergroupFields
+	// photoclustergroupDescName is the schema descriptor for name field.
+	photoclustergroupDescName := photoclustergroupFields[1].Descriptor()
+	// photoclustergroup.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	photoclustergroup.NameValidator = photoclustergroupDescName.Validators[0].(func(string) error)
+	// photoclustergroupDescCreatedAt is the schema descriptor for created_at field.
+	photoclustergroupDescCreatedAt := photoclustergroupFields[3].Descriptor()
+	// photoclustergroup.DefaultCreatedAt holds the default value on creation for the created_at field.
+	photoclustergroup.DefaultCreatedAt = photoclustergroupDescCreatedAt.Default.(func() time.Time)
+	// photoclustergroupDescID is the schema descriptor for id field.
+	photoclustergroupDescID := photoclustergroupFields[0].Descriptor()
+	// photoclustergroup.DefaultID holds the default value on creation for the id field.
+	photoclustergroup.DefaultID = photoclustergroupDescID.Default.(func() core.ID)
+	photoclustergroupmemberFields := schema.PhotoClusterGroupMember{}.Fields()
+	_ = photoclustergroupmemberFields
+	// photoclustergroupmemberDescStatus is the schema descriptor for status field.
+	photoclustergroupmemberDescStatus := photoclustergroupmemberFields[3].Descriptor()
+	// photoclustergroupmember.DefaultStatus holds the default value on creation for the status field.
+	photoclustergroupmember.DefaultStatus = photoclustergroupmemberDescStatus.Default.(string)
+	// photoclustergroupmemberDescCreatedAt is the schema descriptor for created_at field.
+	photoclustergroupmemberDescCreatedAt := photoclustergroupmemberFields[4].Descriptor()
+	// photoclustergroupmember.DefaultCreatedAt holds the default value on creation for the created_at field.
+	photoclustergroupmember.DefaultCreatedAt = photoclustergroupmemberDescCreatedAt.Default.(func() time.Time)
+	// photoclustergroupmemberDescID is the schema descriptor for id field.
+	photoclustergroupmemberDescID := photoclustergroupmemberFields[0].Descriptor()
+	// photoclustergroupmember.DefaultID holds the default value on creation for the id field.
+	photoclustergroupmember.DefaultID = photoclustergroupmemberDescID.Default.(func() core.ID)
+	photoembeddingFields := schema.PhotoEmbedding{}.Fields()
+	_ = photoembeddingFields
+	// photoembeddingDescUpdatedAt is the schema descriptor for updated_at field.
+	photoembeddingDescUpdatedAt := photoembeddingFields[6].Descriptor()
+	// photoembedding.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	photoembedding.DefaultUpdatedAt = photoembeddingDescUpdatedAt.Default.(func() time.Time)
+	// photoembedding.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	photoembedding.UpdateDefaultUpdatedAt = photoembeddingDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// photoembeddingDescID is the schema descriptor for id field.
+	photoembeddingDescID := photoembeddingFields[0].Descriptor()
+	// photoembedding.DefaultID holds the default value on creation for the id field.
+	photoembedding.DefaultID = photoembeddingDescID.Default.(func() core.ID)
+	photofaceFields := schema.PhotoFace{}.Fields()
+	_ = photofaceFields
+	// photofaceDescSource is the schema descriptor for source field.
+	photofaceDescSource := photofaceFields[7].Descriptor()
+	// photoface.DefaultSource holds the default value on creation for the source field.
+	photoface.DefaultSource = photofaceDescSource.Default.(string)
+	// photofaceDescScore is the schema descriptor for score field.
+	photofaceDescScore := photofaceFields[8].Descriptor()
+	// photoface.DefaultScore holds the default value on creation for the score field.
+	photoface.DefaultScore = photofaceDescScore.Default.(float32)
+	// photofaceDescHidden is the schema descriptor for hidden field.
+	photofaceDescHidden := photofaceFields[9].Descriptor()
+	// photoface.DefaultHidden holds the default value on creation for the hidden field.
+	photoface.DefaultHidden = photofaceDescHidden.Default.(bool)
+	// photofaceDescUpdateSeq is the schema descriptor for update_seq field.
+	photofaceDescUpdateSeq := photofaceFields[11].Descriptor()
+	// photoface.DefaultUpdateSeq holds the default value on creation for the update_seq field.
+	photoface.DefaultUpdateSeq = photofaceDescUpdateSeq.Default.(int64)
+	// photofaceDescUpdatedAt is the schema descriptor for updated_at field.
+	photofaceDescUpdatedAt := photofaceFields[12].Descriptor()
+	// photoface.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	photoface.DefaultUpdatedAt = photofaceDescUpdatedAt.Default.(func() time.Time)
+	// photoface.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	photoface.UpdateDefaultUpdatedAt = photofaceDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// photofaceDescID is the schema descriptor for id field.
+	photofaceDescID := photofaceFields[0].Descriptor()
+	// photoface.DefaultID holds the default value on creation for the id field.
+	photoface.DefaultID = photofaceDescID.Default.(func() core.ID)
+	photointegrityreportFields := schema.PhotoIntegrityReport{}.Fields()
+	_ = photointegrityreportFields
+	// photointegrityreportDescExpectedHash is the schema descriptor for expected_hash field.
+	photointegrityreportDescExpectedHash := photointegrityreportFields[5].Descriptor()
+	// photointegrityreport.DefaultExpectedHash holds the default value on creation for the expected_hash field.
+	photointegrityreport.DefaultExpectedHash = photointegrityreportDescExpectedHash.Default.(string)
+	// photointegrityreportDescActualHash is the schema descriptor for actual_hash field.
+	photointegrityreportDescActualHash := photointegrityreportFields[6].Descriptor()
+	// photointegrityreport.DefaultActualHash holds the default value on creation for the actual_hash field.
+	photointegrityreport.DefaultActualHash = photointegrityreportDescActualHash.Default.(string)
+	// photointegrityreportDescFileSize is the schema descriptor for file_size field.
+	photointegrityreportDescFileSize := photointegrityreportFields[7].Descriptor()
+	// photointegrityreport.DefaultFileSize holds the default value on creation for the file_size field.
+	photointegrityreport.DefaultFileSize = photointegrityreportDescFileSize.Default.(int64)
+	// photointegrityreportDescResolved is the schema descriptor for resolved field.
+	photointegrityreportDescResolved := photointegrityreportFields[8].Descriptor()
+	// photointegrityreport.DefaultResolved holds the default value on creation for the resolved field.
+	photointegrityreport.DefaultResolved = photointegrityreportDescResolved.Default.(bool)
+	// photointegrityreportDescCreatedAt is the schema descriptor for created_at field.
+	photointegrityreportDescCreatedAt := photointegrityreportFields[9].Descriptor()
+	// photointegrityreport.DefaultCreatedAt holds the default value on creation for the created_at field.
+	photointegrityreport.DefaultCreatedAt = photointegrityreportDescCreatedAt.Default.(func() time.Time)
+	// photointegrityreportDescID is the schema descriptor for id field.
+	photointegrityreportDescID := photointegrityreportFields[0].Descriptor()
+	// photointegrityreport.DefaultID holds the default value on creation for the id field.
+	photointegrityreport.DefaultID = photointegrityreportDescID.Default.(func() core.ID)
+	photomemoryFields := schema.PhotoMemory{}.Fields()
+	_ = photomemoryFields
+	// photomemoryDescSubtitle is the schema descriptor for subtitle field.
+	photomemoryDescSubtitle := photomemoryFields[4].Descriptor()
+	// photomemory.DefaultSubtitle holds the default value on creation for the subtitle field.
+	photomemory.DefaultSubtitle = photomemoryDescSubtitle.Default.(string)
+	// photomemoryDescSeen is the schema descriptor for seen field.
+	photomemoryDescSeen := photomemoryFields[8].Descriptor()
+	// photomemory.DefaultSeen holds the default value on creation for the seen field.
+	photomemory.DefaultSeen = photomemoryDescSeen.Default.(bool)
+	// photomemoryDescSaved is the schema descriptor for saved field.
+	photomemoryDescSaved := photomemoryFields[9].Descriptor()
+	// photomemory.DefaultSaved holds the default value on creation for the saved field.
+	photomemory.DefaultSaved = photomemoryDescSaved.Default.(bool)
+	// photomemoryDescUpdateSeq is the schema descriptor for update_seq field.
+	photomemoryDescUpdateSeq := photomemoryFields[11].Descriptor()
+	// photomemory.DefaultUpdateSeq holds the default value on creation for the update_seq field.
+	photomemory.DefaultUpdateSeq = photomemoryDescUpdateSeq.Default.(int64)
+	// photomemoryDescCreatedAt is the schema descriptor for created_at field.
+	photomemoryDescCreatedAt := photomemoryFields[12].Descriptor()
+	// photomemory.DefaultCreatedAt holds the default value on creation for the created_at field.
+	photomemory.DefaultCreatedAt = photomemoryDescCreatedAt.Default.(func() time.Time)
+	// photomemoryDescUpdatedAt is the schema descriptor for updated_at field.
+	photomemoryDescUpdatedAt := photomemoryFields[13].Descriptor()
+	// photomemory.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	photomemory.DefaultUpdatedAt = photomemoryDescUpdatedAt.Default.(func() time.Time)
+	// photomemory.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	photomemory.UpdateDefaultUpdatedAt = photomemoryDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// photomemoryDescID is the schema descriptor for id field.
+	photomemoryDescID := photomemoryFields[0].Descriptor()
+	// photomemory.DefaultID holds the default value on creation for the id field.
+	photomemory.DefaultID = photomemoryDescID.Default.(func() core.ID)
+	photopartnerFields := schema.PhotoPartner{}.Fields()
+	_ = photopartnerFields
+	// photopartnerDescInTimeline is the schema descriptor for in_timeline field.
+	photopartnerDescInTimeline := photopartnerFields[3].Descriptor()
+	// photopartner.DefaultInTimeline holds the default value on creation for the in_timeline field.
+	photopartner.DefaultInTimeline = photopartnerDescInTimeline.Default.(bool)
+	// photopartnerDescCreatedAt is the schema descriptor for created_at field.
+	photopartnerDescCreatedAt := photopartnerFields[4].Descriptor()
+	// photopartner.DefaultCreatedAt holds the default value on creation for the created_at field.
+	photopartner.DefaultCreatedAt = photopartnerDescCreatedAt.Default.(func() time.Time)
+	// photopartnerDescUpdateSeq is the schema descriptor for update_seq field.
+	photopartnerDescUpdateSeq := photopartnerFields[5].Descriptor()
+	// photopartner.DefaultUpdateSeq holds the default value on creation for the update_seq field.
+	photopartner.DefaultUpdateSeq = photopartnerDescUpdateSeq.Default.(int64)
+	// photopartnerDescID is the schema descriptor for id field.
+	photopartnerDescID := photopartnerFields[0].Descriptor()
+	// photopartner.DefaultID holds the default value on creation for the id field.
+	photopartner.DefaultID = photopartnerDescID.Default.(func() core.ID)
+	photopersonFields := schema.PhotoPerson{}.Fields()
+	_ = photopersonFields
+	// photopersonDescName is the schema descriptor for name field.
+	photopersonDescName := photopersonFields[2].Descriptor()
+	// photoperson.DefaultName holds the default value on creation for the name field.
+	photoperson.DefaultName = photopersonDescName.Default.(string)
+	// photopersonDescHidden is the schema descriptor for hidden field.
+	photopersonDescHidden := photopersonFields[6].Descriptor()
+	// photoperson.DefaultHidden holds the default value on creation for the hidden field.
+	photoperson.DefaultHidden = photopersonDescHidden.Default.(bool)
+	// photopersonDescFavorite is the schema descriptor for favorite field.
+	photopersonDescFavorite := photopersonFields[7].Descriptor()
+	// photoperson.DefaultFavorite holds the default value on creation for the favorite field.
+	photoperson.DefaultFavorite = photopersonDescFavorite.Default.(bool)
+	// photopersonDescIsPet is the schema descriptor for is_pet field.
+	photopersonDescIsPet := photopersonFields[8].Descriptor()
+	// photoperson.DefaultIsPet holds the default value on creation for the is_pet field.
+	photoperson.DefaultIsPet = photopersonDescIsPet.Default.(bool)
+	// photopersonDescUpdateSeq is the schema descriptor for update_seq field.
+	photopersonDescUpdateSeq := photopersonFields[9].Descriptor()
+	// photoperson.DefaultUpdateSeq holds the default value on creation for the update_seq field.
+	photoperson.DefaultUpdateSeq = photopersonDescUpdateSeq.Default.(int64)
+	// photopersonDescCreatedAt is the schema descriptor for created_at field.
+	photopersonDescCreatedAt := photopersonFields[10].Descriptor()
+	// photoperson.DefaultCreatedAt holds the default value on creation for the created_at field.
+	photoperson.DefaultCreatedAt = photopersonDescCreatedAt.Default.(func() time.Time)
+	// photopersonDescUpdatedAt is the schema descriptor for updated_at field.
+	photopersonDescUpdatedAt := photopersonFields[11].Descriptor()
+	// photoperson.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	photoperson.DefaultUpdatedAt = photopersonDescUpdatedAt.Default.(func() time.Time)
+	// photoperson.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	photoperson.UpdateDefaultUpdatedAt = photopersonDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// photopersonDescID is the schema descriptor for id field.
+	photopersonDescID := photopersonFields[0].Descriptor()
+	// photoperson.DefaultID holds the default value on creation for the id field.
+	photoperson.DefaultID = photopersonDescID.Default.(func() core.ID)
+	photopersonshareFields := schema.PhotoPersonShare{}.Fields()
+	_ = photopersonshareFields
+	// photopersonshareDescCreatedAt is the schema descriptor for created_at field.
+	photopersonshareDescCreatedAt := photopersonshareFields[3].Descriptor()
+	// photopersonshare.DefaultCreatedAt holds the default value on creation for the created_at field.
+	photopersonshare.DefaultCreatedAt = photopersonshareDescCreatedAt.Default.(func() time.Time)
+	// photopersonshareDescID is the schema descriptor for id field.
+	photopersonshareDescID := photopersonshareFields[0].Descriptor()
+	// photopersonshare.DefaultID holds the default value on creation for the id field.
+	photopersonshare.DefaultID = photopersonshareDescID.Default.(func() core.ID)
+	photosharedlinkFields := schema.PhotoSharedLink{}.Fields()
+	_ = photosharedlinkFields
+	// photosharedlinkDescTitle is the schema descriptor for title field.
+	photosharedlinkDescTitle := photosharedlinkFields[7].Descriptor()
+	// photosharedlink.DefaultTitle holds the default value on creation for the title field.
+	photosharedlink.DefaultTitle = photosharedlinkDescTitle.Default.(string)
+	// photosharedlinkDescDescription is the schema descriptor for description field.
+	photosharedlinkDescDescription := photosharedlinkFields[8].Descriptor()
+	// photosharedlink.DefaultDescription holds the default value on creation for the description field.
+	photosharedlink.DefaultDescription = photosharedlinkDescDescription.Default.(string)
+	// photosharedlinkDescPasswordHash is the schema descriptor for password_hash field.
+	photosharedlinkDescPasswordHash := photosharedlinkFields[9].Descriptor()
+	// photosharedlink.DefaultPasswordHash holds the default value on creation for the password_hash field.
+	photosharedlink.DefaultPasswordHash = photosharedlinkDescPasswordHash.Default.(string)
+	// photosharedlinkDescAllowDownload is the schema descriptor for allow_download field.
+	photosharedlinkDescAllowDownload := photosharedlinkFields[11].Descriptor()
+	// photosharedlink.DefaultAllowDownload holds the default value on creation for the allow_download field.
+	photosharedlink.DefaultAllowDownload = photosharedlinkDescAllowDownload.Default.(bool)
+	// photosharedlinkDescShowExif is the schema descriptor for show_exif field.
+	photosharedlinkDescShowExif := photosharedlinkFields[12].Descriptor()
+	// photosharedlink.DefaultShowExif holds the default value on creation for the show_exif field.
+	photosharedlink.DefaultShowExif = photosharedlinkDescShowExif.Default.(bool)
+	// photosharedlinkDescAllowUpload is the schema descriptor for allow_upload field.
+	photosharedlinkDescAllowUpload := photosharedlinkFields[13].Descriptor()
+	// photosharedlink.DefaultAllowUpload holds the default value on creation for the allow_upload field.
+	photosharedlink.DefaultAllowUpload = photosharedlinkDescAllowUpload.Default.(bool)
+	// photosharedlinkDescCreatedAt is the schema descriptor for created_at field.
+	photosharedlinkDescCreatedAt := photosharedlinkFields[15].Descriptor()
+	// photosharedlink.DefaultCreatedAt holds the default value on creation for the created_at field.
+	photosharedlink.DefaultCreatedAt = photosharedlinkDescCreatedAt.Default.(func() time.Time)
+	// photosharedlinkDescUpdatedAt is the schema descriptor for updated_at field.
+	photosharedlinkDescUpdatedAt := photosharedlinkFields[16].Descriptor()
+	// photosharedlink.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	photosharedlink.DefaultUpdatedAt = photosharedlinkDescUpdatedAt.Default.(func() time.Time)
+	// photosharedlink.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	photosharedlink.UpdateDefaultUpdatedAt = photosharedlinkDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// photosharedlinkDescID is the schema descriptor for id field.
+	photosharedlinkDescID := photosharedlinkFields[0].Descriptor()
+	// photosharedlink.DefaultID holds the default value on creation for the id field.
+	photosharedlink.DefaultID = photosharedlinkDescID.Default.(func() core.ID)
+	photostackFields := schema.PhotoStack{}.Fields()
+	_ = photostackFields
+	// photostackDescKind is the schema descriptor for kind field.
+	photostackDescKind := photostackFields[3].Descriptor()
+	// photostack.DefaultKind holds the default value on creation for the kind field.
+	photostack.DefaultKind = photostackDescKind.Default.(string)
+	// photostackDescUpdateSeq is the schema descriptor for update_seq field.
+	photostackDescUpdateSeq := photostackFields[4].Descriptor()
+	// photostack.DefaultUpdateSeq holds the default value on creation for the update_seq field.
+	photostack.DefaultUpdateSeq = photostackDescUpdateSeq.Default.(int64)
+	// photostackDescCreatedAt is the schema descriptor for created_at field.
+	photostackDescCreatedAt := photostackFields[5].Descriptor()
+	// photostack.DefaultCreatedAt holds the default value on creation for the created_at field.
+	photostack.DefaultCreatedAt = photostackDescCreatedAt.Default.(func() time.Time)
+	// photostackDescUpdatedAt is the schema descriptor for updated_at field.
+	photostackDescUpdatedAt := photostackFields[6].Descriptor()
+	// photostack.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	photostack.DefaultUpdatedAt = photostackDescUpdatedAt.Default.(func() time.Time)
+	// photostack.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	photostack.UpdateDefaultUpdatedAt = photostackDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// photostackDescID is the schema descriptor for id field.
+	photostackDescID := photostackFields[0].Descriptor()
+	// photostack.DefaultID holds the default value on creation for the id field.
+	photostack.DefaultID = photostackDescID.Default.(func() core.ID)
+	photostoragemoveFields := schema.PhotoStorageMove{}.Fields()
+	_ = photostoragemoveFields
+	// photostoragemoveDescStatus is the schema descriptor for status field.
+	photostoragemoveDescStatus := photostoragemoveFields[4].Descriptor()
+	// photostoragemove.DefaultStatus holds the default value on creation for the status field.
+	photostoragemove.DefaultStatus = photostoragemoveDescStatus.Default.(string)
+	// photostoragemoveDescCreatedAt is the schema descriptor for created_at field.
+	photostoragemoveDescCreatedAt := photostoragemoveFields[5].Descriptor()
+	// photostoragemove.DefaultCreatedAt holds the default value on creation for the created_at field.
+	photostoragemove.DefaultCreatedAt = photostoragemoveDescCreatedAt.Default.(func() time.Time)
+	// photostoragemoveDescID is the schema descriptor for id field.
+	photostoragemoveDescID := photostoragemoveFields[0].Descriptor()
+	// photostoragemove.DefaultID holds the default value on creation for the id field.
+	photostoragemove.DefaultID = photostoragemoveDescID.Default.(func() core.ID)
+	photosynccursorFields := schema.PhotoSyncCursor{}.Fields()
+	_ = photosynccursorFields
+	// photosynccursorDescLastSeq is the schema descriptor for last_seq field.
+	photosynccursorDescLastSeq := photosynccursorFields[3].Descriptor()
+	// photosynccursor.DefaultLastSeq holds the default value on creation for the last_seq field.
+	photosynccursor.DefaultLastSeq = photosynccursorDescLastSeq.Default.(int64)
+	// photosynccursorDescUpdatedAt is the schema descriptor for updated_at field.
+	photosynccursorDescUpdatedAt := photosynccursorFields[4].Descriptor()
+	// photosynccursor.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	photosynccursor.DefaultUpdatedAt = photosynccursorDescUpdatedAt.Default.(func() time.Time)
+	// photosynccursor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	photosynccursor.UpdateDefaultUpdatedAt = photosynccursorDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// photosynccursorDescID is the schema descriptor for id field.
+	photosynccursorDescID := photosynccursorFields[0].Descriptor()
+	// photosynccursor.DefaultID holds the default value on creation for the id field.
+	photosynccursor.DefaultID = photosynccursorDescID.Default.(func() core.ID)
+	phototagFields := schema.PhotoTag{}.Fields()
+	_ = phototagFields
+	// phototagDescName is the schema descriptor for name field.
+	phototagDescName := phototagFields[2].Descriptor()
+	// phototag.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	phototag.NameValidator = phototagDescName.Validators[0].(func(string) error)
+	// phototagDescValue is the schema descriptor for value field.
+	phototagDescValue := phototagFields[3].Descriptor()
+	// phototag.ValueValidator is a validator for the "value" field. It is called by the builders before save.
+	phototag.ValueValidator = phototagDescValue.Validators[0].(func(string) error)
+	// phototagDescColor is the schema descriptor for color field.
+	phototagDescColor := phototagFields[5].Descriptor()
+	// phototag.DefaultColor holds the default value on creation for the color field.
+	phototag.DefaultColor = phototagDescColor.Default.(string)
+	// phototagDescUpdateSeq is the schema descriptor for update_seq field.
+	phototagDescUpdateSeq := phototagFields[6].Descriptor()
+	// phototag.DefaultUpdateSeq holds the default value on creation for the update_seq field.
+	phototag.DefaultUpdateSeq = phototagDescUpdateSeq.Default.(int64)
+	// phototagDescCreatedAt is the schema descriptor for created_at field.
+	phototagDescCreatedAt := phototagFields[7].Descriptor()
+	// phototag.DefaultCreatedAt holds the default value on creation for the created_at field.
+	phototag.DefaultCreatedAt = phototagDescCreatedAt.Default.(func() time.Time)
+	// phototagDescUpdatedAt is the schema descriptor for updated_at field.
+	phototagDescUpdatedAt := phototagFields[8].Descriptor()
+	// phototag.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	phototag.DefaultUpdatedAt = phototagDescUpdatedAt.Default.(func() time.Time)
+	// phototag.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	phototag.UpdateDefaultUpdatedAt = phototagDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// phototagDescID is the schema descriptor for id field.
+	phototagDescID := phototagFields[0].Descriptor()
+	// phototag.DefaultID holds the default value on creation for the id field.
+	phototag.DefaultID = phototagDescID.Default.(func() core.ID)
+	phototagassetFields := schema.PhotoTagAsset{}.Fields()
+	_ = phototagassetFields
+	// phototagassetDescCreatedAt is the schema descriptor for created_at field.
+	phototagassetDescCreatedAt := phototagassetFields[3].Descriptor()
+	// phototagasset.DefaultCreatedAt holds the default value on creation for the created_at field.
+	phototagasset.DefaultCreatedAt = phototagassetDescCreatedAt.Default.(func() time.Time)
+	// phototagassetDescID is the schema descriptor for id field.
+	phototagassetDescID := phototagassetFields[0].Descriptor()
+	// phototagasset.DefaultID holds the default value on creation for the id field.
+	phototagasset.DefaultID = phototagassetDescID.Default.(func() core.ID)
+	phototombstoneFields := schema.PhotoTombstone{}.Fields()
+	_ = phototombstoneFields
+	// phototombstoneDescDeletedAt is the schema descriptor for deleted_at field.
+	phototombstoneDescDeletedAt := phototombstoneFields[5].Descriptor()
+	// phototombstone.DefaultDeletedAt holds the default value on creation for the deleted_at field.
+	phototombstone.DefaultDeletedAt = phototombstoneDescDeletedAt.Default.(func() time.Time)
+	// phototombstoneDescID is the schema descriptor for id field.
+	phototombstoneDescID := phototombstoneFields[0].Descriptor()
+	// phototombstone.DefaultID holds the default value on creation for the id field.
+	phototombstone.DefaultID = phototombstoneDescID.Default.(func() core.ID)
+	photouploadsessionFields := schema.PhotoUploadSession{}.Fields()
+	_ = photouploadsessionFields
+	// photouploadsessionDescContentType is the schema descriptor for content_type field.
+	photouploadsessionDescContentType := photouploadsessionFields[5].Descriptor()
+	// photouploadsession.DefaultContentType holds the default value on creation for the content_type field.
+	photouploadsession.DefaultContentType = photouploadsessionDescContentType.Default.(string)
+	// photouploadsessionDescExpectedSha256 is the schema descriptor for expected_sha256 field.
+	photouploadsessionDescExpectedSha256 := photouploadsessionFields[6].Descriptor()
+	// photouploadsession.DefaultExpectedSha256 holds the default value on creation for the expected_sha256 field.
+	photouploadsession.DefaultExpectedSha256 = photouploadsessionDescExpectedSha256.Default.(string)
+	// photouploadsessionDescDeviceID is the schema descriptor for device_id field.
+	photouploadsessionDescDeviceID := photouploadsessionFields[7].Descriptor()
+	// photouploadsession.DefaultDeviceID holds the default value on creation for the device_id field.
+	photouploadsession.DefaultDeviceID = photouploadsessionDescDeviceID.Default.(string)
+	// photouploadsessionDescDeviceAssetID is the schema descriptor for device_asset_id field.
+	photouploadsessionDescDeviceAssetID := photouploadsessionFields[8].Descriptor()
+	// photouploadsession.DefaultDeviceAssetID holds the default value on creation for the device_asset_id field.
+	photouploadsession.DefaultDeviceAssetID = photouploadsessionDescDeviceAssetID.Default.(string)
+	// photouploadsessionDescLocalOffsetMinutes is the schema descriptor for local_offset_minutes field.
+	photouploadsessionDescLocalOffsetMinutes := photouploadsessionFields[10].Descriptor()
+	// photouploadsession.DefaultLocalOffsetMinutes holds the default value on creation for the local_offset_minutes field.
+	photouploadsession.DefaultLocalOffsetMinutes = photouploadsessionDescLocalOffsetMinutes.Default.(int)
+	// photouploadsessionDescIsLivePhotoMotion is the schema descriptor for is_live_photo_motion field.
+	photouploadsessionDescIsLivePhotoMotion := photouploadsessionFields[12].Descriptor()
+	// photouploadsession.DefaultIsLivePhotoMotion holds the default value on creation for the is_live_photo_motion field.
+	photouploadsession.DefaultIsLivePhotoMotion = photouploadsessionDescIsLivePhotoMotion.Default.(bool)
+	// photouploadsessionDescExpectedLength is the schema descriptor for expected_length field.
+	photouploadsessionDescExpectedLength := photouploadsessionFields[14].Descriptor()
+	// photouploadsession.DefaultExpectedLength holds the default value on creation for the expected_length field.
+	photouploadsession.DefaultExpectedLength = photouploadsessionDescExpectedLength.Default.(int64)
+	// photouploadsessionDescOffset is the schema descriptor for offset field.
+	photouploadsessionDescOffset := photouploadsessionFields[15].Descriptor()
+	// photouploadsession.DefaultOffset holds the default value on creation for the offset field.
+	photouploadsession.DefaultOffset = photouploadsessionDescOffset.Default.(int64)
+	// photouploadsessionDescCreatedAt is the schema descriptor for created_at field.
+	photouploadsessionDescCreatedAt := photouploadsessionFields[16].Descriptor()
+	// photouploadsession.DefaultCreatedAt holds the default value on creation for the created_at field.
+	photouploadsession.DefaultCreatedAt = photouploadsessionDescCreatedAt.Default.(func() time.Time)
+	// photouploadsessionDescUpdatedAt is the schema descriptor for updated_at field.
+	photouploadsessionDescUpdatedAt := photouploadsessionFields[17].Descriptor()
+	// photouploadsession.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	photouploadsession.DefaultUpdatedAt = photouploadsessionDescUpdatedAt.Default.(func() time.Time)
+	// photouploadsession.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	photouploadsession.UpdateDefaultUpdatedAt = photouploadsessionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	photousersettingsFields := schema.PhotoUserSettings{}.Fields()
+	_ = photousersettingsFields
+	// photousersettingsDescQuotaBytes is the schema descriptor for quota_bytes field.
+	photousersettingsDescQuotaBytes := photousersettingsFields[1].Descriptor()
+	// photousersettings.DefaultQuotaBytes holds the default value on creation for the quota_bytes field.
+	photousersettings.DefaultQuotaBytes = photousersettingsDescQuotaBytes.Default.(int64)
+	// photousersettingsDescStorageLabel is the schema descriptor for storage_label field.
+	photousersettingsDescStorageLabel := photousersettingsFields[2].Descriptor()
+	// photousersettings.DefaultStorageLabel holds the default value on creation for the storage_label field.
+	photousersettings.DefaultStorageLabel = photousersettingsDescStorageLabel.Default.(string)
+	// photousersettingsDescMemoriesEnabled is the schema descriptor for memories_enabled field.
+	photousersettingsDescMemoriesEnabled := photousersettingsFields[3].Descriptor()
+	// photousersettings.DefaultMemoriesEnabled holds the default value on creation for the memories_enabled field.
+	photousersettings.DefaultMemoriesEnabled = photousersettingsDescMemoriesEnabled.Default.(bool)
+	// photousersettingsDescMemorySlideMs is the schema descriptor for memory_slide_ms field.
+	photousersettingsDescMemorySlideMs := photousersettingsFields[4].Descriptor()
+	// photousersettings.DefaultMemorySlideMs holds the default value on creation for the memory_slide_ms field.
+	photousersettings.DefaultMemorySlideMs = photousersettingsDescMemorySlideMs.Default.(int)
+	// photousersettingsDescArchiveSplitMB is the schema descriptor for archive_split_mb field.
+	photousersettingsDescArchiveSplitMB := photousersettingsFields[5].Descriptor()
+	// photousersettings.DefaultArchiveSplitMB holds the default value on creation for the archive_split_mb field.
+	photousersettings.DefaultArchiveSplitMB = photousersettingsDescArchiveSplitMB.Default.(int)
+	// photousersettingsDescIncludeMotionInDownload is the schema descriptor for include_motion_in_download field.
+	photousersettingsDescIncludeMotionInDownload := photousersettingsFields[6].Descriptor()
+	// photousersettings.DefaultIncludeMotionInDownload holds the default value on creation for the include_motion_in_download field.
+	photousersettings.DefaultIncludeMotionInDownload = photousersettingsDescIncludeMotionInDownload.Default.(bool)
+	// photousersettingsDescHoverPlayLive is the schema descriptor for hover_play_live field.
+	photousersettingsDescHoverPlayLive := photousersettingsFields[7].Descriptor()
+	// photousersettings.DefaultHoverPlayLive holds the default value on creation for the hover_play_live field.
+	photousersettings.DefaultHoverPlayLive = photousersettingsDescHoverPlayLive.Default.(bool)
+	// photousersettingsDescShowOriginalInLightbox is the schema descriptor for show_original_in_lightbox field.
+	photousersettingsDescShowOriginalInLightbox := photousersettingsFields[8].Descriptor()
+	// photousersettings.DefaultShowOriginalInLightbox holds the default value on creation for the show_original_in_lightbox field.
+	photousersettings.DefaultShowOriginalInLightbox = photousersettingsDescShowOriginalInLightbox.Default.(bool)
+	// photousersettingsDescConfirmPermanentDelete is the schema descriptor for confirm_permanent_delete field.
+	photousersettingsDescConfirmPermanentDelete := photousersettingsFields[9].Descriptor()
+	// photousersettings.DefaultConfirmPermanentDelete holds the default value on creation for the confirm_permanent_delete field.
+	photousersettings.DefaultConfirmPermanentDelete = photousersettingsDescConfirmPermanentDelete.Default.(bool)
+	// photousersettingsDescPeopleMinFaces is the schema descriptor for people_min_faces field.
+	photousersettingsDescPeopleMinFaces := photousersettingsFields[10].Descriptor()
+	// photousersettings.DefaultPeopleMinFaces holds the default value on creation for the people_min_faces field.
+	photousersettings.DefaultPeopleMinFaces = photousersettingsDescPeopleMinFaces.Default.(int)
+	// photousersettingsDescUpdatedAt is the schema descriptor for updated_at field.
+	photousersettingsDescUpdatedAt := photousersettingsFields[11].Descriptor()
+	// photousersettings.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	photousersettings.DefaultUpdatedAt = photousersettingsDescUpdatedAt.Default.(func() time.Time)
+	// photousersettings.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	photousersettings.UpdateDefaultUpdatedAt = photousersettingsDescUpdatedAt.UpdateDefault.(func() time.Time)
+	photoworkflowFields := schema.PhotoWorkflow{}.Fields()
+	_ = photoworkflowFields
+	// photoworkflowDescName is the schema descriptor for name field.
+	photoworkflowDescName := photoworkflowFields[2].Descriptor()
+	// photoworkflow.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	photoworkflow.NameValidator = photoworkflowDescName.Validators[0].(func(string) error)
+	// photoworkflowDescDescription is the schema descriptor for description field.
+	photoworkflowDescDescription := photoworkflowFields[3].Descriptor()
+	// photoworkflow.DefaultDescription holds the default value on creation for the description field.
+	photoworkflow.DefaultDescription = photoworkflowDescDescription.Default.(string)
+	// photoworkflowDescEnabled is the schema descriptor for enabled field.
+	photoworkflowDescEnabled := photoworkflowFields[4].Descriptor()
+	// photoworkflow.DefaultEnabled holds the default value on creation for the enabled field.
+	photoworkflow.DefaultEnabled = photoworkflowDescEnabled.Default.(bool)
+	// photoworkflowDescTrigger is the schema descriptor for trigger field.
+	photoworkflowDescTrigger := photoworkflowFields[5].Descriptor()
+	// photoworkflow.DefaultTrigger holds the default value on creation for the trigger field.
+	photoworkflow.DefaultTrigger = photoworkflowDescTrigger.Default.(string)
+	// photoworkflowDescFiltersJSON is the schema descriptor for filters_json field.
+	photoworkflowDescFiltersJSON := photoworkflowFields[6].Descriptor()
+	// photoworkflow.DefaultFiltersJSON holds the default value on creation for the filters_json field.
+	photoworkflow.DefaultFiltersJSON = photoworkflowDescFiltersJSON.Default.(string)
+	// photoworkflowDescActionsJSON is the schema descriptor for actions_json field.
+	photoworkflowDescActionsJSON := photoworkflowFields[7].Descriptor()
+	// photoworkflow.DefaultActionsJSON holds the default value on creation for the actions_json field.
+	photoworkflow.DefaultActionsJSON = photoworkflowDescActionsJSON.Default.(string)
+	// photoworkflowDescCreatedAt is the schema descriptor for created_at field.
+	photoworkflowDescCreatedAt := photoworkflowFields[8].Descriptor()
+	// photoworkflow.DefaultCreatedAt holds the default value on creation for the created_at field.
+	photoworkflow.DefaultCreatedAt = photoworkflowDescCreatedAt.Default.(func() time.Time)
+	// photoworkflowDescUpdatedAt is the schema descriptor for updated_at field.
+	photoworkflowDescUpdatedAt := photoworkflowFields[9].Descriptor()
+	// photoworkflow.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	photoworkflow.DefaultUpdatedAt = photoworkflowDescUpdatedAt.Default.(func() time.Time)
+	// photoworkflow.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	photoworkflow.UpdateDefaultUpdatedAt = photoworkflowDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// photoworkflowDescID is the schema descriptor for id field.
+	photoworkflowDescID := photoworkflowFields[0].Descriptor()
+	// photoworkflow.DefaultID holds the default value on creation for the id field.
+	photoworkflow.DefaultID = photoworkflowDescID.Default.(func() core.ID)
+	photoworkflowlogFields := schema.PhotoWorkflowLog{}.Fields()
+	_ = photoworkflowlogFields
+	// photoworkflowlogDescStatus is the schema descriptor for status field.
+	photoworkflowlogDescStatus := photoworkflowlogFields[3].Descriptor()
+	// photoworkflowlog.DefaultStatus holds the default value on creation for the status field.
+	photoworkflowlog.DefaultStatus = photoworkflowlogDescStatus.Default.(string)
+	// photoworkflowlogDescMessage is the schema descriptor for message field.
+	photoworkflowlogDescMessage := photoworkflowlogFields[4].Descriptor()
+	// photoworkflowlog.DefaultMessage holds the default value on creation for the message field.
+	photoworkflowlog.DefaultMessage = photoworkflowlogDescMessage.Default.(string)
+	// photoworkflowlogDescCreatedAt is the schema descriptor for created_at field.
+	photoworkflowlogDescCreatedAt := photoworkflowlogFields[5].Descriptor()
+	// photoworkflowlog.DefaultCreatedAt holds the default value on creation for the created_at field.
+	photoworkflowlog.DefaultCreatedAt = photoworkflowlogDescCreatedAt.Default.(func() time.Time)
+	// photoworkflowlogDescID is the schema descriptor for id field.
+	photoworkflowlogDescID := photoworkflowlogFields[0].Descriptor()
+	// photoworkflowlog.DefaultID holds the default value on creation for the id field.
+	photoworkflowlog.DefaultID = photoworkflowlogDescID.Default.(func() core.ID)
 	playeventFields := schema.PlayEvent{}.Fields()
 	_ = playeventFields
 	// playeventDescArtistName is the schema descriptor for artist_name field.

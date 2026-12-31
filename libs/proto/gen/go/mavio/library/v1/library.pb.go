@@ -329,6 +329,9 @@ type Library struct {
 	xxx_hidden_ScanProgress            *ScanProgress           `protobuf:"bytes,22,opt,name=scan_progress,json=scanProgress"`
 	xxx_hidden_EffectiveHubs           *LibraryHubs            `protobuf:"bytes,23,opt,name=effective_hubs,json=effectiveHubs"`
 	xxx_hidden_OfferedHubs             *HubList                `protobuf:"bytes,24,opt,name=offered_hubs,json=offeredHubs"`
+	xxx_hidden_ManagedUpload           bool                    `protobuf:"varint,25,opt,name=managed_upload,json=managedUpload"`
+	xxx_hidden_OwnerUserId             *string                 `protobuf:"bytes,26,opt,name=owner_user_id,json=ownerUserId"`
+	xxx_hidden_StorageTemplate         *string                 `protobuf:"bytes,27,opt,name=storage_template,json=storageTemplate"`
 	XXX_raceDetectHookData             protoimpl.RaceDetectHookData
 	XXX_presence                       [1]uint32
 	unknownFields                      protoimpl.UnknownFields
@@ -545,19 +548,46 @@ func (x *Library) GetOfferedHubs() *HubList {
 	return nil
 }
 
+func (x *Library) GetManagedUpload() bool {
+	if x != nil {
+		return x.xxx_hidden_ManagedUpload
+	}
+	return false
+}
+
+func (x *Library) GetOwnerUserId() string {
+	if x != nil {
+		if x.xxx_hidden_OwnerUserId != nil {
+			return *x.xxx_hidden_OwnerUserId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *Library) GetStorageTemplate() string {
+	if x != nil {
+		if x.xxx_hidden_StorageTemplate != nil {
+			return *x.xxx_hidden_StorageTemplate
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *Library) SetId(v string) {
 	x.xxx_hidden_Id = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 27)
 }
 
 func (x *Library) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 27)
 }
 
 func (x *Library) SetKind(v LibraryKind) {
 	x.xxx_hidden_Kind = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 27)
 }
 
 func (x *Library) SetPaths(v []string) {
@@ -570,12 +600,12 @@ func (x *Library) SetScanInterval(v *durationpb.Duration) {
 
 func (x *Library) SetPreferredLanguage(v string) {
 	x.xxx_hidden_PreferredLanguage = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 27)
 }
 
 func (x *Library) SetMetadataCountry(v string) {
 	x.xxx_hidden_MetadataCountry = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 27)
 }
 
 func (x *Library) SetCreateTime(v *timestamppb.Timestamp) {
@@ -588,32 +618,32 @@ func (x *Library) SetUpdateTime(v *timestamppb.Timestamp) {
 
 func (x *Library) SetSaveLocalMetadata(v bool) {
 	x.xxx_hidden_SaveLocalMetadata = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 27)
 }
 
 func (x *Library) SetAutoCollections(v bool) {
 	x.xxx_hidden_AutoCollections = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 27)
 }
 
 func (x *Library) SetExtractTrickplay(v bool) {
 	x.xxx_hidden_ExtractTrickplay = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 27)
 }
 
 func (x *Library) SetExtractChapterImages(v bool) {
 	x.xxx_hidden_ExtractChapterImages = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 27)
 }
 
 func (x *Library) SetAnalyzeLoudness(v bool) {
 	x.xxx_hidden_AnalyzeLoudness = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 27)
 }
 
 func (x *Library) SetDownloadLyrics(v bool) {
 	x.xxx_hidden_DownloadLyrics = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 27)
 }
 
 func (x *Library) SetProviderOrder(v *ProviderOrder) {
@@ -638,7 +668,7 @@ func (x *Library) SetEffectiveStorageClasses(v map[string]StorageClass) {
 
 func (x *Library) SetImageUrl(v string) {
 	x.xxx_hidden_ImageUrl = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 20, 24)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 20, 27)
 }
 
 func (x *Library) SetScanProgress(v *ScanProgress) {
@@ -651,6 +681,21 @@ func (x *Library) SetEffectiveHubs(v *LibraryHubs) {
 
 func (x *Library) SetOfferedHubs(v *HubList) {
 	x.xxx_hidden_OfferedHubs = v
+}
+
+func (x *Library) SetManagedUpload(v bool) {
+	x.xxx_hidden_ManagedUpload = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 24, 27)
+}
+
+func (x *Library) SetOwnerUserId(v string) {
+	x.xxx_hidden_OwnerUserId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 25, 27)
+}
+
+func (x *Library) SetStorageTemplate(v string) {
+	x.xxx_hidden_StorageTemplate = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 26, 27)
 }
 
 func (x *Library) HasId() bool {
@@ -800,6 +845,27 @@ func (x *Library) HasOfferedHubs() bool {
 	return x.xxx_hidden_OfferedHubs != nil
 }
 
+func (x *Library) HasManagedUpload() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 24)
+}
+
+func (x *Library) HasOwnerUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 25)
+}
+
+func (x *Library) HasStorageTemplate() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 26)
+}
+
 func (x *Library) ClearId() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Id = nil
@@ -896,6 +962,21 @@ func (x *Library) ClearOfferedHubs() {
 	x.xxx_hidden_OfferedHubs = nil
 }
 
+func (x *Library) ClearManagedUpload() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 24)
+	x.xxx_hidden_ManagedUpload = false
+}
+
+func (x *Library) ClearOwnerUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 25)
+	x.xxx_hidden_OwnerUserId = nil
+}
+
+func (x *Library) ClearStorageTemplate() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 26)
+	x.xxx_hidden_StorageTemplate = nil
+}
+
 type Library_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -954,6 +1035,12 @@ type Library_builder struct {
 	// their default order on its Recommended tab; all but continue watching
 	// can be on Home too.
 	OfferedHubs *HubList
+	// Marks a photos or home_videos library that accepts client uploads.
+	ManagedUpload *bool
+	// Optional owner user ID for a personal photo/video backup library.
+	OwnerUserId *string
+	// Path template used to organize uploaded files below the library's first path.
+	StorageTemplate *string
 }
 
 func (b0 Library_builder) Build() *Library {
@@ -961,51 +1048,51 @@ func (b0 Library_builder) Build() *Library {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 27)
 		x.xxx_hidden_Id = b.Id
 	}
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 27)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Kind != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 27)
 		x.xxx_hidden_Kind = *b.Kind
 	}
 	x.xxx_hidden_Paths = b.Paths
 	x.xxx_hidden_ScanInterval = b.ScanInterval
 	if b.PreferredLanguage != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 27)
 		x.xxx_hidden_PreferredLanguage = b.PreferredLanguage
 	}
 	if b.MetadataCountry != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 27)
 		x.xxx_hidden_MetadataCountry = b.MetadataCountry
 	}
 	x.xxx_hidden_CreateTime = b.CreateTime
 	x.xxx_hidden_UpdateTime = b.UpdateTime
 	if b.SaveLocalMetadata != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 27)
 		x.xxx_hidden_SaveLocalMetadata = *b.SaveLocalMetadata
 	}
 	if b.AutoCollections != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 27)
 		x.xxx_hidden_AutoCollections = *b.AutoCollections
 	}
 	if b.ExtractTrickplay != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 27)
 		x.xxx_hidden_ExtractTrickplay = *b.ExtractTrickplay
 	}
 	if b.ExtractChapterImages != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 27)
 		x.xxx_hidden_ExtractChapterImages = *b.ExtractChapterImages
 	}
 	if b.AnalyzeLoudness != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 27)
 		x.xxx_hidden_AnalyzeLoudness = *b.AnalyzeLoudness
 	}
 	if b.DownloadLyrics != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 27)
 		x.xxx_hidden_DownloadLyrics = *b.DownloadLyrics
 	}
 	x.xxx_hidden_ProviderOrder = b.ProviderOrder
@@ -1014,12 +1101,24 @@ func (b0 Library_builder) Build() *Library {
 	x.xxx_hidden_StorageClasses = b.StorageClasses
 	x.xxx_hidden_EffectiveStorageClasses = b.EffectiveStorageClasses
 	if b.ImageUrl != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 20, 24)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 20, 27)
 		x.xxx_hidden_ImageUrl = b.ImageUrl
 	}
 	x.xxx_hidden_ScanProgress = b.ScanProgress
 	x.xxx_hidden_EffectiveHubs = b.EffectiveHubs
 	x.xxx_hidden_OfferedHubs = b.OfferedHubs
+	if b.ManagedUpload != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 24, 27)
+		x.xxx_hidden_ManagedUpload = *b.ManagedUpload
+	}
+	if b.OwnerUserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 25, 27)
+		x.xxx_hidden_OwnerUserId = b.OwnerUserId
+	}
+	if b.StorageTemplate != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 26, 27)
+		x.xxx_hidden_StorageTemplate = b.StorageTemplate
+	}
 	return m0
 }
 
@@ -1895,6 +1994,9 @@ type LibrarySpec struct {
 	xxx_hidden_VirtualEpisodes      *VirtualEpisodes        `protobuf:"bytes,14,opt,name=virtual_episodes,json=virtualEpisodes"`
 	xxx_hidden_Hubs                 *LibraryHubs            `protobuf:"bytes,15,opt,name=hubs"`
 	xxx_hidden_StorageClasses       map[string]StorageClass `protobuf:"bytes,16,rep,name=storage_classes,json=storageClasses" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value,enum=mavio.library.v1.StorageClass"`
+	xxx_hidden_ManagedUpload        bool                    `protobuf:"varint,17,opt,name=managed_upload,json=managedUpload"`
+	xxx_hidden_OwnerUserId          *string                 `protobuf:"bytes,18,opt,name=owner_user_id,json=ownerUserId"`
+	xxx_hidden_StorageTemplate      *string                 `protobuf:"bytes,19,opt,name=storage_template,json=storageTemplate"`
 	XXX_raceDetectHookData          protoimpl.RaceDetectHookData
 	XXX_presence                    [1]uint32
 	unknownFields                   protoimpl.UnknownFields
@@ -2049,14 +2151,41 @@ func (x *LibrarySpec) GetStorageClasses() map[string]StorageClass {
 	return nil
 }
 
+func (x *LibrarySpec) GetManagedUpload() bool {
+	if x != nil {
+		return x.xxx_hidden_ManagedUpload
+	}
+	return false
+}
+
+func (x *LibrarySpec) GetOwnerUserId() string {
+	if x != nil {
+		if x.xxx_hidden_OwnerUserId != nil {
+			return *x.xxx_hidden_OwnerUserId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *LibrarySpec) GetStorageTemplate() string {
+	if x != nil {
+		if x.xxx_hidden_StorageTemplate != nil {
+			return *x.xxx_hidden_StorageTemplate
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *LibrarySpec) SetName(v string) {
 	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 19)
 }
 
 func (x *LibrarySpec) SetKind(v LibraryKind) {
 	x.xxx_hidden_Kind = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 19)
 }
 
 func (x *LibrarySpec) SetPaths(v []string) {
@@ -2069,42 +2198,42 @@ func (x *LibrarySpec) SetScanInterval(v *durationpb.Duration) {
 
 func (x *LibrarySpec) SetPreferredLanguage(v string) {
 	x.xxx_hidden_PreferredLanguage = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 19)
 }
 
 func (x *LibrarySpec) SetMetadataCountry(v string) {
 	x.xxx_hidden_MetadataCountry = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 19)
 }
 
 func (x *LibrarySpec) SetSaveLocalMetadata(v bool) {
 	x.xxx_hidden_SaveLocalMetadata = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 19)
 }
 
 func (x *LibrarySpec) SetAutoCollections(v bool) {
 	x.xxx_hidden_AutoCollections = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 19)
 }
 
 func (x *LibrarySpec) SetExtractTrickplay(v bool) {
 	x.xxx_hidden_ExtractTrickplay = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 19)
 }
 
 func (x *LibrarySpec) SetExtractChapterImages(v bool) {
 	x.xxx_hidden_ExtractChapterImages = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 19)
 }
 
 func (x *LibrarySpec) SetAnalyzeLoudness(v bool) {
 	x.xxx_hidden_AnalyzeLoudness = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 19)
 }
 
 func (x *LibrarySpec) SetDownloadLyrics(v bool) {
 	x.xxx_hidden_DownloadLyrics = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 16)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 19)
 }
 
 func (x *LibrarySpec) SetProviderOrder(v *ProviderOrder) {
@@ -2121,6 +2250,21 @@ func (x *LibrarySpec) SetHubs(v *LibraryHubs) {
 
 func (x *LibrarySpec) SetStorageClasses(v map[string]StorageClass) {
 	x.xxx_hidden_StorageClasses = v
+}
+
+func (x *LibrarySpec) SetManagedUpload(v bool) {
+	x.xxx_hidden_ManagedUpload = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 19)
+}
+
+func (x *LibrarySpec) SetOwnerUserId(v string) {
+	x.xxx_hidden_OwnerUserId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 19)
+}
+
+func (x *LibrarySpec) SetStorageTemplate(v string) {
+	x.xxx_hidden_StorageTemplate = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 19)
 }
 
 func (x *LibrarySpec) HasName() bool {
@@ -2221,6 +2365,27 @@ func (x *LibrarySpec) HasHubs() bool {
 	return x.xxx_hidden_Hubs != nil
 }
 
+func (x *LibrarySpec) HasManagedUpload() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 16)
+}
+
+func (x *LibrarySpec) HasOwnerUserId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 17)
+}
+
+func (x *LibrarySpec) HasStorageTemplate() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 18)
+}
+
 func (x *LibrarySpec) ClearName() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Name = nil
@@ -2287,6 +2452,21 @@ func (x *LibrarySpec) ClearHubs() {
 	x.xxx_hidden_Hubs = nil
 }
 
+func (x *LibrarySpec) ClearManagedUpload() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 16)
+	x.xxx_hidden_ManagedUpload = false
+}
+
+func (x *LibrarySpec) ClearOwnerUserId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 17)
+	x.xxx_hidden_OwnerUserId = nil
+}
+
+func (x *LibrarySpec) ClearStorageTemplate() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 18)
+	x.xxx_hidden_StorageTemplate = nil
+}
+
 type LibrarySpec_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -2307,7 +2487,10 @@ type LibrarySpec_builder struct {
 	Hubs                 *LibraryHubs
 	// Storage classes by path, for paths the device would misclassify. Each
 	// key must be one of paths.
-	StorageClasses map[string]StorageClass
+	StorageClasses  map[string]StorageClass
+	ManagedUpload   *bool
+	OwnerUserId     *string
+	StorageTemplate *string
 }
 
 func (b0 LibrarySpec_builder) Build() *LibrarySpec {
@@ -2315,51 +2498,63 @@ func (b0 LibrarySpec_builder) Build() *LibrarySpec {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 19)
 		x.xxx_hidden_Name = b.Name
 	}
 	if b.Kind != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 19)
 		x.xxx_hidden_Kind = *b.Kind
 	}
 	x.xxx_hidden_Paths = b.Paths
 	x.xxx_hidden_ScanInterval = b.ScanInterval
 	if b.PreferredLanguage != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 19)
 		x.xxx_hidden_PreferredLanguage = b.PreferredLanguage
 	}
 	if b.MetadataCountry != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 19)
 		x.xxx_hidden_MetadataCountry = b.MetadataCountry
 	}
 	if b.SaveLocalMetadata != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 19)
 		x.xxx_hidden_SaveLocalMetadata = *b.SaveLocalMetadata
 	}
 	if b.AutoCollections != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 19)
 		x.xxx_hidden_AutoCollections = *b.AutoCollections
 	}
 	if b.ExtractTrickplay != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 19)
 		x.xxx_hidden_ExtractTrickplay = *b.ExtractTrickplay
 	}
 	if b.ExtractChapterImages != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 19)
 		x.xxx_hidden_ExtractChapterImages = *b.ExtractChapterImages
 	}
 	if b.AnalyzeLoudness != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 19)
 		x.xxx_hidden_AnalyzeLoudness = *b.AnalyzeLoudness
 	}
 	if b.DownloadLyrics != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 16)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 19)
 		x.xxx_hidden_DownloadLyrics = *b.DownloadLyrics
 	}
 	x.xxx_hidden_ProviderOrder = b.ProviderOrder
 	x.xxx_hidden_VirtualEpisodes = b.VirtualEpisodes
 	x.xxx_hidden_Hubs = b.Hubs
 	x.xxx_hidden_StorageClasses = b.StorageClasses
+	if b.ManagedUpload != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 19)
+		x.xxx_hidden_ManagedUpload = *b.ManagedUpload
+	}
+	if b.OwnerUserId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 19)
+		x.xxx_hidden_OwnerUserId = b.OwnerUserId
+	}
+	if b.StorageTemplate != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 19)
+		x.xxx_hidden_StorageTemplate = b.StorageTemplate
+	}
 	return m0
 }
 
@@ -3230,7 +3425,7 @@ var File_mavio_library_v1_library_proto protoreflect.FileDescriptor
 
 const file_mavio_library_v1_library_proto_rawDesc = "" +
 	"\n" +
-	"\x1emavio/library/v1/library.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe6\v\n" +
+	"\x1emavio/library/v1/library.proto\x12\x10mavio.library.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xdc\f\n" +
 	"\aLibrary\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x121\n" +
@@ -3258,7 +3453,10 @@ const file_mavio_library_v1_library_proto_rawDesc = "" +
 	"\timage_url\x18\x15 \x01(\tR\bimageUrl\x12C\n" +
 	"\rscan_progress\x18\x16 \x01(\v2\x1e.mavio.library.v1.ScanProgressR\fscanProgress\x12D\n" +
 	"\x0eeffective_hubs\x18\x17 \x01(\v2\x1d.mavio.library.v1.LibraryHubsR\reffectiveHubs\x12<\n" +
-	"\foffered_hubs\x18\x18 \x01(\v2\x19.mavio.library.v1.HubListR\vofferedHubs\x1aa\n" +
+	"\foffered_hubs\x18\x18 \x01(\v2\x19.mavio.library.v1.HubListR\vofferedHubs\x12%\n" +
+	"\x0emanaged_upload\x18\x19 \x01(\bR\rmanagedUpload\x12\"\n" +
+	"\rowner_user_id\x18\x1a \x01(\tR\vownerUserId\x12)\n" +
+	"\x10storage_template\x18\x1b \x01(\tR\x0fstorageTemplate\x1aa\n" +
 	"\x13StorageClassesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x124\n" +
 	"\x05value\x18\x02 \x01(\x0e2\x1e.mavio.library.v1.StorageClassR\x05value:\x028\x01\x1aj\n" +
@@ -3297,7 +3495,7 @@ const file_mavio_library_v1_library_proto_rawDesc = "" +
 	"\bepisodes\x18\x06 \x01(\v2\x1e.mavio.library.v1.ProviderListR\bepisodes\"B\n" +
 	"\fProviderList\x122\n" +
 	"\n" +
-	"plugin_ids\x18\x01 \x03(\tB\x13\xbaH\x10\x92\x01\r\x10@\x18\x01\"\ar\x05\x10\x01\x18\x80\x01R\tpluginIds\"\x95\b\n" +
+	"plugin_ids\x18\x01 \x03(\tB\x13\xbaH\x10\x92\x01\r\x10@\x18\x01\"\ar\x05\x10\x01\x18\x80\x01R\tpluginIds\"\x95\t\n" +
 	"\vLibrarySpec\x12!\n" +
 	"\x04name\x18\x01 \x01(\tB\r\xbaH\n" +
 	"\xc8\x01\x01r\x05\x10\x01\x18\xc8\x01R\x04name\x12@\n" +
@@ -3317,7 +3515,10 @@ const file_mavio_library_v1_library_proto_rawDesc = "" +
 	"\x0eprovider_order\x18\r \x01(\v2\x1f.mavio.library.v1.ProviderOrderR\rproviderOrder\x12L\n" +
 	"\x10virtual_episodes\x18\x0e \x01(\v2!.mavio.library.v1.VirtualEpisodesR\x0fvirtualEpisodes\x121\n" +
 	"\x04hubs\x18\x0f \x01(\v2\x1d.mavio.library.v1.LibraryHubsR\x04hubs\x12m\n" +
-	"\x0fstorage_classes\x18\x10 \x03(\v21.mavio.library.v1.LibrarySpec.StorageClassesEntryB\x11\xbaH\x0e\x9a\x01\v\x10@*\a\x82\x01\x04\x10\x01 \x00R\x0estorageClasses\x1aa\n" +
+	"\x0fstorage_classes\x18\x10 \x03(\v21.mavio.library.v1.LibrarySpec.StorageClassesEntryB\x11\xbaH\x0e\x9a\x01\v\x10@*\a\x82\x01\x04\x10\x01 \x00R\x0estorageClasses\x12%\n" +
+	"\x0emanaged_upload\x18\x11 \x01(\bR\rmanagedUpload\x12\"\n" +
+	"\rowner_user_id\x18\x12 \x01(\tR\vownerUserId\x123\n" +
+	"\x10storage_template\x18\x13 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\x0fstorageTemplate\x1aa\n" +
 	"\x13StorageClassesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x124\n" +
 	"\x05value\x18\x02 \x01(\x0e2\x1e.mavio.library.v1.StorageClassR\x05value:\x028\x01\"\x16\n" +

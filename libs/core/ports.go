@@ -72,6 +72,14 @@ type Store interface {
 	MusicTaste() MusicTasteRepository
 	MixedPlaylists() MixedPlaylistRepository
 	TrackSourceMappings() TrackSourceMappingRepository
+	PhotoAssets() PhotoAssetRepository
+	PhotoAlbums() PhotoAlbumRepository
+	PhotoPeople() PhotoPersonRepository
+	PhotoShares() PhotoShareRepository
+	PhotoMemories() PhotoMemoryRepository
+	PhotoSync() PhotoSyncRepository
+	PhotoTags() PhotoTagRepository
+	PhotoExtras() PhotoExtrasRepository
 
 	// InTx runs fn in a transaction. The Store passed to fn is bound to the
 	// transaction; fn's error rolls it back.
@@ -553,4 +561,241 @@ type PluginAccountRepository interface {
 	Delete(ctx context.Context, pluginID, provider, scope string) error
 	DeleteByPlugin(ctx context.Context, pluginID string) error
 	DeleteByUser(ctx context.Context, userID ID) error
+}
+
+// PhotoAssetRepository stores PhotoAsset, AssetExif, AssetEdit, PhotoStack,
+// AssetOcr and PhotoEmbedding records, and serves columnar timeline, map and
+// duplicate queries.
+type PhotoAssetRepository interface {
+	Get(ctx context.Context, itemID ID) (PhotoAssetWithExif, error)
+	GetMany(ctx context.Context, itemIDs []ID) (map[ID]PhotoAssetWithExif, error)
+	Upsert(ctx context.Context, asset *PhotoAsset, exif *AssetExif) error
+	// CheckHashes looks up existing assets matching any of hashes for ownerID
+	// (and optional libraryID). Returns a map of hex-encoded SHA-256 -> ItemID.
+	CheckHashes(ctx context.Context, ownerID ID, libraryID *ID, hashes [][]byte) (map[string]ID, error)
+	// FindByLivePhotoCID locates a sibling asset in the same library matching
+	// cid and mediaType (used to pair Apple Live Photos).
+	FindByLivePhotoCID(ctx context.Context, libraryID ID, cid string, mediaType PhotoMediaType) (*PhotoAsset, error)
+	// FindLivePhotoFallback locates a sibling asset in the same library with a
+	// matching base stem, short video duration (<= 6s) and capture time within
+	// 3 seconds when Apple ContentIdentifier was stripped.
+	FindLivePhotoFallback(ctx context.Context, libraryID ID, stem string, mediaType PhotoMediaType, takenAt time.Time) (*PhotoAsset, error)
+	// FindAutoStackSiblings locates assets in the same owner & library sharing
+	// an AutoStackID (Apple BurstUUID / camera burst group).
+	FindAutoStackSiblings(ctx context.Context, ownerID, libraryID ID, autoStackID string) ([]PhotoAsset, error)
+	// UpdateMeta updates mutable asset/EXIF fields for itemIDs in bulk.
+	UpdateMeta(ctx context.Context, itemIDs []ID, patch PhotoMetaPatch) error
+	SetEdits(ctx context.Context, itemID ID, edits []AssetEdit) error
+	ListEdits(ctx context.Context, itemID ID) ([]AssetEdit, error)
+	SetTrashed(ctx context.Context, itemIDs []ID, trashedAt *time.Time) error
+	ListExpiredTrashed(ctx context.Context, before time.Time) ([]PhotoAsset, error)
+	PurgeTrashedBefore(ctx context.Context, before time.Time) ([]ID, error)
+	Delete(ctx context.Context, itemIDs ...ID) error
+
+	GetTimeBuckets(ctx context.Context, q TimeBucketQuery, viewerID ID) ([]TimeBucketSummary, error)
+	GetTimeBucket(ctx context.Context, month int, q TimeBucketQuery, viewerID ID) (TimeBucketAssets, error)
+	GetMapClusters(ctx context.Context, q MapClusterQuery, viewerID ID) ([]MapCluster, error)
+	Search(ctx context.Context, q PhotoSearchQuery, viewerID ID) (Page[PhotoAssetWithExif], error)
+	GetSearchFilters(ctx context.Context, ownerIDs []ID, libraryIDs []ID) (PhotoSearchFilters, error)
+	// StorageStats aggregates exact total photo/video counts and byte sizes
+	// across all visibilities (including archive, locked, trashed and hidden
+	// Live Photo companions) via SQL GROUP BY.
+	StorageStats(ctx context.Context, ownerIDs []ID) (PhotoStorageStats, error)
+	// ListPlaces aggregates cities/states/countries with photo counts and cover thumbnails.
+	ListPlaces(ctx context.Context, ownerIDs []ID, libraryIDs []ID) ([]PhotoPlaceSummary, error)
+	// CalendarHeatmap returns daily photo/video counts between after and before.
+	CalendarHeatmap(ctx context.Context, ownerID ID, after, before time.Time) ([]CalendarHeatmapDay, error)
+
+	// Stacks.
+	GetStack(ctx context.Context, stackID ID) (PhotoStack, []PhotoAssetWithExif, error)
+	ListStacks(ctx context.Context, ownerID ID) ([]PhotoStack, error)
+	CreateStack(ctx context.Context, stack *PhotoStack, itemIDs []ID) error
+	UpdateStackPrimary(ctx context.Context, stackID, primaryItemID ID) error
+	RemoveAssetFromStack(ctx context.Context, stackID, itemID ID) error
+	DeleteStack(ctx context.Context, stackID ID) error
+
+	// Duplicates.
+	SetDuplicateGroup(ctx context.Context, groupID *ID, itemIDs []ID) error
+	DismissDuplicateGroup(ctx context.Context, ownerID, groupID ID) error
+	ListDuplicates(ctx context.Context, ownerID ID) ([]PhotoDuplicateGroup, error)
+	ListPHashes(ctx context.Context, ownerID ID) ([]PhotoPHashRow, error)
+
+	// OCR, embeddings & arbitrary KV metadata.
+	ReplaceOcr(ctx context.Context, itemID ID, entries []AssetOcr) error
+	ListOcr(ctx context.Context, itemID ID) ([]AssetOcr, error)
+	UpsertEmbedding(ctx context.Context, emb *PhotoEmbedding) error
+	ListEmbeddings(ctx context.Context, model string) ([]PhotoEmbedding, error)
+	ListMetadata(ctx context.Context, itemID ID) ([]PhotoAssetMetadata, error)
+	SetMetadata(ctx context.Context, m *PhotoAssetMetadata) error
+	DeleteMetadata(ctx context.Context, itemID ID, key string) error
+}
+
+// PhotoMetaPatch specifies partial updates for PhotoAssetRepository.UpdateMeta.
+type PhotoMetaPatch struct {
+	TakenAt            *time.Time
+	LocalOffsetMinutes *int
+	TimeZone           *string
+	Description        *string
+	Rating             *int
+	Latitude           *float64
+	Longitude          *float64
+	Geohash            *string
+	Country            *string
+	State              *string
+	City               *string
+	Width              *int
+	Height             *int
+	Visibility         *PhotoVisibility
+	LivePhotoVideoID   *ID
+	ClearLivePhoto     bool
+	Tags               []string
+	SetTags            bool
+	LockFields         []string
+	IsOffline          *bool
+	DismissedDuplicate *bool
+}
+
+// PhotoPHashRow is a compact projection for perceptual duplicate detection.
+type PhotoPHashRow struct {
+	ItemID   ID
+	PHash    uint64
+	FileSize int64
+}
+
+// PhotoAlbumRepository stores virtual albums, memberships, asset links and
+// collaborative likes/comments.
+type PhotoAlbumRepository interface {
+	Get(ctx context.Context, albumID ID) (PhotoAlbum, error)
+	// ListForUser lists albums owned by userID or shared with userID (including
+	// auto_home albums when homeMemberIDs is populated).
+	ListForUser(ctx context.Context, userID ID, homeMemberIDs []ID) ([]PhotoAlbum, error)
+	Create(ctx context.Context, album *PhotoAlbum) error
+	Update(ctx context.Context, album *PhotoAlbum) error
+	Delete(ctx context.Context, albumID ID) error
+	AddAssets(ctx context.Context, albumID, addedBy ID, itemIDs []ID) (int, error)
+	RemoveAssets(ctx context.Context, albumID ID, itemIDs []ID) error
+	ReorderAssets(ctx context.Context, albumID ID, orderedItemIDs []ID) error
+	ListAssetIDs(ctx context.Context, albumID ID) ([]ID, error)
+	ListAlbumsForAsset(ctx context.Context, itemID ID) ([]PhotoAlbum, error)
+
+	ListMembers(ctx context.Context, albumID ID) ([]PhotoAlbumMember, error)
+	UpsertMembers(ctx context.Context, albumID ID, members []PhotoAlbumMember) error
+	RemoveMember(ctx context.Context, albumID, userID ID) error
+
+	GetActivity(ctx context.Context, activityID ID) (PhotoActivity, error)
+	ListActivities(ctx context.Context, albumID ID, itemID *ID) ([]PhotoActivity, error)
+	AddActivity(ctx context.Context, act *PhotoActivity) error
+	DeleteActivity(ctx context.Context, activityID ID) error
+}
+
+// PhotoPersonRepository stores photo people and detected/manual faces.
+type PhotoPersonRepository interface {
+	Get(ctx context.Context, personID ID) (PhotoPerson, error)
+	List(ctx context.Context, ownerID ID, includeHidden bool) ([]PhotoPerson, error)
+	Create(ctx context.Context, p *PhotoPerson) error
+	Update(ctx context.Context, p *PhotoPerson) error
+	Delete(ctx context.Context, personID ID) error
+	Merge(ctx context.Context, targetID ID, sourceIDs []ID) error
+
+	GetFace(ctx context.Context, faceID ID) (PhotoFace, error)
+	ListFacesForAsset(ctx context.Context, itemID ID) ([]PhotoFace, error)
+	ListFacesForPerson(ctx context.Context, personID ID) ([]PhotoFace, error)
+	ListAllFaces(ctx context.Context, ownerID ID) ([]PhotoFace, error)
+	UpsertFace(ctx context.Context, face *PhotoFace) error
+	ReassignFaces(ctx context.Context, faceIDs []ID, personID *ID) error
+	DeleteFace(ctx context.Context, faceID ID) error
+}
+
+// PhotoShareRepository stores partner timeline shares and external share links.
+type PhotoShareRepository interface {
+	ListPartners(ctx context.Context, userID ID) ([]PhotoPartner, error)
+	UpsertPartner(ctx context.Context, p *PhotoPartner) error
+	// UpdatePartnerTimeline updates InTimeline on an existing partner share
+	// from sharedByID to sharedWithID; returns ErrNotFound if no share exists.
+	UpdatePartnerTimeline(ctx context.Context, sharedByID, sharedWithID ID, inTimeline bool) (PhotoPartner, error)
+	DeletePartner(ctx context.Context, sharedByID, sharedWithID ID) error
+
+	GetSharedLink(ctx context.Context, id ID) (SharedLink, error)
+	GetSharedLinkByTokenHash(ctx context.Context, tokenHash string) (SharedLink, error)
+	GetSharedLinkBySlug(ctx context.Context, slug string) (SharedLink, error)
+	ListSharedLinks(ctx context.Context, ownerID ID) ([]SharedLink, error)
+	CreateSharedLink(ctx context.Context, link *SharedLink) error
+	UpdateSharedLink(ctx context.Context, link *SharedLink) error
+	DeleteSharedLink(ctx context.Context, id ID) error
+}
+
+// PhotoMemoryRepository stores curated memories.
+type PhotoMemoryRepository interface {
+	Get(ctx context.Context, id ID) (PhotoMemory, error)
+	List(ctx context.Context, ownerID ID, activeAt *time.Time) ([]PhotoMemory, error)
+	Create(ctx context.Context, m *PhotoMemory) error
+	Update(ctx context.Context, m *PhotoMemory) error
+	Delete(ctx context.Context, id ID) error
+}
+
+// PhotoSyncRepository tracks monotonic sync cursors, tombstones and incremental
+// delta feeds for mobile/desktop offline sync.
+type PhotoSyncRepository interface {
+	GetCursors(ctx context.Context, sessionID ID) ([]PhotoSyncCursor, error)
+	AckCursors(ctx context.Context, sessionID ID, cursors []PhotoSyncCursor) error
+	ListDelta(ctx context.Context, viewerID ID, partnerOwnerIDs []ID, afterSeq map[PhotoSyncEntity]int64, limit int) ([]PhotoDeltaEvent, error)
+	PurgeTombstonesBefore(ctx context.Context, before time.Time) error
+}
+
+// PhotoTagRepository manages hierarchical tags and tag-asset links.
+type PhotoTagRepository interface {
+	List(ctx context.Context, ownerID ID) ([]PhotoTag, error)
+	Get(ctx context.Context, tagID ID) (PhotoTag, error)
+	// UpsertByValue ensures the full hierarchy for value (e.g. "Travel/Japan/Tokyo")
+	// exists for ownerID and returns the leaf tag.
+	UpsertByValue(ctx context.Context, ownerID ID, value, color string) (PhotoTag, error)
+	Update(ctx context.Context, tag *PhotoTag) error
+	Delete(ctx context.Context, tagID ID) error
+	TagAssets(ctx context.Context, tagID ID, itemIDs []ID) (int, error)
+	UntagAssets(ctx context.Context, tagID ID, itemIDs []ID) (int, error)
+	ListTagsForAsset(ctx context.Context, itemID ID) ([]PhotoTag, error)
+	ListAssetIDsForTag(ctx context.Context, ownerID, tagID ID, includeDescendants bool) ([]ID, error)
+}
+
+// PhotoExtrasRepository stores persistent upload sessions, per-user photo
+// settings/quotas, automation workflows, integrity audit reports, storage
+// template moves, and family person/cluster sharing records.
+type PhotoExtrasRepository interface {
+	// Resumable upload sessions.
+	PutUploadSession(ctx context.Context, s *PhotoUploadSession) error
+	GetUploadSession(ctx context.Context, id string) (PhotoUploadSession, error)
+	FindUploadSession(ctx context.Context, userID ID, expectedSHA, deviceAssetID string) (*PhotoUploadSession, error)
+	DeleteUploadSession(ctx context.Context, id string) error
+	DeleteStaleUploadSessions(ctx context.Context, olderThan time.Time) ([]PhotoUploadSession, error)
+
+	// Per-user photo settings & quota.
+	GetUserSettings(ctx context.Context, userID ID) (PhotoUserSettings, error)
+	PutUserSettings(ctx context.Context, s *PhotoUserSettings) error
+
+	// Automation workflows.
+	ListWorkflows(ctx context.Context, ownerID ID) ([]PhotoWorkflow, error)
+	GetWorkflow(ctx context.Context, id ID) (PhotoWorkflow, error)
+	CreateWorkflow(ctx context.Context, wf *PhotoWorkflow) error
+	UpdateWorkflow(ctx context.Context, wf *PhotoWorkflow) error
+	DeleteWorkflow(ctx context.Context, id ID) error
+	AddWorkflowLog(ctx context.Context, log *PhotoWorkflowLog) error
+	ListWorkflowLogs(ctx context.Context, workflowID ID, limit int) ([]PhotoWorkflowLog, error)
+
+	// Integrity reports & storage moves.
+	ReplaceIntegrityReports(ctx context.Context, kind string, reports []PhotoIntegrityReport) error
+	ListIntegrityReports(ctx context.Context, kind string, includeResolved bool, limit, offset int) ([]PhotoIntegrityReport, int, error)
+	GetIntegrityReport(ctx context.Context, id ID) (PhotoIntegrityReport, error)
+	MarkIntegrityResolved(ctx context.Context, ids ...ID) error
+	RecordStorageMove(ctx context.Context, mv *PhotoStorageMove) error
+	ListStorageMoves(ctx context.Context, limit int) ([]PhotoStorageMove, error)
+
+	// Per-person sharing & family face cluster groups.
+	SharePerson(ctx context.Context, personID, sharedWithUserID ID) error
+	UnsharePerson(ctx context.Context, personID, sharedWithUserID ID) error
+	ListSharedPeopleForUser(ctx context.Context, userID ID) ([]ID, error)
+	ListClusterGroups(ctx context.Context, userID ID) ([]PhotoClusterGroup, map[ID][]PhotoClusterGroupMember, error)
+	CreateClusterGroup(ctx context.Context, g *PhotoClusterGroup) error
+	UpsertClusterGroupMember(ctx context.Context, m *PhotoClusterGroupMember) error
+	JoinClusterGroup(ctx context.Context, groupID, userID ID) error
+	RemoveClusterGroupMember(ctx context.Context, groupID, userID ID) error
 }

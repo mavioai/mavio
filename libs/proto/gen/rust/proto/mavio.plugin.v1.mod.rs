@@ -34,6 +34,7 @@ include!("mavio.plugin.v1.scene_mapping.rs");
 include!("mavio.plugin.v1.segment.rs");
 include!("mavio.plugin.v1.speech.rs");
 include!("mavio.plugin.v1.subtitle.rs");
+include!("mavio.plugin.v1.vision.rs");
 #[allow(
     non_camel_case_types,
     dead_code,
@@ -85,6 +86,7 @@ pub mod __buffa {
         include!("mavio.plugin.v1.segment.__view.rs");
         include!("mavio.plugin.v1.speech.__view.rs");
         include!("mavio.plugin.v1.subtitle.__view.rs");
+        include!("mavio.plugin.v1.vision.__view.rs");
         pub mod oneof {
             #[allow(unused_imports)]
             use super::*;
@@ -1551,3 +1553,75 @@ pub use self::__buffa::view::TranslateSubtitleLinesResponseOwnedView;
 pub use self::__buffa::view::SubtitleProviderFailureView;
 #[doc(inline)]
 pub use self::__buffa::view::SubtitleProviderFailureOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetVisionCapabilitiesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetVisionCapabilitiesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetVisionCapabilitiesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetVisionCapabilitiesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AnalyzeImageRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::AnalyzeImageRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DetectedFaceView;
+#[doc(inline)]
+pub use self::__buffa::view::DetectedFaceOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DetectedOcrBoxView;
+#[doc(inline)]
+pub use self::__buffa::view::DetectedOcrBoxOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::QuantizedVectorView;
+#[doc(inline)]
+pub use self::__buffa::view::QuantizedVectorOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::AnalyzeImageResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::AnalyzeImageResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::EncodeTextRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::EncodeTextRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::EncodeTextResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::EncodeTextResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SearchSimilarVectorsRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::SearchSimilarVectorsRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::VectorMatchView;
+#[doc(inline)]
+pub use self::__buffa::view::VectorMatchOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::SearchSimilarVectorsResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::SearchSimilarVectorsResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpsertVectorsRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::UpsertVectorsRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpsertVectorsResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::UpsertVectorsResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::FaceVectorInputView;
+#[doc(inline)]
+pub use self::__buffa::view::FaceVectorInputOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ClusterFacesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ClusterFacesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::FaceClusterView;
+#[doc(inline)]
+pub use self::__buffa::view::FaceClusterOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ClusterFacesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ClusterFacesResponseOwnedView;

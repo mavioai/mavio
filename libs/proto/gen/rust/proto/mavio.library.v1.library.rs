@@ -635,6 +635,18 @@ pub struct Library {
     ///
     /// Field 24: `offered_hubs`
     pub offered_hubs: ::buffa::MessageField<HubList, ::buffa::Inline<HubList>>,
+    /// Marks a photos or home_videos library that accepts client uploads.
+    ///
+    /// Field 25: `managed_upload`
+    pub managed_upload: ::core::option::Option<bool>,
+    /// Optional owner user ID for a personal photo/video backup library.
+    ///
+    /// Field 26: `owner_user_id`
+    pub owner_user_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Path template used to organize uploaded files below the library's first path.
+    ///
+    /// Field 27: `storage_template`
+    pub storage_template: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -665,6 +677,9 @@ impl ::core::fmt::Debug for Library {
             .field("scan_progress", &self.scan_progress)
             .field("effective_hubs", &self.effective_hubs)
             .field("offered_hubs", &self.offered_hubs)
+            .field("managed_upload", &self.managed_upload)
+            .field("owner_user_id", &self.owner_user_id)
+            .field("storage_template", &self.storage_template)
             .finish()
     }
 }
@@ -773,6 +788,33 @@ impl Library {
         value: impl Into<::buffa::alloc::string::String>,
     ) -> Self {
         self.image_url = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::managed_upload`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_managed_upload(mut self, value: bool) -> Self {
+        self.managed_upload = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::owner_user_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_owner_user_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.owner_user_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::storage_template`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_storage_template(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.storage_template = Some(value.into());
         self
     }
 }
@@ -919,6 +961,15 @@ impl ::buffa::Message for Library {
                 += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if self.managed_upload.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if let Some(ref v) = self.owner_user_id {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.storage_template {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1049,6 +1100,15 @@ impl ::buffa::Message for Library {
                 buf,
             );
             self.offered_hubs.write_to(__cache, buf);
+        }
+        if let Some(v) = self.managed_upload {
+            ::buffa::types::put_bool_field(25u32, v, buf);
+        }
+        if let Some(ref v) = self.owner_user_id {
+            ::buffa::types::put_string_field(26u32, v, buf);
+        }
+        if let Some(ref v) = self.storage_template {
+            ::buffa::types::put_string_field(27u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1314,6 +1374,39 @@ impl ::buffa::Message for Library {
                     ctx,
                 )?;
             }
+            25u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.managed_upload = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
+            26u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .owner_user_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            27u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .storage_template
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -1346,6 +1439,9 @@ impl ::buffa::Message for Library {
         self.scan_progress = ::buffa::MessageField::none();
         self.effective_hubs = ::buffa::MessageField::none();
         self.offered_hubs = ::buffa::MessageField::none();
+        self.managed_upload = ::core::option::Option::None;
+        self.owner_user_id = ::core::option::Option::None;
+        self.storage_template = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -2555,6 +2651,12 @@ pub struct LibrarySpec {
         ::buffa::alloc::string::String,
         ::buffa::EnumValue<StorageClass>,
     >,
+    /// Field 17: `managed_upload`
+    pub managed_upload: ::core::option::Option<bool>,
+    /// Field 18: `owner_user_id`
+    pub owner_user_id: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 19: `storage_template`
+    pub storage_template: ::core::option::Option<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -2577,6 +2679,9 @@ impl ::core::fmt::Debug for LibrarySpec {
             .field("virtual_episodes", &self.virtual_episodes)
             .field("hubs", &self.hubs)
             .field("storage_classes", &self.storage_classes)
+            .field("managed_upload", &self.managed_upload)
+            .field("owner_user_id", &self.owner_user_id)
+            .field("storage_template", &self.storage_template)
             .finish()
     }
 }
@@ -2668,6 +2773,33 @@ impl LibrarySpec {
     ///Sets [`Self::download_lyrics`] to `Some(value)`, consuming and returning `self`.
     pub fn with_download_lyrics(mut self, value: bool) -> Self {
         self.download_lyrics = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::managed_upload`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_managed_upload(mut self, value: bool) -> Self {
+        self.managed_upload = Some(value);
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::owner_user_id`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_owner_user_id(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.owner_user_id = Some(value.into());
+        self
+    }
+    #[must_use = "with_* setters return `self` by value; assign or chain the result"]
+    #[inline]
+    ///Sets [`Self::storage_template`] to `Some(value)`, consuming and returning `self`.
+    pub fn with_storage_template(
+        mut self,
+        value: impl Into<::buffa::alloc::string::String>,
+    ) -> Self {
+        self.storage_template = Some(value.into());
         self
     }
 }
@@ -2762,6 +2894,15 @@ impl ::buffa::Message for LibrarySpec {
                 ::buffa::map_codec::OpenEnum<_>,
                 _,
             >(&self.storage_classes, 2u64);
+        if self.managed_upload.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if let Some(ref v) = self.owner_user_id {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.storage_template {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -2842,6 +2983,15 @@ impl ::buffa::Message for LibrarySpec {
             ::buffa::map_codec::OpenEnum<_>,
             _,
         >(&self.storage_classes, 16u32, buf);
+        if let Some(v) = self.managed_upload {
+            ::buffa::types::put_bool_field(17u32, v, buf);
+        }
+        if let Some(ref v) = self.owner_user_id {
+            ::buffa::types::put_string_field(18u32, v, buf);
+        }
+        if let Some(ref v) = self.storage_template {
+            ::buffa::types::put_string_field(19u32, v, buf);
+        }
         self.__buffa_unknown_fields.write_to(buf);
     }
     fn merge_field(
@@ -3018,6 +3168,39 @@ impl ::buffa::Message for LibrarySpec {
                     _,
                 >(&mut self.storage_classes, buf, ctx)?;
             }
+            17u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.managed_upload = ::core::option::Option::Some(
+                    ::buffa::types::decode_bool(buf)?,
+                );
+            }
+            18u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .owner_user_id
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
+            19u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::types::merge_string(
+                    self
+                        .storage_template
+                        .get_or_insert_with(::buffa::alloc::string::String::new),
+                    buf,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -3042,6 +3225,9 @@ impl ::buffa::Message for LibrarySpec {
         self.virtual_episodes = ::buffa::MessageField::none();
         self.hubs = ::buffa::MessageField::none();
         self.storage_classes.clear();
+        self.managed_upload = ::core::option::Option::None;
+        self.owner_user_id = ::core::option::Option::None;
+        self.storage_template = ::core::option::Option::None;
         self.__buffa_unknown_fields.clear();
     }
 }

@@ -3,6 +3,7 @@
 // navigation (Video libraries vs dedicated Music space with synced playlists),
 // and the user button at its foot. Collapsed, it becomes a rail of icons.
 import {
+  formatPhotoBytes,
   isUnauthenticated,
   type ServerEntry,
   sizedMusicCover,
@@ -13,6 +14,8 @@ import {
   useMusicDiscovery,
   useOnlineMusicHome,
   useOnlineUserLibrary,
+  usePhotoStorageStats,
+  usePhotoUserSettings,
   usePlaylists,
   useServersStore,
 } from "@mavio/client-ts";
@@ -25,6 +28,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { AssistantButton } from "../assistant/panel.tsx";
 import { Sheet } from "../controls/dialog.tsx";
+import { Menu, MenuChoice, MenuOption } from "../controls/menu.tsx";
 import { input } from "../controls/styles.ts";
 import { Tip } from "../controls/tooltip.tsx";
 import { discoverLanguage, t } from "../i18n.ts";
@@ -32,52 +36,112 @@ import { Icon, type IconName } from "../icon.tsx";
 import { shortcutLabel, useShortcutsShown } from "../keys.ts";
 import { Mark } from "../logo.tsx";
 import { useMusicPlayer } from "../music/music-context.tsx";
+import { usePhotoSpace } from "../photos/photo-context.tsx";
 import { prefs, setPrefs, sidebarWidths, usePrefs } from "../prefs.ts";
 import { isTool, toolLooks } from "../screens/settings-menus.ts";
 import { Artwork, Button, libraryIcon, libraryName } from "../ui.tsx";
 import { usePlaceLink } from "./places.ts";
 import { UserButton } from "./user-menu.tsx";
 
-// Remember the last visited route in each space so toggling Video <-> Music
-// returns cleanly to where the user was.
+// Remember the last visited route in each top-level space so switching
+// Video / Music / Photos returns cleanly to where the user was.
 let lastVideoHref = "/";
 let lastMusicHref = "/music";
+let lastPhotosHref = "/photos";
+
+export type SpaceKind = "video" | "music" | "photos";
 
 export function isMusicPathname(pathname: string): boolean {
   return pathname === "/music" || pathname.startsWith("/music/");
 }
 
-/** Button placed to the left of the voice assistant that switches between Video and Music spaces. */
+export function isPhotosPathname(pathname: string): boolean {
+  return pathname === "/photos" || pathname.startsWith("/photos/");
+}
+
+export function spaceOfPathname(pathname: string): SpaceKind {
+  if (isMusicPathname(pathname)) return "music";
+  if (isPhotosPathname(pathname)) return "photos";
+  return "video";
+}
+
+/**
+ * Top-left 3-way popover menu switching between Video, Music, and Photos
+ * spaces (docs/clients.md §6.3, docs/photos.md §8).
+ */
 export function ModeSwitchButton({
   tip = "bottom",
   className,
+  showMusic = true,
+  showPhotos = true,
 }: {
   tip?: "bottom" | "right";
   className?: string;
+  showMusic?: boolean;
+  showPhotos?: boolean;
 }) {
   const navigate = useNavigate();
   const { pathname, href } = useLocation();
-  const inMusic = isMusicPathname(pathname);
+  const current = spaceOfPathname(pathname);
 
   useEffect(() => {
-    if (pathname.startsWith("/settings") || pathname.includes("/play/")) return;
-    if (inMusic) lastMusicHref = href;
+    if (pathname.startsWith("/settings") || pathname.includes("/play/") || pathname.startsWith("/s/p/")) return;
+    if (current === "music") lastMusicHref = href;
+    else if (current === "photos") lastPhotosHref = href;
     else lastVideoHref = href;
-  }, [href, inMusic, pathname]);
+  }, [current, href, pathname]);
 
-  const label = inMusic ? t("nav.switchToVideo") : t("nav.switchToMusic");
+  const currentIcon: IconName = current === "music" ? "music" : current === "photos" ? "photos" : "movies";
+  const onSelectSpace = (next: SpaceKind) => {
+    if (next === current) return;
+    const dest = next === "music" ? lastMusicHref : next === "photos" ? lastPhotosHref : lastVideoHref;
+    void navigate({ to: dest });
+  };
+
   return (
-    <Tip label={label} side={tip}>
-      <button
-        type="button"
-        onClick={() => void navigate({ to: inMusic ? lastVideoHref : lastMusicHref })}
-        aria-label={label}
-        data-mode-switch
-        className={className ?? headerButton}
-      >
-        <Icon name={inMusic ? "movies" : "music"} size={18} />
-      </button>
-    </Tip>
+    <Menu
+      gutter
+      side={tip === "right" ? "bottom" : "bottom"}
+      align="start"
+      width="w-48"
+      label={t("nav.switchSpace")}
+      trigger={
+        <button
+          type="button"
+          aria-label={t("nav.switchSpace")}
+          title={t("nav.switchSpace")}
+          data-mode-switch
+          className={className ?? headerButton}
+        >
+          <Icon name={currentIcon} size={18} />
+        </button>
+      }
+    >
+      <MenuChoice<SpaceKind> value={current} onChange={onSelectSpace} label={t("nav.switchSpace")}>
+        <MenuOption value="video">
+          <span className="flex items-center gap-2">
+            <Icon name="movies" size={16} className="text-text-secondary" />
+            <span>{t("nav.spaceVideo")}</span>
+          </span>
+        </MenuOption>
+        {showMusic && (
+          <MenuOption value="music">
+            <span className="flex items-center gap-2">
+              <Icon name="music" size={16} className="text-text-secondary" />
+              <span>{t("nav.spaceMusic")}</span>
+            </span>
+          </MenuOption>
+        )}
+        {showPhotos && (
+          <MenuOption value="photos">
+            <span className="flex items-center gap-2">
+              <Icon name="photos" size={16} className="text-text-secondary" />
+              <span>{t("nav.spacePhotos")}</span>
+            </span>
+          </MenuOption>
+        )}
+      </MenuChoice>
+    </Menu>
   );
 }
 
@@ -85,6 +149,7 @@ export function ModeSwitchButton({
 export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () => void }) {
   const { pathname } = useLocation();
   const inMusic = isMusicPathname(pathname);
+  const inPhotos = isPhotosPathname(pathname);
   const libraries = useLibraries();
   const onlineMusic = useMusicDiscovery(discoverLanguage);
   const hasLocalMusic = libraries.some((s) =>
@@ -92,10 +157,14 @@ export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () =
   );
   const hasLocalMusicVideos = libraries.some((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC_VIDEOS));
   const hasMusic = onlineMusic.available || hasLocalMusic;
+  const hasPhotoLibraries = libraries.some((s) =>
+    s.libraries.some((l) => l.kind === LibraryKind.PHOTOS || l.kind === LibraryKind.HOME_VIDEOS),
+  );
   const several = libraries.length > 1;
   const discovers = !!useDiscovery(discoverLanguage).server;
   const shortcuts = useShortcutsShown();
   const administers = useAdminServers().length > 0;
+  const showPhotos = hasPhotoLibraries || administers;
   const tools = usePrefs().pinned.filter(isTool);
   const pinned = administers ? tools : [];
   const link = usePlaceLink();
@@ -115,7 +184,7 @@ export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () =
       <div className={`flex h-14 shrink-0 items-center ${rail ? "justify-center" : "justify-between pr-2.5 pl-4"}`}>
         {!rail && (
           <Link
-            to={inMusic ? "/music" : "/"}
+            to={inMusic ? "/music" : inPhotos ? "/photos" : "/"}
             aria-label="Mavio"
             className="flex items-center gap-2 rounded-lg p-1 transition-opacity hover:opacity-85"
           >
@@ -123,7 +192,7 @@ export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () =
           </Link>
         )}
         <div className="flex items-center gap-0.5">
-          {!rail && hasMusic && <ModeSwitchButton tip="bottom" className={headerButton} />}
+          {!rail && <ModeSwitchButton tip="bottom" showMusic={hasMusic} showPhotos={showPhotos} className={headerButton} />}
           {!rail && <AssistantButton size={20} tip="bottom" className={headerButton} />}
           <Tip label={rail ? t("nav.expandSidebar") : t("nav.collapseSidebar")} side={rail ? "right" : "bottom"}>
             <button
@@ -149,11 +218,13 @@ export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () =
           myPlaylists={myPlaylists}
           savedPlaylists={savedPlaylists}
         />
+      ) : inPhotos ? (
+        <PhotosSidebarBody rail={rail} link={link} hasMusic={hasMusic} showPhotos={showPhotos} />
       ) : (
         <div className={`flex min-h-0 flex-1 flex-col overflow-y-auto pb-2 *:shrink-0 ${rail ? "items-center gap-2 px-2" : "gap-0.5 px-2.5"}`}>
           {rail ? (
             <>
-              {hasMusic && <ModeSwitchButton tip="right" className={itemClass(true)} />}
+              <ModeSwitchButton tip="right" showMusic={hasMusic} showPhotos={showPhotos} className={itemClass(true)} />
               <NavItem rail to="/search" icon="search" label={t("nav.search")} link={link} />
               <AssistantButton size={20} tip="right" className={itemClass(true)} />
             </>
@@ -189,7 +260,13 @@ export function SidebarPanel({ rail, onToggle }: { rail: boolean; onToggle: () =
                 <div className="truncate px-2.5 pt-2 pb-0.5 type-caption text-text-tertiary">{server.name}</div>
               )}
               {list
-                .filter((l) => l.kind !== LibraryKind.MUSIC && l.kind !== LibraryKind.MUSIC_VIDEOS)
+                .filter(
+                  (l) =>
+                    l.kind !== LibraryKind.MUSIC &&
+                    l.kind !== LibraryKind.MUSIC_VIDEOS &&
+                    l.kind !== LibraryKind.PHOTOS &&
+                    l.kind !== LibraryKind.HOME_VIDEOS,
+                )
                 .map((l) => (
                   <Tip key={l.id} label={several ? `${libraryName(l)} · ${server.name}` : libraryName(l)} side="right" disabled={!rail}>
                     <Link
@@ -585,7 +662,31 @@ function itemClass(rail: boolean) {
   }`;
 }
 
-type NavTarget = "/" | "/discover" | "/search" | "/music" | "/music/charts" | "/music/videos" | "/music/liked" | "/music/library" | "/music/search";
+type NavTarget =
+  | "/"
+  | "/discover"
+  | "/search"
+  | "/music"
+  | "/music/charts"
+  | "/music/videos"
+  | "/music/liked"
+  | "/music/library"
+  | "/music/search"
+  | "/photos"
+  | "/photos/explore"
+  | "/photos/map"
+  | "/photos/places"
+  | "/photos/people"
+  | "/photos/memories"
+  | "/photos/albums"
+  | "/photos/sharing"
+  | "/photos/favorites"
+  | "/photos/recently-added"
+  | "/photos/tags"
+  | "/photos/archive"
+  | "/photos/folders"
+  | "/photos/utilities"
+  | "/photos/settings";
 
 function NavItem({
   rail,
@@ -619,6 +720,112 @@ function NavItem({
 
 /** The width of an expanded sidebar: the one chosen by dragging its edge, else the layout's. */
 export const sidebarWidth = "var(--mavio-sidebar-width, var(--mavio-layout-sidebar))";
+
+/** Dedicated Photos & Home Videos space sidebar (docs/photos.md §8). */
+function PhotosSidebarBody({
+  rail,
+  link,
+  hasMusic,
+  showPhotos,
+}: {
+  rail: boolean;
+  link: ReturnType<typeof usePlaceLink>;
+  hasMusic: boolean;
+  showPhotos: boolean;
+}) {
+  const { server, enqueueFiles } = usePhotoSpace();
+  const stats = usePhotoStorageStats(server, !rail && !!server);
+  const userSettings = usePhotoUserSettings(server, !rail && !!server);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const usedBytes = (stats.data?.photoBytes ?? 0n) + (stats.data?.videoBytes ?? 0n);
+  const quotaBytes = userSettings.data?.quotaBytes ?? 0n;
+  const quotaPct = quotaBytes > 0n ? Math.min(100, Math.round((Number(usedBytes) / Number(quotaBytes)) * 100)) : 0;
+
+  return (
+    <div className={`flex min-h-0 flex-1 flex-col overflow-y-auto pb-2 *:shrink-0 ${rail ? "items-center gap-2 px-2" : "gap-0.5 px-2.5"}`}>
+      <input
+        ref={fileRef}
+        type="file"
+        multiple
+        accept="image/*,video/*,.heic,.heif,.dng,.cr2,.cr3,.arw,.nef,.raf"
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files?.length) {
+            enqueueFiles(e.target.files);
+            e.target.value = "";
+          }
+        }}
+      />
+      {rail && (
+        <>
+          <ModeSwitchButton tip="right" showMusic={hasMusic} showPhotos={showPhotos} className={itemClass(true)} />
+          <AssistantButton size={20} tip="right" className={itemClass(true)} />
+        </>
+      )}
+
+      <NavItem rail={rail} to="/photos" icon="photos" label={t("photos.timeline")} exact link={link} />
+      <NavItem rail={rail} to="/photos/explore" icon="search" label={t("photos.explore")} link={link} />
+      <NavItem rail={rail} to="/photos/map" icon="map" label={t("photos.map")} link={link} />
+      <NavItem rail={rail} to="/photos/places" icon="discover" label="Places" link={link} />
+      <NavItem rail={rail} to="/photos/people" icon="profile" label={t("photos.people")} link={link} />
+      <NavItem rail={rail} to="/photos/memories" icon="sparkles" label={t("photos.memories")} link={link} />
+
+      {rail ? (
+        <div className="my-1 h-px w-8 bg-border" />
+      ) : (
+        <div className="px-2.5 pt-3 pb-1 type-caption font-semibold text-text-tertiary">Library</div>
+      )}
+      <NavItem rail={rail} to="/photos/albums" icon="collections" label={t("photos.albums")} link={link} />
+      <NavItem rail={rail} to="/photos/sharing" icon="share" label={t("photos.sharing")} link={link} />
+      <NavItem rail={rail} to="/photos/favorites" icon="favorite" label={t("photos.favorites")} link={link} />
+      <NavItem rail={rail} to="/photos/recently-added" icon="activity" label="Recently Added" link={link} />
+      <NavItem rail={rail} to="/photos/tags" icon="filter" label="Tags" link={link} />
+      <NavItem rail={rail} to="/photos/archive" icon="disk" label="Archive" link={link} />
+      <NavItem rail={rail} to="/photos/folders" icon="folder" label={t("photos.folders")} link={link} />
+      <NavItem rail={rail} to="/photos/utilities" icon="sparkles" label={t("photos.utilities")} link={link} />
+      <NavItem rail={rail} to="/photos/settings" icon="settings" label="Photo Settings" link={link} />
+
+      {rail ? (
+        <div className="my-1 h-px w-8 bg-border" />
+      ) : (
+        <div className="px-2.5 pt-3 pb-1 type-caption font-semibold text-text-tertiary">{t("photos.upload")}</div>
+      )}
+      <Tip label={t("photos.upload")} side="right" disabled={!rail}>
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          aria-label={rail ? t("photos.upload") : undefined}
+          className={itemClass(rail)}
+        >
+          <Icon name="upload" size={20} className="shrink-0" />
+          {!rail && <span className="truncate">{t("photos.upload")}</span>}
+        </button>
+      </Tip>
+
+      {!rail && stats.data && (
+        <div className="mt-3 rounded-xl bg-fill/60 px-2.5 py-2 text-[11px] text-text-secondary">
+          <div className="flex items-center justify-between font-medium">
+            <span>Storage</span>
+            <span>{formatPhotoBytes(usedBytes)}</span>
+          </div>
+          {quotaBytes > 0n && (
+            <>
+              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-border">
+                <div
+                  className={`h-full rounded-full ${quotaPct > 90 ? "bg-danger" : "bg-accent"}`}
+                  style={{ width: `${quotaPct}%` }}
+                />
+              </div>
+              <div className="mt-1 text-[10px] text-text-tertiary">
+                {quotaPct}% of {formatPhotoBytes(quotaBytes)}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 /**
  * The right edge of an expanded sidebar, dragged or moved with the arrow

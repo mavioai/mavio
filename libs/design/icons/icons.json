@@ -84,5 +84,12 @@
   "rewind": "rewind",
   "quality": "monitor-play",
   "backspace": "backspace",
-  "send": "arrow-up"
+  "send": "arrow-up",
+  "map": "map-trifold",
+  "share": "share-network",
+  "trash": "trash",
+  "crop": "crop",
+  "upload": "upload-simple",
+  "sparkles": "sparkle",
+  "textScan": "textbox"
 }

@@ -3,13 +3,14 @@
 // up to 840 px, and the sidebar beside the content from there, collapsible
 // to the rail. TV mode replaces them with the television layout. Sign-in,
 // setup, the player and the settings bring their own.
-import { useDiscovery, useEvents, useLibraries, useMusicDiscovery, useServersStore, useSignIn } from "@mavio/client-ts";
+import { useAdminServers, useDiscovery, useEvents, useLibraries, useMusicDiscovery, useServersStore, useSignIn } from "@mavio/client-ts";
 import { LibraryKind } from "@mavio/proto/mavio/library/v1/library_pb";
 import { Link, Navigate, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { AssistantButton, AssistantProvider } from "../assistant/panel.tsx";
 import { MusicPlayerProvider } from "../music/music-context.tsx";
+import { PhotoProvider } from "../photos/photo-context.tsx";
 import { useEventHub } from "../events.tsx";
 import { discoverLanguage, t } from "../i18n.ts";
 import { toggleFullScreen } from "../fullscreen.ts";
@@ -21,7 +22,7 @@ import { RemoteCommands } from "../screens/remote.tsx";
 import { GroupIndicator } from "../screens/syncplay.tsx";
 import { SyncPlayProvider } from "../syncplay.tsx";
 import { BackButton, PhoneBack } from "./back-button.tsx";
-import { isMusicPathname, ModeSwitchButton, SidebarPanel, SidebarResizer, sidebarWidth } from "./sidebar.tsx";
+import { isMusicPathname, isPhotosPathname, ModeSwitchButton, SidebarPanel, SidebarResizer, sidebarWidth } from "./sidebar.tsx";
 import { useTvBack } from "./back.ts";
 import { useTvFocus } from "./focus.ts";
 import { PageTitle } from "./page-title.tsx";
@@ -38,13 +39,15 @@ export function Shell() {
     <SyncPlayProvider>
       <AssistantProvider>
         <MusicPlayerProvider>
-          {/* The television's focus is kept by its own rules (focus.ts). */}
-          <PageTitle moveFocus={!tv} />
-          <Content />
-          <RemoteCommands />
-          {/* The television's is in its navigation bar (tv.tsx). */}
-          {!tv && <GroupIndicator />}
-          {tv && <TvKeyboard />}
+          <PhotoProvider>
+            {/* The television's focus is kept by its own rules (focus.ts). */}
+            <PageTitle moveFocus={!tv} />
+            <Content />
+            <RemoteCommands />
+            {/* The television's is in its navigation bar (tv.tsx). */}
+            {!tv && <GroupIndicator />}
+            {tv && <TvKeyboard />}
+          </PhotoProvider>
         </MusicPlayerProvider>
       </AssistantProvider>
     </SyncPlayProvider>
@@ -60,7 +63,7 @@ function Content() {
   // A tab playing keeps the session's events from a tab coming to the front.
   useEvents(useEventHub().emit, () => location.pathname.includes("/play/"));
   useShortcuts(prefs.tv);
-  const bare = ["/sign-in", "/setup", "/auth/callback", "/invite"].includes(pathname);
+  const bare = ["/sign-in", "/setup", "/auth/callback", "/invite"].includes(pathname) || pathname.startsWith("/s/p/");
   // On the television, focus moves with the arrows on every page, and Back
   // goes up a level on every page but signing in's, the settings' and the
   // player's included.
@@ -184,6 +187,13 @@ const musicTabs: { to: "/music" | "/music/charts" | "/music/liked" | "/music/lib
   { to: "/music/library", icon: "playlists", label: () => t("music.myLibrary") },
 ];
 
+const photosTabs: { to: "/photos" | "/photos/explore" | "/photos/albums" | "/photos/sharing"; icon: IconName; label: () => string }[] = [
+  { to: "/photos", icon: "photos", label: () => t("photos.timeline") },
+  { to: "/photos/explore", icon: "search", label: () => t("photos.explore") },
+  { to: "/photos/albums", icon: "collections", label: () => t("photos.albums") },
+  { to: "/photos/sharing", icon: "share", label: () => t("photos.sharing") },
+];
+
 /**
  * The phone's top, clear as iOS's: the M mark, or Back on a page opened
  * from another, the Video/Music switch, assistant, search and avatar.
@@ -194,11 +204,16 @@ function CompactHeader() {
   const { scrolled, overHero } = useHeaderBackdrop();
   const { pathname } = useLocation();
   const inMusic = isMusicPathname(pathname);
+  const inPhotos = isPhotosPathname(pathname);
   const libraries = useLibraries();
   const hasMusic =
     useMusicDiscovery(discoverLanguage).available ||
     libraries.some((s) => s.libraries.some((l) => l.kind === LibraryKind.MUSIC || l.kind === LibraryKind.MUSIC_VIDEOS));
+  const showPhotos =
+    libraries.some((s) => s.libraries.some((l) => l.kind === LibraryKind.PHOTOS || l.kind === LibraryKind.HOME_VIDEOS)) ||
+    useAdminServers().length > 0;
   const place = isTabPlace(pathname);
+  const searchTo = inMusic ? "/music/search" : inPhotos ? "/photos/explore" : "/search";
   return (
     <header className={`sticky top-0 z-20 flex h-13 items-center justify-between px-margin pt-[env(safe-area-inset-top)] ${overHero ? "text-white" : ""}`}>
       <div
@@ -209,15 +224,15 @@ function CompactHeader() {
       <div className="flex items-center gap-1">
         {place && (
           <Link
-            to={inMusic ? "/music/search" : "/search"}
-            {...link(inMusic ? "/music/search" : "/search")}
+            to={searchTo}
+            {...link(searchTo)}
             aria-label={t("nav.search")}
             className={`flex size-9 items-center justify-center rounded-full hover:bg-fill ${overHero ? "" : "data-[status=active]:text-accent-text data-place:text-accent-text"}`}
           >
-            {({ isActive }) => <Icon name="search" fill={isActive || link(inMusic ? "/music/search" : "/search")["data-place"]} size={22} />}
+            {({ isActive }) => <Icon name="search" fill={isActive || link(searchTo)["data-place"]} size={22} />}
           </Link>
         )}
-        {hasMusic && <ModeSwitchButton tip="bottom" className="flex size-9 items-center justify-center rounded-full hover:bg-fill" />}
+        <ModeSwitchButton tip="bottom" showMusic={hasMusic} showPhotos={showPhotos} className="flex size-9 items-center justify-center rounded-full hover:bg-fill" />
         <AssistantButton className="flex size-9 items-center justify-center rounded-full hover:bg-fill" />
         {place && (
           <Link
@@ -264,31 +279,96 @@ function useHeaderBackdrop() {
 function TabBar() {
   const { pathname } = useLocation();
   const inMusic = isMusicPathname(pathname);
+  const inPhotos = isPhotosPathname(pathname);
   const discovers = !!useDiscovery(discoverLanguage).server;
-  const tabs = inMusic ? musicTabs : videoTabs.filter((d) => d.to !== "/discover" || discovers);
+  const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => setMoreOpen(false), [pathname]);
+  const tabs = inMusic
+    ? musicTabs
+    : inPhotos
+      ? photosTabs
+      : videoTabs.filter((d) => d.to !== "/discover" || discovers);
   const link = usePlaceLink();
   const place = usePlace();
   return (
-    <nav
-      aria-label={t("nav.navigation")}
-      className="fixed inset-x-margin bottom-[max(12px,env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md gap-1 rounded-full border border-[var(--tabbar-edge)] bg-[var(--tabbar-glass)] p-1 shadow-[var(--tabbar-shadow)] backdrop-blur-[var(--tabbar-blur)] backdrop-saturate-[1.8]"
-    >
-      {tabs.map((d) => (
-        <Link
-          key={d.to}
-          to={d.to}
-          activeOptions={{ exact: d.to === "/" || d.to === "/music" }}
-          {...link(d.to)}
-          className="flex min-h-13 flex-1 flex-col items-center justify-center gap-0.5 rounded-full type-caption text-on-background transition-colors data-[status=active]:bg-fill-selected data-[status=active]:font-semibold data-[status=active]:text-accent-text data-place:bg-fill-selected data-place:font-semibold data-place:text-accent-text"
+    <>
+      {inPhotos && moreOpen && (
+        <div
+          className="fixed inset-0 z-30 flex items-end bg-black/55 backdrop-blur-xs"
+          onClick={() => setMoreOpen(false)}
         >
-          {({ isActive }) => (
-            <>
-              <Icon name={d.icon} fill={isActive || place === d.to} size={22} />
-              {d.label()}
-            </>
-          )}
-        </Link>
-      ))}
-    </nav>
+          <div
+            className="w-full rounded-t-3xl border-t border-border bg-surface-raised px-5 pt-4 pb-[calc(88px+env(safe-area-inset-bottom))] shadow-level3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <span className="type-headline font-semibold">More in Photos</span>
+              <button type="button" onClick={() => setMoreOpen(false)} className="rounded-lg p-1.5 hover:bg-fill">
+                <Icon name="close" size={18} />
+              </button>
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-xs">
+              {(
+                [
+                  ["/photos/map", "map", "Map"],
+                  ["/photos/places", "discover", "Places"],
+                  ["/photos/people", "profile", "People"],
+                  ["/photos/memories", "sparkles", "Memories"],
+                  ["/photos/favorites", "favorite", "Favorites"],
+                  ["/photos/recently-added", "activity", "Recent"],
+                  ["/photos/tags", "filter", "Tags"],
+                  ["/photos/archive", "disk", "Archive"],
+                  ["/photos/folders", "folder", "Folders"],
+                  ["/photos/utilities", "sparkles", "Utilities"],
+                  ["/photos/settings", "settings", "Settings"],
+                ] as const
+              ).map(([to, icon, label]) => (
+                <Link
+                  key={to}
+                  to={to}
+                  className="flex flex-col items-center gap-1.5 rounded-2xl bg-fill/70 py-3 font-medium hover:bg-fill"
+                >
+                  <Icon name={icon} size={20} className="text-accent-text" />
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+      <nav
+        aria-label={t("nav.navigation")}
+        className="fixed inset-x-margin bottom-[max(12px,env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md gap-1 rounded-full border border-[var(--tabbar-edge)] bg-[var(--tabbar-glass)] p-1 shadow-[var(--tabbar-shadow)] backdrop-blur-[var(--tabbar-blur)] backdrop-saturate-[1.8]"
+      >
+        {tabs.map((d) => (
+          <Link
+            key={d.to}
+            to={d.to}
+            activeOptions={{ exact: d.to === "/" || d.to === "/music" || d.to === "/photos" }}
+            {...link(d.to)}
+            className="flex min-h-13 flex-1 flex-col items-center justify-center gap-0.5 rounded-full type-caption text-on-background transition-colors data-[status=active]:bg-fill-selected data-[status=active]:font-semibold data-[status=active]:text-accent-text data-place:bg-fill-selected data-place:font-semibold data-place:text-accent-text"
+          >
+            {({ isActive }) => (
+              <>
+                <Icon name={d.icon} fill={isActive || place === d.to} size={22} />
+                {d.label()}
+              </>
+            )}
+          </Link>
+        ))}
+        {inPhotos && (
+          <button
+            type="button"
+            onClick={() => setMoreOpen((v) => !v)}
+            className={`flex min-h-13 flex-1 flex-col items-center justify-center gap-0.5 rounded-full type-caption transition-colors ${
+              moreOpen ? "bg-fill-selected font-semibold text-accent-text" : "text-on-background"
+            }`}
+          >
+            <Icon name="more" size={22} />
+            More
+          </button>
+        )}
+      </nav>
+    </>
   );
 }

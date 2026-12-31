@@ -44,6 +44,9 @@ func (Library) Fields() []ent.Field {
 		field.JSON("hubs", core.LibraryHubs{}).Optional(),
 		// scan_generation counts the library's scans.
 		field.Int64("scan_generation").Default(0),
+		field.Bool("managed_upload").Default(false),
+		field.UUID("owner_user_id", core.ID{}).Optional().Nillable(),
+		field.String("storage_template").Default(""),
 		field.Time("created_at").Default(time.Now).Immutable(),
 		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),
 	}

@@ -85,5 +85,6 @@ then variables, then config.toml. Paths in config.toml must be absolute.`,
 		},
 	})
 	cmd.AddCommand(newAdminCommand())
+	cmd.AddCommand(newPhotosCommand())
 	return cmd
 }

@@ -133,6 +133,9 @@ type Jobs struct {
 	// media files were probed, with their metadata and streams; nil
 	// ignores them.
 	Probed func(ctx context.Context, lib core.Library, it core.Item)
+	// OnScanned is called after Scanner.Scan succeeds for a library; nil
+	// ignores it.
+	OnScanned func(ctx context.Context, lib core.Library)
 	// Segments returns the segment providers; nil asks none.
 	Segments func() []SegmentProvider
 	// Fails suppresses images of media that failed lately; nil retries.
@@ -309,6 +312,9 @@ func (j *Jobs) scan(ctx context.Context, job core.Job) ([]core.Job, error) {
 		defer lock.Unlock()
 		if _, err := j.Scanner.Scan(ctx, lib); err != nil {
 			return nil, err
+		}
+		if j.OnScanned != nil {
+			j.OnScanned(ctx, lib)
 		}
 	}
 	if p.Scheduled && lib.ScanInterval > 0 {

@@ -65,6 +65,9 @@ func (r libraries) Create(ctx context.Context, lib *core.Library) error {
 			SetProviderOrder(lib.Providers).
 			SetVirtualEpisodes(lib.VirtualEpisodes).
 			SetHubs(lib.Hubs).
+			SetManagedUpload(lib.ManagedUpload).
+			SetNillableOwnerUserID(lib.OwnerUserID).
+			SetStorageTemplate(lib.StorageTemplate).
 			SetCreatedAt(now).
 			SetUpdatedAt(now).
 			Save(ctx)
@@ -84,7 +87,7 @@ func (r libraries) Update(ctx context.Context, lib *core.Library) error {
 		if err := checkPathsFree(ctx, tx, lib); err != nil {
 			return err
 		}
-		updated, err := tx.write.Library.UpdateOneID(lib.ID).
+		up := tx.write.Library.UpdateOneID(lib.ID).
 			SetName(lib.Name).
 			SetKind(string(lib.Kind)).
 			SetPaths(cleanPaths(lib.Paths)).
@@ -101,8 +104,15 @@ func (r libraries) Update(ctx context.Context, lib *core.Library) error {
 			SetProviderOrder(lib.Providers).
 			SetVirtualEpisodes(lib.VirtualEpisodes).
 			SetHubs(lib.Hubs).
-			SetUpdatedAt(time.Now()).
-			Save(ctx)
+			SetManagedUpload(lib.ManagedUpload).
+			SetStorageTemplate(lib.StorageTemplate).
+			SetUpdatedAt(time.Now())
+		if lib.OwnerUserID != nil && !lib.OwnerUserID.IsZero() {
+			up.SetOwnerUserID(*lib.OwnerUserID)
+		} else {
+			up.ClearOwnerUserID()
+		}
+		updated, err := up.Save(ctx)
 		if err != nil {
 			return mapErr(err, "update library "+lib.ID.String())
 		}
@@ -188,6 +198,9 @@ func toLibrary(l *ent.Library) core.Library {
 		VirtualEpisodes:      l.VirtualEpisodes,
 		Hubs:                 l.Hubs,
 		Providers:            l.ProviderOrder,
+		ManagedUpload:        l.ManagedUpload,
+		OwnerUserID:          l.OwnerUserID,
+		StorageTemplate:      l.StorageTemplate,
 		CreatedAt:            l.CreatedAt.UTC(),
 		UpdatedAt:            l.UpdatedAt.UTC(),
 	}

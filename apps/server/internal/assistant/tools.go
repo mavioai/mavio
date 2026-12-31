@@ -274,7 +274,7 @@ func tools() []*tool {
 			obj(map[string]any{"done": str("")}),
 			(*call).navigate),
 	}
-	return append(base, musicTools(def)...)
+	return append(append(base, musicTools(def)...), photoTools(def)...)
 }
 
 // Kinds.

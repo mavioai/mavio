@@ -10,6 +10,7 @@ use (
 	./libs/containers
 	./libs/core
 	./libs/design
+	./libs/geodata
 	./libs/imaging
 	./libs/ime
 	./libs/jav
@@ -26,17 +27,19 @@ use (
 	./libs/subtitle
 	./plugins/ai
 	./plugins/audio-analysis
+	./plugins/photo-analysis
 	./plugins/dlna
 	./plugins/download-clients
 	./plugins/indexers
 	./plugins/lyrics
 	./plugins/music-apple
-	./plugins/music-lastfm
+	./plugins/music-deezer
 	./plugins/music-listenbrainz
 	./plugins/music-netease
 	./plugins/music-qq
 	./plugins/music-sources
 	./plugins/music-spotify
+	./plugins/music-tidal
 	./plugins/music-youtube
 	./plugins/speech
 	./plugins/subsonic

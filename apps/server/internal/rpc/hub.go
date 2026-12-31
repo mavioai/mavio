@@ -34,6 +34,7 @@ func (s *HubService) ListHubs(ctx context.Context, req *hubv1.ListHubsRequest) (
 	} else {
 		hubs, err = s.hubs.HomeWithOptions(ctx, &p.User, int(req.GetItemLimit()), hub.HomeOptions{
 			ExcludeMusicVideos: req.GetExcludeMusicVideos(),
+			ExcludePhotos:      req.GetExcludePhotos(),
 		})
 	}
 	if err != nil {
@@ -56,6 +57,7 @@ func (s *HubService) GetHub(ctx context.Context, req *hubv1.GetHubRequest) (*hub
 	}
 	h, err := s.hubs.GetWithOptions(ctx, &p.User, req.GetId(), int(req.GetLimit()), int(req.GetOffset()), hub.HomeOptions{
 		ExcludeMusicVideos: req.GetExcludeMusicVideos(),
+		ExcludePhotos:      req.GetExcludePhotos(),
 	})
 	if err != nil {
 		return nil, connectError(ctx, err)

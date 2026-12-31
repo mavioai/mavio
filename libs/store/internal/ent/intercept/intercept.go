@@ -10,6 +10,9 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/activity"
 	"github.com/mavioai/mavio/libs/store/internal/ent/apikey"
+	"github.com/mavioai/mavio/libs/store/internal/ent/assetedit"
+	"github.com/mavioai/mavio/libs/store/internal/ent/assetexif"
+	"github.com/mavioai/mavio/libs/store/internal/ent/assetocr"
 	"github.com/mavioai/mavio/libs/store/internal/ent/audioanalysis"
 	"github.com/mavioai/mavio/libs/store/internal/ent/authsession"
 	"github.com/mavioai/mavio/libs/store/internal/ent/blockedtitle"
@@ -48,6 +51,32 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/pendingrelease"
 	"github.com/mavioai/mavio/libs/store/internal/ent/person"
 	"github.com/mavioai/mavio/libs/store/internal/ent/personalias"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoactivity"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoalbum"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoalbumasset"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoalbummember"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoasset"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoassetmetadata"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoclustergroup"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoclustergroupmember"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoembedding"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoface"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photointegrityreport"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photomemory"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photopartner"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoperson"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photopersonshare"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photosharedlink"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photostack"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photostoragemove"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photosynccursor"
+	"github.com/mavioai/mavio/libs/store/internal/ent/phototag"
+	"github.com/mavioai/mavio/libs/store/internal/ent/phototagasset"
+	"github.com/mavioai/mavio/libs/store/internal/ent/phototombstone"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photouploadsession"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photousersettings"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoworkflow"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photoworkflowlog"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playevent"
 	"github.com/mavioai/mavio/libs/store/internal/ent/playqueue"
 	"github.com/mavioai/mavio/libs/store/internal/ent/pluginaccount"
@@ -186,6 +215,87 @@ func (f TraverseActivity) Traverse(ctx context.Context, q ent.Query) error {
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *ent.ActivityQuery", q)
+}
+
+// The AssetEditFunc type is an adapter to allow the use of ordinary function as a Querier.
+type AssetEditFunc func(context.Context, *ent.AssetEditQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f AssetEditFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.AssetEditQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.AssetEditQuery", q)
+}
+
+// The TraverseAssetEdit type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseAssetEdit func(context.Context, *ent.AssetEditQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseAssetEdit) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseAssetEdit) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.AssetEditQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.AssetEditQuery", q)
+}
+
+// The AssetExifFunc type is an adapter to allow the use of ordinary function as a Querier.
+type AssetExifFunc func(context.Context, *ent.AssetExifQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f AssetExifFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.AssetExifQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.AssetExifQuery", q)
+}
+
+// The TraverseAssetExif type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseAssetExif func(context.Context, *ent.AssetExifQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseAssetExif) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseAssetExif) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.AssetExifQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.AssetExifQuery", q)
+}
+
+// The AssetOcrFunc type is an adapter to allow the use of ordinary function as a Querier.
+type AssetOcrFunc func(context.Context, *ent.AssetOcrQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f AssetOcrFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.AssetOcrQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.AssetOcrQuery", q)
+}
+
+// The TraverseAssetOcr type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseAssetOcr func(context.Context, *ent.AssetOcrQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseAssetOcr) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseAssetOcr) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.AssetOcrQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.AssetOcrQuery", q)
 }
 
 // The AudioAnalysisFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -1214,6 +1324,708 @@ func (f TraversePersonAlias) Traverse(ctx context.Context, q ent.Query) error {
 	return fmt.Errorf("unexpected query type %T. expect *ent.PersonAliasQuery", q)
 }
 
+// The PhotoActivityFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoActivityFunc func(context.Context, *ent.PhotoActivityQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoActivityFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoActivityQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoActivityQuery", q)
+}
+
+// The TraversePhotoActivity type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoActivity func(context.Context, *ent.PhotoActivityQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoActivity) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoActivity) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoActivityQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoActivityQuery", q)
+}
+
+// The PhotoAlbumFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoAlbumFunc func(context.Context, *ent.PhotoAlbumQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoAlbumFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoAlbumQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoAlbumQuery", q)
+}
+
+// The TraversePhotoAlbum type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoAlbum func(context.Context, *ent.PhotoAlbumQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoAlbum) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoAlbum) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoAlbumQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoAlbumQuery", q)
+}
+
+// The PhotoAlbumAssetFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoAlbumAssetFunc func(context.Context, *ent.PhotoAlbumAssetQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoAlbumAssetFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoAlbumAssetQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoAlbumAssetQuery", q)
+}
+
+// The TraversePhotoAlbumAsset type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoAlbumAsset func(context.Context, *ent.PhotoAlbumAssetQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoAlbumAsset) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoAlbumAsset) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoAlbumAssetQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoAlbumAssetQuery", q)
+}
+
+// The PhotoAlbumMemberFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoAlbumMemberFunc func(context.Context, *ent.PhotoAlbumMemberQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoAlbumMemberFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoAlbumMemberQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoAlbumMemberQuery", q)
+}
+
+// The TraversePhotoAlbumMember type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoAlbumMember func(context.Context, *ent.PhotoAlbumMemberQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoAlbumMember) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoAlbumMember) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoAlbumMemberQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoAlbumMemberQuery", q)
+}
+
+// The PhotoAssetFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoAssetFunc func(context.Context, *ent.PhotoAssetQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoAssetFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoAssetQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoAssetQuery", q)
+}
+
+// The TraversePhotoAsset type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoAsset func(context.Context, *ent.PhotoAssetQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoAsset) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoAsset) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoAssetQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoAssetQuery", q)
+}
+
+// The PhotoAssetMetadataFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoAssetMetadataFunc func(context.Context, *ent.PhotoAssetMetadataQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoAssetMetadataFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoAssetMetadataQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoAssetMetadataQuery", q)
+}
+
+// The TraversePhotoAssetMetadata type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoAssetMetadata func(context.Context, *ent.PhotoAssetMetadataQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoAssetMetadata) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoAssetMetadata) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoAssetMetadataQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoAssetMetadataQuery", q)
+}
+
+// The PhotoClusterGroupFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoClusterGroupFunc func(context.Context, *ent.PhotoClusterGroupQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoClusterGroupFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoClusterGroupQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoClusterGroupQuery", q)
+}
+
+// The TraversePhotoClusterGroup type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoClusterGroup func(context.Context, *ent.PhotoClusterGroupQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoClusterGroup) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoClusterGroup) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoClusterGroupQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoClusterGroupQuery", q)
+}
+
+// The PhotoClusterGroupMemberFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoClusterGroupMemberFunc func(context.Context, *ent.PhotoClusterGroupMemberQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoClusterGroupMemberFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoClusterGroupMemberQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoClusterGroupMemberQuery", q)
+}
+
+// The TraversePhotoClusterGroupMember type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoClusterGroupMember func(context.Context, *ent.PhotoClusterGroupMemberQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoClusterGroupMember) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoClusterGroupMember) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoClusterGroupMemberQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoClusterGroupMemberQuery", q)
+}
+
+// The PhotoEmbeddingFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoEmbeddingFunc func(context.Context, *ent.PhotoEmbeddingQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoEmbeddingFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoEmbeddingQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoEmbeddingQuery", q)
+}
+
+// The TraversePhotoEmbedding type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoEmbedding func(context.Context, *ent.PhotoEmbeddingQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoEmbedding) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoEmbedding) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoEmbeddingQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoEmbeddingQuery", q)
+}
+
+// The PhotoFaceFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoFaceFunc func(context.Context, *ent.PhotoFaceQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoFaceFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoFaceQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoFaceQuery", q)
+}
+
+// The TraversePhotoFace type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoFace func(context.Context, *ent.PhotoFaceQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoFace) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoFace) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoFaceQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoFaceQuery", q)
+}
+
+// The PhotoIntegrityReportFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoIntegrityReportFunc func(context.Context, *ent.PhotoIntegrityReportQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoIntegrityReportFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoIntegrityReportQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoIntegrityReportQuery", q)
+}
+
+// The TraversePhotoIntegrityReport type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoIntegrityReport func(context.Context, *ent.PhotoIntegrityReportQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoIntegrityReport) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoIntegrityReport) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoIntegrityReportQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoIntegrityReportQuery", q)
+}
+
+// The PhotoMemoryFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoMemoryFunc func(context.Context, *ent.PhotoMemoryQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoMemoryFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoMemoryQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoMemoryQuery", q)
+}
+
+// The TraversePhotoMemory type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoMemory func(context.Context, *ent.PhotoMemoryQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoMemory) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoMemory) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoMemoryQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoMemoryQuery", q)
+}
+
+// The PhotoPartnerFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoPartnerFunc func(context.Context, *ent.PhotoPartnerQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoPartnerFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoPartnerQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoPartnerQuery", q)
+}
+
+// The TraversePhotoPartner type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoPartner func(context.Context, *ent.PhotoPartnerQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoPartner) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoPartner) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoPartnerQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoPartnerQuery", q)
+}
+
+// The PhotoPersonFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoPersonFunc func(context.Context, *ent.PhotoPersonQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoPersonFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoPersonQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoPersonQuery", q)
+}
+
+// The TraversePhotoPerson type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoPerson func(context.Context, *ent.PhotoPersonQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoPerson) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoPerson) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoPersonQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoPersonQuery", q)
+}
+
+// The PhotoPersonShareFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoPersonShareFunc func(context.Context, *ent.PhotoPersonShareQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoPersonShareFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoPersonShareQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoPersonShareQuery", q)
+}
+
+// The TraversePhotoPersonShare type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoPersonShare func(context.Context, *ent.PhotoPersonShareQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoPersonShare) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoPersonShare) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoPersonShareQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoPersonShareQuery", q)
+}
+
+// The PhotoSharedLinkFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoSharedLinkFunc func(context.Context, *ent.PhotoSharedLinkQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoSharedLinkFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoSharedLinkQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoSharedLinkQuery", q)
+}
+
+// The TraversePhotoSharedLink type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoSharedLink func(context.Context, *ent.PhotoSharedLinkQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoSharedLink) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoSharedLink) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoSharedLinkQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoSharedLinkQuery", q)
+}
+
+// The PhotoStackFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoStackFunc func(context.Context, *ent.PhotoStackQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoStackFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoStackQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoStackQuery", q)
+}
+
+// The TraversePhotoStack type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoStack func(context.Context, *ent.PhotoStackQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoStack) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoStack) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoStackQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoStackQuery", q)
+}
+
+// The PhotoStorageMoveFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoStorageMoveFunc func(context.Context, *ent.PhotoStorageMoveQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoStorageMoveFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoStorageMoveQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoStorageMoveQuery", q)
+}
+
+// The TraversePhotoStorageMove type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoStorageMove func(context.Context, *ent.PhotoStorageMoveQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoStorageMove) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoStorageMove) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoStorageMoveQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoStorageMoveQuery", q)
+}
+
+// The PhotoSyncCursorFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoSyncCursorFunc func(context.Context, *ent.PhotoSyncCursorQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoSyncCursorFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoSyncCursorQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoSyncCursorQuery", q)
+}
+
+// The TraversePhotoSyncCursor type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoSyncCursor func(context.Context, *ent.PhotoSyncCursorQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoSyncCursor) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoSyncCursor) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoSyncCursorQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoSyncCursorQuery", q)
+}
+
+// The PhotoTagFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoTagFunc func(context.Context, *ent.PhotoTagQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoTagFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoTagQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoTagQuery", q)
+}
+
+// The TraversePhotoTag type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoTag func(context.Context, *ent.PhotoTagQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoTag) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoTag) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoTagQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoTagQuery", q)
+}
+
+// The PhotoTagAssetFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoTagAssetFunc func(context.Context, *ent.PhotoTagAssetQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoTagAssetFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoTagAssetQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoTagAssetQuery", q)
+}
+
+// The TraversePhotoTagAsset type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoTagAsset func(context.Context, *ent.PhotoTagAssetQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoTagAsset) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoTagAsset) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoTagAssetQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoTagAssetQuery", q)
+}
+
+// The PhotoTombstoneFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoTombstoneFunc func(context.Context, *ent.PhotoTombstoneQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoTombstoneFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoTombstoneQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoTombstoneQuery", q)
+}
+
+// The TraversePhotoTombstone type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoTombstone func(context.Context, *ent.PhotoTombstoneQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoTombstone) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoTombstone) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoTombstoneQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoTombstoneQuery", q)
+}
+
+// The PhotoUploadSessionFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoUploadSessionFunc func(context.Context, *ent.PhotoUploadSessionQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoUploadSessionFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoUploadSessionQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoUploadSessionQuery", q)
+}
+
+// The TraversePhotoUploadSession type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoUploadSession func(context.Context, *ent.PhotoUploadSessionQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoUploadSession) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoUploadSession) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoUploadSessionQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoUploadSessionQuery", q)
+}
+
+// The PhotoUserSettingsFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoUserSettingsFunc func(context.Context, *ent.PhotoUserSettingsQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoUserSettingsFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoUserSettingsQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoUserSettingsQuery", q)
+}
+
+// The TraversePhotoUserSettings type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoUserSettings func(context.Context, *ent.PhotoUserSettingsQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoUserSettings) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoUserSettings) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoUserSettingsQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoUserSettingsQuery", q)
+}
+
+// The PhotoWorkflowFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoWorkflowFunc func(context.Context, *ent.PhotoWorkflowQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoWorkflowFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoWorkflowQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoWorkflowQuery", q)
+}
+
+// The TraversePhotoWorkflow type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoWorkflow func(context.Context, *ent.PhotoWorkflowQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoWorkflow) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoWorkflow) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoWorkflowQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoWorkflowQuery", q)
+}
+
+// The PhotoWorkflowLogFunc type is an adapter to allow the use of ordinary function as a Querier.
+type PhotoWorkflowLogFunc func(context.Context, *ent.PhotoWorkflowLogQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f PhotoWorkflowLogFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.PhotoWorkflowLogQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.PhotoWorkflowLogQuery", q)
+}
+
+// The TraversePhotoWorkflowLog type is an adapter to allow the use of ordinary function as Traverser.
+type TraversePhotoWorkflowLog func(context.Context, *ent.PhotoWorkflowLogQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraversePhotoWorkflowLog) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraversePhotoWorkflowLog) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.PhotoWorkflowLogQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.PhotoWorkflowLogQuery", q)
+}
+
 // The PlayEventFunc type is an adapter to allow the use of ordinary function as a Querier.
 type PlayEventFunc func(context.Context, *ent.PlayEventQuery) (ent.Value, error)
 
@@ -1950,6 +2762,12 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.APIKeyQuery, predicate.APIKey, apikey.OrderOption]{typ: ent.TypeAPIKey, tq: q}, nil
 	case *ent.ActivityQuery:
 		return &query[*ent.ActivityQuery, predicate.Activity, activity.OrderOption]{typ: ent.TypeActivity, tq: q}, nil
+	case *ent.AssetEditQuery:
+		return &query[*ent.AssetEditQuery, predicate.AssetEdit, assetedit.OrderOption]{typ: ent.TypeAssetEdit, tq: q}, nil
+	case *ent.AssetExifQuery:
+		return &query[*ent.AssetExifQuery, predicate.AssetExif, assetexif.OrderOption]{typ: ent.TypeAssetExif, tq: q}, nil
+	case *ent.AssetOcrQuery:
+		return &query[*ent.AssetOcrQuery, predicate.AssetOcr, assetocr.OrderOption]{typ: ent.TypeAssetOcr, tq: q}, nil
 	case *ent.AudioAnalysisQuery:
 		return &query[*ent.AudioAnalysisQuery, predicate.AudioAnalysis, audioanalysis.OrderOption]{typ: ent.TypeAudioAnalysis, tq: q}, nil
 	case *ent.AuthSessionQuery:
@@ -2026,6 +2844,58 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.PersonQuery, predicate.Person, person.OrderOption]{typ: ent.TypePerson, tq: q}, nil
 	case *ent.PersonAliasQuery:
 		return &query[*ent.PersonAliasQuery, predicate.PersonAlias, personalias.OrderOption]{typ: ent.TypePersonAlias, tq: q}, nil
+	case *ent.PhotoActivityQuery:
+		return &query[*ent.PhotoActivityQuery, predicate.PhotoActivity, photoactivity.OrderOption]{typ: ent.TypePhotoActivity, tq: q}, nil
+	case *ent.PhotoAlbumQuery:
+		return &query[*ent.PhotoAlbumQuery, predicate.PhotoAlbum, photoalbum.OrderOption]{typ: ent.TypePhotoAlbum, tq: q}, nil
+	case *ent.PhotoAlbumAssetQuery:
+		return &query[*ent.PhotoAlbumAssetQuery, predicate.PhotoAlbumAsset, photoalbumasset.OrderOption]{typ: ent.TypePhotoAlbumAsset, tq: q}, nil
+	case *ent.PhotoAlbumMemberQuery:
+		return &query[*ent.PhotoAlbumMemberQuery, predicate.PhotoAlbumMember, photoalbummember.OrderOption]{typ: ent.TypePhotoAlbumMember, tq: q}, nil
+	case *ent.PhotoAssetQuery:
+		return &query[*ent.PhotoAssetQuery, predicate.PhotoAsset, photoasset.OrderOption]{typ: ent.TypePhotoAsset, tq: q}, nil
+	case *ent.PhotoAssetMetadataQuery:
+		return &query[*ent.PhotoAssetMetadataQuery, predicate.PhotoAssetMetadata, photoassetmetadata.OrderOption]{typ: ent.TypePhotoAssetMetadata, tq: q}, nil
+	case *ent.PhotoClusterGroupQuery:
+		return &query[*ent.PhotoClusterGroupQuery, predicate.PhotoClusterGroup, photoclustergroup.OrderOption]{typ: ent.TypePhotoClusterGroup, tq: q}, nil
+	case *ent.PhotoClusterGroupMemberQuery:
+		return &query[*ent.PhotoClusterGroupMemberQuery, predicate.PhotoClusterGroupMember, photoclustergroupmember.OrderOption]{typ: ent.TypePhotoClusterGroupMember, tq: q}, nil
+	case *ent.PhotoEmbeddingQuery:
+		return &query[*ent.PhotoEmbeddingQuery, predicate.PhotoEmbedding, photoembedding.OrderOption]{typ: ent.TypePhotoEmbedding, tq: q}, nil
+	case *ent.PhotoFaceQuery:
+		return &query[*ent.PhotoFaceQuery, predicate.PhotoFace, photoface.OrderOption]{typ: ent.TypePhotoFace, tq: q}, nil
+	case *ent.PhotoIntegrityReportQuery:
+		return &query[*ent.PhotoIntegrityReportQuery, predicate.PhotoIntegrityReport, photointegrityreport.OrderOption]{typ: ent.TypePhotoIntegrityReport, tq: q}, nil
+	case *ent.PhotoMemoryQuery:
+		return &query[*ent.PhotoMemoryQuery, predicate.PhotoMemory, photomemory.OrderOption]{typ: ent.TypePhotoMemory, tq: q}, nil
+	case *ent.PhotoPartnerQuery:
+		return &query[*ent.PhotoPartnerQuery, predicate.PhotoPartner, photopartner.OrderOption]{typ: ent.TypePhotoPartner, tq: q}, nil
+	case *ent.PhotoPersonQuery:
+		return &query[*ent.PhotoPersonQuery, predicate.PhotoPerson, photoperson.OrderOption]{typ: ent.TypePhotoPerson, tq: q}, nil
+	case *ent.PhotoPersonShareQuery:
+		return &query[*ent.PhotoPersonShareQuery, predicate.PhotoPersonShare, photopersonshare.OrderOption]{typ: ent.TypePhotoPersonShare, tq: q}, nil
+	case *ent.PhotoSharedLinkQuery:
+		return &query[*ent.PhotoSharedLinkQuery, predicate.PhotoSharedLink, photosharedlink.OrderOption]{typ: ent.TypePhotoSharedLink, tq: q}, nil
+	case *ent.PhotoStackQuery:
+		return &query[*ent.PhotoStackQuery, predicate.PhotoStack, photostack.OrderOption]{typ: ent.TypePhotoStack, tq: q}, nil
+	case *ent.PhotoStorageMoveQuery:
+		return &query[*ent.PhotoStorageMoveQuery, predicate.PhotoStorageMove, photostoragemove.OrderOption]{typ: ent.TypePhotoStorageMove, tq: q}, nil
+	case *ent.PhotoSyncCursorQuery:
+		return &query[*ent.PhotoSyncCursorQuery, predicate.PhotoSyncCursor, photosynccursor.OrderOption]{typ: ent.TypePhotoSyncCursor, tq: q}, nil
+	case *ent.PhotoTagQuery:
+		return &query[*ent.PhotoTagQuery, predicate.PhotoTag, phototag.OrderOption]{typ: ent.TypePhotoTag, tq: q}, nil
+	case *ent.PhotoTagAssetQuery:
+		return &query[*ent.PhotoTagAssetQuery, predicate.PhotoTagAsset, phototagasset.OrderOption]{typ: ent.TypePhotoTagAsset, tq: q}, nil
+	case *ent.PhotoTombstoneQuery:
+		return &query[*ent.PhotoTombstoneQuery, predicate.PhotoTombstone, phototombstone.OrderOption]{typ: ent.TypePhotoTombstone, tq: q}, nil
+	case *ent.PhotoUploadSessionQuery:
+		return &query[*ent.PhotoUploadSessionQuery, predicate.PhotoUploadSession, photouploadsession.OrderOption]{typ: ent.TypePhotoUploadSession, tq: q}, nil
+	case *ent.PhotoUserSettingsQuery:
+		return &query[*ent.PhotoUserSettingsQuery, predicate.PhotoUserSettings, photousersettings.OrderOption]{typ: ent.TypePhotoUserSettings, tq: q}, nil
+	case *ent.PhotoWorkflowQuery:
+		return &query[*ent.PhotoWorkflowQuery, predicate.PhotoWorkflow, photoworkflow.OrderOption]{typ: ent.TypePhotoWorkflow, tq: q}, nil
+	case *ent.PhotoWorkflowLogQuery:
+		return &query[*ent.PhotoWorkflowLogQuery, predicate.PhotoWorkflowLog, photoworkflowlog.OrderOption]{typ: ent.TypePhotoWorkflowLog, tq: q}, nil
 	case *ent.PlayEventQuery:
 		return &query[*ent.PlayEventQuery, predicate.PlayEvent, playevent.OrderOption]{typ: ent.TypePlayEvent, tq: q}, nil
 	case *ent.PlayQueueQuery:

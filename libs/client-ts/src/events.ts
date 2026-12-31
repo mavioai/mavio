@@ -42,6 +42,7 @@ const libraryKinds = new Set([
   "library",
   "lyrics",
   "person",
+  "photos",
   "playlists",
   "recommended",
   "requests",

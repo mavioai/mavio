@@ -18,6 +18,7 @@ mod genres;
 mod home;
 mod language;
 mod music;
+mod photos;
 mod reporting;
 mod secondary;
 mod servers;
@@ -53,6 +54,10 @@ pub use language::set_languages;
 pub use music::{
     JamRoom, MusicPlaybackMode, MusicQueueEntry, MusicQueueState, MusicRepeatMode, MusicVideoItem,
     MusicVideoQualityOption, ResolvedMusicVideo,
+};
+pub use photos::{
+    CachedPhotoAsset, LocalBackupCandidate, PhotoDeltaRecord, PhotoSyncStore, PhotoUploadItem,
+    UploadQueueState, filter_verified_for_free_up_space, hash_reader_sha256,
 };
 pub use reporting::{Playback, PlaybackOptions, REPORT_INTERVAL, Reporter, Session};
 pub use secondary::{SecondaryCues, TextCue};

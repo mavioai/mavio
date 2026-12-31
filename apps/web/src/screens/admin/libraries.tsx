@@ -256,6 +256,8 @@ interface Draft {
   extractChapterImages: boolean;
   analyzeLoudness: boolean;
   downloadLyrics: boolean;
+  managedUpload: boolean;
+  storageTemplate: string;
   missing: boolean;
   unaired: boolean;
   specials: boolean;
@@ -284,6 +286,8 @@ function draftOf(l?: Library): Draft {
     extractChapterImages: l?.extractChapterImages ?? false,
     analyzeLoudness: l?.analyzeLoudness ?? false,
     downloadLyrics: l?.downloadLyrics ?? false,
+    managedUpload: l?.managedUpload ?? false,
+    storageTemplate: l?.storageTemplate ?? "",
     missing: l?.virtualEpisodes?.missing ?? false,
     unaired: l?.virtualEpisodes?.unaired ?? false,
     specials: l?.virtualEpisodes?.specials ?? false,
@@ -321,6 +325,8 @@ function specOf(d: Draft, l?: Library) {
     extractChapterImages: d.extractChapterImages,
     analyzeLoudness: d.analyzeLoudness,
     downloadLyrics: d.downloadLyrics,
+    managedUpload: d.managedUpload,
+    storageTemplate: d.storageTemplate.trim(),
     providerOrder: create(ProviderOrderSchema, {
       metadata: list(d.providers.metadata),
       images: list(d.providers.images),
@@ -572,6 +578,18 @@ function LibraryForm({ server, library }: { server: ServerEntry; library?: Libra
         {video.has(draft.kind) && toggle("extractTrickplay", t("libraries.trickplay"), t("libraries.trickplayDetail"))}
         {video.has(draft.kind) && toggle("extractChapterImages", t("libraries.chapterImages"))}
         {music.has(draft.kind) && toggle("analyzeLoudness", t("libraries.loudness"), t("libraries.loudnessDetail"))}
+        {(draft.kind === LibraryKind.PHOTOS || draft.kind === LibraryKind.HOME_VIDEOS) &&
+          toggle("managedUpload", "Managed Upload & Mobile Auto-Backup", "Allow web & mobile clients to upload photos/home videos into this library.")}
+        {(draft.kind === LibraryKind.PHOTOS || draft.kind === LibraryKind.HOME_VIDEOS) && draft.managedUpload && (
+          <Row label="Storage Template" detail="Human-readable folder structure, e.g. {{y}}/{{y}}-{{MM}}/{{filename}}">
+            <input
+              className={`${input} w-64`}
+              value={draft.storageTemplate}
+              placeholder="{{y}}/{{y}}-{{MM}}/{{filename}}"
+              onChange={(e) => set({ storageTemplate: e.target.value })}
+            />
+          </Row>
+        )}
       </Group>
       {shows.has(draft.kind) && (
         <Group title={t("libraries.missingEpisodes")} footer={t("libraries.missingEpisodesFooter")}>

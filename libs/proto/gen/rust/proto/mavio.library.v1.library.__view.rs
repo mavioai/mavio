@@ -126,6 +126,18 @@ pub struct LibraryView<'a> {
     pub offered_hubs: ::buffa::MessageFieldView<
         super::super::__buffa::view::HubListView<'a>,
     >,
+    /// Marks a photos or home_videos library that accepts client uploads.
+    ///
+    /// Field 25: `managed_upload`
+    pub managed_upload: ::core::option::Option<bool>,
+    /// Optional owner user ID for a personal photo/video backup library.
+    ///
+    /// Field 26: `owner_user_id`
+    pub owner_user_id: ::core::option::Option<&'a str>,
+    /// Path template used to organize uploaded files below the library's first path.
+    ///
+    /// Field 27: `storage_template`
+    pub storage_template: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for LibraryView<'a> {
@@ -435,6 +447,27 @@ impl<'a> ::buffa::MessageView<'a> for LibraryView<'a> {
                     }
                 }
             }
+            25u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.managed_upload = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
+            26u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.owner_user_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            27u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.storage_template = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             4u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -658,6 +691,9 @@ impl<'a> ::buffa::MessageView<'a> for LibraryView<'a> {
                 }
                 None => ::buffa::MessageField::none(),
             },
+            managed_upload: self.managed_upload,
+            owner_user_id: self.owner_user_id.map(|s| s.to_string()),
+            storage_template: self.storage_template.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -791,6 +827,15 @@ impl<'a> ::buffa::ViewEncode<'a> for LibraryView<'a> {
             size
                 += 2u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
+        }
+        if self.managed_upload.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if let Some(ref v) = self.owner_user_id {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.storage_template {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
@@ -951,6 +996,15 @@ impl<'a> ::buffa::ViewEncode<'a> for LibraryView<'a> {
                 buf,
             );
             self.offered_hubs.write_to(__cache, buf);
+        }
+        if let Some(v) = self.managed_upload {
+            ::buffa::types::put_bool_field(25u32, v, buf);
+        }
+        if let Some(ref v) = self.owner_user_id {
+            ::buffa::types::put_string_field(26u32, v, buf);
+        }
+        if let Some(ref v) = self.storage_template {
+            ::buffa::types::put_string_field(27u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1240,6 +1294,27 @@ impl LibraryOwnedView {
         &self,
     ) -> &::buffa::MessageFieldView<super::super::__buffa::view::HubListView<'_>> {
         &self.0.reborrow().offered_hubs
+    }
+    /// Marks a photos or home_videos library that accepts client uploads.
+    ///
+    /// Field 25: `managed_upload`
+    #[must_use]
+    pub fn managed_upload(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().managed_upload
+    }
+    /// Optional owner user ID for a personal photo/video backup library.
+    ///
+    /// Field 26: `owner_user_id`
+    #[must_use]
+    pub fn owner_user_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().owner_user_id
+    }
+    /// Path template used to organize uploaded files below the library's first path.
+    ///
+    /// Field 27: `storage_template`
+    #[must_use]
+    pub fn storage_template(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().storage_template
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<LibraryView<'static>>>
@@ -3295,6 +3370,12 @@ pub struct LibrarySpecView<'a> {
         &'a str,
         ::buffa::EnumValue<super::super::StorageClass>,
     >,
+    /// Field 17: `managed_upload`
+    pub managed_upload: ::core::option::Option<bool>,
+    /// Field 18: `owner_user_id`
+    pub owner_user_id: ::core::option::Option<&'a str>,
+    /// Field 19: `storage_template`
+    pub storage_template: ::core::option::Option<&'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for LibrarySpecView<'a> {
@@ -3485,6 +3566,27 @@ impl<'a> ::buffa::MessageView<'a> for LibrarySpecView<'a> {
                     }
                 }
             }
+            17u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.managed_upload = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
+            18u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.owner_user_id = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
+            19u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                view.storage_template = Some(::buffa::types::borrow_str(&mut cur)?);
+            }
             3u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -3613,6 +3715,9 @@ impl<'a> ::buffa::MessageView<'a> for LibrarySpecView<'a> {
                 .iter()
                 .map(|(k, v)| (k.to_string(), *v))
                 .collect(),
+            managed_upload: self.managed_upload,
+            owner_user_id: self.owner_user_id.map(|s| s.to_string()),
+            storage_template: self.storage_template.map(|s| s.to_string()),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -3694,6 +3799,15 @@ impl<'a> ::buffa::ViewEncode<'a> for LibrarySpecView<'a> {
             let entry_size: u64 = 1u64 + ::buffa::types::string_encoded_len(k) as u64
                 + 1u64 + ::buffa::types::int32_encoded_len(v.to_i32()) as u64;
             size += 2u64 + ::buffa::encoding::varint_len(entry_size) as u64 + entry_size;
+        }
+        if self.managed_upload.is_some() {
+            size += 2u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if let Some(ref v) = self.owner_user_id {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        if let Some(ref v) = self.storage_template {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
@@ -3789,6 +3903,15 @@ impl<'a> ::buffa::ViewEncode<'a> for LibrarySpecView<'a> {
             ::buffa::encoding::Tag::new(2u32, ::buffa::encoding::WireType::Varint)
                 .encode(buf);
             ::buffa::types::encode_int32(v.to_i32(), buf);
+        }
+        if let Some(v) = self.managed_upload {
+            ::buffa::types::put_bool_field(17u32, v, buf);
+        }
+        if let Some(ref v) = self.owner_user_id {
+            ::buffa::types::put_string_field(18u32, v, buf);
+        }
+        if let Some(ref v) = self.storage_template {
+            ::buffa::types::put_string_field(19u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -3979,6 +4102,21 @@ impl LibrarySpecOwnedView {
         &self,
     ) -> &::buffa::MapView<'_, &'_ str, ::buffa::EnumValue<super::super::StorageClass>> {
         &self.0.reborrow().storage_classes
+    }
+    /// Field 17: `managed_upload`
+    #[must_use]
+    pub fn managed_upload(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().managed_upload
+    }
+    /// Field 18: `owner_user_id`
+    #[must_use]
+    pub fn owner_user_id(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().owner_user_id
+    }
+    /// Field 19: `storage_template`
+    #[must_use]
+    pub fn storage_template(&self) -> ::core::option::Option<&'_ str> {
+        self.0.reborrow().storage_template
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<LibrarySpecView<'static>>>

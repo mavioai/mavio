@@ -107,6 +107,7 @@ mavio/
 │   ├── release/                 # [Go] Release title parsing: numbering, quality, languages, edition, group
 │   ├── jav/                     # (P34) [Go] JAV codes: parsing, normalization, systems, variants, parts (see jav.md)
 │   ├── ime/                     # [Go] Pinyin input: Chinese candidates for the on-screen keyboard from AOSP PinyinIME's dictionary
+│   ├── geodata/                 # (P42) [Go] Offline reverse geocoding from compact GeoNames cities and multilingual aliases (see photos.md)
 │   ├── acquire/                 # [Go] Acquisition engine: profiles, decisions, searches, queue, import (movie, series, jav)
 │   ├── rclone/                  # [Go] rclone rcd: rc client, storage on remotes, media proxy, rcd supervision
 │   ├── containers/              # (P30) [Go] Container engines: detection, Engine API client, plugins' container dependencies
@@ -134,6 +135,7 @@ mavio/
 │   ├── ai/                      # [Go → child process] AI gateway and agent sessions (PiG)
 │   ├── speech/                  # [Go → child process] Voice sessions (Pipego) and subtitle transcription (speaches + zero-CGO ONNX)
 │   ├── solvers/                 # (P31) [Go → child process] Challenge solvers: FlareSolverr as a container dependency
+│   ├── photo-analysis/          # (P45) [Go → child process] Optional visual intelligence via purego ONNX (faces, SigLIP2, OCR; see photos.md)
 │   ├── notifier-webhook/        # [Go → wasm] Webhook notifications
 │   └── auth-ldap/               # [Go → child process] LDAP authentication (needs native long-lived TCP connections)
 │
@@ -154,6 +156,7 @@ apps/server ──▶ streaming ──▶ media ──▶ core
      ├──────▶ library ──▶ naming / metadata / subtitle / imaging ──▶ core
      │             │
      ├──────▶ library ──▶ jav ──▶ core
+     ├──────▶ library ──▶ geodata ──▶ core
      ├──────▶ acquire ──▶ release / naming / jav ──▶ core
      ├──────▶ store ──▶ core
      ├──────▶ rclone ──▶ core
@@ -163,7 +166,7 @@ apps/server ──▶ streaming ──▶ media ──▶ core
 
 plugins/* ──▶ plugin ──▶ proto
 ```
-* `core` depends on no other library; `naming`, `subtitle`, `release` and `jav` are pure-function libraries.
+* `core` depends on no other library; `naming`, `subtitle`, `release`, `jav` and `geodata` are pure-function / self-contained libraries depending only on `core`.
 * First-party plugins may also use the pure-function libraries: the subtitles plugin reads release names with `release`, and `scraper-jav` reads codes with `jav`.
 * `acquire`, like `library`, reaches storage, scans and plugins only through ports in `core`, which `apps/server` implements.
 * `media` depends only on `core` and knows nothing about databases or plugins.

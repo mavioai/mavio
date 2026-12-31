@@ -63,6 +63,25 @@ func (o *observed) Localizations() core.LocalizationRepository {
 
 func (o *observed) UserData() core.UserDataRepository { return observedUserData{o.Store.UserData(), o} }
 func (o *observed) Jobs() core.JobQueue               { return observedJobs{o.Store.Jobs(), o} }
+func (o *observed) PhotoAssets() core.PhotoAssetRepository {
+	return observedPhotoAssets{o.Store.PhotoAssets(), o}
+}
+
+func (o *observed) PhotoAlbums() core.PhotoAlbumRepository {
+	return observedPhotoAlbums{o.Store.PhotoAlbums(), o}
+}
+
+func (o *observed) PhotoPeople() core.PhotoPersonRepository {
+	return observedPhotoPeople{o.Store.PhotoPeople(), o}
+}
+
+func (o *observed) PhotoMemories() core.PhotoMemoryRepository {
+	return observedPhotoMemories{o.Store.PhotoMemories(), o}
+}
+
+func (o *observed) PhotoTags() core.PhotoTagRepository {
+	return observedPhotoTags{o.Store.PhotoTags(), o}
+}
 
 type observedLibraries struct {
 	core.LibraryRepository

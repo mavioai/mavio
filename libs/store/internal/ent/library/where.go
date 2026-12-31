@@ -117,6 +117,21 @@ func ScanGeneration(v int64) predicate.Library {
 	return predicate.Library(sql.FieldEQ(FieldScanGeneration, v))
 }
 
+// ManagedUpload applies equality check predicate on the "managed_upload" field. It's identical to ManagedUploadEQ.
+func ManagedUpload(v bool) predicate.Library {
+	return predicate.Library(sql.FieldEQ(FieldManagedUpload, v))
+}
+
+// OwnerUserID applies equality check predicate on the "owner_user_id" field. It's identical to OwnerUserIDEQ.
+func OwnerUserID(v core.ID) predicate.Library {
+	return predicate.Library(sql.FieldEQ(FieldOwnerUserID, v))
+}
+
+// StorageTemplate applies equality check predicate on the "storage_template" field. It's identical to StorageTemplateEQ.
+func StorageTemplate(v string) predicate.Library {
+	return predicate.Library(sql.FieldEQ(FieldStorageTemplate, v))
+}
+
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.Library {
 	return predicate.Library(sql.FieldEQ(FieldCreatedAt, v))
@@ -579,6 +594,131 @@ func ScanGenerationLT(v int64) predicate.Library {
 // ScanGenerationLTE applies the LTE predicate on the "scan_generation" field.
 func ScanGenerationLTE(v int64) predicate.Library {
 	return predicate.Library(sql.FieldLTE(FieldScanGeneration, v))
+}
+
+// ManagedUploadEQ applies the EQ predicate on the "managed_upload" field.
+func ManagedUploadEQ(v bool) predicate.Library {
+	return predicate.Library(sql.FieldEQ(FieldManagedUpload, v))
+}
+
+// ManagedUploadNEQ applies the NEQ predicate on the "managed_upload" field.
+func ManagedUploadNEQ(v bool) predicate.Library {
+	return predicate.Library(sql.FieldNEQ(FieldManagedUpload, v))
+}
+
+// OwnerUserIDEQ applies the EQ predicate on the "owner_user_id" field.
+func OwnerUserIDEQ(v core.ID) predicate.Library {
+	return predicate.Library(sql.FieldEQ(FieldOwnerUserID, v))
+}
+
+// OwnerUserIDNEQ applies the NEQ predicate on the "owner_user_id" field.
+func OwnerUserIDNEQ(v core.ID) predicate.Library {
+	return predicate.Library(sql.FieldNEQ(FieldOwnerUserID, v))
+}
+
+// OwnerUserIDIn applies the In predicate on the "owner_user_id" field.
+func OwnerUserIDIn(vs ...core.ID) predicate.Library {
+	return predicate.Library(sql.FieldIn(FieldOwnerUserID, vs...))
+}
+
+// OwnerUserIDNotIn applies the NotIn predicate on the "owner_user_id" field.
+func OwnerUserIDNotIn(vs ...core.ID) predicate.Library {
+	return predicate.Library(sql.FieldNotIn(FieldOwnerUserID, vs...))
+}
+
+// OwnerUserIDGT applies the GT predicate on the "owner_user_id" field.
+func OwnerUserIDGT(v core.ID) predicate.Library {
+	return predicate.Library(sql.FieldGT(FieldOwnerUserID, v))
+}
+
+// OwnerUserIDGTE applies the GTE predicate on the "owner_user_id" field.
+func OwnerUserIDGTE(v core.ID) predicate.Library {
+	return predicate.Library(sql.FieldGTE(FieldOwnerUserID, v))
+}
+
+// OwnerUserIDLT applies the LT predicate on the "owner_user_id" field.
+func OwnerUserIDLT(v core.ID) predicate.Library {
+	return predicate.Library(sql.FieldLT(FieldOwnerUserID, v))
+}
+
+// OwnerUserIDLTE applies the LTE predicate on the "owner_user_id" field.
+func OwnerUserIDLTE(v core.ID) predicate.Library {
+	return predicate.Library(sql.FieldLTE(FieldOwnerUserID, v))
+}
+
+// OwnerUserIDIsNil applies the IsNil predicate on the "owner_user_id" field.
+func OwnerUserIDIsNil() predicate.Library {
+	return predicate.Library(sql.FieldIsNull(FieldOwnerUserID))
+}
+
+// OwnerUserIDNotNil applies the NotNil predicate on the "owner_user_id" field.
+func OwnerUserIDNotNil() predicate.Library {
+	return predicate.Library(sql.FieldNotNull(FieldOwnerUserID))
+}
+
+// StorageTemplateEQ applies the EQ predicate on the "storage_template" field.
+func StorageTemplateEQ(v string) predicate.Library {
+	return predicate.Library(sql.FieldEQ(FieldStorageTemplate, v))
+}
+
+// StorageTemplateNEQ applies the NEQ predicate on the "storage_template" field.
+func StorageTemplateNEQ(v string) predicate.Library {
+	return predicate.Library(sql.FieldNEQ(FieldStorageTemplate, v))
+}
+
+// StorageTemplateIn applies the In predicate on the "storage_template" field.
+func StorageTemplateIn(vs ...string) predicate.Library {
+	return predicate.Library(sql.FieldIn(FieldStorageTemplate, vs...))
+}
+
+// StorageTemplateNotIn applies the NotIn predicate on the "storage_template" field.
+func StorageTemplateNotIn(vs ...string) predicate.Library {
+	return predicate.Library(sql.FieldNotIn(FieldStorageTemplate, vs...))
+}
+
+// StorageTemplateGT applies the GT predicate on the "storage_template" field.
+func StorageTemplateGT(v string) predicate.Library {
+	return predicate.Library(sql.FieldGT(FieldStorageTemplate, v))
+}
+
+// StorageTemplateGTE applies the GTE predicate on the "storage_template" field.
+func StorageTemplateGTE(v string) predicate.Library {
+	return predicate.Library(sql.FieldGTE(FieldStorageTemplate, v))
+}
+
+// StorageTemplateLT applies the LT predicate on the "storage_template" field.
+func StorageTemplateLT(v string) predicate.Library {
+	return predicate.Library(sql.FieldLT(FieldStorageTemplate, v))
+}
+
+// StorageTemplateLTE applies the LTE predicate on the "storage_template" field.
+func StorageTemplateLTE(v string) predicate.Library {
+	return predicate.Library(sql.FieldLTE(FieldStorageTemplate, v))
+}
+
+// StorageTemplateContains applies the Contains predicate on the "storage_template" field.
+func StorageTemplateContains(v string) predicate.Library {
+	return predicate.Library(sql.FieldContains(FieldStorageTemplate, v))
+}
+
+// StorageTemplateHasPrefix applies the HasPrefix predicate on the "storage_template" field.
+func StorageTemplateHasPrefix(v string) predicate.Library {
+	return predicate.Library(sql.FieldHasPrefix(FieldStorageTemplate, v))
+}
+
+// StorageTemplateHasSuffix applies the HasSuffix predicate on the "storage_template" field.
+func StorageTemplateHasSuffix(v string) predicate.Library {
+	return predicate.Library(sql.FieldHasSuffix(FieldStorageTemplate, v))
+}
+
+// StorageTemplateEqualFold applies the EqualFold predicate on the "storage_template" field.
+func StorageTemplateEqualFold(v string) predicate.Library {
+	return predicate.Library(sql.FieldEqualFold(FieldStorageTemplate, v))
+}
+
+// StorageTemplateContainsFold applies the ContainsFold predicate on the "storage_template" field.
+func StorageTemplateContainsFold(v string) predicate.Library {
+	return predicate.Library(sql.FieldContainsFold(FieldStorageTemplate, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.

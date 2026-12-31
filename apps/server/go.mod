@@ -13,6 +13,7 @@ require (
 	github.com/mavioai/mavio/libs/containers v0.0.0
 	github.com/mavioai/mavio/libs/core v0.0.0
 	github.com/mavioai/mavio/libs/design v0.0.0
+	github.com/mavioai/mavio/libs/geodata v0.0.0
 	github.com/mavioai/mavio/libs/imaging v0.0.0
 	github.com/mavioai/mavio/libs/ime v0.0.0
 	github.com/mavioai/mavio/libs/jav v0.0.0
@@ -182,3 +183,5 @@ replace github.com/mavioai/mavio/libs/design => ../../libs/design
 replace github.com/mavioai/mavio/libs/ime => ../../libs/ime
 
 replace github.com/mavioai/mavio/libs/streaming => ../../libs/streaming
+
+replace github.com/mavioai/mavio/libs/geodata => ../../libs/geodata

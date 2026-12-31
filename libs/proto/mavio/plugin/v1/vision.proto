@@ -1,0 +1,153 @@
+edition = "2023";
+
+package mavio.plugin.v1;
+
+// VisionProviderService provides optional local visual intelligence for photos
+// and home videos (face detection/recognition, multilingual semantic embeddings
+// and OCR) along with in-process quantized vector search and clustering.
+service VisionProviderService {
+  // GetVisionCapabilities reports which models are ready and enabled.
+  rpc GetVisionCapabilities(GetVisionCapabilitiesRequest) returns (GetVisionCapabilitiesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // AnalyzeImage runs enabled pipelines (faces, semantic embedding, OCR) on
+  // one preview image (WebP/JPEG bytes or path).
+  rpc AnalyzeImage(AnalyzeImageRequest) returns (AnalyzeImageResponse);
+  // EncodeText computes a semantic text embedding for natural-language search.
+  rpc EncodeText(EncodeTextRequest) returns (EncodeTextResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // SearchSimilarVectors queries the plugin's in-process quantized vector
+  // index (or ranks candidate vectors) and returns top-K asset IDs and scores.
+  rpc SearchSimilarVectors(SearchSimilarVectorsRequest) returns (SearchSimilarVectorsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // UpsertVectors loads or updates quantized vectors in the plugin's in-memory
+  // index.
+  rpc UpsertVectors(UpsertVectorsRequest) returns (UpsertVectorsResponse);
+  // ClusterFaces groups unclustered face embeddings using DBSCAN.
+  rpc ClusterFaces(ClusterFacesRequest) returns (ClusterFacesResponse);
+}
+
+message GetVisionCapabilitiesRequest {}
+
+message GetVisionCapabilitiesResponse {
+  bool faces_enabled = 1;
+  bool semantic_enabled = 2;
+  bool ocr_enabled = 3;
+  string face_model = 4;
+  string semantic_model = 5;
+  string ocr_model = 6;
+  bool ort_ready = 7;
+  string execution_provider = 8;
+  bool semantic_ready = 9;
+}
+
+message AnalyzeImageRequest {
+  string item_id = 1;
+  bytes image_bytes = 2;
+  bool detect_faces = 3;
+  bool compute_embedding = 4;
+  bool extract_ocr = 5;
+}
+
+message DetectedFace {
+  float x1 = 1;
+  float y1 = 2;
+  float x2 = 3;
+  float y2 = 4;
+  float score = 5;
+  repeated float embedding = 6;
+}
+
+message DetectedOcrBox {
+  float x1 = 1;
+  float y1 = 2;
+  float x2 = 3;
+  float y2 = 4;
+  float x3 = 5;
+  float y3 = 6;
+  float x4 = 7;
+  float y4 = 8;
+  string text = 9;
+  float box_score = 10;
+  float text_score = 11;
+}
+
+message QuantizedVector {
+  string item_id = 1;
+  int32 dim = 2;
+  float scale = 3;
+  bytes quantized = 4;
+  string owner_id = 5;
+}
+
+message AnalyzeImageResponse {
+  repeated DetectedFace faces = 1;
+  QuantizedVector semantic = 2;
+  repeated DetectedOcrBox ocr_boxes = 3;
+  string semantic_model = 4;
+}
+
+message EncodeTextRequest {
+  string query = 1;
+  string language = 2;
+}
+
+message EncodeTextResponse {
+  repeated float embedding = 1;
+  string model = 2;
+}
+
+message SearchSimilarVectorsRequest {
+  repeated float query_embedding = 1;
+  string seed_item_id = 2;
+  int32 limit = 3;
+  float min_score = 4;
+  repeated string owner_ids = 5;
+}
+
+message VectorMatch {
+  string item_id = 1;
+  float score = 2;
+}
+
+message SearchSimilarVectorsResponse {
+  repeated VectorMatch matches = 1;
+}
+
+message UpsertVectorsRequest {
+  repeated QuantizedVector vectors = 1;
+  repeated string remove_item_ids = 2;
+}
+
+message UpsertVectorsResponse {
+  int32 indexed_count = 1;
+}
+
+message FaceVectorInput {
+  string face_id = 1;
+  string person_id = 2;
+  repeated float embedding = 3;
+  // Optional capture unix timestamp of the photo (seconds) and known person
+  // birth date unix timestamp so clustering never assigns faces captured before
+  // a person's birthday.
+  int64 taken_at_unix = 4;
+  int64 birth_date_unix = 5;
+}
+
+message ClusterFacesRequest {
+  repeated FaceVectorInput faces = 1;
+  float max_distance = 2;
+  int32 min_faces = 3;
+}
+
+message FaceCluster {
+  // Existing person_id if matched to an already-named cluster, else empty.
+  string person_id = 1;
+  repeated string face_ids = 2;
+}
+
+message ClusterFacesResponse {
+  repeated FaceCluster clusters = 1;
+}

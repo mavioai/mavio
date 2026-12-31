@@ -125,6 +125,13 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, id, err)
 		return
 	}
+	// Never expose locked, hidden, or trashed photo assets via the generic /images/ endpoint.
+	if pa, perr := s.cfg.Store.PhotoAssets().Get(r.Context(), img.OwnerID); perr == nil {
+		if pa.Asset.Visibility == core.PhotoVisibilityLocked || pa.Asset.Visibility == core.PhotoVisibilityHidden || pa.Asset.TrashedAt != nil {
+			http.NotFound(w, r)
+			return
+		}
+	}
 	original, err := s.original(r.Context(), &img)
 	if errors.Is(err, errUnavailable) {
 		http.NotFound(w, r)

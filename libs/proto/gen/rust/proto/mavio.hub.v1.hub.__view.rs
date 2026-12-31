@@ -17,6 +17,12 @@ pub struct ListHubsRequestView<'a> {
     ///
     /// Field 3: `exclude_music_videos`
     pub exclude_music_videos: ::core::option::Option<bool>,
+    /// When true, excludes LibraryKind.PHOTOS and LibraryKind.HOME_VIDEOS (and
+    /// home videos from global Continue Watching) because the client renders them
+    /// inside its dedicated Photos space.
+    ///
+    /// Field 4: `exclude_photos`
+    pub exclude_photos: ::core::option::Option<bool>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for ListHubsRequestView<'a> {
@@ -70,6 +76,13 @@ impl<'a> ::buffa::MessageView<'a> for ListHubsRequestView<'a> {
                 )?;
                 view.exclude_music_videos = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.exclude_photos = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -95,6 +108,7 @@ impl<'a> ::buffa::MessageView<'a> for ListHubsRequestView<'a> {
             library_id: self.library_id.map(|s| s.to_string()),
             item_limit: self.item_limit,
             exclude_music_videos: self.exclude_music_videos,
+            exclude_photos: self.exclude_photos,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -113,6 +127,9 @@ impl<'a> ::buffa::ViewEncode<'a> for ListHubsRequestView<'a> {
             size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
         }
         if self.exclude_music_videos.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if self.exclude_photos.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -134,6 +151,9 @@ impl<'a> ::buffa::ViewEncode<'a> for ListHubsRequestView<'a> {
         }
         if let Some(v) = self.exclude_music_videos {
             ::buffa::types::put_bool_field(3u32, v, buf);
+        }
+        if let Some(v) = self.exclude_photos {
+            ::buffa::types::put_bool_field(4u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -250,6 +270,15 @@ impl ListHubsRequestOwnedView {
     #[must_use]
     pub fn exclude_music_videos(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().exclude_music_videos
+    }
+    /// When true, excludes LibraryKind.PHOTOS and LibraryKind.HOME_VIDEOS (and
+    /// home videos from global Continue Watching) because the client renders them
+    /// inside its dedicated Photos space.
+    ///
+    /// Field 4: `exclude_photos`
+    #[must_use]
+    pub fn exclude_photos(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().exclude_photos
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<ListHubsRequestView<'static>>>
@@ -532,6 +561,11 @@ pub struct GetHubRequestView<'a> {
     ///
     /// Field 4: `exclude_music_videos`
     pub exclude_music_videos: ::core::option::Option<bool>,
+    /// When true, excludes LibraryKind.PHOTOS and LibraryKind.HOME_VIDEOS from
+    /// global Continue Watching.
+    ///
+    /// Field 5: `exclude_photos`
+    pub exclude_photos: ::core::option::Option<bool>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for GetHubRequestView<'a> {
@@ -592,6 +626,13 @@ impl<'a> ::buffa::MessageView<'a> for GetHubRequestView<'a> {
                 )?;
                 view.exclude_music_videos = Some(::buffa::types::decode_bool(&mut cur)?);
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                view.exclude_photos = Some(::buffa::types::decode_bool(&mut cur)?);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -618,6 +659,7 @@ impl<'a> ::buffa::MessageView<'a> for GetHubRequestView<'a> {
             limit: self.limit,
             offset: self.offset,
             exclude_music_videos: self.exclude_music_videos,
+            exclude_photos: self.exclude_photos,
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -639,6 +681,9 @@ impl<'a> ::buffa::ViewEncode<'a> for GetHubRequestView<'a> {
             size += 1u64 + ::buffa::types::int32_encoded_len(v) as u64;
         }
         if self.exclude_music_videos.is_some() {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
+        if self.exclude_photos.is_some() {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -663,6 +708,9 @@ impl<'a> ::buffa::ViewEncode<'a> for GetHubRequestView<'a> {
         }
         if let Some(v) = self.exclude_music_videos {
             ::buffa::types::put_bool_field(4u32, v, buf);
+        }
+        if let Some(v) = self.exclude_photos {
+            ::buffa::types::put_bool_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -780,6 +828,14 @@ impl GetHubRequestOwnedView {
     #[must_use]
     pub fn exclude_music_videos(&self) -> ::core::option::Option<bool> {
         self.0.reborrow().exclude_music_videos
+    }
+    /// When true, excludes LibraryKind.PHOTOS and LibraryKind.HOME_VIDEOS from
+    /// global Continue Watching.
+    ///
+    /// Field 5: `exclude_photos`
+    #[must_use]
+    pub fn exclude_photos(&self) -> ::core::option::Option<bool> {
+        self.0.reborrow().exclude_photos
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<GetHubRequestView<'static>>>

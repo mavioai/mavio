@@ -96,7 +96,7 @@ HUB_KIND_AVAILABLE_REQUESTS: HubKind
 HUB_KIND_TRENDING: HubKind
 
 class Library(_message.Message):
-    __slots__ = ("id", "name", "kind", "paths", "scan_interval", "preferred_language", "metadata_country", "create_time", "update_time", "save_local_metadata", "auto_collections", "extract_trickplay", "extract_chapter_images", "analyze_loudness", "download_lyrics", "provider_order", "virtual_episodes", "hubs", "storage_classes", "effective_storage_classes", "image_url", "scan_progress", "effective_hubs", "offered_hubs")
+    __slots__ = ("id", "name", "kind", "paths", "scan_interval", "preferred_language", "metadata_country", "create_time", "update_time", "save_local_metadata", "auto_collections", "extract_trickplay", "extract_chapter_images", "analyze_loudness", "download_lyrics", "provider_order", "virtual_episodes", "hubs", "storage_classes", "effective_storage_classes", "image_url", "scan_progress", "effective_hubs", "offered_hubs", "managed_upload", "owner_user_id", "storage_template")
     class StorageClassesEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -135,6 +135,9 @@ class Library(_message.Message):
     SCAN_PROGRESS_FIELD_NUMBER: _ClassVar[int]
     EFFECTIVE_HUBS_FIELD_NUMBER: _ClassVar[int]
     OFFERED_HUBS_FIELD_NUMBER: _ClassVar[int]
+    MANAGED_UPLOAD_FIELD_NUMBER: _ClassVar[int]
+    OWNER_USER_ID_FIELD_NUMBER: _ClassVar[int]
+    STORAGE_TEMPLATE_FIELD_NUMBER: _ClassVar[int]
     id: str
     name: str
     kind: LibraryKind
@@ -159,7 +162,10 @@ class Library(_message.Message):
     scan_progress: ScanProgress
     effective_hubs: LibraryHubs
     offered_hubs: HubList
-    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., kind: _Optional[_Union[LibraryKind, str]] = ..., paths: _Optional[_Iterable[str]] = ..., scan_interval: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., preferred_language: _Optional[str] = ..., metadata_country: _Optional[str] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., save_local_metadata: _Optional[bool] = ..., auto_collections: _Optional[bool] = ..., extract_trickplay: _Optional[bool] = ..., extract_chapter_images: _Optional[bool] = ..., analyze_loudness: _Optional[bool] = ..., download_lyrics: _Optional[bool] = ..., provider_order: _Optional[_Union[ProviderOrder, _Mapping]] = ..., virtual_episodes: _Optional[_Union[VirtualEpisodes, _Mapping]] = ..., hubs: _Optional[_Union[LibraryHubs, _Mapping]] = ..., storage_classes: _Optional[_Mapping[str, StorageClass]] = ..., effective_storage_classes: _Optional[_Mapping[str, StorageClass]] = ..., image_url: _Optional[str] = ..., scan_progress: _Optional[_Union[ScanProgress, _Mapping]] = ..., effective_hubs: _Optional[_Union[LibraryHubs, _Mapping]] = ..., offered_hubs: _Optional[_Union[HubList, _Mapping]] = ...) -> None: ...
+    managed_upload: bool
+    owner_user_id: str
+    storage_template: str
+    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., kind: _Optional[_Union[LibraryKind, str]] = ..., paths: _Optional[_Iterable[str]] = ..., scan_interval: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., preferred_language: _Optional[str] = ..., metadata_country: _Optional[str] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., save_local_metadata: _Optional[bool] = ..., auto_collections: _Optional[bool] = ..., extract_trickplay: _Optional[bool] = ..., extract_chapter_images: _Optional[bool] = ..., analyze_loudness: _Optional[bool] = ..., download_lyrics: _Optional[bool] = ..., provider_order: _Optional[_Union[ProviderOrder, _Mapping]] = ..., virtual_episodes: _Optional[_Union[VirtualEpisodes, _Mapping]] = ..., hubs: _Optional[_Union[LibraryHubs, _Mapping]] = ..., storage_classes: _Optional[_Mapping[str, StorageClass]] = ..., effective_storage_classes: _Optional[_Mapping[str, StorageClass]] = ..., image_url: _Optional[str] = ..., scan_progress: _Optional[_Union[ScanProgress, _Mapping]] = ..., effective_hubs: _Optional[_Union[LibraryHubs, _Mapping]] = ..., offered_hubs: _Optional[_Union[HubList, _Mapping]] = ..., managed_upload: _Optional[bool] = ..., owner_user_id: _Optional[str] = ..., storage_template: _Optional[str] = ...) -> None: ...
 
 class ScanProgress(_message.Message):
     __slots__ = ("library_id", "phase", "folders_done", "folders_total", "items_done", "items_total", "fraction")
@@ -228,7 +234,7 @@ class ProviderList(_message.Message):
     def __init__(self, plugin_ids: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class LibrarySpec(_message.Message):
-    __slots__ = ("name", "kind", "paths", "scan_interval", "preferred_language", "metadata_country", "save_local_metadata", "auto_collections", "extract_trickplay", "extract_chapter_images", "analyze_loudness", "download_lyrics", "provider_order", "virtual_episodes", "hubs", "storage_classes")
+    __slots__ = ("name", "kind", "paths", "scan_interval", "preferred_language", "metadata_country", "save_local_metadata", "auto_collections", "extract_trickplay", "extract_chapter_images", "analyze_loudness", "download_lyrics", "provider_order", "virtual_episodes", "hubs", "storage_classes", "managed_upload", "owner_user_id", "storage_template")
     class StorageClassesEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -252,6 +258,9 @@ class LibrarySpec(_message.Message):
     VIRTUAL_EPISODES_FIELD_NUMBER: _ClassVar[int]
     HUBS_FIELD_NUMBER: _ClassVar[int]
     STORAGE_CLASSES_FIELD_NUMBER: _ClassVar[int]
+    MANAGED_UPLOAD_FIELD_NUMBER: _ClassVar[int]
+    OWNER_USER_ID_FIELD_NUMBER: _ClassVar[int]
+    STORAGE_TEMPLATE_FIELD_NUMBER: _ClassVar[int]
     name: str
     kind: LibraryKind
     paths: _containers.RepeatedScalarFieldContainer[str]
@@ -268,7 +277,10 @@ class LibrarySpec(_message.Message):
     virtual_episodes: VirtualEpisodes
     hubs: LibraryHubs
     storage_classes: _containers.ScalarMap[str, StorageClass]
-    def __init__(self, name: _Optional[str] = ..., kind: _Optional[_Union[LibraryKind, str]] = ..., paths: _Optional[_Iterable[str]] = ..., scan_interval: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., preferred_language: _Optional[str] = ..., metadata_country: _Optional[str] = ..., save_local_metadata: _Optional[bool] = ..., auto_collections: _Optional[bool] = ..., extract_trickplay: _Optional[bool] = ..., extract_chapter_images: _Optional[bool] = ..., analyze_loudness: _Optional[bool] = ..., download_lyrics: _Optional[bool] = ..., provider_order: _Optional[_Union[ProviderOrder, _Mapping]] = ..., virtual_episodes: _Optional[_Union[VirtualEpisodes, _Mapping]] = ..., hubs: _Optional[_Union[LibraryHubs, _Mapping]] = ..., storage_classes: _Optional[_Mapping[str, StorageClass]] = ...) -> None: ...
+    managed_upload: bool
+    owner_user_id: str
+    storage_template: str
+    def __init__(self, name: _Optional[str] = ..., kind: _Optional[_Union[LibraryKind, str]] = ..., paths: _Optional[_Iterable[str]] = ..., scan_interval: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., preferred_language: _Optional[str] = ..., metadata_country: _Optional[str] = ..., save_local_metadata: _Optional[bool] = ..., auto_collections: _Optional[bool] = ..., extract_trickplay: _Optional[bool] = ..., extract_chapter_images: _Optional[bool] = ..., analyze_loudness: _Optional[bool] = ..., download_lyrics: _Optional[bool] = ..., provider_order: _Optional[_Union[ProviderOrder, _Mapping]] = ..., virtual_episodes: _Optional[_Union[VirtualEpisodes, _Mapping]] = ..., hubs: _Optional[_Union[LibraryHubs, _Mapping]] = ..., storage_classes: _Optional[_Mapping[str, StorageClass]] = ..., managed_upload: _Optional[bool] = ..., owner_user_id: _Optional[str] = ..., storage_template: _Optional[str] = ...) -> None: ...
 
 class ListLibrariesRequest(_message.Message):
     __slots__ = ()

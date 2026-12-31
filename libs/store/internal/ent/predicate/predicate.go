@@ -12,6 +12,15 @@ type APIKey func(*sql.Selector)
 // Activity is the predicate function for activity builders.
 type Activity func(*sql.Selector)
 
+// AssetEdit is the predicate function for assetedit builders.
+type AssetEdit func(*sql.Selector)
+
+// AssetExif is the predicate function for assetexif builders.
+type AssetExif func(*sql.Selector)
+
+// AssetOcr is the predicate function for assetocr builders.
+type AssetOcr func(*sql.Selector)
+
 // AudioAnalysis is the predicate function for audioanalysis builders.
 type AudioAnalysis func(*sql.Selector)
 
@@ -125,6 +134,84 @@ type Person func(*sql.Selector)
 
 // PersonAlias is the predicate function for personalias builders.
 type PersonAlias func(*sql.Selector)
+
+// PhotoActivity is the predicate function for photoactivity builders.
+type PhotoActivity func(*sql.Selector)
+
+// PhotoAlbum is the predicate function for photoalbum builders.
+type PhotoAlbum func(*sql.Selector)
+
+// PhotoAlbumAsset is the predicate function for photoalbumasset builders.
+type PhotoAlbumAsset func(*sql.Selector)
+
+// PhotoAlbumMember is the predicate function for photoalbummember builders.
+type PhotoAlbumMember func(*sql.Selector)
+
+// PhotoAsset is the predicate function for photoasset builders.
+type PhotoAsset func(*sql.Selector)
+
+// PhotoAssetMetadata is the predicate function for photoassetmetadata builders.
+type PhotoAssetMetadata func(*sql.Selector)
+
+// PhotoClusterGroup is the predicate function for photoclustergroup builders.
+type PhotoClusterGroup func(*sql.Selector)
+
+// PhotoClusterGroupMember is the predicate function for photoclustergroupmember builders.
+type PhotoClusterGroupMember func(*sql.Selector)
+
+// PhotoEmbedding is the predicate function for photoembedding builders.
+type PhotoEmbedding func(*sql.Selector)
+
+// PhotoFace is the predicate function for photoface builders.
+type PhotoFace func(*sql.Selector)
+
+// PhotoIntegrityReport is the predicate function for photointegrityreport builders.
+type PhotoIntegrityReport func(*sql.Selector)
+
+// PhotoMemory is the predicate function for photomemory builders.
+type PhotoMemory func(*sql.Selector)
+
+// PhotoPartner is the predicate function for photopartner builders.
+type PhotoPartner func(*sql.Selector)
+
+// PhotoPerson is the predicate function for photoperson builders.
+type PhotoPerson func(*sql.Selector)
+
+// PhotoPersonShare is the predicate function for photopersonshare builders.
+type PhotoPersonShare func(*sql.Selector)
+
+// PhotoSharedLink is the predicate function for photosharedlink builders.
+type PhotoSharedLink func(*sql.Selector)
+
+// PhotoStack is the predicate function for photostack builders.
+type PhotoStack func(*sql.Selector)
+
+// PhotoStorageMove is the predicate function for photostoragemove builders.
+type PhotoStorageMove func(*sql.Selector)
+
+// PhotoSyncCursor is the predicate function for photosynccursor builders.
+type PhotoSyncCursor func(*sql.Selector)
+
+// PhotoTag is the predicate function for phototag builders.
+type PhotoTag func(*sql.Selector)
+
+// PhotoTagAsset is the predicate function for phototagasset builders.
+type PhotoTagAsset func(*sql.Selector)
+
+// PhotoTombstone is the predicate function for phototombstone builders.
+type PhotoTombstone func(*sql.Selector)
+
+// PhotoUploadSession is the predicate function for photouploadsession builders.
+type PhotoUploadSession func(*sql.Selector)
+
+// PhotoUserSettings is the predicate function for photousersettings builders.
+type PhotoUserSettings func(*sql.Selector)
+
+// PhotoWorkflow is the predicate function for photoworkflow builders.
+type PhotoWorkflow func(*sql.Selector)
+
+// PhotoWorkflowLog is the predicate function for photoworkflowlog builders.
+type PhotoWorkflowLog func(*sql.Selector)
 
 // PlayEvent is the predicate function for playevent builders.
 type PlayEvent func(*sql.Selector)

@@ -60,6 +60,10 @@ flowchart TD
     P39["P39 Music discovery, Flows, scrobbling and acquisition<br/>music-discover, music-{youtube,netease,qq}, libs/acquire/music, music-sources, Flows and smart playlists"]
     P40["P40 Integrated music across all clients<br/>music core, AudioEngine (gapless/crossfade/EQ), main-app music views, Mini Player, CarPlay/Android Auto and TV full-screen lyrics"]
     P41["P41 Sonic intelligence, social and open ecosystem<br/>audio-analysis (purego ONNX MusiCNN), Music Jam, mavio.dev Blends, assistant music tools and OpenSubsonic"]
+    P42["P42 Photos domain, modern formats, scanning and fast timeline<br/>libs/geodata, HEIC/AVIF/JXL/RAW WASM decoding, Live/Motion Photo pairing, columnar buckets, Memories and Web Photos space"]
+    P43["P43 Photo uploads, incremental sync, family sharing and organization<br/>resumable uploads, storage templates, collaborative albums, partners, shared links, Locked folder, Trash, pHash dedup and delta sync"]
+    P44["P44 Native photo apps, mobile auto-backup and TV photo cinema<br/>iOS/Android background auto-backup, merged local+cloud timeline, Free Up Space, macOS/Desktop and TV slideshow with Mavio Music"]
+    P45["P45 Visual intelligence and assistant integration<br/>plugins/photo-analysis (purego ONNX faces/SigLIP2/OCR), quantized in-process vector index, optional GPU container and voice/AI tools"]
     P28["P28 Accounts<br/>mavio.dev and standalone modes, library access, managed users, user switching, Homes, friends, device-bound tokens; mavio.dev, relay, DNS and certificates"]
 
     P0 --> P1
@@ -133,6 +137,15 @@ flowchart TD
     P40 --> P41
     P28 --> P41
     P29 --> P41
+    P25 --> P42
+    P21 --> P42
+    P42 --> P43
+    P28 --> P43
+    P43 --> P44
+    P40 --> P44
+    P43 --> P45
+    P29 --> P45
+    P30 --> P45
 ```
 
 | Phase | Theme | Status |
@@ -179,6 +192,10 @@ flowchart TD
 | P39 | Music discovery, Flows, scrobbling and acquisition | Done |
 | P40 | Integrated music across all clients | In progress (Web done; Apple/Android/Desktop deferred) |
 | P41 | Sonic intelligence, social and open ecosystem | In progress (audio-analysis, sonic radio/bridge & OpenSubsonic done) |
+| P42 | Photos domain, modern formats, scanning and fast timeline | Done |
+| P43 | Photo uploads, incremental sync, family sharing and organization | Done |
+| P44 | Native photo apps, mobile auto-backup and TV photo cinema | In progress |
+| P45 | Visual intelligence and assistant integration | Done |
 
 ---
 
@@ -1382,6 +1399,50 @@ flowchart TD
 - [ ] `mavio.dev` friend listening presence and Blend playlists
 - [ ] `libs/intent`, `plugins/speech` & `plugins/ai`: music fast-path grammars, voice commands and AI tools
 - [x] `plugins/subsonic` (OpenSubsonic gateway)
+
+### P42 Photos Domain, Modern Formats, Scanning and Fast Timeline
+**Scope**: [Photos §2–§4, §7.1–§7.2](photos.md): retain `LibraryKind.Photos` and `LibraryKind.HomeVideos` as naturally distinct library kinds while surfacing them in the top-level Photos space; add `PhotoAsset`, `AssetExif`, `AssetEdit`, `PhotoStack` and `PhotoMemory` in `libs/core` and `libs/store` with SQLite and PostgreSQL migrations; extend `libs/imaging` + `imgdsp.wasm` with `wazero` HEIC/AVIF/JXL decoding, RAW embedded JPEG preview extraction, full EXIF/XMP parsing with auto-orientation, single-decode `ThumbHash`/`Thumbnail`/`Preview`/`Fullsize` generation and 64-bit `pHash`; add `libs/geodata` for offline reverse geocoding; refactor `libs/library/other.go` so Live Photos are never dropped as video artwork, pairing Apple Live Photos, detecting Android Motion Photo byte ranges, auto-stacking RAW+JPEG and bursts, and obeying `StorageClass` / `QuietGate` / `VolumeLedger`; add `mavio.photos.v1` (`TimelineService`, `PhotoAssetService`) with columnar SoA time buckets, map clusters, Memories and non-destructive editing; upgrade the Web top-left mode switcher to a three-way popover menu (`Video` · `Music` · `Photos`) and ship the Web Photos workspace (justified timeline, scrubber, lightbox with Live/Motion/HDR video/360°/editor, Memories and physical Folders view).
+
+**Done when**: an end-to-end test scans mixed photo and home-video libraries containing HEIC, RAW, Apple Live Photos, Android Motion Photos and 4K HDR videos identically on SQLite and PostgreSQL, resolves offline cities, preserves local capture timezones, and renders the columnar timeline and non-destructive edits in the Web Photos space.
+
+**Progress**:
+- [x] `libs/core` & `libs/store`: photo entities, `Library` upload/template fields, dual-dialect migrations and conformance tests
+- [x] `libs/imaging` & `imgdsp.wasm`: HEIC/AVIF/JXL decoding fallback, RAW embedded previews, EXIF/XMP reader, auto-orientation, multi-tier caching, `pHash` and non-destructive edit rendering
+- [x] `libs/geodata`: offline reverse geocoding and Geohash map clustering
+- [x] `libs/library`: `other.go` refactor, Live Photo / Motion Photo / RAW+JPEG / burst stacking and `StorageClass` throttling
+- [x] `mavio.photos.v1` (`TimelineService`, `PhotoAssetService`) & Web UI: three-way popover mode switcher, Photos space, justified timeline, scrubber, lightbox, Memories and Folders
+
+### P43 Photo Uploads, Incremental Sync, Family Sharing and Organization
+**Scope**: [Photos §6.2–§6.3, §8](photos.md): IETF resumable uploads (`POST`/`PATCH /photos/upload`) with streaming SHA-256 verification, `CheckAssetsBulk` deduplication, atomic iOS Live Photo upload pairing and human-readable `StorageTemplate` filing; `PhotoAlbumService` (virtual albums, Home collaboration, per-photo likes and comments), `PhotoPartner` (timeline sharing), `SharedLink` (password, expiry, default EXIF/GPS stripping and guest uploads at `/s/p/{slug}`), PIN-gated Locked folder, 30-day soft-delete Trash, `pHash` Duplicate Resolver with metadata/album merging and streaming ZIP downloads; `PhotoSyncService` monotonic `update_seq` delta stream with tombstones and `libs/client-rust` local SQLite sync state machine.
+
+**Done when**: end-to-end tests on SQLite and PostgreSQL cover resumable chunked uploads, duplicate skip, Partner timeline merging, collaborative album comments, EXIF-stripped public links with guest uploads, Locked folder PIN gating, duplicate resolution with metadata merge and resumed delta sync.
+
+**Progress**:
+- [x] Resumable `/photos/upload`, `CheckAssetsBulk`, `VerifyBackedUpAssets` and `StorageTemplate` filing
+- [x] `PhotoAlbumService` (virtual albums, Home sharing, likes and comments) and `PhotoPartner`
+- [x] `SharedLink` (`/s/p/{slug}` with password, expiry, EXIF stripping and guest uploads), Locked folder and 30-day Trash
+- [x] `pHash` Duplicate Resolver with metadata/album merge and streaming ZIP archive download
+- [x] `PhotoSyncService` delta stream, tombstones and `libs/client-rust` local SQLite sync engine
+
+### P44 Native Photo Apps, Mobile Auto-Backup and TV Photo Cinema
+**Scope**: [Photos §6.1–§6.2, §7](photos.md): upgrade native clients to the three-way popover mode switcher (`Video` · `Music` · `Photos`); build native iOS (`PHPhotoLibrary` + `BGAppRefreshTask`/`BGProcessingTask` + `URLSessionConfiguration.background`) and Android (`WorkManager` + `ContentUriTrigger` + large-video Foreground Service) automatic background backup with per-album selection, Wi-Fi/charging/debounce rules, seamless LAN / `mavio.dev` `apps/relay` roaming, merged local+cloud timelines and server-verified Free Up Space; ship macOS and Desktop Photos workspaces; deliver `tvOS`, `Android TV` and TV mode living-room galleries and Ken Burns cinema slideshows with inline Live Photo & 4K HDR home video playback, Mavio Music background soundtracks with audio ducking and phone casting.
+
+**Done when**: real-device verification confirms reliable iOS/Android background backup (preserving Live Photos and 4K HDR videos across LAN and relay), safe Free Up Space, and living-room TV slideshows with Mavio Music audio ducking.
+
+**Progress**:
+- [ ] Three-way mode popover and Photos workspace across Apple (`iOS`/`iPadOS`/`macOS`), Android and Desktop apps
+- [ ] iOS & Android automatic background backup, merged local+cloud timeline and verified Free Up Space (shared Rust core sync/upload queue complete; native OS platform hooks next)
+- [x] Web TV mode living-room gallery, Ken Burns slideshow, Mavio Music soundtrack ducking and phone Cast (`tvOS` & `Android TV` native shells next)
+
+### P45 Visual Intelligence and Assistant Integration
+**Scope**: [Photos §5.2–§5.3](photos.md): optional `plugins/photo-analysis` (`CGO_ENABLED=0` Go process plugin loading ONNX Runtime on demand via `purego`, with per-capability model downloads into `--plugin-data-dir`, idle TTL model unloading and optional `libs/containers` GPU container offload) providing InsightFace face detection and DBSCAN clustering (`buffalo_l`/`buffalo_s`, `PhotoPerson` management, birthdays and pet clusters), multilingual SigLIP2 semantic search (`ViT-B-16-SigLIP2-256` / `nllb-clip-base-siglip`), PP-OCRv5 text indexing (`PP-OCRv5_mobile`/`server`) with in-viewer text selection, an in-process `int8` quantized vector index running identically on SQLite and PostgreSQL, and visual similarity deduplication; extend `libs/intent`, `plugins/speech` and `plugins/ai` with photo search, album creation and TV slideshow voice commands.
+
+**Done when**: on SQLite without external database extensions, `plugins/photo-analysis` clusters faces, answers multilingual natural-language photo queries in < 10 ms over quantized vectors, highlights selectable OCR text in the viewer, yields cleanly to active playback via `QuietGate`, and responds to voice/AI slideshow and search commands.
+
+**Progress**:
+- [x] `plugins/photo-analysis`: `purego` ONNX Runtime loader, per-capability model downloader (with mirror/offline support), idle TTL unloader and optional GPU container offload
+- [x] Face detection, recognition and clustering (`PhotoPersonService`), multilingual SigLIP2 semantic search, PP-OCRv5 with viewer overlay and in-process `int8` vector index
+- [x] Assistant AI photo search, memories, album creation and TV slideshow casting tools
 
 ---
 

@@ -141,6 +141,9 @@ pub enum Capability {
     /// album/artist/playlist detail pages, user library sync, stations, comments,
     /// favorites, and quality-negotiated audio streams.
     CAPABILITY_MUSIC_PLATFORM = 36i32,
+    /// Implements VisionProviderService for local photo analysis (face detection
+    /// and clustering, multilingual semantic search and OCR).
+    CAPABILITY_VISION_PROVIDER = 37i32,
 }
 impl Capability {
     ///Idiomatic alias for [`Self::CAPABILITY_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -251,6 +254,9 @@ impl Capability {
     ///Idiomatic alias for [`Self::CAPABILITY_MUSIC_PLATFORM`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const MusicPlatform: Self = Self::CAPABILITY_MUSIC_PLATFORM;
+    ///Idiomatic alias for [`Self::CAPABILITY_VISION_PROVIDER`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const VisionProvider: Self = Self::CAPABILITY_VISION_PROVIDER;
 }
 impl ::core::default::Default for Capability {
     fn default() -> Self {
@@ -300,6 +306,7 @@ impl ::buffa::Enumeration for Capability {
             34i32 => ::core::option::Option::Some(Self::CAPABILITY_GENRE_PROVIDER),
             35i32 => ::core::option::Option::Some(Self::CAPABILITY_ACCOUNT_LINK),
             36i32 => ::core::option::Option::Some(Self::CAPABILITY_MUSIC_PLATFORM),
+            37i32 => ::core::option::Option::Some(Self::CAPABILITY_VISION_PROVIDER),
             _ => ::core::option::Option::None,
         }
     }
@@ -348,6 +355,7 @@ impl ::buffa::Enumeration for Capability {
             Self::CAPABILITY_GENRE_PROVIDER => "CAPABILITY_GENRE_PROVIDER",
             Self::CAPABILITY_ACCOUNT_LINK => "CAPABILITY_ACCOUNT_LINK",
             Self::CAPABILITY_MUSIC_PLATFORM => "CAPABILITY_MUSIC_PLATFORM",
+            Self::CAPABILITY_VISION_PROVIDER => "CAPABILITY_VISION_PROVIDER",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -460,6 +468,9 @@ impl ::buffa::Enumeration for Capability {
             "CAPABILITY_MUSIC_PLATFORM" => {
                 ::core::option::Option::Some(Self::CAPABILITY_MUSIC_PLATFORM)
             }
+            "CAPABILITY_VISION_PROVIDER" => {
+                ::core::option::Option::Some(Self::CAPABILITY_VISION_PROVIDER)
+            }
             _ => ::core::option::Option::None,
         }
     }
@@ -501,6 +512,7 @@ impl ::buffa::Enumeration for Capability {
             Self::CAPABILITY_GENRE_PROVIDER,
             Self::CAPABILITY_ACCOUNT_LINK,
             Self::CAPABILITY_MUSIC_PLATFORM,
+            Self::CAPABILITY_VISION_PROVIDER,
         ]
     }
 }
@@ -531,6 +543,8 @@ pub enum Category {
     CATEGORY_ADULT = 9i32,
     /// Music metadata, lyrics, discovery, audio analysis, sources and OpenSubsonic.
     CATEGORY_MUSIC = 10i32,
+    /// Photo and home video visual analysis (faces, semantic search, OCR).
+    CATEGORY_PHOTOS = 11i32,
 }
 impl Category {
     ///Idiomatic alias for [`Self::CATEGORY_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -566,6 +580,9 @@ impl Category {
     ///Idiomatic alias for [`Self::CATEGORY_MUSIC`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const Music: Self = Self::CATEGORY_MUSIC;
+    ///Idiomatic alias for [`Self::CATEGORY_PHOTOS`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Photos: Self = Self::CATEGORY_PHOTOS;
 }
 impl ::core::default::Default for Category {
     fn default() -> Self {
@@ -586,6 +603,7 @@ impl ::buffa::Enumeration for Category {
             8i32 => ::core::option::Option::Some(Self::CATEGORY_SPEECH),
             9i32 => ::core::option::Option::Some(Self::CATEGORY_ADULT),
             10i32 => ::core::option::Option::Some(Self::CATEGORY_MUSIC),
+            11i32 => ::core::option::Option::Some(Self::CATEGORY_PHOTOS),
             _ => ::core::option::Option::None,
         }
     }
@@ -605,6 +623,7 @@ impl ::buffa::Enumeration for Category {
             Self::CATEGORY_SPEECH => "CATEGORY_SPEECH",
             Self::CATEGORY_ADULT => "CATEGORY_ADULT",
             Self::CATEGORY_MUSIC => "CATEGORY_MUSIC",
+            Self::CATEGORY_PHOTOS => "CATEGORY_PHOTOS",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -630,6 +649,7 @@ impl ::buffa::Enumeration for Category {
             "CATEGORY_SPEECH" => ::core::option::Option::Some(Self::CATEGORY_SPEECH),
             "CATEGORY_ADULT" => ::core::option::Option::Some(Self::CATEGORY_ADULT),
             "CATEGORY_MUSIC" => ::core::option::Option::Some(Self::CATEGORY_MUSIC),
+            "CATEGORY_PHOTOS" => ::core::option::Option::Some(Self::CATEGORY_PHOTOS),
             _ => ::core::option::Option::None,
         }
     }
@@ -646,6 +666,7 @@ impl ::buffa::Enumeration for Category {
             Self::CATEGORY_SPEECH,
             Self::CATEGORY_ADULT,
             Self::CATEGORY_MUSIC,
+            Self::CATEGORY_PHOTOS,
         ]
     }
 }

@@ -370,7 +370,58 @@ func (m *Manager) Sources(ctx context.Context, user *core.User, itemID core.ID) 
 	if access := user.EffectiveAccess(); !access.CanAccess(&item) {
 		return nil, 0, fmt.Errorf("item %s: %w", item.ID, core.ErrNotFound)
 	}
+	if err := m.checkPhotoAssetAllowed(ctx, user, &item); err != nil {
+		return nil, 0, err
+	}
 	return m.sources(ctx, item)
+}
+
+func (m *Manager) checkPhotoAssetAllowed(ctx context.Context, user *core.User, item *core.Item) error {
+	pa, err := m.cfg.Store.PhotoAssets().Get(ctx, item.ID)
+	if err != nil {
+		return nil
+	}
+	if pa.Asset.Visibility == core.PhotoVisibilityLocked || pa.Asset.Visibility == core.PhotoVisibilityHidden || pa.Asset.TrashedAt != nil {
+		return fmt.Errorf("item %s: %w", item.ID, core.ErrNotFound)
+	}
+	if pa.Asset.OwnerID == user.ID {
+		return nil
+	}
+	if pa.Asset.Visibility == core.PhotoVisibilityArchive {
+		return fmt.Errorf("item %s: %w", item.ID, core.ErrNotFound)
+	}
+	// Partner timeline share grants read/play access to non-trashed timeline videos.
+	if pa.Asset.Visibility == core.PhotoVisibilityTimeline {
+		if partners, perr := m.cfg.Store.PhotoShares().ListPartners(ctx, user.ID); perr == nil {
+			for _, pt := range partners {
+				if pt.SharedByID == pa.Asset.OwnerID && pt.SharedWithID == user.ID {
+					return nil
+				}
+			}
+		}
+	}
+	// Shared album membership grants play access to videos in that album.
+	if albums, aerr := m.cfg.Store.PhotoAlbums().ListAlbumsForAsset(ctx, item.ID); aerr == nil {
+		for _, al := range albums {
+			if al.OwnerID == user.ID || (al.AutoHome && !user.Disabled) {
+				return nil
+			}
+			if members, merr := m.cfg.Store.PhotoAlbums().ListMembers(ctx, al.ID); merr == nil {
+				for _, mem := range members {
+					if mem.UserID == user.ID {
+						return nil
+					}
+				}
+			}
+		}
+	}
+	// Shared non-personal library access.
+	if lib, lerr := m.cfg.Store.Libraries().Get(ctx, item.LibraryID); lerr == nil {
+		if lib.OwnerUserID != nil && !lib.OwnerUserID.IsZero() && *lib.OwnerUserID != user.ID {
+			return fmt.Errorf("item %s: %w", item.ID, core.ErrNotFound)
+		}
+	}
+	return nil
 }
 
 // isMultiSegmentISO reports whether the chosen source is a seamless-branching
@@ -410,6 +461,9 @@ func (m *Manager) Start(ctx context.Context, r Request) (*Playback, error) {
 	}
 	if access := r.User.EffectiveAccess(); !access.CanAccess(&item) {
 		return nil, fmt.Errorf("item %s: %w", item.ID, core.ErrNotFound)
+	}
+	if err := m.checkPhotoAssetAllowed(ctx, &r.User, &item); err != nil {
+		return nil, err
 	}
 	var video bool
 	switch item.Kind {

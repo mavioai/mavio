@@ -150,6 +150,16 @@ func (s *ItemService) GetItem(ctx context.Context, req *libraryv1.GetItemRequest
 	if !p.User.CanAccess(&item) {
 		return nil, connect.NewError(connect.CodeNotFound, "no such item")
 	}
+	if lib, lerr := s.store.Libraries().Get(ctx, item.LibraryID); lerr == nil {
+		if lib.OwnerUserID != nil && !lib.OwnerUserID.IsZero() && *lib.OwnerUserID != p.User.ID {
+			return nil, connect.NewError(connect.CodeNotFound, "no such item")
+		}
+	}
+	if pa, perr := s.store.PhotoAssets().Get(ctx, item.ID); perr == nil {
+		if pa.Asset.Visibility == core.PhotoVisibilityLocked || pa.Asset.Visibility == core.PhotoVisibilityHidden || pa.Asset.TrashedAt != nil {
+			return nil, connect.NewError(connect.CodeNotFound, "no such item")
+		}
+	}
 	sources, err := s.store.MediaSources().ListForItem(ctx, item.ID)
 	if err != nil {
 		return nil, connectError(ctx, err)

@@ -29,7 +29,7 @@ from mavio.library.v1 import item_pb2 as mavio_dot_library_dot_v1_dot_item__pb2
 from mavio.library.v1 import library_pb2 as mavio_dot_library_dot_v1_dot_library__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x16mavio/hub/v1/hub.proto\x12\x0cmavio.hub.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a#mavio/acquisition/v1/discover.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1emavio/library/v1/library.proto\"\x96\x01\n\x0fListHubsRequest\x12\'\n\nlibrary_id\x18\x01 \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\tlibraryId\x12(\n\nitem_limit\x18\x02 \x01(\x05\x42\t\xbaH\x06\x1a\x04\x18\x32(\x00R\titemLimit\x12\x30\n\x14\x65xclude_music_videos\x18\x03 \x01(\x08R\x12\x65xcludeMusicVideos\"9\n\x10ListHubsResponse\x12%\n\x04hubs\x18\x01 \x03(\x0b\x32\x11.mavio.hub.v1.HubR\x04hubs\"\xa5\x01\n\rGetHubRequest\x12\x1d\n\x02id\x18\x01 \x01(\tB\r\xbaH\nr\x05\x10\x01\x18\x80\x01\xc8\x01\x01R\x02id\x12\x1f\n\x05limit\x18\x02 \x01(\x05\x42\t\xbaH\x06\x1a\x04\x18\x64(\x00R\x05limit\x12\"\n\x06offset\x18\x03 \x01(\x05\x42\n\xbaH\x07\x1a\x05\x18\x90N(\x00R\x06offset\x12\x30\n\x14\x65xclude_music_videos\x18\x04 \x01(\x08R\x12\x65xcludeMusicVideos\"5\n\x0eGetHubResponse\x12#\n\x03hub\x18\x01 \x01(\x0b\x32\x11.mavio.hub.v1.HubR\x03hub\"\xbd\x02\n\x03Hub\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12-\n\x04kind\x18\x02 \x01(\x0e\x32\x19.mavio.library.v1.HubKindR\x04kind\x12\x1d\n\nlibrary_id\x18\x03 \x01(\tR\tlibraryId\x12!\n\x0clibrary_name\x18\x04 \x01(\tR\x0blibraryName\x12\x17\n\x07seed_id\x18\x05 \x01(\tR\x06seedId\x12\x1b\n\tseed_name\x18\x06 \x01(\tR\x08seedName\x12,\n\x05items\x18\x07 \x03(\x0b\x32\x16.mavio.library.v1.ItemR\x05items\x12=\n\x06titles\x18\x08 \x03(\x0b\x32%.mavio.acquisition.v1.DiscoveredTitleR\x06titles\x12\x12\n\x04more\x18\t \x01(\x08R\x04more\"\x95\x01\n\nHomeLayout\x12\x16\n\x06pinned\x18\x01 \x01(\x08R\x06pinned\x12\x33\n\x0blibrary_ids\x18\x02 \x03(\tB\x12\xbaH\x0f\x92\x01\x0c\x10\xe8\x07\x18\x01\"\x05r\x03\xb0\x01\x01R\nlibraryIds\x12:\n\x0ehidden_hub_ids\x18\x03 \x03(\tB\x14\xbaH\x11\x92\x01\x0e\x10\xe8\x07\x18\x01\"\x07r\x05\x10\x01\x18\x80\x01R\x0chiddenHubIds\"\x16\n\x14GetHomeLayoutRequest\"I\n\x15GetHomeLayoutResponse\x12\x30\n\x06layout\x18\x01 \x01(\x0b\x32\x18.mavio.hub.v1.HomeLayoutR\x06layout\"S\n\x17UpdateHomeLayoutRequest\x12\x38\n\x06layout\x18\x01 \x01(\x0b\x32\x18.mavio.hub.v1.HomeLayoutB\x06\xbaH\x03\xc8\x01\x01R\x06layout\"L\n\x18UpdateHomeLayoutResponse\x12\x30\n\x06layout\x18\x01 \x01(\x0b\x32\x18.mavio.hub.v1.HomeLayoutR\x06layout2\xc4\x03\n\nHubService\x12^\n\x08ListHubs\x12\x1d.mavio.hub.v1.ListHubsRequest\x1a\x1e.mavio.hub.v1.ListHubsResponse\"\x13\x90\x02\x01\x82\xd3\xe4\x93\x02\n\x12\x08/v1/hubs\x12]\n\x06GetHub\x12\x1b.mavio.hub.v1.GetHubRequest\x1a\x1c.mavio.hub.v1.GetHubResponse\"\x18\x90\x02\x01\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/hubs/{id}\x12t\n\rGetHomeLayout\x12\".mavio.hub.v1.GetHomeLayoutRequest\x1a#.mavio.hub.v1.GetHomeLayoutResponse\"\x1a\x90\x02\x01\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/home-layout\x12\x80\x01\n\x10UpdateHomeLayout\x12%.mavio.hub.v1.UpdateHomeLayoutRequest\x1a&.mavio.hub.v1.UpdateHomeLayoutResponse\"\x1d\x90\x02\x02\x82\xd3\xe4\x93\x02\x14\x1a\x0f/v1/home-layout:\x01*B\xad\x01\n\x10\x63om.mavio.hub.v1B\x08HubProtoP\x01Z=github.com/mavioai/mavio/libs/proto/gen/go/mavio/hub/v1;hubv1\xa2\x02\x03MHX\xaa\x02\x0cMavio.Hub.V1\xca\x02\x0cMavio\\Hub\\V1\xe2\x02\x18Mavio\\Hub\\V1\\GPBMetadata\xea\x02\x0eMavio::Hub::V1b\x08\x65\x64itionsp\xe8\x07')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x16mavio/hub/v1/hub.proto\x12\x0cmavio.hub.v1\x1a\x1b\x62uf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a#mavio/acquisition/v1/discover.proto\x1a\x1bmavio/library/v1/item.proto\x1a\x1emavio/library/v1/library.proto\"\xbd\x01\n\x0fListHubsRequest\x12\'\n\nlibrary_id\x18\x01 \x01(\tB\x08\xbaH\x05r\x03\xb0\x01\x01R\tlibraryId\x12(\n\nitem_limit\x18\x02 \x01(\x05\x42\t\xbaH\x06\x1a\x04\x18\x32(\x00R\titemLimit\x12\x30\n\x14\x65xclude_music_videos\x18\x03 \x01(\x08R\x12\x65xcludeMusicVideos\x12%\n\x0e\x65xclude_photos\x18\x04 \x01(\x08R\rexcludePhotos\"9\n\x10ListHubsResponse\x12%\n\x04hubs\x18\x01 \x03(\x0b\x32\x11.mavio.hub.v1.HubR\x04hubs\"\xcc\x01\n\rGetHubRequest\x12\x1d\n\x02id\x18\x01 \x01(\tB\r\xbaH\nr\x05\x10\x01\x18\x80\x01\xc8\x01\x01R\x02id\x12\x1f\n\x05limit\x18\x02 \x01(\x05\x42\t\xbaH\x06\x1a\x04\x18\x64(\x00R\x05limit\x12\"\n\x06offset\x18\x03 \x01(\x05\x42\n\xbaH\x07\x1a\x05\x18\x90N(\x00R\x06offset\x12\x30\n\x14\x65xclude_music_videos\x18\x04 \x01(\x08R\x12\x65xcludeMusicVideos\x12%\n\x0e\x65xclude_photos\x18\x05 \x01(\x08R\rexcludePhotos\"5\n\x0eGetHubResponse\x12#\n\x03hub\x18\x01 \x01(\x0b\x32\x11.mavio.hub.v1.HubR\x03hub\"\xbd\x02\n\x03Hub\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12-\n\x04kind\x18\x02 \x01(\x0e\x32\x19.mavio.library.v1.HubKindR\x04kind\x12\x1d\n\nlibrary_id\x18\x03 \x01(\tR\tlibraryId\x12!\n\x0clibrary_name\x18\x04 \x01(\tR\x0blibraryName\x12\x17\n\x07seed_id\x18\x05 \x01(\tR\x06seedId\x12\x1b\n\tseed_name\x18\x06 \x01(\tR\x08seedName\x12,\n\x05items\x18\x07 \x03(\x0b\x32\x16.mavio.library.v1.ItemR\x05items\x12=\n\x06titles\x18\x08 \x03(\x0b\x32%.mavio.acquisition.v1.DiscoveredTitleR\x06titles\x12\x12\n\x04more\x18\t \x01(\x08R\x04more\"\x95\x01\n\nHomeLayout\x12\x16\n\x06pinned\x18\x01 \x01(\x08R\x06pinned\x12\x33\n\x0blibrary_ids\x18\x02 \x03(\tB\x12\xbaH\x0f\x92\x01\x0c\x10\xe8\x07\x18\x01\"\x05r\x03\xb0\x01\x01R\nlibraryIds\x12:\n\x0ehidden_hub_ids\x18\x03 \x03(\tB\x14\xbaH\x11\x92\x01\x0e\x10\xe8\x07\x18\x01\"\x07r\x05\x10\x01\x18\x80\x01R\x0chiddenHubIds\"\x16\n\x14GetHomeLayoutRequest\"I\n\x15GetHomeLayoutResponse\x12\x30\n\x06layout\x18\x01 \x01(\x0b\x32\x18.mavio.hub.v1.HomeLayoutR\x06layout\"S\n\x17UpdateHomeLayoutRequest\x12\x38\n\x06layout\x18\x01 \x01(\x0b\x32\x18.mavio.hub.v1.HomeLayoutB\x06\xbaH\x03\xc8\x01\x01R\x06layout\"L\n\x18UpdateHomeLayoutResponse\x12\x30\n\x06layout\x18\x01 \x01(\x0b\x32\x18.mavio.hub.v1.HomeLayoutR\x06layout2\xc4\x03\n\nHubService\x12^\n\x08ListHubs\x12\x1d.mavio.hub.v1.ListHubsRequest\x1a\x1e.mavio.hub.v1.ListHubsResponse\"\x13\x90\x02\x01\x82\xd3\xe4\x93\x02\n\x12\x08/v1/hubs\x12]\n\x06GetHub\x12\x1b.mavio.hub.v1.GetHubRequest\x1a\x1c.mavio.hub.v1.GetHubResponse\"\x18\x90\x02\x01\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/hubs/{id}\x12t\n\rGetHomeLayout\x12\".mavio.hub.v1.GetHomeLayoutRequest\x1a#.mavio.hub.v1.GetHomeLayoutResponse\"\x1a\x90\x02\x01\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/home-layout\x12\x80\x01\n\x10UpdateHomeLayout\x12%.mavio.hub.v1.UpdateHomeLayoutRequest\x1a&.mavio.hub.v1.UpdateHomeLayoutResponse\"\x1d\x90\x02\x02\x82\xd3\xe4\x93\x02\x14\x1a\x0f/v1/home-layout:\x01*B\xad\x01\n\x10\x63om.mavio.hub.v1B\x08HubProtoP\x01Z=github.com/mavioai/mavio/libs/proto/gen/go/mavio/hub/v1;hubv1\xa2\x02\x03MHX\xaa\x02\x0cMavio.Hub.V1\xca\x02\x0cMavio\\Hub\\V1\xe2\x02\x18Mavio\\Hub\\V1\\GPBMetadata\xea\x02\x0eMavio::Hub::V1b\x08\x65\x64itionsp\xe8\x07')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -62,25 +62,25 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_HUBSERVICE'].methods_by_name['UpdateHomeLayout']._loaded_options = None
   _globals['_HUBSERVICE'].methods_by_name['UpdateHomeLayout']._serialized_options = b'\220\002\002\202\323\344\223\002\024\032\017/v1/home-layout:\001*'
   _globals['_LISTHUBSREQUEST']._serialized_start=198
-  _globals['_LISTHUBSREQUEST']._serialized_end=348
-  _globals['_LISTHUBSRESPONSE']._serialized_start=350
-  _globals['_LISTHUBSRESPONSE']._serialized_end=407
-  _globals['_GETHUBREQUEST']._serialized_start=410
-  _globals['_GETHUBREQUEST']._serialized_end=575
-  _globals['_GETHUBRESPONSE']._serialized_start=577
-  _globals['_GETHUBRESPONSE']._serialized_end=630
-  _globals['_HUB']._serialized_start=633
-  _globals['_HUB']._serialized_end=950
-  _globals['_HOMELAYOUT']._serialized_start=953
-  _globals['_HOMELAYOUT']._serialized_end=1102
-  _globals['_GETHOMELAYOUTREQUEST']._serialized_start=1104
-  _globals['_GETHOMELAYOUTREQUEST']._serialized_end=1126
-  _globals['_GETHOMELAYOUTRESPONSE']._serialized_start=1128
-  _globals['_GETHOMELAYOUTRESPONSE']._serialized_end=1201
-  _globals['_UPDATEHOMELAYOUTREQUEST']._serialized_start=1203
-  _globals['_UPDATEHOMELAYOUTREQUEST']._serialized_end=1286
-  _globals['_UPDATEHOMELAYOUTRESPONSE']._serialized_start=1288
-  _globals['_UPDATEHOMELAYOUTRESPONSE']._serialized_end=1364
-  _globals['_HUBSERVICE']._serialized_start=1367
-  _globals['_HUBSERVICE']._serialized_end=1819
+  _globals['_LISTHUBSREQUEST']._serialized_end=387
+  _globals['_LISTHUBSRESPONSE']._serialized_start=389
+  _globals['_LISTHUBSRESPONSE']._serialized_end=446
+  _globals['_GETHUBREQUEST']._serialized_start=449
+  _globals['_GETHUBREQUEST']._serialized_end=653
+  _globals['_GETHUBRESPONSE']._serialized_start=655
+  _globals['_GETHUBRESPONSE']._serialized_end=708
+  _globals['_HUB']._serialized_start=711
+  _globals['_HUB']._serialized_end=1028
+  _globals['_HOMELAYOUT']._serialized_start=1031
+  _globals['_HOMELAYOUT']._serialized_end=1180
+  _globals['_GETHOMELAYOUTREQUEST']._serialized_start=1182
+  _globals['_GETHOMELAYOUTREQUEST']._serialized_end=1204
+  _globals['_GETHOMELAYOUTRESPONSE']._serialized_start=1206
+  _globals['_GETHOMELAYOUTRESPONSE']._serialized_end=1279
+  _globals['_UPDATEHOMELAYOUTREQUEST']._serialized_start=1281
+  _globals['_UPDATEHOMELAYOUTREQUEST']._serialized_end=1364
+  _globals['_UPDATEHOMELAYOUTRESPONSE']._serialized_start=1366
+  _globals['_UPDATEHOMELAYOUTRESPONSE']._serialized_end=1442
+  _globals['_HUBSERVICE']._serialized_start=1445
+  _globals['_HUBSERVICE']._serialized_end=1897
 # @@protoc_insertion_point(module_scope)
