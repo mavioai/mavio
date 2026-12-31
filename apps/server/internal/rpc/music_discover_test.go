@@ -1577,3 +1577,116 @@ func TestMusicHomeCacheAndNonPlatformDiscoveryExclusion(t *testing.T) {
 		t.Fatalf("got catalog[1].plugin_name = %q, want %q", got, want)
 	}
 }
+
+type mockMultiLyrics struct {
+	pluginv1connect.UnimplementedLyricsProviderServiceHandler
+	results []*pluginv1.RemoteLyrics
+}
+
+func (m *mockMultiLyrics) SearchLyrics(context.Context, *pluginv1.SearchLyricsRequest) (*pluginv1.SearchLyricsResponse, error) {
+	return pluginv1.SearchLyricsResponse_builder{Lyrics: m.results}.Build(), nil
+}
+
+func (m *mockMultiLyrics) DownloadLyrics(_ context.Context, req *pluginv1.DownloadLyricsRequest) (*pluginv1.DownloadLyricsResponse, error) {
+	return pluginv1.DownloadLyricsResponse_builder{
+		Content: proto.String("[00:01.00]Lyrics for " + req.GetId()),
+		Synced:  proto.Bool(true),
+	}.Build(), nil
+}
+
+func TestListenBrainzTrackIDPriorityAndStrictLyricsMatching(t *testing.T) {
+	// 1. Two distinct tracks on the same album MUST keep distinct musicbrainz_track IDs
+	// rather than collapsing onto the shared musicbrainz_album ID.
+	lbDisc := &stubMusicDiscovery{
+		catalogs: []*pluginv1.Catalog{
+			pluginv1.Catalog_builder{Id: proto.String("lb_top_tracks"), Name: proto.String("Top Tracks (ListenBrainz)")}.Build(),
+		},
+		discover: []*pluginv1.DiscoveredTitle{
+			pluginv1.DiscoveredTitle_builder{
+				MediaKind: pluginv1.MediaKind_MEDIA_KIND_TRACK.Enum(),
+				Name:      proto.String("BTS - SWIM"),
+				ExternalIds: map[string]string{
+					"musicbrainz_track": "rec-swim",
+					"musicbrainz_album": "alb-shared",
+				},
+			}.Build(),
+			pluginv1.DiscoveredTitle_builder{
+				MediaKind: pluginv1.MediaKind_MEDIA_KIND_TRACK.Enum(),
+				Name:      proto.String("BTS - NORMAL"),
+				ExternalIds: map[string]string{
+					"musicbrainz_track": "rec-normal",
+					"musicbrainz_album": "alb-shared",
+				},
+			}.Build(),
+		},
+	}
+
+	// 2. Strict lyrics matching rejects another artist's short-substring false match.
+	badLyrics := &mockMultiLyrics{
+		results: []*pluginv1.RemoteLyrics{
+			pluginv1.RemoteLyrics_builder{
+				Id:      proto.String("wrong-song"),
+				Name:    proto.String("雪落下的声音"),
+				Artists: []string{"陆虎"},
+				Synced:  proto.Bool(true),
+			}.Build(),
+		},
+	}
+
+	streamSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "audio/mpeg")
+		_, _ = w.Write([]byte("AUDIO"))
+	}))
+	defer streamSrv.Close()
+
+	svc := rpc.NewMusicDiscoverService(func() []rpc.MusicDiscoverPlugin {
+		return []rpc.MusicDiscoverPlugin{
+			{ID: "dev.mavio.music-listenbrainz", Name: "ListenBrainz", Discovery: lbDisc},
+			{
+				ID:       "dev.mavio.music-qq",
+				Name:     "QQ Music",
+				Platform: &stubMusicPlatform{streamURL: streamSrv.URL + "/a.mp3"},
+			},
+			{
+				ID:     "dev.mavio.lyrics",
+				Name:   "Lyrics",
+				Lyrics: badLyrics,
+			},
+		}
+	})
+	rpc.AllowLoopbackForTest(svc)
+	t.Cleanup(svc.Close)
+	ctx := authedMusicCtx()
+
+	browsed, err := svc.BrowseMusicCatalog(ctx, musicv1.BrowseMusicCatalogRequest_builder{
+		PluginId:  proto.String("dev.mavio.music-listenbrainz"),
+		CatalogId: proto.String("lb_top_tracks"),
+		Language:  proto.String("zh-CN"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("BrowseMusicCatalog: %v", err)
+	}
+	if got, want := len(browsed.GetTracks()), 2; got != want {
+		t.Fatalf("got %d tracks, want %d", got, want)
+	}
+	if browsed.GetTracks()[0].GetExternalIdKey() != "musicbrainz_track" || browsed.GetTracks()[0].GetExternalId() != "rec-swim" {
+		t.Fatalf("track 0 got (%s, %s), want (musicbrainz_track, rec-swim)", browsed.GetTracks()[0].GetExternalIdKey(), browsed.GetTracks()[0].GetExternalId())
+	}
+	if browsed.GetTracks()[1].GetExternalIdKey() != "musicbrainz_track" || browsed.GetTracks()[1].GetExternalId() != "rec-normal" {
+		t.Fatalf("track 1 got (%s, %s), want (musicbrainz_track, rec-normal)", browsed.GetTracks()[1].GetExternalIdKey(), browsed.GetTracks()[1].GetExternalId())
+	}
+
+	lResp, err := svc.ResolveOnlineTrack(ctx, musicv1.ResolveOnlineTrackRequest_builder{
+		PluginId:      proto.String("dev.mavio.music-qq"),
+		ExternalIdKey: proto.String("qqmusic"),
+		ExternalId:    proto.String("rel-genshin"),
+		Title:         proto.String("原神 - 雪落 (遊戲《原神》原聲音樂)"),
+		Artist:        proto.String("HOYO-MiX"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("ResolveOnlineTrack: %v", err)
+	}
+	if len(lResp.GetLyrics().GetLines()) != 0 {
+		t.Fatalf("expected wrong-artist lyrics to be rejected, got %d lines", len(lResp.GetLyrics().GetLines()))
+	}
+}

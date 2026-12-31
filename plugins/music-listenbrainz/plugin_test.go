@@ -20,13 +20,13 @@ func TestListenBrainzAccountLinkAndFreshReleases(t *testing.T) {
 			}
 			_, _ = w.Write([]byte(`{"valid":false}`))
 		case "/1/stats/sitewide/recordings":
-			_, _ = w.Write([]byte(`{"payload":{"recordings":[{"track_name":"SWIM","artist_name":"BTS","recording_mbid":"rec-1","listen_count":1000}]}}`))
+			_, _ = w.Write([]byte(`{"payload":{"recordings":[{"track_name":"SWIM","artist_name":"BTS","recording_mbid":"rec-1","release_mbid":"rel-1","listen_count":1000},{"track_name":"SWIM","artist_name":"BTS","recording_mbid":"rec-1","release_mbid":"rel-2","listen_count":500},{"track_name":"Love is Blind","artist_name":"CODE KUNST","recording_mbid":"","release_mbid":"","listen_count":900}]}}`))
 		case "/1/explore/fresh-releases/":
 			if got := r.URL.Query().Get("sort"); got != "release_date" {
 				http.Error(w, `{"code":400,"error":"bad sort"}`, http.StatusBadRequest)
 				return
 			}
-			_, _ = w.Write([]byte(`{"payload":{"releases":[{"release_mbid":"r2","release_name":"Quiet LP","artist_credit_name":"Indie","release_date":"2026-01-02","listen_count":1},{"release_mbid":"r1","release_name":"Fresh LP","artist_credit_name":"Artist","release_date":"2026-01-01","listen_count":42}]}}`))
+			_, _ = w.Write([]byte(`{"payload":{"releases":[{"release_mbid":"r3","release_name":"Radio Drama","artist_credit_name":"Odyssey","release_date":"2026-01-03","release_group_primary_type":"Album","release_group_secondary_type_list":["Audio drama"],"listen_count":999},{"release_mbid":"r2","release_name":"Quiet LP","artist_credit_name":"Indie","release_date":"2026-01-02","release_group_primary_type":"Album","listen_count":1},{"release_mbid":"r1","release_name":"Fresh LP","artist_credit_name":"Artist","release_date":"2026-01-01","release_group_primary_type":"Album","listen_count":42}]}}`))
 		default:
 			http.NotFound(w, r)
 		}
@@ -50,13 +50,16 @@ func TestListenBrainzAccountLinkAndFreshReleases(t *testing.T) {
 	}
 
 	top, err := p.Discover(t.Context(), pluginv1.DiscoverRequest_builder{Catalog: proto.String("lb_top_tracks")}.Build())
-	if err != nil || len(top.GetTitles()) != 1 || top.GetTitles()[0].GetName() != "BTS - SWIM" {
-		t.Fatalf("Discover top tracks: got = %v (%v)", top, err)
+	if err != nil || len(top.GetTitles()) != 2 || top.GetTitles()[0].GetName() != "BTS - SWIM" {
+		t.Fatalf("Discover top tracks: got = %d %v (%v), want 2 deduplicated tracks", len(top.GetTitles()), top.GetTitles(), err)
+	}
+	if top.GetTitles()[1].GetExternalIds()["listenbrainz"] == "" {
+		t.Fatalf("expected fallback listenbrainz ID for recording without MBID")
 	}
 
 	disc, err := p.Discover(t.Context(), pluginv1.DiscoverRequest_builder{Catalog: proto.String("lb_fresh_releases")}.Build())
 	if err != nil || len(disc.GetTitles()) != 2 {
-		t.Fatalf("Discover fresh releases: got = %d (%v), want = 2", len(disc.GetTitles()), err)
+		t.Fatalf("Discover fresh releases: got = %d (%v), want = 2 (audio drama filtered)", len(disc.GetTitles()), err)
 	}
 	if got, want := disc.GetTitles()[0].GetName(), "Artist - Fresh LP"; got != want {
 		t.Fatalf("expected top listened release first, got %q, want %q", got, want)

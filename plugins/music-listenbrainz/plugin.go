@@ -6,7 +6,9 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	_ "embed"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -159,7 +161,7 @@ func (p *plugin) Discover(ctx context.Context, req *pluginv1.DiscoverRequest) (*
 func (p *plugin) topTracks(ctx context.Context) (*pluginv1.DiscoverResponse, error) {
 	fctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
-	u := p.lbBase + "/1/stats/sitewide/recordings?range=week&count=30"
+	u := p.lbBase + "/1/stats/sitewide/recordings?range=week&count=60"
 	req, err := http.NewRequestWithContext(fctx, http.MethodGet, u, nil)
 	if err != nil {
 		return nil, err
@@ -188,25 +190,41 @@ func (p *plugin) topTracks(ctx context.Context) (*pluginv1.DiscoverResponse, err
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&payload); err != nil {
 		return nil, err
 	}
-	titles := make([]*pluginv1.DiscoveredTitle, 0, len(payload.Payload.Recordings))
+	seenMBID := make(map[string]struct{}, 40)
+	seenName := make(map[string]struct{}, 40)
+	titles := make([]*pluginv1.DiscoveredTitle, 0, 30)
 	for _, r := range payload.Payload.Recordings {
-		if strings.TrimSpace(r.TrackName) == "" {
+		track := strings.TrimSpace(r.TrackName)
+		if track == "" {
 			continue
 		}
+		artist := strings.TrimSpace(r.ArtistName)
+		if r.RecordingMBID != "" {
+			if _, dup := seenMBID[r.RecordingMBID]; dup {
+				continue
+			}
+			seenMBID[r.RecordingMBID] = struct{}{}
+		}
+		normKey := strings.ToLower(artist) + "\x00" + strings.ToLower(track)
+		if _, dup := seenName[normKey]; dup {
+			continue
+		}
+		seenName[normKey] = struct{}{}
+
 		ids := map[string]string{}
 		if r.RecordingMBID != "" {
 			ids["musicbrainz_track"] = r.RecordingMBID
-		}
-		if r.ReleaseMBID != "" {
-			ids["musicbrainz_album"] = r.ReleaseMBID
+		} else {
+			sum := sha256.Sum256([]byte(normKey))
+			ids["listenbrainz"] = "rec-" + hex.EncodeToString(sum[:8])
 		}
 		poster := ""
 		if r.CAAReleaseMBID != "" {
 			poster = "https://coverartarchive.org/release/" + r.CAAReleaseMBID + "/front-500"
 		}
-		name := r.TrackName
-		if r.ArtistName != "" {
-			name = r.ArtistName + " - " + r.TrackName
+		name := track
+		if artist != "" {
+			name = artist + " - " + track
 		}
 		titles = append(titles, pluginv1.DiscoveredTitle_builder{
 			MediaKind:   pluginv1.MediaKind_MEDIA_KIND_TRACK.Enum(),
@@ -215,6 +233,9 @@ func (p *plugin) topTracks(ctx context.Context) (*pluginv1.DiscoverResponse, err
 			PosterUrl:   proto.String(poster),
 			Popularity:  proto.Float64(float64(r.ListenCount)),
 		}.Build())
+		if len(titles) >= 30 {
+			break
+		}
 	}
 	return pluginv1.DiscoverResponse_builder{
 		Titles:       titles,
@@ -222,6 +243,21 @@ func (p *plugin) topTracks(ctx context.Context) (*pluginv1.DiscoverResponse, err
 		TotalPages:   proto.Int32(1),
 		TotalResults: proto.Int32(int32(len(titles))),
 	}.Build(), nil
+}
+
+func isMusicRelease(primary string, secondary []string) bool {
+	switch strings.ToLower(strings.TrimSpace(primary)) {
+	case "album", "ep", "single":
+	default:
+		return false
+	}
+	for _, s := range secondary {
+		switch strings.ToLower(strings.TrimSpace(s)) {
+		case "audiobook", "audio drama", "spokenword", "interview", "dj-mix":
+			return false
+		}
+	}
+	return true
 }
 
 func (p *plugin) freshReleases(ctx context.Context) (*pluginv1.DiscoverResponse, error) {
@@ -241,14 +277,16 @@ func (p *plugin) freshReleases(ctx context.Context) (*pluginv1.DiscoverResponse,
 		return &pluginv1.DiscoverResponse{}, nil
 	}
 	type lbRelease struct {
-		ReleaseMBID      string `json:"release_mbid"`
-		ReleaseGroupMBID string `json:"release_group_mbid"`
-		ReleaseName      string `json:"release_name"`
-		ArtistCreditName string `json:"artist_credit_name"`
-		ReleaseDate      string `json:"release_date"`
-		CAAReleaseMBID   string `json:"caa_release_mbid"`
-		ListenCount      int    `json:"listen_count"`
-		TotalListenCount int    `json:"total_listen_count"`
+		ReleaseMBID      string   `json:"release_mbid"`
+		ReleaseGroupMBID string   `json:"release_group_mbid"`
+		ReleaseName      string   `json:"release_name"`
+		ArtistCreditName string   `json:"artist_credit_name"`
+		ReleaseDate      string   `json:"release_date"`
+		CAAReleaseMBID   string   `json:"caa_release_mbid"`
+		PrimaryType      string   `json:"release_group_primary_type"`
+		SecondaryTypes   []string `json:"release_group_secondary_type_list"`
+		ListenCount      int      `json:"listen_count"`
+		TotalListenCount int      `json:"total_listen_count"`
 	}
 	var payload struct {
 		Payload struct {
@@ -264,11 +302,30 @@ func (p *plugin) freshReleases(ctx context.Context) (*pluginv1.DiscoverResponse,
 		}
 		return r.TotalListenCount
 	}
-	releases := payload.Payload.Releases
+	releases := make([]lbRelease, 0, len(payload.Payload.Releases))
+	for _, r := range payload.Payload.Releases {
+		if strings.TrimSpace(r.ReleaseName) == "" {
+			continue
+		}
+		if r.PrimaryType != "" && !isMusicRelease(r.PrimaryType, r.SecondaryTypes) {
+			continue
+		}
+		if r.PrimaryType == "" && len(r.SecondaryTypes) > 0 && !isMusicRelease("Album", r.SecondaryTypes) {
+			continue
+		}
+		releases = append(releases, r)
+	}
 	slices.SortStableFunc(releases, func(a, b lbRelease) int {
 		la, lb := listensOf(a), listensOf(b)
 		if la != lb {
 			return lb - la
+		}
+		ha, hb := a.CAAReleaseMBID != "", b.CAAReleaseMBID != ""
+		if ha != hb {
+			if hb {
+				return 1
+			}
+			return -1
 		}
 		return strings.Compare(b.ReleaseDate, a.ReleaseDate)
 	})

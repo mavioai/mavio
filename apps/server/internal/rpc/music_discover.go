@@ -1459,7 +1459,9 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 		lyricsDone <-chan struct{}
 		getLyrics  func() *libraryv1.GetLyricsResponse
 	)
-	if !isPrefetch {
+	ownerPl, ownerOK := s.findPlugin(pluginID)
+	ownerHasLyrics := ownerOK && ownerPl.Lyrics != nil
+	if !isPrefetch && ownerHasLyrics {
 		lyricsDone, getLyrics = s.startOrGetLyrics(ctx, pluginID, extID, title, artist, durationMs)
 	}
 
@@ -1508,7 +1510,7 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 				reusedBuf:   cachedBuf,
 			}
 		} else {
-			u, name, qual, br, hdrs, rID, rName := s.resolveStreamURL(ctx, pluginID, extKey, extID, title, artist, quality, durationMs, allowRescue, false)
+			u, name, qual, br, hdrs, rID, rName, rTrackID := s.resolveStreamURLWithTarget(ctx, pluginID, extKey, extID, title, artist, quality, durationMs, allowRescue, false)
 			stream = resolvedStream{
 				url:         u,
 				sourceName:  name,
@@ -1518,7 +1520,17 @@ func (s *MusicDiscoverService) ResolveOnlineTrack(ctx context.Context, req *musi
 				rescuedID:   rID,
 				rescuedName: rName,
 			}
+			if !isPrefetch && lyricsDone == nil {
+				lPlugin, lExtID := pluginID, extID
+				if rID != "" && rTrackID != "" {
+					lPlugin, lExtID = rID, rTrackID
+				}
+				lyricsDone, getLyrics = s.startOrGetLyrics(ctx, lPlugin, lExtID, title, artist, durationMs)
+			}
 		}
+	}
+	if !isPrefetch && lyricsDone == nil {
+		lyricsDone, getLyrics = s.startOrGetLyrics(ctx, pluginID, extID, title, artist, durationMs)
 	}
 
 	// If the caller already aborted (e.g. rapid track skipping), release any
@@ -1648,6 +1660,16 @@ func (s *MusicDiscoverService) resolveStreamURL(
 	durationMs int64,
 	allowRescue, refresh bool,
 ) (string, string, string, int32, map[string]string, string, string) {
+	u, name, qual, br, hdrs, rID, rName, _ := s.resolveStreamURLWithTarget(ctx, pluginID, extKey, extID, title, artist, quality, durationMs, allowRescue, refresh)
+	return u, name, qual, br, hdrs, rID, rName
+}
+
+func (s *MusicDiscoverService) resolveStreamURLWithTarget(
+	ctx context.Context,
+	pluginID, extKey, extID, title, artist, quality string,
+	durationMs int64,
+	allowRescue, refresh bool,
+) (string, string, string, int32, map[string]string, string, string, string) {
 	// 0. Check explicit user-pinned TrackSourceMappings FIRST. Always honor
 	// same-plugin pinned version overrides (even when cross-platform rescue is
 	// disabled), and prioritize pins matching the requested pluginID ahead of
@@ -1695,7 +1717,7 @@ func (s *MusicDiscoverService) resolveStreamURL(
 			if cand.ID != pluginID {
 				rID, rName = cand.ID, cand.Name
 			}
-			return strings.TrimSpace(resp.GetUrl()), srcName, resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), rID, rName
+			return strings.TrimSpace(resp.GetUrl()), srcName, resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), rID, rName, sm.ExternalID
 		}
 		if serr != nil {
 			slog.WarnContext(ctx, "pinned music stream resolution failed", "plugin", cand.ID, "track_id", sm.ExternalID, "err", serr)
@@ -1720,20 +1742,20 @@ func (s *MusicDiscoverService) resolveStreamURL(
 			}.Build())
 			cancel()
 			if err == nil && strings.TrimSpace(resp.GetUrl()) != "" {
-				return strings.TrimSpace(resp.GetUrl()), resp.GetSourceName(), resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), "", ""
+				return strings.TrimSpace(resp.GetUrl()), resp.GetSourceName(), resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), "", "", extID
 			}
 			if err != nil {
 				slog.WarnContext(ctx, "music stream resolution failed", "plugin", pl.ID, "track_id", extID, "title", title, "err", err)
 			}
 		} else if pl.MediaSources != nil {
 			if u, name := callMediaSources(ctx, pl, title, map[string]string{extKey: extID}); u != "" {
-				return u, name, "", 0, nil, "", ""
+				return u, name, "", 0, nil, "", "", extID
 			}
 		}
 	}
 
 	if !allowRescue {
-		return "", "", "", 0, nil, "", ""
+		return "", "", "", 0, nil, "", "", ""
 	}
 
 	// 1b. Check unpinned prior verified TrackSourceMappings before hitting
@@ -1764,7 +1786,7 @@ func (s *MusicDiscoverService) resolveStreamURL(
 			if cand.ID != pluginID {
 				rID, rName = cand.ID, cand.Name
 			}
-			return strings.TrimSpace(resp.GetUrl()), srcName, resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), rID, rName
+			return strings.TrimSpace(resp.GetUrl()), srcName, resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), rID, rName, sm.ExternalID
 		}
 	}
 
@@ -1773,7 +1795,7 @@ func (s *MusicDiscoverService) resolveStreamURL(
 	// (score >= 80) arrives, so one slow/unreachable sibling never stalls playback.
 	searchQuery := strings.TrimSpace(strings.Join(nonEmptyStrings(title, artist), " "))
 	if searchQuery == "" {
-		return "", "", "", 0, nil, "", ""
+		return "", "", "", 0, nil, "", "", ""
 	}
 	pls := s.allPlugins()
 	type rescueCand struct {
@@ -1906,11 +1928,11 @@ doneRescueSearch:
 					srcName = c.pl.Name
 				}
 				s.rememberTrackMapping(ctx, core.ID{}, c.pl.ID, defaultExtKeyForPlugin(c.pl.ID), c.trackID, title, artist, "", "", durationMs, 0.85, false)
-				return strings.TrimSpace(resp.GetUrl()), srcName, resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), c.pl.ID, c.pl.Name
+				return strings.TrimSpace(resp.GetUrl()), srcName, resp.GetQuality(), resp.GetBitrateKbps(), resp.GetHeaders(), c.pl.ID, c.pl.Name, c.trackID
 			}
 		} else if c.pl.MediaSources != nil {
 			if u, name := callMediaSources(ctx, c.pl, c.title, c.extIDs); u != "" {
-				return u, name, "", 0, nil, c.pl.ID, c.pl.Name
+				return u, name, "", 0, nil, c.pl.ID, c.pl.Name, ""
 			}
 		}
 	}
@@ -1922,10 +1944,10 @@ doneRescueSearch:
 			continue
 		}
 		if u, name := callMediaSources(ctx, pl, searchQuery, nil); u != "" {
-			return u, name, "preview", 128, nil, pl.ID, pl.Name
+			return u, name, "preview", 128, nil, pl.ID, pl.Name, ""
 		}
 	}
-	return "", "", "", 0, nil, "", ""
+	return "", "", "", 0, nil, "", "", ""
 }
 
 // ListTrackSources discovers every playable version of a track across the
@@ -2522,7 +2544,21 @@ func pickLyricsCandidate(cands []*pluginv1.RemoteLyrics, wantTitle, wantArtist s
 	bestScore := -1
 	for i, c := range cands {
 		ct := normalizeLyricsTitle(c.GetName())
-		titleMatch := normTitle == "" || ct == "" || ct == normTitle || strings.Contains(ct, normTitle) || strings.Contains(normTitle, ct)
+		titleMatch := normTitle == "" || ct == "" || ct == normTitle
+		if !titleMatch {
+			short, long := ct, normTitle
+			if len([]rune(short)) > len([]rune(long)) {
+				short, long = long, short
+			}
+			sLen := len([]rune(short))
+			lLen := len([]rune(long))
+			// Allow substring containment only when the shorter normalized title
+			// is substantial (>= 4 chars) and covers at least half of the longer
+			// title, avoiding short-word false matches on OST / album titles.
+			if sLen >= 4 && sLen*2 >= lLen && strings.Contains(long, short) {
+				titleMatch = true
+			}
+		}
 		if !titleMatch {
 			continue
 		}
@@ -2533,7 +2569,7 @@ func pickLyricsCandidate(cands []*pluginv1.RemoteLyrics, wantTitle, wantArtist s
 		if c.GetSynced() {
 			sc += 20
 		}
-		if len(normArtists) > 0 {
+		if len(normArtists) > 0 && len(c.GetArtists()) > 0 {
 			matched := 0
 			for _, wantA := range normArtists {
 				for _, a := range c.GetArtists() {
@@ -2543,6 +2579,11 @@ func pickLyricsCandidate(cands []*pluginv1.RemoteLyrics, wantTitle, wantArtist s
 						break
 					}
 				}
+			}
+			if matched == 0 {
+				// Both request and candidate specify artists but share none: reject
+				// so another artist's song with a similar title never steals lyrics.
+				continue
 			}
 			sc += matched * 15
 		}
@@ -3499,7 +3540,7 @@ func interleaveSlice[T any](lists [][]T, keyFn func(T) string) []T {
 }
 
 var preferredMusicExtKeys = []string{
-	"qqmusic", "netease", "youtube", "apple_music", "itunes_album", "musicbrainz_release_group", "musicbrainz_artist",
+	"qqmusic", "netease", "youtube", "spotify", "apple_music", "isrc", "musicbrainz_track", "listenbrainz", "itunes_album", "musicbrainz_release_group", "musicbrainz_album", "musicbrainz_artist",
 }
 
 func discoveredTitleToOnlineTrack(pluginID, pluginName string, t *pluginv1.DiscoveredTitle) *musicv1.OnlineMusicTrack {
