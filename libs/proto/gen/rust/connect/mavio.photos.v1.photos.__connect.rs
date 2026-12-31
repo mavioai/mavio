@@ -146,6 +146,30 @@ pub type OwnedEmptyTrashRequestView = ::buffa::view::OwnedView<
 pub type OwnedEmptyTrashResponseView = ::buffa::view::OwnedView<
     crate::proto::mavio::photos::v1::__buffa::view::EmptyTrashResponseView<'static>,
 >;
+///Shorthand for `OwnedView<RestoreAllTrashRequestView<'static>>`.
+pub type OwnedRestoreAllTrashRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::RestoreAllTrashRequestView<'static>,
+>;
+///Shorthand for `OwnedView<RestoreAllTrashResponseView<'static>>`.
+pub type OwnedRestoreAllTrashResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::RestoreAllTrashResponseView<'static>,
+>;
+///Shorthand for `OwnedView<ListAssetFilesRequestView<'static>>`.
+pub type OwnedListAssetFilesRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::ListAssetFilesRequestView<'static>,
+>;
+///Shorthand for `OwnedView<ListAssetFilesResponseView<'static>>`.
+pub type OwnedListAssetFilesResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::ListAssetFilesResponseView<'static>,
+>;
+///Shorthand for `OwnedView<DeleteAssetFileRequestView<'static>>`.
+pub type OwnedDeleteAssetFileRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::DeleteAssetFileRequestView<'static>,
+>;
+///Shorthand for `OwnedView<DeleteAssetFileResponseView<'static>>`.
+pub type OwnedDeleteAssetFileResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::DeleteAssetFileResponseView<'static>,
+>;
 ///Shorthand for `OwnedView<UnlockLockedFolderRequestView<'static>>`.
 pub type OwnedUnlockLockedFolderRequestView = ::buffa::view::OwnedView<
     crate::proto::mavio::photos::v1::__buffa::view::UnlockLockedFolderRequestView<
@@ -660,6 +684,54 @@ pub type OwnedLeaveClusterGroupResponseView = ::buffa::view::OwnedView<
         'static,
     >,
 >;
+///Shorthand for `OwnedView<DeletePersonRequestView<'static>>`.
+pub type OwnedDeletePersonRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::DeletePersonRequestView<'static>,
+>;
+///Shorthand for `OwnedView<DeletePersonResponseView<'static>>`.
+pub type OwnedDeletePersonResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::DeletePersonResponseView<'static>,
+>;
+///Shorthand for `OwnedView<DeletePeopleRequestView<'static>>`.
+pub type OwnedDeletePeopleRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::DeletePeopleRequestView<'static>,
+>;
+///Shorthand for `OwnedView<DeletePeopleResponseView<'static>>`.
+pub type OwnedDeletePeopleResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::DeletePeopleResponseView<'static>,
+>;
+///Shorthand for `OwnedView<BulkUpdatePeopleRequestView<'static>>`.
+pub type OwnedBulkUpdatePeopleRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::BulkUpdatePeopleRequestView<'static>,
+>;
+///Shorthand for `OwnedView<BulkUpdatePeopleResponseView<'static>>`.
+pub type OwnedBulkUpdatePeopleResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::BulkUpdatePeopleResponseView<'static>,
+>;
+///Shorthand for `OwnedView<ReassignFacesRequestView<'static>>`.
+pub type OwnedReassignFacesRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::ReassignFacesRequestView<'static>,
+>;
+///Shorthand for `OwnedView<ReassignFacesResponseView<'static>>`.
+pub type OwnedReassignFacesResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::ReassignFacesResponseView<'static>,
+>;
+///Shorthand for `OwnedView<GetPersonStatsRequestView<'static>>`.
+pub type OwnedGetPersonStatsRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::GetPersonStatsRequestView<'static>,
+>;
+///Shorthand for `OwnedView<GetPersonStatsResponseView<'static>>`.
+pub type OwnedGetPersonStatsResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::GetPersonStatsResponseView<'static>,
+>;
+///Shorthand for `OwnedView<BulkSharePeopleRequestView<'static>>`.
+pub type OwnedBulkSharePeopleRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::BulkSharePeopleRequestView<'static>,
+>;
+///Shorthand for `OwnedView<BulkSharePeopleResponseView<'static>>`.
+pub type OwnedBulkSharePeopleResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::BulkSharePeopleResponseView<'static>,
+>;
 ///Shorthand for `OwnedView<ListPartnersRequestView<'static>>`.
 pub type OwnedListPartnersRequestView = ::buffa::view::OwnedView<
     crate::proto::mavio::photos::v1::__buffa::view::ListPartnersRequestView<'static>,
@@ -844,6 +916,26 @@ pub type OwnedReverseGeocodeRequestView = ::buffa::view::OwnedView<
 pub type OwnedReverseGeocodeResponseView = ::buffa::view::OwnedView<
     crate::proto::mavio::photos::v1::__buffa::view::ReverseGeocodeResponseView<'static>,
 >;
+///Shorthand for `OwnedView<GetSearchSuggestionsRequestView<'static>>`.
+pub type OwnedGetSearchSuggestionsRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::GetSearchSuggestionsRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<GetSearchSuggestionsResponseView<'static>>`.
+pub type OwnedGetSearchSuggestionsResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::GetSearchSuggestionsResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<GetSearchStatsRequestView<'static>>`.
+pub type OwnedGetSearchStatsRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::GetSearchStatsRequestView<'static>,
+>;
+///Shorthand for `OwnedView<GetSearchStatsResponseView<'static>>`.
+pub type OwnedGetSearchStatsResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::GetSearchStatsResponseView<'static>,
+>;
 ///Shorthand for `OwnedView<ListTagsRequestView<'static>>`.
 pub type OwnedListTagsRequestView = ::buffa::view::OwnedView<
     crate::proto::mavio::photos::v1::__buffa::view::ListTagsRequestView<'static>,
@@ -940,6 +1032,28 @@ pub type OwnedListWorkflowLogsRequestView = ::buffa::view::OwnedView<
 pub type OwnedListWorkflowLogsResponseView = ::buffa::view::OwnedView<
     crate::proto::mavio::photos::v1::__buffa::view::ListWorkflowLogsResponseView<'static>,
 >;
+///Shorthand for `OwnedView<DuplicateWorkflowRequestView<'static>>`.
+pub type OwnedDuplicateWorkflowRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::DuplicateWorkflowRequestView<'static>,
+>;
+///Shorthand for `OwnedView<DuplicateWorkflowResponseView<'static>>`.
+pub type OwnedDuplicateWorkflowResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::DuplicateWorkflowResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<ListWorkflowTemplatesRequestView<'static>>`.
+pub type OwnedListWorkflowTemplatesRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::ListWorkflowTemplatesRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<ListWorkflowTemplatesResponseView<'static>>`.
+pub type OwnedListWorkflowTemplatesResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::ListWorkflowTemplatesResponseView<
+        'static,
+    >,
+>;
 ///Shorthand for `OwnedView<PreviewStorageTemplateRequestView<'static>>`.
 pub type OwnedPreviewStorageTemplateRequestView = ::buffa::view::OwnedView<
     crate::proto::mavio::photos::v1::__buffa::view::PreviewStorageTemplateRequestView<
@@ -1023,6 +1137,66 @@ pub type OwnedAdminUpdateUserPhotoQuotaRequestView = ::buffa::view::OwnedView<
 ///Shorthand for `OwnedView<AdminUpdateUserPhotoQuotaResponseView<'static>>`.
 pub type OwnedAdminUpdateUserPhotoQuotaResponseView = ::buffa::view::OwnedView<
     crate::proto::mavio::photos::v1::__buffa::view::AdminUpdateUserPhotoQuotaResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<GetPhotoSystemConfigRequestView<'static>>`.
+pub type OwnedGetPhotoSystemConfigRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::GetPhotoSystemConfigRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<GetPhotoSystemConfigResponseView<'static>>`.
+pub type OwnedGetPhotoSystemConfigResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::GetPhotoSystemConfigResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<UpdatePhotoSystemConfigRequestView<'static>>`.
+pub type OwnedUpdatePhotoSystemConfigRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::UpdatePhotoSystemConfigRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<UpdatePhotoSystemConfigResponseView<'static>>`.
+pub type OwnedUpdatePhotoSystemConfigResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::UpdatePhotoSystemConfigResponseView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<GetPhotoQueuesRequestView<'static>>`.
+pub type OwnedGetPhotoQueuesRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::GetPhotoQueuesRequestView<'static>,
+>;
+///Shorthand for `OwnedView<GetPhotoQueuesResponseView<'static>>`.
+pub type OwnedGetPhotoQueuesResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::GetPhotoQueuesResponseView<'static>,
+>;
+///Shorthand for `OwnedView<UpdatePhotoQueueRequestView<'static>>`.
+pub type OwnedUpdatePhotoQueueRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::UpdatePhotoQueueRequestView<'static>,
+>;
+///Shorthand for `OwnedView<UpdatePhotoQueueResponseView<'static>>`.
+pub type OwnedUpdatePhotoQueueResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::UpdatePhotoQueueResponseView<'static>,
+>;
+///Shorthand for `OwnedView<EmptyPhotoQueueRequestView<'static>>`.
+pub type OwnedEmptyPhotoQueueRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::EmptyPhotoQueueRequestView<'static>,
+>;
+///Shorthand for `OwnedView<EmptyPhotoQueueResponseView<'static>>`.
+pub type OwnedEmptyPhotoQueueResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::EmptyPhotoQueueResponseView<'static>,
+>;
+///Shorthand for `OwnedView<ValidatePhotoLibraryPathsRequestView<'static>>`.
+pub type OwnedValidatePhotoLibraryPathsRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::ValidatePhotoLibraryPathsRequestView<
+        'static,
+    >,
+>;
+///Shorthand for `OwnedView<ValidatePhotoLibraryPathsResponseView<'static>>`.
+pub type OwnedValidatePhotoLibraryPathsResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::ValidatePhotoLibraryPathsResponseView<
         'static,
     >,
 >;
@@ -1594,6 +1768,108 @@ for crate::proto::mavio::photos::v1::__buffa::view::EmptyTrashResponseView<'_> {
 impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::EmptyTrashResponse>
 for ::buffa::view::OwnedView<
     crate::proto::mavio::photos::v1::__buffa::view::EmptyTrashResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::RestoreAllTrashResponse>
+for crate::proto::mavio::photos::v1::__buffa::view::RestoreAllTrashResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::RestoreAllTrashResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::RestoreAllTrashResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::ListAssetFilesResponse>
+for crate::proto::mavio::photos::v1::__buffa::view::ListAssetFilesResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::ListAssetFilesResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::ListAssetFilesResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::DeleteAssetFileResponse>
+for crate::proto::mavio::photos::v1::__buffa::view::DeleteAssetFileResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::DeleteAssetFileResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::DeleteAssetFileResponseView<'static>,
 > {
     fn encode(
         &self,
@@ -3576,6 +3852,210 @@ for ::buffa::view::OwnedView<
         )
     }
 }
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::DeletePersonResponse>
+for crate::proto::mavio::photos::v1::__buffa::view::DeletePersonResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::DeletePersonResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::DeletePersonResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::DeletePeopleResponse>
+for crate::proto::mavio::photos::v1::__buffa::view::DeletePeopleResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::DeletePeopleResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::DeletePeopleResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::BulkUpdatePeopleResponse>
+for crate::proto::mavio::photos::v1::__buffa::view::BulkUpdatePeopleResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::BulkUpdatePeopleResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::BulkUpdatePeopleResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::ReassignFacesResponse>
+for crate::proto::mavio::photos::v1::__buffa::view::ReassignFacesResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::ReassignFacesResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::ReassignFacesResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::GetPersonStatsResponse>
+for crate::proto::mavio::photos::v1::__buffa::view::GetPersonStatsResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::GetPersonStatsResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::GetPersonStatsResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::BulkSharePeopleResponse>
+for crate::proto::mavio::photos::v1::__buffa::view::BulkSharePeopleResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::BulkSharePeopleResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::BulkSharePeopleResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
 impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::ListPartnersResponse>
 for crate::proto::mavio::photos::v1::__buffa::view::ListPartnersResponseView<'_> {
     fn encode(
@@ -4338,6 +4818,82 @@ for ::buffa::view::OwnedView<
         )
     }
 }
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::photos::v1::GetSearchSuggestionsResponse,
+>
+for crate::proto::mavio::photos::v1::__buffa::view::GetSearchSuggestionsResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::photos::v1::GetSearchSuggestionsResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::GetSearchSuggestionsResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::GetSearchStatsResponse>
+for crate::proto::mavio::photos::v1::__buffa::view::GetSearchStatsResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::GetSearchStatsResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::GetSearchStatsResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
 impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::ListTagsResponse>
 for crate::proto::mavio::photos::v1::__buffa::view::ListTagsResponseView<'_> {
     fn encode(
@@ -4746,6 +5302,84 @@ for ::buffa::view::OwnedView<
         )
     }
 }
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::DuplicateWorkflowResponse>
+for crate::proto::mavio::photos::v1::__buffa::view::DuplicateWorkflowResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::DuplicateWorkflowResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::DuplicateWorkflowResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::photos::v1::ListWorkflowTemplatesResponse,
+>
+for crate::proto::mavio::photos::v1::__buffa::view::ListWorkflowTemplatesResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::photos::v1::ListWorkflowTemplatesResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::ListWorkflowTemplatesResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
 impl ::connectrpc::Encodable<
     crate::proto::mavio::photos::v1::PreviewStorageTemplateResponse,
 >
@@ -5036,6 +5670,234 @@ impl ::connectrpc::Encodable<
 >
 for ::buffa::view::OwnedView<
     crate::proto::mavio::photos::v1::__buffa::view::AdminUpdateUserPhotoQuotaResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::photos::v1::GetPhotoSystemConfigResponse,
+>
+for crate::proto::mavio::photos::v1::__buffa::view::GetPhotoSystemConfigResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::photos::v1::GetPhotoSystemConfigResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::GetPhotoSystemConfigResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::photos::v1::UpdatePhotoSystemConfigResponse,
+>
+for crate::proto::mavio::photos::v1::__buffa::view::UpdatePhotoSystemConfigResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::photos::v1::UpdatePhotoSystemConfigResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::UpdatePhotoSystemConfigResponseView<
+        'static,
+    >,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::GetPhotoQueuesResponse>
+for crate::proto::mavio::photos::v1::__buffa::view::GetPhotoQueuesResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::GetPhotoQueuesResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::GetPhotoQueuesResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::UpdatePhotoQueueResponse>
+for crate::proto::mavio::photos::v1::__buffa::view::UpdatePhotoQueueResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::UpdatePhotoQueueResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::UpdatePhotoQueueResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::EmptyPhotoQueueResponse>
+for crate::proto::mavio::photos::v1::__buffa::view::EmptyPhotoQueueResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::photos::v1::EmptyPhotoQueueResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::EmptyPhotoQueueResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::photos::v1::ValidatePhotoLibraryPathsResponse,
+>
+for crate::proto::mavio::photos::v1::__buffa::view::ValidatePhotoLibraryPathsResponseView<
+    '_,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<
+    crate::proto::mavio::photos::v1::ValidatePhotoLibraryPathsResponse,
+>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::photos::v1::__buffa::view::ValidatePhotoLibraryPathsResponseView<
         'static,
     >,
 > {
@@ -6698,6 +7560,24 @@ pub const PHOTO_ASSET_SERVICE_EMPTY_TRASH_SPEC: ::connectrpc::Spec = ::connectrp
         ::connectrpc::StreamType::Unary,
     )
     .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `RestoreAllTrash` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_ASSET_SERVICE_RESTORE_ALL_TRASH_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoAssetService/RestoreAllTrash",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `ListAssetFiles` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_ASSET_SERVICE_LIST_ASSET_FILES_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoAssetService/ListAssetFiles",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `DeleteAssetFile` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_ASSET_SERVICE_DELETE_ASSET_FILE_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoAssetService/DeleteAssetFile",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
 /// Static [`Spec`](::connectrpc::Spec) for the `UnlockLockedFolder` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
 pub const PHOTO_ASSET_SERVICE_UNLOCK_LOCKED_FOLDER_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
         "/mavio.photos.v1.PhotoAssetService/UnlockLockedFolder",
@@ -7053,6 +7933,75 @@ pub trait PhotoAssetService: Send + Sync + 'static {
         Output = ::connectrpc::ServiceResult<
             impl ::connectrpc::Encodable<
                 crate::proto::mavio::photos::v1::EmptyTrashResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the RestoreAllTrash RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn restore_all_trash<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::RestoreAllTrashRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::RestoreAllTrashResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the ListAssetFiles RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn list_asset_files<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::ListAssetFilesRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::ListAssetFilesResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the DeleteAssetFile RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn delete_asset_file<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::DeleteAssetFileRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::DeleteAssetFileResponse,
             > + Send + use<'a, Self>,
         >,
     > + Send;
@@ -7845,6 +8794,93 @@ impl<S: PhotoAssetService> PhotoAssetServiceExt for S {
             .with_spec(PHOTO_ASSET_SERVICE_EMPTY_TRASH_SPEC)
             .route_view(
                 PHOTO_ASSET_SERVICE_SERVICE_NAME,
+                "RestoreAllTrash",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::RestoreAllTrashRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::RestoreAllTrashRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.restore_all_trash(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::RestoreAllTrashResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_ASSET_SERVICE_RESTORE_ALL_TRASH_SPEC)
+            .route_view_idempotent(
+                PHOTO_ASSET_SERVICE_SERVICE_NAME,
+                "ListAssetFiles",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::ListAssetFilesRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::ListAssetFilesRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.list_asset_files(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::ListAssetFilesResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_ASSET_SERVICE_LIST_ASSET_FILES_SPEC)
+            .route_view(
+                PHOTO_ASSET_SERVICE_SERVICE_NAME,
+                "DeleteAssetFile",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::DeleteAssetFileRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::DeleteAssetFileRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.delete_asset_file(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::DeleteAssetFileResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_ASSET_SERVICE_DELETE_ASSET_FILE_SPEC)
+            .route_view(
+                PHOTO_ASSET_SERVICE_SERVICE_NAME,
                 "UnlockLockedFolder",
                 {
                     let svc = ::std::sync::Arc::clone(&self);
@@ -8635,6 +9671,24 @@ impl<T: PhotoAssetService> ::connectrpc::Dispatcher for PhotoAssetServiceServer<
                         .with_spec(PHOTO_ASSET_SERVICE_EMPTY_TRASH_SPEC),
                 )
             }
+            "RestoreAllTrash" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(PHOTO_ASSET_SERVICE_RESTORE_ALL_TRASH_SPEC),
+                )
+            }
+            "ListAssetFiles" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(PHOTO_ASSET_SERVICE_LIST_ASSET_FILES_SPEC),
+                )
+            }
+            "DeleteAssetFile" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(PHOTO_ASSET_SERVICE_DELETE_ASSET_FILE_SPEC),
+                )
+            }
             "UnlockLockedFolder" => {
                 Some(
                     ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
@@ -8945,6 +9999,72 @@ impl<T: PhotoAssetService> ::connectrpc::Dispatcher for PhotoAssetServiceServer<
                         .await?
                         .encode::<
                             crate::proto::mavio::photos::v1::EmptyTrashResponse,
+                        >(format)
+                })
+            }
+            "RestoreAllTrash" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::RestoreAllTrashRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::RestoreAllTrashRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::RestoreAllTrashRequest,
+                    >::from_parts(&req, &body);
+                    svc.restore_all_trash(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::RestoreAllTrashResponse,
+                        >(format)
+                })
+            }
+            "ListAssetFiles" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::ListAssetFilesRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::ListAssetFilesRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::ListAssetFilesRequest,
+                    >::from_parts(&req, &body);
+                    svc.list_asset_files(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::ListAssetFilesResponse,
+                        >(format)
+                })
+            }
+            "DeleteAssetFile" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::DeleteAssetFileRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::DeleteAssetFileRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::DeleteAssetFileRequest,
+                    >::from_parts(&req, &body);
+                    svc.delete_asset_file(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::DeleteAssetFileResponse,
                         >(format)
                 })
             }
@@ -9913,6 +11033,141 @@ where
                 &self.transport,
                 &self.config,
                 PHOTO_ASSET_SERVICE_EMPTY_TRASH_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the RestoreAllTrash RPC. Sends a request to /mavio.photos.v1.PhotoAssetService/RestoreAllTrash.
+    pub async fn restore_all_trash(
+        &self,
+        request: crate::proto::mavio::photos::v1::RestoreAllTrashRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::RestoreAllTrashResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.restore_all_trash_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the RestoreAllTrash RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn restore_all_trash_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::RestoreAllTrashRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::RestoreAllTrashResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_ASSET_SERVICE_RESTORE_ALL_TRASH_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the ListAssetFiles RPC. Sends a request to /mavio.photos.v1.PhotoAssetService/ListAssetFiles.
+    pub async fn list_asset_files(
+        &self,
+        request: crate::proto::mavio::photos::v1::ListAssetFilesRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::ListAssetFilesResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.list_asset_files_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the ListAssetFiles RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn list_asset_files_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::ListAssetFilesRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::ListAssetFilesResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_ASSET_SERVICE_LIST_ASSET_FILES_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the DeleteAssetFile RPC. Sends a request to /mavio.photos.v1.PhotoAssetService/DeleteAssetFile.
+    pub async fn delete_asset_file(
+        &self,
+        request: crate::proto::mavio::photos::v1::DeleteAssetFileRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::DeleteAssetFileResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.delete_asset_file_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the DeleteAssetFile RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn delete_asset_file_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::DeleteAssetFileRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::DeleteAssetFileResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_ASSET_SERVICE_DELETE_ASSET_FILE_SPEC
                     .with_origin(::connectrpc::SpecOrigin::Client),
                 request,
                 options,
@@ -13594,6 +14849,42 @@ pub const PHOTO_PERSON_SERVICE_LEAVE_CLUSTER_GROUP_SPEC: ::connectrpc::Spec = ::
         ::connectrpc::StreamType::Unary,
     )
     .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `DeletePerson` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_PERSON_SERVICE_DELETE_PERSON_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoPersonService/DeletePerson",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `DeletePeople` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_PERSON_SERVICE_DELETE_PEOPLE_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoPersonService/DeletePeople",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `BulkUpdatePeople` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_PERSON_SERVICE_BULK_UPDATE_PEOPLE_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoPersonService/BulkUpdatePeople",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `ReassignFaces` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_PERSON_SERVICE_REASSIGN_FACES_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoPersonService/ReassignFaces",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `GetPersonStats` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_PERSON_SERVICE_GET_PERSON_STATS_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoPersonService/GetPersonStats",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `BulkSharePeople` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_PERSON_SERVICE_BULK_SHARE_PEOPLE_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoPersonService/BulkSharePeople",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
 /// PhotoPersonService manages photo people/pets and detected or manual faces.
 ///
 /// # Implementing handlers
@@ -13964,6 +15255,144 @@ pub trait PhotoPersonService: Send + Sync + 'static {
         Output = ::connectrpc::ServiceResult<
             impl ::connectrpc::Encodable<
                 crate::proto::mavio::photos::v1::LeaveClusterGroupResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the DeletePerson RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn delete_person<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::DeletePersonRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::DeletePersonResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the DeletePeople RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn delete_people<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::DeletePeopleRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::DeletePeopleResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the BulkUpdatePeople RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn bulk_update_people<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::BulkUpdatePeopleRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::BulkUpdatePeopleResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the ReassignFaces RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn reassign_faces<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::ReassignFacesRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::ReassignFacesResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the GetPersonStats RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn get_person_stats<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::GetPersonStatsRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::GetPersonStatsResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the BulkSharePeople RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn bulk_share_people<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::BulkSharePeopleRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::BulkSharePeopleResponse,
             > + Send + use<'a, Self>,
         >,
     > + Send;
@@ -14405,6 +15834,180 @@ impl<S: PhotoPersonService> PhotoPersonServiceExt for S {
                 },
             )
             .with_spec(PHOTO_PERSON_SERVICE_LEAVE_CLUSTER_GROUP_SPEC)
+            .route_view(
+                PHOTO_PERSON_SERVICE_SERVICE_NAME,
+                "DeletePerson",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::DeletePersonRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::DeletePersonRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.delete_person(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::DeletePersonResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_PERSON_SERVICE_DELETE_PERSON_SPEC)
+            .route_view(
+                PHOTO_PERSON_SERVICE_SERVICE_NAME,
+                "DeletePeople",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::DeletePeopleRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::DeletePeopleRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.delete_people(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::DeletePeopleResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_PERSON_SERVICE_DELETE_PEOPLE_SPEC)
+            .route_view(
+                PHOTO_PERSON_SERVICE_SERVICE_NAME,
+                "BulkUpdatePeople",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::BulkUpdatePeopleRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::BulkUpdatePeopleRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.bulk_update_people(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::BulkUpdatePeopleResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_PERSON_SERVICE_BULK_UPDATE_PEOPLE_SPEC)
+            .route_view(
+                PHOTO_PERSON_SERVICE_SERVICE_NAME,
+                "ReassignFaces",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::ReassignFacesRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::ReassignFacesRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.reassign_faces(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::ReassignFacesResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_PERSON_SERVICE_REASSIGN_FACES_SPEC)
+            .route_view_idempotent(
+                PHOTO_PERSON_SERVICE_SERVICE_NAME,
+                "GetPersonStats",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::GetPersonStatsRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::GetPersonStatsRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.get_person_stats(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::GetPersonStatsResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_PERSON_SERVICE_GET_PERSON_STATS_SPEC)
+            .route_view(
+                PHOTO_PERSON_SERVICE_SERVICE_NAME,
+                "BulkSharePeople",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::BulkSharePeopleRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::BulkSharePeopleRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.bulk_share_people(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::BulkSharePeopleResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_PERSON_SERVICE_BULK_SHARE_PEOPLE_SPEC)
     }
 }
 /// Type-inference marker used by [`Router::add_service`](::connectrpc::Router::add_service).
@@ -14543,6 +16146,42 @@ impl<T: PhotoPersonService> ::connectrpc::Dispatcher for PhotoPersonServiceServe
                 Some(
                     ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
                         .with_spec(PHOTO_PERSON_SERVICE_LEAVE_CLUSTER_GROUP_SPEC),
+                )
+            }
+            "DeletePerson" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(PHOTO_PERSON_SERVICE_DELETE_PERSON_SPEC),
+                )
+            }
+            "DeletePeople" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(PHOTO_PERSON_SERVICE_DELETE_PEOPLE_SPEC),
+                )
+            }
+            "BulkUpdatePeople" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(PHOTO_PERSON_SERVICE_BULK_UPDATE_PEOPLE_SPEC),
+                )
+            }
+            "ReassignFaces" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(PHOTO_PERSON_SERVICE_REASSIGN_FACES_SPEC),
+                )
+            }
+            "GetPersonStats" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(PHOTO_PERSON_SERVICE_GET_PERSON_STATS_SPEC),
+                )
+            }
+            "BulkSharePeople" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(PHOTO_PERSON_SERVICE_BULK_SHARE_PEOPLE_SPEC),
                 )
             }
             _ => None,
@@ -14865,6 +16504,138 @@ impl<T: PhotoPersonService> ::connectrpc::Dispatcher for PhotoPersonServiceServe
                         .await?
                         .encode::<
                             crate::proto::mavio::photos::v1::LeaveClusterGroupResponse,
+                        >(format)
+                })
+            }
+            "DeletePerson" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::DeletePersonRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::DeletePersonRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::DeletePersonRequest,
+                    >::from_parts(&req, &body);
+                    svc.delete_person(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::DeletePersonResponse,
+                        >(format)
+                })
+            }
+            "DeletePeople" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::DeletePeopleRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::DeletePeopleRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::DeletePeopleRequest,
+                    >::from_parts(&req, &body);
+                    svc.delete_people(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::DeletePeopleResponse,
+                        >(format)
+                })
+            }
+            "BulkUpdatePeople" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::BulkUpdatePeopleRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::BulkUpdatePeopleRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::BulkUpdatePeopleRequest,
+                    >::from_parts(&req, &body);
+                    svc.bulk_update_people(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::BulkUpdatePeopleResponse,
+                        >(format)
+                })
+            }
+            "ReassignFaces" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::ReassignFacesRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::ReassignFacesRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::ReassignFacesRequest,
+                    >::from_parts(&req, &body);
+                    svc.reassign_faces(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::ReassignFacesResponse,
+                        >(format)
+                })
+            }
+            "GetPersonStats" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::GetPersonStatsRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::GetPersonStatsRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::GetPersonStatsRequest,
+                    >::from_parts(&req, &body);
+                    svc.get_person_stats(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::GetPersonStatsResponse,
+                        >(format)
+                })
+            }
+            "BulkSharePeople" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::BulkSharePeopleRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::BulkSharePeopleRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::BulkSharePeopleRequest,
+                    >::from_parts(&req, &body);
+                    svc.bulk_share_people(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::BulkSharePeopleResponse,
                         >(format)
                 })
             }
@@ -15620,6 +17391,276 @@ where
                 &self.transport,
                 &self.config,
                 PHOTO_PERSON_SERVICE_LEAVE_CLUSTER_GROUP_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the DeletePerson RPC. Sends a request to /mavio.photos.v1.PhotoPersonService/DeletePerson.
+    pub async fn delete_person(
+        &self,
+        request: crate::proto::mavio::photos::v1::DeletePersonRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::DeletePersonResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.delete_person_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the DeletePerson RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn delete_person_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::DeletePersonRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::DeletePersonResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_PERSON_SERVICE_DELETE_PERSON_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the DeletePeople RPC. Sends a request to /mavio.photos.v1.PhotoPersonService/DeletePeople.
+    pub async fn delete_people(
+        &self,
+        request: crate::proto::mavio::photos::v1::DeletePeopleRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::DeletePeopleResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.delete_people_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the DeletePeople RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn delete_people_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::DeletePeopleRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::DeletePeopleResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_PERSON_SERVICE_DELETE_PEOPLE_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the BulkUpdatePeople RPC. Sends a request to /mavio.photos.v1.PhotoPersonService/BulkUpdatePeople.
+    pub async fn bulk_update_people(
+        &self,
+        request: crate::proto::mavio::photos::v1::BulkUpdatePeopleRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::BulkUpdatePeopleResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.bulk_update_people_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the BulkUpdatePeople RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn bulk_update_people_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::BulkUpdatePeopleRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::BulkUpdatePeopleResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_PERSON_SERVICE_BULK_UPDATE_PEOPLE_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the ReassignFaces RPC. Sends a request to /mavio.photos.v1.PhotoPersonService/ReassignFaces.
+    pub async fn reassign_faces(
+        &self,
+        request: crate::proto::mavio::photos::v1::ReassignFacesRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::ReassignFacesResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.reassign_faces_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the ReassignFaces RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn reassign_faces_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::ReassignFacesRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::ReassignFacesResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_PERSON_SERVICE_REASSIGN_FACES_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the GetPersonStats RPC. Sends a request to /mavio.photos.v1.PhotoPersonService/GetPersonStats.
+    pub async fn get_person_stats(
+        &self,
+        request: crate::proto::mavio::photos::v1::GetPersonStatsRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::GetPersonStatsResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.get_person_stats_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the GetPersonStats RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn get_person_stats_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::GetPersonStatsRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::GetPersonStatsResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_PERSON_SERVICE_GET_PERSON_STATS_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the BulkSharePeople RPC. Sends a request to /mavio.photos.v1.PhotoPersonService/BulkSharePeople.
+    pub async fn bulk_share_people(
+        &self,
+        request: crate::proto::mavio::photos::v1::BulkSharePeopleRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::BulkSharePeopleResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.bulk_share_people_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the BulkSharePeople RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn bulk_share_people_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::BulkSharePeopleRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::BulkSharePeopleResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_PERSON_SERVICE_BULK_SHARE_PEOPLE_SPEC
                     .with_origin(::connectrpc::SpecOrigin::Client),
                 request,
                 options,
@@ -18079,6 +20120,18 @@ pub const PHOTO_SEARCH_SERVICE_REVERSE_GEOCODE_SPEC: ::connectrpc::Spec = ::conn
         ::connectrpc::StreamType::Unary,
     )
     .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `GetSearchSuggestions` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_SEARCH_SERVICE_GET_SEARCH_SUGGESTIONS_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoSearchService/GetSearchSuggestions",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `GetSearchStats` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_SEARCH_SERVICE_GET_SEARCH_STATS_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoSearchService/GetSearchStats",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
 /// PhotoSearchService combines semantic vector search (when plugins/photo-analysis
 /// is enabled), OCR text, EXIF, location, people and pinyin queries.
 ///
@@ -18312,6 +20365,52 @@ pub trait PhotoSearchService: Send + Sync + 'static {
         Output = ::connectrpc::ServiceResult<
             impl ::connectrpc::Encodable<
                 crate::proto::mavio::photos::v1::ReverseGeocodeResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the GetSearchSuggestions RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn get_search_suggestions<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::GetSearchSuggestionsRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::GetSearchSuggestionsResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the GetSearchStats RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn get_search_stats<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::GetSearchStatsRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::GetSearchStatsResponse,
             > + Send + use<'a, Self>,
         >,
     > + Send;
@@ -18579,6 +20678,64 @@ impl<S: PhotoSearchService> PhotoSearchServiceExt for S {
                 },
             )
             .with_spec(PHOTO_SEARCH_SERVICE_REVERSE_GEOCODE_SPEC)
+            .route_view_idempotent(
+                PHOTO_SEARCH_SERVICE_SERVICE_NAME,
+                "GetSearchSuggestions",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::GetSearchSuggestionsRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::GetSearchSuggestionsRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.get_search_suggestions(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::GetSearchSuggestionsResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_SEARCH_SERVICE_GET_SEARCH_SUGGESTIONS_SPEC)
+            .route_view(
+                PHOTO_SEARCH_SERVICE_SERVICE_NAME,
+                "GetSearchStats",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::GetSearchStatsRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::GetSearchStatsRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.get_search_stats(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::GetSearchStatsResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_SEARCH_SERVICE_GET_SEARCH_STATS_SPEC)
     }
 }
 /// Type-inference marker used by [`Router::add_service`](::connectrpc::Router::add_service).
@@ -18681,6 +20838,18 @@ impl<T: PhotoSearchService> ::connectrpc::Dispatcher for PhotoSearchServiceServe
                 Some(
                     ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
                         .with_spec(PHOTO_SEARCH_SERVICE_REVERSE_GEOCODE_SPEC),
+                )
+            }
+            "GetSearchSuggestions" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(PHOTO_SEARCH_SERVICE_GET_SEARCH_SUGGESTIONS_SPEC),
+                )
+            }
+            "GetSearchStats" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(PHOTO_SEARCH_SERVICE_GET_SEARCH_STATS_SPEC),
                 )
             }
             _ => None,
@@ -18871,6 +21040,50 @@ impl<T: PhotoSearchService> ::connectrpc::Dispatcher for PhotoSearchServiceServe
                         .await?
                         .encode::<
                             crate::proto::mavio::photos::v1::ReverseGeocodeResponse,
+                        >(format)
+                })
+            }
+            "GetSearchSuggestions" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::GetSearchSuggestionsRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::GetSearchSuggestionsRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::GetSearchSuggestionsRequest,
+                    >::from_parts(&req, &body);
+                    svc.get_search_suggestions(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::GetSearchSuggestionsResponse,
+                        >(format)
+                })
+            }
+            "GetSearchStats" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::GetSearchStatsRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::GetSearchStatsRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::GetSearchStatsRequest,
+                    >::from_parts(&req, &body);
+                    svc.get_search_stats(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::GetSearchStatsResponse,
                         >(format)
                 })
             }
@@ -19356,6 +21569,96 @@ where
                 &self.transport,
                 &self.config,
                 PHOTO_SEARCH_SERVICE_REVERSE_GEOCODE_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the GetSearchSuggestions RPC. Sends a request to /mavio.photos.v1.PhotoSearchService/GetSearchSuggestions.
+    pub async fn get_search_suggestions(
+        &self,
+        request: crate::proto::mavio::photos::v1::GetSearchSuggestionsRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::GetSearchSuggestionsResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.get_search_suggestions_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the GetSearchSuggestions RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn get_search_suggestions_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::GetSearchSuggestionsRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::GetSearchSuggestionsResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_SEARCH_SERVICE_GET_SEARCH_SUGGESTIONS_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the GetSearchStats RPC. Sends a request to /mavio.photos.v1.PhotoSearchService/GetSearchStats.
+    pub async fn get_search_stats(
+        &self,
+        request: crate::proto::mavio::photos::v1::GetSearchStatsRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::GetSearchStatsResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.get_search_stats_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the GetSearchStats RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn get_search_stats_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::GetSearchStatsRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::GetSearchStatsResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_SEARCH_SERVICE_GET_SEARCH_STATS_SPEC
                     .with_origin(::connectrpc::SpecOrigin::Client),
                 request,
                 options,
@@ -20470,6 +22773,18 @@ pub const PHOTO_WORKFLOW_SERVICE_LIST_WORKFLOW_LOGS_SPEC: ::connectrpc::Spec = :
         ::connectrpc::StreamType::Unary,
     )
     .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `DuplicateWorkflow` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_WORKFLOW_SERVICE_DUPLICATE_WORKFLOW_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoWorkflowService/DuplicateWorkflow",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `ListWorkflowTemplates` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_WORKFLOW_SERVICE_LIST_WORKFLOW_TEMPLATES_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoWorkflowService/ListWorkflowTemplates",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
 /// PhotoWorkflowService manages user-defined rule-based photo automation workflows.
 ///
 /// # Implementing handlers
@@ -20656,6 +22971,52 @@ pub trait PhotoWorkflowService: Send + Sync + 'static {
         Output = ::connectrpc::ServiceResult<
             impl ::connectrpc::Encodable<
                 crate::proto::mavio::photos::v1::ListWorkflowLogsResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the DuplicateWorkflow RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn duplicate_workflow<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::DuplicateWorkflowRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::DuplicateWorkflowResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the ListWorkflowTemplates RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn list_workflow_templates<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::ListWorkflowTemplatesRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::ListWorkflowTemplatesResponse,
             > + Send + use<'a, Self>,
         >,
     > + Send;
@@ -20865,6 +23226,64 @@ impl<S: PhotoWorkflowService> PhotoWorkflowServiceExt for S {
                 },
             )
             .with_spec(PHOTO_WORKFLOW_SERVICE_LIST_WORKFLOW_LOGS_SPEC)
+            .route_view(
+                PHOTO_WORKFLOW_SERVICE_SERVICE_NAME,
+                "DuplicateWorkflow",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::DuplicateWorkflowRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::DuplicateWorkflowRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.duplicate_workflow(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::DuplicateWorkflowResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_WORKFLOW_SERVICE_DUPLICATE_WORKFLOW_SPEC)
+            .route_view_idempotent(
+                PHOTO_WORKFLOW_SERVICE_SERVICE_NAME,
+                "ListWorkflowTemplates",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::ListWorkflowTemplatesRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::ListWorkflowTemplatesRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.list_workflow_templates(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::ListWorkflowTemplatesResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_WORKFLOW_SERVICE_LIST_WORKFLOW_TEMPLATES_SPEC)
     }
 }
 /// Type-inference marker used by [`Router::add_service`](::connectrpc::Router::add_service).
@@ -20956,6 +23375,18 @@ for PhotoWorkflowServiceServer<T> {
                 Some(
                     ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
                         .with_spec(PHOTO_WORKFLOW_SERVICE_LIST_WORKFLOW_LOGS_SPEC),
+                )
+            }
+            "DuplicateWorkflow" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(PHOTO_WORKFLOW_SERVICE_DUPLICATE_WORKFLOW_SPEC),
+                )
+            }
+            "ListWorkflowTemplates" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(PHOTO_WORKFLOW_SERVICE_LIST_WORKFLOW_TEMPLATES_SPEC),
                 )
             }
             _ => None,
@@ -21103,6 +23534,50 @@ for PhotoWorkflowServiceServer<T> {
                         .await?
                         .encode::<
                             crate::proto::mavio::photos::v1::ListWorkflowLogsResponse,
+                        >(format)
+                })
+            }
+            "DuplicateWorkflow" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::DuplicateWorkflowRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::DuplicateWorkflowRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::DuplicateWorkflowRequest,
+                    >::from_parts(&req, &body);
+                    svc.duplicate_workflow(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::DuplicateWorkflowResponse,
+                        >(format)
+                })
+            }
+            "ListWorkflowTemplates" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::ListWorkflowTemplatesRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::ListWorkflowTemplatesRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::ListWorkflowTemplatesRequest,
+                    >::from_parts(&req, &body);
+                    svc.list_workflow_templates(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::ListWorkflowTemplatesResponse,
                         >(format)
                 })
             }
@@ -21507,6 +23982,96 @@ where
             )
             .await
     }
+    /// Call the DuplicateWorkflow RPC. Sends a request to /mavio.photos.v1.PhotoWorkflowService/DuplicateWorkflow.
+    pub async fn duplicate_workflow(
+        &self,
+        request: crate::proto::mavio::photos::v1::DuplicateWorkflowRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::DuplicateWorkflowResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.duplicate_workflow_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the DuplicateWorkflow RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn duplicate_workflow_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::DuplicateWorkflowRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::DuplicateWorkflowResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_WORKFLOW_SERVICE_DUPLICATE_WORKFLOW_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the ListWorkflowTemplates RPC. Sends a request to /mavio.photos.v1.PhotoWorkflowService/ListWorkflowTemplates.
+    pub async fn list_workflow_templates(
+        &self,
+        request: crate::proto::mavio::photos::v1::ListWorkflowTemplatesRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::ListWorkflowTemplatesResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.list_workflow_templates_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the ListWorkflowTemplates RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn list_workflow_templates_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::ListWorkflowTemplatesRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::ListWorkflowTemplatesResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_WORKFLOW_SERVICE_LIST_WORKFLOW_TEMPLATES_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
 }
 /// Full service name for this service.
 pub const PHOTO_ADMIN_SERVICE_SERVICE_NAME: &str = "mavio.photos.v1.PhotoAdminService";
@@ -21555,6 +24120,42 @@ pub const PHOTO_ADMIN_SERVICE_RESOLVE_INTEGRITY_REPORT_SPEC: ::connectrpc::Spec 
 /// Static [`Spec`](::connectrpc::Spec) for the `AdminUpdateUserPhotoQuota` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
 pub const PHOTO_ADMIN_SERVICE_ADMIN_UPDATE_USER_PHOTO_QUOTA_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
         "/mavio.photos.v1.PhotoAdminService/AdminUpdateUserPhotoQuota",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `GetPhotoSystemConfig` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_ADMIN_SERVICE_GET_PHOTO_SYSTEM_CONFIG_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoAdminService/GetPhotoSystemConfig",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `UpdatePhotoSystemConfig` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_ADMIN_SERVICE_UPDATE_PHOTO_SYSTEM_CONFIG_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoAdminService/UpdatePhotoSystemConfig",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `GetPhotoQueues` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_ADMIN_SERVICE_GET_PHOTO_QUEUES_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoAdminService/GetPhotoQueues",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::NoSideEffects);
+/// Static [`Spec`](::connectrpc::Spec) for the `UpdatePhotoQueue` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_ADMIN_SERVICE_UPDATE_PHOTO_QUEUE_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoAdminService/UpdatePhotoQueue",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `EmptyPhotoQueue` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_ADMIN_SERVICE_EMPTY_PHOTO_QUEUE_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoAdminService/EmptyPhotoQueue",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `ValidatePhotoLibraryPaths` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const PHOTO_ADMIN_SERVICE_VALIDATE_PHOTO_LIBRARY_PATHS_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.photos.v1.PhotoAdminService/ValidatePhotoLibraryPaths",
         ::connectrpc::StreamType::Unary,
     )
     .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
@@ -21791,6 +24392,144 @@ pub trait PhotoAdminService: Send + Sync + 'static {
         Output = ::connectrpc::ServiceResult<
             impl ::connectrpc::Encodable<
                 crate::proto::mavio::photos::v1::AdminUpdateUserPhotoQuotaResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the GetPhotoSystemConfig RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn get_photo_system_config<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::GetPhotoSystemConfigRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::GetPhotoSystemConfigResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the UpdatePhotoSystemConfig RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn update_photo_system_config<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::UpdatePhotoSystemConfigRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::UpdatePhotoSystemConfigResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the GetPhotoQueues RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn get_photo_queues<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::GetPhotoQueuesRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::GetPhotoQueuesResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the UpdatePhotoQueue RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn update_photo_queue<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::UpdatePhotoQueueRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::UpdatePhotoQueueResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the EmptyPhotoQueue RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn empty_photo_queue<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::EmptyPhotoQueueRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::EmptyPhotoQueueResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// Handle the ValidatePhotoLibraryPaths RPC.
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn validate_photo_library_paths<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::photos::v1::ValidatePhotoLibraryPathsRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::photos::v1::ValidatePhotoLibraryPathsResponse,
             > + Send + use<'a, Self>,
         >,
     > + Send;
@@ -22058,6 +24797,180 @@ impl<S: PhotoAdminService> PhotoAdminServiceExt for S {
                 },
             )
             .with_spec(PHOTO_ADMIN_SERVICE_ADMIN_UPDATE_USER_PHOTO_QUOTA_SPEC)
+            .route_view_idempotent(
+                PHOTO_ADMIN_SERVICE_SERVICE_NAME,
+                "GetPhotoSystemConfig",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::GetPhotoSystemConfigRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::GetPhotoSystemConfigRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.get_photo_system_config(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::GetPhotoSystemConfigResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_ADMIN_SERVICE_GET_PHOTO_SYSTEM_CONFIG_SPEC)
+            .route_view(
+                PHOTO_ADMIN_SERVICE_SERVICE_NAME,
+                "UpdatePhotoSystemConfig",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::UpdatePhotoSystemConfigRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::UpdatePhotoSystemConfigRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.update_photo_system_config(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::UpdatePhotoSystemConfigResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_ADMIN_SERVICE_UPDATE_PHOTO_SYSTEM_CONFIG_SPEC)
+            .route_view_idempotent(
+                PHOTO_ADMIN_SERVICE_SERVICE_NAME,
+                "GetPhotoQueues",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::GetPhotoQueuesRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::GetPhotoQueuesRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.get_photo_queues(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::GetPhotoQueuesResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_ADMIN_SERVICE_GET_PHOTO_QUEUES_SPEC)
+            .route_view(
+                PHOTO_ADMIN_SERVICE_SERVICE_NAME,
+                "UpdatePhotoQueue",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::UpdatePhotoQueueRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::UpdatePhotoQueueRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.update_photo_queue(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::UpdatePhotoQueueResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_ADMIN_SERVICE_UPDATE_PHOTO_QUEUE_SPEC)
+            .route_view(
+                PHOTO_ADMIN_SERVICE_SERVICE_NAME,
+                "EmptyPhotoQueue",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::EmptyPhotoQueueRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::EmptyPhotoQueueRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.empty_photo_queue(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::EmptyPhotoQueueResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_ADMIN_SERVICE_EMPTY_PHOTO_QUEUE_SPEC)
+            .route_view(
+                PHOTO_ADMIN_SERVICE_SERVICE_NAME,
+                "ValidatePhotoLibraryPaths",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::photos::v1::__buffa::view::ValidatePhotoLibraryPathsRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::photos::v1::ValidatePhotoLibraryPathsRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.validate_photo_library_paths(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::photos::v1::ValidatePhotoLibraryPathsResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(PHOTO_ADMIN_SERVICE_VALIDATE_PHOTO_LIBRARY_PATHS_SPEC)
     }
 }
 /// Type-inference marker used by [`Router::add_service`](::connectrpc::Router::add_service).
@@ -22162,6 +25075,42 @@ impl<T: PhotoAdminService> ::connectrpc::Dispatcher for PhotoAdminServiceServer<
                         .with_spec(
                             PHOTO_ADMIN_SERVICE_ADMIN_UPDATE_USER_PHOTO_QUOTA_SPEC,
                         ),
+                )
+            }
+            "GetPhotoSystemConfig" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(PHOTO_ADMIN_SERVICE_GET_PHOTO_SYSTEM_CONFIG_SPEC),
+                )
+            }
+            "UpdatePhotoSystemConfig" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(PHOTO_ADMIN_SERVICE_UPDATE_PHOTO_SYSTEM_CONFIG_SPEC),
+                )
+            }
+            "GetPhotoQueues" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(true)
+                        .with_spec(PHOTO_ADMIN_SERVICE_GET_PHOTO_QUEUES_SPEC),
+                )
+            }
+            "UpdatePhotoQueue" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(PHOTO_ADMIN_SERVICE_UPDATE_PHOTO_QUEUE_SPEC),
+                )
+            }
+            "EmptyPhotoQueue" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(PHOTO_ADMIN_SERVICE_EMPTY_PHOTO_QUEUE_SPEC),
+                )
+            }
+            "ValidatePhotoLibraryPaths" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(PHOTO_ADMIN_SERVICE_VALIDATE_PHOTO_LIBRARY_PATHS_SPEC),
                 )
             }
             _ => None,
@@ -22352,6 +25301,138 @@ impl<T: PhotoAdminService> ::connectrpc::Dispatcher for PhotoAdminServiceServer<
                         .await?
                         .encode::<
                             crate::proto::mavio::photos::v1::AdminUpdateUserPhotoQuotaResponse,
+                        >(format)
+                })
+            }
+            "GetPhotoSystemConfig" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::GetPhotoSystemConfigRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::GetPhotoSystemConfigRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::GetPhotoSystemConfigRequest,
+                    >::from_parts(&req, &body);
+                    svc.get_photo_system_config(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::GetPhotoSystemConfigResponse,
+                        >(format)
+                })
+            }
+            "UpdatePhotoSystemConfig" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::UpdatePhotoSystemConfigRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::UpdatePhotoSystemConfigRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::UpdatePhotoSystemConfigRequest,
+                    >::from_parts(&req, &body);
+                    svc.update_photo_system_config(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::UpdatePhotoSystemConfigResponse,
+                        >(format)
+                })
+            }
+            "GetPhotoQueues" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::GetPhotoQueuesRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::GetPhotoQueuesRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::GetPhotoQueuesRequest,
+                    >::from_parts(&req, &body);
+                    svc.get_photo_queues(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::GetPhotoQueuesResponse,
+                        >(format)
+                })
+            }
+            "UpdatePhotoQueue" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::UpdatePhotoQueueRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::UpdatePhotoQueueRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::UpdatePhotoQueueRequest,
+                    >::from_parts(&req, &body);
+                    svc.update_photo_queue(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::UpdatePhotoQueueResponse,
+                        >(format)
+                })
+            }
+            "EmptyPhotoQueue" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::EmptyPhotoQueueRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::EmptyPhotoQueueRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::EmptyPhotoQueueRequest,
+                    >::from_parts(&req, &body);
+                    svc.empty_photo_queue(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::EmptyPhotoQueueResponse,
+                        >(format)
+                })
+            }
+            "ValidatePhotoLibraryPaths" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::photos::v1::ValidatePhotoLibraryPathsRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::photos::v1::__buffa::view::ValidatePhotoLibraryPathsRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::photos::v1::ValidatePhotoLibraryPathsRequest,
+                    >::from_parts(&req, &body);
+                    svc.validate_photo_library_paths(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::photos::v1::ValidatePhotoLibraryPathsResponse,
                         >(format)
                 })
             }
@@ -22837,6 +25918,276 @@ where
                 &self.transport,
                 &self.config,
                 PHOTO_ADMIN_SERVICE_ADMIN_UPDATE_USER_PHOTO_QUOTA_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the GetPhotoSystemConfig RPC. Sends a request to /mavio.photos.v1.PhotoAdminService/GetPhotoSystemConfig.
+    pub async fn get_photo_system_config(
+        &self,
+        request: crate::proto::mavio::photos::v1::GetPhotoSystemConfigRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::GetPhotoSystemConfigResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.get_photo_system_config_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the GetPhotoSystemConfig RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn get_photo_system_config_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::GetPhotoSystemConfigRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::GetPhotoSystemConfigResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_ADMIN_SERVICE_GET_PHOTO_SYSTEM_CONFIG_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the UpdatePhotoSystemConfig RPC. Sends a request to /mavio.photos.v1.PhotoAdminService/UpdatePhotoSystemConfig.
+    pub async fn update_photo_system_config(
+        &self,
+        request: crate::proto::mavio::photos::v1::UpdatePhotoSystemConfigRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::UpdatePhotoSystemConfigResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.update_photo_system_config_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the UpdatePhotoSystemConfig RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn update_photo_system_config_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::UpdatePhotoSystemConfigRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::UpdatePhotoSystemConfigResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_ADMIN_SERVICE_UPDATE_PHOTO_SYSTEM_CONFIG_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the GetPhotoQueues RPC. Sends a request to /mavio.photos.v1.PhotoAdminService/GetPhotoQueues.
+    pub async fn get_photo_queues(
+        &self,
+        request: crate::proto::mavio::photos::v1::GetPhotoQueuesRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::GetPhotoQueuesResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.get_photo_queues_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the GetPhotoQueues RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn get_photo_queues_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::GetPhotoQueuesRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::GetPhotoQueuesResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_ADMIN_SERVICE_GET_PHOTO_QUEUES_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the UpdatePhotoQueue RPC. Sends a request to /mavio.photos.v1.PhotoAdminService/UpdatePhotoQueue.
+    pub async fn update_photo_queue(
+        &self,
+        request: crate::proto::mavio::photos::v1::UpdatePhotoQueueRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::UpdatePhotoQueueResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.update_photo_queue_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the UpdatePhotoQueue RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn update_photo_queue_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::UpdatePhotoQueueRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::UpdatePhotoQueueResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_ADMIN_SERVICE_UPDATE_PHOTO_QUEUE_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the EmptyPhotoQueue RPC. Sends a request to /mavio.photos.v1.PhotoAdminService/EmptyPhotoQueue.
+    pub async fn empty_photo_queue(
+        &self,
+        request: crate::proto::mavio::photos::v1::EmptyPhotoQueueRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::EmptyPhotoQueueResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.empty_photo_queue_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the EmptyPhotoQueue RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn empty_photo_queue_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::EmptyPhotoQueueRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::EmptyPhotoQueueResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_ADMIN_SERVICE_EMPTY_PHOTO_QUEUE_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the ValidatePhotoLibraryPaths RPC. Sends a request to /mavio.photos.v1.PhotoAdminService/ValidatePhotoLibraryPaths.
+    pub async fn validate_photo_library_paths(
+        &self,
+        request: crate::proto::mavio::photos::v1::ValidatePhotoLibraryPathsRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::ValidatePhotoLibraryPathsResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.validate_photo_library_paths_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the ValidatePhotoLibraryPaths RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn validate_photo_library_paths_with_options(
+        &self,
+        request: crate::proto::mavio::photos::v1::ValidatePhotoLibraryPathsRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::photos::v1::__buffa::view::ValidatePhotoLibraryPathsResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                PHOTO_ADMIN_SERVICE_VALIDATE_PHOTO_LIBRARY_PATHS_SPEC
                     .with_origin(::connectrpc::SpecOrigin::Client),
                 request,
                 options,

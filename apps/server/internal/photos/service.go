@@ -66,6 +66,8 @@ type Service struct {
 	mu            sync.Mutex
 	quotaMu       sync.Mutex
 	inFlightQuota map[core.ID]int64
+	hlsLocks      sync.Map
+	queues        *photoQueueManager
 	uploads       map[string]*uploadSession
 	lockedTokens  map[string]lockedTokenEntry
 }
@@ -136,6 +138,7 @@ func New(opts Options) *Service {
 		vision:        opts.Vision,
 		shareSecret:   secret,
 		inFlightQuota: make(map[core.ID]int64),
+		queues:        newPhotoQueueManager(),
 		uploads:       make(map[string]*uploadSession),
 		lockedTokens:  make(map[string]lockedTokenEntry),
 	}
@@ -621,10 +624,7 @@ func (s *Service) IngestFile(ctx context.Context, p IngestParams) (core.PhotoAss
 		ext := strings.ToLower(filepath.Ext(p.Item.Path))
 		wantFull := ext == ".heic" || ext == ".heif" || ext == ".avif" || ext == ".jxl" ||
 			ext == ".dng" || ext == ".cr2" || ext == ".cr3" || ext == ".arw" || ext == ".nef" || ext == ".raf" || ext == ".orf" || ext == ".rw2" || ext == ".pef"
-		tiers, err = imaging.ProcessPhoto(data, imaging.PhotoOptions{
-			WantFullsize:    wantFull,
-			FallbackDecoder: s.ffmpegDecodeImage(ctx, slashPath),
-		})
+		tiers, err = imaging.ProcessPhoto(data, s.photoImagingOptions(ctx, wantFull, slashPath))
 		if err != nil {
 			slog.WarnContext(ctx, "photos: image tier generation failed; indexing metadata only", "item", p.Item.ID, "err", err)
 		}
@@ -645,7 +645,7 @@ func (s *Service) IngestFile(ctx context.Context, p IngestParams) (core.PhotoAss
 			}
 		}
 		if ferr == nil && len(frameBytes) > 0 {
-			if vt, terr := imaging.ProcessPhoto(frameBytes, imaging.PhotoOptions{}); terr == nil {
+			if vt, terr := imaging.ProcessPhoto(frameBytes, s.photoImagingOptions(ctx, false, "")); terr == nil {
 				tiers = vt
 			}
 		}
@@ -827,6 +827,10 @@ func (s *Service) IngestFile(ctx context.Context, p IngestParams) (core.PhotoAss
 
 	if err := s.store.PhotoAssets().Upsert(ctx, &asset, &exif); err != nil {
 		return core.PhotoAssetWithExif{}, err
+	}
+	// G-12: Fire asset.metadata workflow trigger after EXIF & reverse geodata extraction.
+	if asset.Visibility == core.PhotoVisibilityTimeline && asset.TrashedAt == nil {
+		s.TriggerWorkflows(ctx, asset.OwnerID, "asset.metadata", []core.ID{asset.ItemID})
 	}
 
 	// Automatic stacking: burst groups (AutoStackID) & RAW+JPEG same-stem pairs.
@@ -1044,9 +1048,7 @@ func (s *Service) OriginalImageDimensions(ctx context.Context, itemID core.ID) (
 	if err != nil {
 		return 0, 0, err
 	}
-	tiers, err := imaging.ProcessPhoto(data, imaging.PhotoOptions{
-		FallbackDecoder: s.ffmpegDecodeImage(ctx, it.Path),
-	})
+	tiers, err := imaging.ProcessPhoto(data, s.photoImagingOptions(ctx, false, it.Path))
 	if err != nil {
 		return 0, 0, err
 	}
@@ -1072,9 +1074,7 @@ func (s *Service) RenderEditedTiers(ctx context.Context, itemID core.ID, edits [
 	if len(edits) == 0 {
 		_ = os.RemoveAll(s.tierDir(itemID, true))
 		// Restore original oriented dimensions when reverting edits.
-		if tiers, perr := imaging.ProcessPhoto(data, imaging.PhotoOptions{
-			FallbackDecoder: s.ffmpegDecodeImage(ctx, it.Path),
-		}); perr == nil && tiers.Width > 0 && tiers.Height > 0 {
+		if tiers, perr := imaging.ProcessPhoto(data, s.photoImagingOptions(ctx, false, it.Path)); perr == nil && tiers.Width > 0 && tiers.Height > 0 {
 			w, h := tiers.Width, tiers.Height
 			_ = s.store.PhotoAssets().UpdateMeta(ctx, []core.ID{itemID}, core.PhotoMetaPatch{Width: &w, Height: &h})
 		}
@@ -1088,11 +1088,9 @@ func (s *Service) RenderEditedTiers(ctx context.Context, itemID core.ID, edits [
 			Angle: e.Angle, Axis: string(e.Axis),
 		}
 	}
-	tiers, err := imaging.ProcessPhoto(data, imaging.PhotoOptions{
-		Edits:           ops,
-		WantFullsize:    true,
-		FallbackDecoder: s.ffmpegDecodeImage(ctx, it.Path),
-	})
+	opts := s.photoImagingOptions(ctx, true, it.Path)
+	opts.Edits = ops
+	tiers, err := imaging.ProcessPhoto(data, opts)
 	if err != nil {
 		return err
 	}
@@ -1181,6 +1179,8 @@ func (s *Service) analyzeWithVisionScoped(ctx context.Context, itemID, ownerID c
 				}
 			}
 			_ = s.store.PhotoAssets().ReplaceOcr(ctx, itemID, entries)
+			// G-12: Fire asset.ocr workflow trigger after OCR text extraction.
+			s.TriggerWorkflows(ctx, ownerID, "asset.ocr", []core.ID{itemID})
 		}
 	}
 	if detectFaces {
@@ -1247,15 +1247,50 @@ func faceBoxIoU(ax1, ay1, ax2, ay2, bx1, by1, bx2, by2 float32) float32 {
 	return inter / union
 }
 
-// SyncVisionIndex hydrates plugins/photo-analysis's in-process vector index
-// from persisted photo_embeddings rows with owner_id metadata after startup or
-// plugin restart.
+// photoImagingOptions builds imaging.PhotoOptions from persisted PhotoSystemConfig (P1-02).
+func (s *Service) photoImagingOptions(ctx context.Context, wantFull bool, slashPath string) imaging.PhotoOptions {
+	cfg, _ := s.store.PhotoExtras().GetSystemConfig(ctx)
+	opts := imaging.PhotoOptions{
+		WantFullsize: wantFull,
+		ThumbSize:    cfg.ThumbnailSize,
+		PreviewSize:  cfg.PreviewSize,
+		FullsizeSize: cfg.FullsizeSize,
+		Quality:      cfg.ImageQuality,
+		SkipRawEmbed: !cfg.ExtractRawEmbed,
+	}
+	if slashPath != "" {
+		opts.FallbackDecoder = s.ffmpegDecodeImage(ctx, slashPath)
+	}
+	return opts
+}
+
+// activeClipModel returns the canonical semantic CLIP/SigLIP model name from
+// PhotoSystemConfig (or live plugin capabilities when connected, P1-03 & R3-P1-01).
+func (s *Service) activeClipModel(ctx context.Context) string {
+	if vc := s.Vision(); vc != nil {
+		if caps, err := vc.GetVisionCapabilities(ctx, &pluginv1.GetVisionCapabilitiesRequest{}); err == nil && caps.GetSemanticModel() != "" {
+			return core.NormalizePhotoClipModel(caps.GetSemanticModel())
+		}
+	}
+	if cfg, err := s.store.PhotoExtras().GetSystemConfig(ctx); err == nil && cfg.MLClipModel != "" {
+		return core.NormalizePhotoClipModel(cfg.MLClipModel)
+	}
+	return ""
+}
+
+// SyncVisionIndex pushes persisted PhotoSystemConfig to plugins/photo-analysis
+// and hydrates its in-process vector index from persisted photo_embeddings rows
+// matching the active semantic model (P1-03).
 func (s *Service) SyncVisionIndex(ctx context.Context) (int, error) {
 	vc := s.Vision()
 	if vc == nil {
 		return 0, nil
 	}
-	embs, err := s.store.PhotoAssets().ListEmbeddings(ctx, "")
+	if cfg, cerr := s.store.PhotoExtras().GetSystemConfig(ctx); cerr == nil {
+		_ = s.SyncVisionConfig(ctx, cfg)
+	}
+	model := s.activeClipModel(ctx)
+	embs, err := s.store.PhotoAssets().ListEmbeddings(ctx, model)
 	if err != nil || len(embs) == 0 {
 		return 0, err
 	}
@@ -1320,7 +1355,7 @@ func (s *Service) SyncAssetVectors(ctx context.Context, ids []core.ID) {
 	}
 	var upserts []*pluginv1.QuantizedVector
 	if len(wantUpsert) > 0 {
-		if embs, err := s.store.PhotoAssets().ListEmbeddings(ctx, ""); err == nil {
+		if embs, err := s.store.PhotoAssets().ListEmbeddings(ctx, s.activeClipModel(ctx)); err == nil {
 			for _, e := range embs {
 				if ownerID, ok := wantUpsert[e.ItemID]; ok && len(e.Quantized) > 0 {
 					upserts = append(upserts, pluginv1.QuantizedVector_builder{
@@ -1398,9 +1433,17 @@ func (s *Service) RunFaceClustering(ctx context.Context, ownerID core.ID) (int, 
 		return 0, nil
 	}
 	// P1-03: Respect user's configured PeopleMinFaces threshold.
-	minFaces := 3
+	sysCfg, _ := s.store.PhotoExtras().GetSystemConfig(ctx)
+	minFaces := sysCfg.MLDefaultMinFaces
+	if minFaces <= 0 {
+		minFaces = 3
+	}
 	if us, uerr := s.store.PhotoExtras().GetUserSettings(ctx, ownerID); uerr == nil && us.PeopleMinFaces > 0 {
 		minFaces = us.PeopleMinFaces
+	}
+	maxDist := sysCfg.MLMaxFaceDistance
+	if maxDist <= 0 {
+		maxDist = 0.5
 	}
 	// P0-04: Include active family cluster group members' named centroids as reference
 	// seeds so newly clustered household faces can auto-align names across opted-in family members.
@@ -1447,8 +1490,9 @@ func (s *Service) RunFaceClustering(ctx context.Context, ownerID core.ID) (int, 
 		}
 	}
 	resp, err := vc.ClusterFaces(ctx, pluginv1.ClusterFacesRequest_builder{
-		Faces:    inputs,
-		MinFaces: new(int32(minFaces)),
+		Faces:       inputs,
+		MinFaces:    new(int32(minFaces)),
+		MaxDistance: new(maxDist),
 	}.Build())
 	if err != nil {
 		return 0, err

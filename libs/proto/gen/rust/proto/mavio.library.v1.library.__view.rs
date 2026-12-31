@@ -138,6 +138,10 @@ pub struct LibraryView<'a> {
     ///
     /// Field 27: `storage_template`
     pub storage_template: ::core::option::Option<&'a str>,
+    /// Gitignore-style glob patterns excluded during reconciliation scans.
+    ///
+    /// Field 28: `exclusion_patterns`
+    pub exclusion_patterns: ::buffa::RepeatedView<'a, &'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for LibraryView<'a> {
@@ -479,6 +483,17 @@ impl<'a> ::buffa::MessageView<'a> for LibraryView<'a> {
                 )?;
                 view.paths.push(__elem);
             }
+            28u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __elem = ::buffa::types::borrow_str(&mut cur)?;
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&__elem),
+                )?;
+                view.exclusion_patterns.push(__elem);
+            }
             19u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -694,6 +709,11 @@ impl<'a> ::buffa::MessageView<'a> for LibraryView<'a> {
             managed_upload: self.managed_upload,
             owner_user_id: self.owner_user_id.map(|s| s.to_string()),
             storage_template: self.storage_template.map(|s| s.to_string()),
+            exclusion_patterns: self
+                .exclusion_patterns
+                .iter()
+                .map(|s| s.to_string())
+                .collect(),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -835,6 +855,9 @@ impl<'a> ::buffa::ViewEncode<'a> for LibraryView<'a> {
             size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         if let Some(ref v) = self.storage_template {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        for v in &self.exclusion_patterns {
             size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -1005,6 +1028,9 @@ impl<'a> ::buffa::ViewEncode<'a> for LibraryView<'a> {
         }
         if let Some(ref v) = self.storage_template {
             ::buffa::types::put_string_field(27u32, v, buf);
+        }
+        for v in &self.exclusion_patterns {
+            ::buffa::types::put_string_field(28u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1315,6 +1341,13 @@ impl LibraryOwnedView {
     #[must_use]
     pub fn storage_template(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().storage_template
+    }
+    /// Gitignore-style glob patterns excluded during reconciliation scans.
+    ///
+    /// Field 28: `exclusion_patterns`
+    #[must_use]
+    pub fn exclusion_patterns(&self) -> &::buffa::RepeatedView<'_, &'_ str> {
+        &self.0.reborrow().exclusion_patterns
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<LibraryView<'static>>>
@@ -3376,6 +3409,8 @@ pub struct LibrarySpecView<'a> {
     pub owner_user_id: ::core::option::Option<&'a str>,
     /// Field 19: `storage_template`
     pub storage_template: ::core::option::Option<&'a str>,
+    /// Field 20: `exclusion_patterns`
+    pub exclusion_patterns: ::buffa::RepeatedView<'a, &'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for LibrarySpecView<'a> {
@@ -3598,6 +3633,17 @@ impl<'a> ::buffa::MessageView<'a> for LibrarySpecView<'a> {
                 )?;
                 view.paths.push(__elem);
             }
+            20u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __elem = ::buffa::types::borrow_str(&mut cur)?;
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&__elem),
+                )?;
+                view.exclusion_patterns.push(__elem);
+            }
             16u32 => {
                 ::buffa::encoding::check_wire_type(
                     tag,
@@ -3718,6 +3764,11 @@ impl<'a> ::buffa::MessageView<'a> for LibrarySpecView<'a> {
             managed_upload: self.managed_upload,
             owner_user_id: self.owner_user_id.map(|s| s.to_string()),
             storage_template: self.storage_template.map(|s| s.to_string()),
+            exclusion_patterns: self
+                .exclusion_patterns
+                .iter()
+                .map(|s| s.to_string())
+                .collect(),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -3807,6 +3858,9 @@ impl<'a> ::buffa::ViewEncode<'a> for LibrarySpecView<'a> {
             size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         if let Some(ref v) = self.storage_template {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
+        for v in &self.exclusion_patterns {
             size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
@@ -3912,6 +3966,9 @@ impl<'a> ::buffa::ViewEncode<'a> for LibrarySpecView<'a> {
         }
         if let Some(ref v) = self.storage_template {
             ::buffa::types::put_string_field(19u32, v, buf);
+        }
+        for v in &self.exclusion_patterns {
+            ::buffa::types::put_string_field(20u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -4117,6 +4174,11 @@ impl LibrarySpecOwnedView {
     #[must_use]
     pub fn storage_template(&self) -> ::core::option::Option<&'_ str> {
         self.0.reborrow().storage_template
+    }
+    /// Field 20: `exclusion_patterns`
+    #[must_use]
+    pub fn exclusion_patterns(&self) -> &::buffa::RepeatedView<'_, &'_ str> {
+        &self.0.reborrow().exclusion_patterns
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<LibrarySpecView<'static>>>

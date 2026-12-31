@@ -26,9 +26,11 @@ import { Link, useParams } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Icon } from "../../icon.tsx";
+import { PhotoHlsVideo } from "../../photos/hls-video.tsx";
 import { JustifiedPhotoGrid, photoAssetToGridTile, PhotoSelectionBar } from "../../photos/justified-grid.tsx";
 import { PhotoLightbox } from "../../photos/lightbox.tsx";
 import { PhotoMapView } from "../../photos/map-view.tsx";
+import { BirthdayConfetti } from "../../photos/modals.tsx";
 import { usePhotoSpace } from "../../photos/photo-context.tsx";
 import { Button } from "../../ui.tsx";
 
@@ -668,6 +670,9 @@ function PhotosPeopleManageBody({ server }: { server: ServerEntry }) {
   const allUsers = useUsers(server).data ?? [];
   const [targetId, setTargetId] = useState<string>("");
   const [mergeSources, setMergeSources] = useState<Set<string>>(() => new Set());
+  const [selectedPeople, setSelectedPeople] = useState<Set<string>>(() => new Set());
+  const [shareUserId, setShareUserId] = useState<string>("");
+  const [shareMsg, setShareMsg] = useState<string>("");
   const [newGroupName, setNewGroupName] = useState("");
   const [inviteMemberIds, setInviteMemberIds] = useState<Set<string>>(() => new Set());
 
@@ -761,45 +766,161 @@ function PhotosPeopleManageBody({ server }: { server: ServerEntry }) {
         )}
       </section>
 
-      {/* Bulk Hide / Show / Pet Toggle */}
+      {/* Bulk Hide / Show / Delete / Share People (G-06) */}
       <section className="rounded-2xl border border-border bg-surface-raised p-4">
-        <h2 className="mb-3 type-headline font-semibold">Visibility & Attributes</h2>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {people.map((person) => (
-            <div key={person.id} className="flex items-center justify-between gap-2 rounded-xl border border-border bg-surface p-2">
-              <div className="flex min-w-0 items-center gap-2">
-                <div className="size-10 shrink-0 overflow-hidden rounded-full bg-surface-raised">
-                  {person.coverThumbUrl && (
-                    <img src={photoMediaUrl(server, person.coverThumbUrl)} alt="" className="h-full w-full object-cover" />
-                  )}
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h2 className="type-headline font-semibold">Visibility, Bulk Actions & Sharing</h2>
+            <button
+              type="button"
+              onClick={() =>
+                setSelectedPeople((prev) =>
+                  prev.size === people.length ? new Set() : new Set(people.map((p) => p.id)),
+                )
+              }
+              className="rounded-lg bg-fill px-2 py-0.5 text-[11px] font-medium hover:bg-fill-strong"
+            >
+              {selectedPeople.size === people.length && people.length > 0 ? "Deselect All" : "Select All"}
+            </button>
+          </div>
+          {selectedPeople.size > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="font-semibold text-accent-text">{selectedPeople.size} selected</span>
+              <button
+                type="button"
+                onClick={() =>
+                  actions.bulkUpdatePeople.mutate(
+                    { personIds: Array.from(selectedPeople), setHidden: true, hidden: true },
+                    { onSuccess: () => setSelectedPeople(new Set()) },
+                  )
+                }
+                className="rounded-lg bg-fill px-2.5 py-1 hover:bg-fill-strong"
+              >
+                Bulk Hide
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  actions.bulkUpdatePeople.mutate(
+                    { personIds: Array.from(selectedPeople), setHidden: true, hidden: false },
+                    { onSuccess: () => setSelectedPeople(new Set()) },
+                  )
+                }
+                className="rounded-lg bg-fill px-2.5 py-1 hover:bg-fill-strong"
+              >
+                Bulk Unhide
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!confirm(`Delete ${selectedPeople.size} selected person(s)? Photos are not deleted.`)) return;
+                  actions.deletePeople.mutate(Array.from(selectedPeople), {
+                    onSuccess: () => setSelectedPeople(new Set()),
+                  });
+                }}
+                className="rounded-lg bg-danger/15 px-2.5 py-1 text-danger hover:bg-danger/25"
+              >
+                Bulk Delete
+              </button>
+              {allUsers.filter((u) => u.id !== currentUser?.id).length > 0 && (
+                <div className="flex items-center gap-1 border-l border-border pl-2">
+                  <select
+                    value={shareUserId}
+                    onChange={(e) => setShareUserId(e.target.value)}
+                    className="rounded-lg border border-border bg-surface px-2 py-1 text-xs"
+                  >
+                    <option value="">Share photos with…</option>
+                    {allUsers
+                      .filter((u) => u.id !== currentUser?.id)
+                      .map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {u.displayName || u.name}
+                        </option>
+                      ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={!shareUserId || actions.bulkSharePeople.isPending}
+                    onClick={() =>
+                      actions.bulkSharePeople.mutate(
+                        { personIds: Array.from(selectedPeople), userIds: [shareUserId] },
+                        {
+                          onSuccess: (r) => {
+                            setShareMsg(`Shared ${r.updated} person link(s) with selected member.`);
+                            setSelectedPeople(new Set());
+                            setShareUserId("");
+                          },
+                        },
+                      )
+                    }
+                    className="rounded-lg bg-accent px-2.5 py-1 font-medium text-white disabled:opacity-50"
+                  >
+                    Share
+                  </button>
                 </div>
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-semibold">{person.name || "Unnamed"}</div>
-                  <div className="text-[11px] text-text-tertiary">{person.assetCount} photos</div>
-                </div>
-              </div>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() =>
-                    actions.updatePerson.mutate({ personId: person.id, setFavorite: true, favorite: !person.favorite })
-                  }
-                  className={`rounded-lg px-2 py-1 text-xs ${person.favorite ? "bg-rose-500/20 text-rose-400" : "bg-fill"}`}
-                >
-                  ★
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    actions.updatePerson.mutate({ personId: person.id, setHidden: true, hidden: !person.hidden })
-                  }
-                  className="rounded-lg bg-fill px-2 py-1 text-xs"
-                >
-                  {person.hidden ? "Unhide" : "Hide"}
-                </button>
-              </div>
+              )}
             </div>
-          ))}
+          )}
+        </div>
+        {shareMsg && <div className="mb-2 text-xs text-emerald-400">{shareMsg}</div>}
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {people.map((person) => {
+            const isChecked = selectedPeople.has(person.id);
+            return (
+              <div
+                key={person.id}
+                className={`flex items-center justify-between gap-2 rounded-xl border p-2 ${
+                  isChecked ? "border-accent bg-accent/10" : "border-border bg-surface"
+                }`}
+              >
+                <div className="flex min-w-0 items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    aria-label={`Select ${person.name || "Unnamed"}`}
+                    onChange={() =>
+                      setSelectedPeople((prev) => {
+                        const next = new Set(prev);
+                        if (next.has(person.id)) next.delete(person.id);
+                        else next.add(person.id);
+                        return next;
+                      })
+                    }
+                    className="accent-accent"
+                  />
+                  <div className="size-10 shrink-0 overflow-hidden rounded-full bg-surface-raised">
+                    {person.coverThumbUrl && (
+                      <img src={photoMediaUrl(server, person.coverThumbUrl)} alt="" className="h-full w-full object-cover" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-semibold">{person.name || "Unnamed"}</div>
+                    <div className="text-[11px] text-text-tertiary">{person.assetCount} photos</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      actions.updatePerson.mutate({ personId: person.id, setFavorite: true, favorite: !person.favorite })
+                    }
+                    className={`rounded-lg px-2 py-1 text-xs ${person.favorite ? "bg-rose-500/20 text-rose-400" : "bg-fill"}`}
+                  >
+                    ★
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      actions.updatePerson.mutate({ personId: person.id, setHidden: true, hidden: !person.hidden })
+                    }
+                    className="rounded-lg bg-fill px-2 py-1 text-xs"
+                  >
+                    {person.hidden ? "Unhide" : "Hide"}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -1091,6 +1212,7 @@ export function PhotosMemoriesScreen() {
       {/* Fullscreen Interactive Story Viewer */}
       {activeMem && activeMem.assets[slideIdx] && (
         <div className="fixed inset-0 z-50 flex flex-col bg-black text-white">
+          {activeMem.kind === PhotoMemoryKind.BIRTHDAY && <BirthdayConfetti />}
           {/* Segment progress bars */}
           <div className="flex gap-1 px-4 pt-3">
             {activeMem.assets.map((a, i) => (
@@ -1150,9 +1272,11 @@ export function PhotosMemoriesScreen() {
 
           <div className="relative flex min-h-0 flex-1 items-center justify-center p-4">
             {curIsVideo && curSlide ? (
-              <video
+              <PhotoHlsVideo
                 key={curSlide.itemId}
+                server={server}
                 src={photoMediaUrl(server, curSlide.streamUrl || curSlide.originalUrl)}
+                fallbackUrl={photoMediaUrl(server, curSlide.originalUrl)}
                 poster={photoMediaUrl(server, curSlide.previewUrl || curSlide.thumbUrl)}
                 autoPlay
                 controls

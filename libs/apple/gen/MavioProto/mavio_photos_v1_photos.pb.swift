@@ -1731,6 +1731,42 @@ public nonisolated struct Mavio_Photos_V1_GetMapClustersRequest: Sendable {
   /// Clears the value of `favoriteOnly`. Subsequent reads from it will return its default value.
   public mutating func clearFavoriteOnly() {self._favoriteOnly = nil}
 
+  public var includeArchived: Bool {
+    get {_includeArchived ?? false}
+    set {_includeArchived = newValue}
+  }
+  /// Returns true if `includeArchived` has been explicitly set.
+  public var hasIncludeArchived: Bool {self._includeArchived != nil}
+  /// Clears the value of `includeArchived`. Subsequent reads from it will return its default value.
+  public mutating func clearIncludeArchived() {self._includeArchived = nil}
+
+  public var withSharedAlbums: Bool {
+    get {_withSharedAlbums ?? false}
+    set {_withSharedAlbums = newValue}
+  }
+  /// Returns true if `withSharedAlbums` has been explicitly set.
+  public var hasWithSharedAlbums: Bool {self._withSharedAlbums != nil}
+  /// Clears the value of `withSharedAlbums`. Subsequent reads from it will return its default value.
+  public mutating func clearWithSharedAlbums() {self._withSharedAlbums = nil}
+
+  public var takenAfter: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {_takenAfter ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_takenAfter = newValue}
+  }
+  /// Returns true if `takenAfter` has been explicitly set.
+  public var hasTakenAfter: Bool {self._takenAfter != nil}
+  /// Clears the value of `takenAfter`. Subsequent reads from it will return its default value.
+  public mutating func clearTakenAfter() {self._takenAfter = nil}
+
+  public var takenBefore: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {_takenBefore ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_takenBefore = newValue}
+  }
+  /// Returns true if `takenBefore` has been explicitly set.
+  public var hasTakenBefore: Bool {self._takenBefore != nil}
+  /// Clears the value of `takenBefore`. Subsequent reads from it will return its default value.
+  public mutating func clearTakenBefore() {self._takenBefore = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1742,6 +1778,10 @@ public nonisolated struct Mavio_Photos_V1_GetMapClustersRequest: Sendable {
   fileprivate var _zoom: Int32? = nil
   fileprivate var _withPartners: Bool? = nil
   fileprivate var _favoriteOnly: Bool? = nil
+  fileprivate var _includeArchived: Bool? = nil
+  fileprivate var _withSharedAlbums: Bool? = nil
+  fileprivate var _takenAfter: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+  fileprivate var _takenBefore: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
 }
 
 public nonisolated struct Mavio_Photos_V1_MapCluster: Sendable {
@@ -2120,129 +2160,161 @@ public nonisolated struct Mavio_Photos_V1_GetAssetDetailResponse: Sendable {
   fileprivate var _asset: Mavio_Photos_V1_PhotoAsset? = nil
 }
 
-public nonisolated struct Mavio_Photos_V1_UpdateAssetsRequest: Sendable {
+public nonisolated struct Mavio_Photos_V1_UpdateAssetsRequest: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
-  public var itemIds: [String] = []
+  public var itemIds: [String] {
+    get {_storage._itemIds}
+    set {_uniqueStorage()._itemIds = newValue}
+  }
 
   public var takenAt: SwiftProtobuf.Google_Protobuf_Timestamp {
-    get {_takenAt ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
-    set {_takenAt = newValue}
+    get {_storage._takenAt ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_uniqueStorage()._takenAt = newValue}
   }
   /// Returns true if `takenAt` has been explicitly set.
-  public var hasTakenAt: Bool {self._takenAt != nil}
+  public var hasTakenAt: Bool {_storage._takenAt != nil}
   /// Clears the value of `takenAt`. Subsequent reads from it will return its default value.
-  public mutating func clearTakenAt() {self._takenAt = nil}
+  public mutating func clearTakenAt() {_uniqueStorage()._takenAt = nil}
 
   public var localOffsetMinutes: Int32 {
-    get {_localOffsetMinutes ?? 0}
-    set {_localOffsetMinutes = newValue}
+    get {_storage._localOffsetMinutes ?? 0}
+    set {_uniqueStorage()._localOffsetMinutes = newValue}
   }
   /// Returns true if `localOffsetMinutes` has been explicitly set.
-  public var hasLocalOffsetMinutes: Bool {self._localOffsetMinutes != nil}
+  public var hasLocalOffsetMinutes: Bool {_storage._localOffsetMinutes != nil}
   /// Clears the value of `localOffsetMinutes`. Subsequent reads from it will return its default value.
-  public mutating func clearLocalOffsetMinutes() {self._localOffsetMinutes = nil}
+  public mutating func clearLocalOffsetMinutes() {_uniqueStorage()._localOffsetMinutes = nil}
 
   public var description_p: String {
-    get {_description_p ?? String()}
-    set {_description_p = newValue}
+    get {_storage._description_p ?? String()}
+    set {_uniqueStorage()._description_p = newValue}
   }
   /// Returns true if `description_p` has been explicitly set.
-  public var hasDescription_p: Bool {self._description_p != nil}
+  public var hasDescription_p: Bool {_storage._description_p != nil}
   /// Clears the value of `description_p`. Subsequent reads from it will return its default value.
-  public mutating func clearDescription_p() {self._description_p = nil}
+  public mutating func clearDescription_p() {_uniqueStorage()._description_p = nil}
 
   public var rating: Int32 {
-    get {_rating ?? 0}
-    set {_rating = newValue}
+    get {_storage._rating ?? 0}
+    set {_uniqueStorage()._rating = newValue}
   }
   /// Returns true if `rating` has been explicitly set.
-  public var hasRating: Bool {self._rating != nil}
+  public var hasRating: Bool {_storage._rating != nil}
   /// Clears the value of `rating`. Subsequent reads from it will return its default value.
-  public mutating func clearRating() {self._rating = nil}
+  public mutating func clearRating() {_uniqueStorage()._rating = nil}
 
   public var latitude: Double {
-    get {_latitude ?? 0}
-    set {_latitude = newValue}
+    get {_storage._latitude ?? 0}
+    set {_uniqueStorage()._latitude = newValue}
   }
   /// Returns true if `latitude` has been explicitly set.
-  public var hasLatitude: Bool {self._latitude != nil}
+  public var hasLatitude: Bool {_storage._latitude != nil}
   /// Clears the value of `latitude`. Subsequent reads from it will return its default value.
-  public mutating func clearLatitude() {self._latitude = nil}
+  public mutating func clearLatitude() {_uniqueStorage()._latitude = nil}
 
   public var longitude: Double {
-    get {_longitude ?? 0}
-    set {_longitude = newValue}
+    get {_storage._longitude ?? 0}
+    set {_uniqueStorage()._longitude = newValue}
   }
   /// Returns true if `longitude` has been explicitly set.
-  public var hasLongitude: Bool {self._longitude != nil}
+  public var hasLongitude: Bool {_storage._longitude != nil}
   /// Clears the value of `longitude`. Subsequent reads from it will return its default value.
-  public mutating func clearLongitude() {self._longitude = nil}
+  public mutating func clearLongitude() {_uniqueStorage()._longitude = nil}
 
   public var setCoords: Bool {
-    get {_setCoords ?? false}
-    set {_setCoords = newValue}
+    get {_storage._setCoords ?? false}
+    set {_uniqueStorage()._setCoords = newValue}
   }
   /// Returns true if `setCoords` has been explicitly set.
-  public var hasSetCoords: Bool {self._setCoords != nil}
+  public var hasSetCoords: Bool {_storage._setCoords != nil}
   /// Clears the value of `setCoords`. Subsequent reads from it will return its default value.
-  public mutating func clearSetCoords() {self._setCoords = nil}
+  public mutating func clearSetCoords() {_uniqueStorage()._setCoords = nil}
 
   public var visibility: Mavio_Photos_V1_PhotoVisibility {
-    get {_visibility ?? .unspecified}
-    set {_visibility = newValue}
+    get {_storage._visibility ?? .unspecified}
+    set {_uniqueStorage()._visibility = newValue}
   }
   /// Returns true if `visibility` has been explicitly set.
-  public var hasVisibility: Bool {self._visibility != nil}
+  public var hasVisibility: Bool {_storage._visibility != nil}
   /// Clears the value of `visibility`. Subsequent reads from it will return its default value.
-  public mutating func clearVisibility() {self._visibility = nil}
+  public mutating func clearVisibility() {_uniqueStorage()._visibility = nil}
 
   public var setFavorite: Bool {
-    get {_setFavorite ?? false}
-    set {_setFavorite = newValue}
+    get {_storage._setFavorite ?? false}
+    set {_uniqueStorage()._setFavorite = newValue}
   }
   /// Returns true if `setFavorite` has been explicitly set.
-  public var hasSetFavorite: Bool {self._setFavorite != nil}
+  public var hasSetFavorite: Bool {_storage._setFavorite != nil}
   /// Clears the value of `setFavorite`. Subsequent reads from it will return its default value.
-  public mutating func clearSetFavorite() {self._setFavorite = nil}
+  public mutating func clearSetFavorite() {_uniqueStorage()._setFavorite = nil}
 
   public var favorite: Bool {
-    get {_favorite ?? false}
-    set {_favorite = newValue}
+    get {_storage._favorite ?? false}
+    set {_uniqueStorage()._favorite = newValue}
   }
   /// Returns true if `favorite` has been explicitly set.
-  public var hasFavorite: Bool {self._favorite != nil}
+  public var hasFavorite: Bool {_storage._favorite != nil}
   /// Clears the value of `favorite`. Subsequent reads from it will return its default value.
-  public mutating func clearFavorite() {self._favorite = nil}
+  public mutating func clearFavorite() {_uniqueStorage()._favorite = nil}
 
-  public var tags: [String] = []
+  public var tags: [String] {
+    get {_storage._tags}
+    set {_uniqueStorage()._tags = newValue}
+  }
 
   public var setTags: Bool {
-    get {_setTags ?? false}
-    set {_setTags = newValue}
+    get {_storage._setTags ?? false}
+    set {_uniqueStorage()._setTags = newValue}
   }
   /// Returns true if `setTags` has been explicitly set.
-  public var hasSetTags: Bool {self._setTags != nil}
+  public var hasSetTags: Bool {_storage._setTags != nil}
   /// Clears the value of `setTags`. Subsequent reads from it will return its default value.
-  public mutating func clearSetTags() {self._setTags = nil}
+  public mutating func clearSetTags() {_uniqueStorage()._setTags = nil}
+
+  public var setLivePhotoVideoID: Bool {
+    get {_storage._setLivePhotoVideoID ?? false}
+    set {_uniqueStorage()._setLivePhotoVideoID = newValue}
+  }
+  /// Returns true if `setLivePhotoVideoID` has been explicitly set.
+  public var hasSetLivePhotoVideoID: Bool {_storage._setLivePhotoVideoID != nil}
+  /// Clears the value of `setLivePhotoVideoID`. Subsequent reads from it will return its default value.
+  public mutating func clearSetLivePhotoVideoID() {_uniqueStorage()._setLivePhotoVideoID = nil}
+
+  public var livePhotoVideoID: String {
+    get {_storage._livePhotoVideoID ?? String()}
+    set {_uniqueStorage()._livePhotoVideoID = newValue}
+  }
+  /// Returns true if `livePhotoVideoID` has been explicitly set.
+  public var hasLivePhotoVideoID: Bool {_storage._livePhotoVideoID != nil}
+  /// Clears the value of `livePhotoVideoID`. Subsequent reads from it will return its default value.
+  public mutating func clearLivePhotoVideoID() {_uniqueStorage()._livePhotoVideoID = nil}
+
+  public var timeZone: String {
+    get {_storage._timeZone ?? String()}
+    set {_uniqueStorage()._timeZone = newValue}
+  }
+  /// Returns true if `timeZone` has been explicitly set.
+  public var hasTimeZone: Bool {_storage._timeZone != nil}
+  /// Clears the value of `timeZone`. Subsequent reads from it will return its default value.
+  public mutating func clearTimeZone() {_uniqueStorage()._timeZone = nil}
+
+  public var lockedToken: String {
+    get {_storage._lockedToken ?? String()}
+    set {_uniqueStorage()._lockedToken = newValue}
+  }
+  /// Returns true if `lockedToken` has been explicitly set.
+  public var hasLockedToken: Bool {_storage._lockedToken != nil}
+  /// Clears the value of `lockedToken`. Subsequent reads from it will return its default value.
+  public mutating func clearLockedToken() {_uniqueStorage()._lockedToken = nil}
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
-  fileprivate var _takenAt: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
-  fileprivate var _localOffsetMinutes: Int32? = nil
-  fileprivate var _description_p: String? = nil
-  fileprivate var _rating: Int32? = nil
-  fileprivate var _latitude: Double? = nil
-  fileprivate var _longitude: Double? = nil
-  fileprivate var _setCoords: Bool? = nil
-  fileprivate var _visibility: Mavio_Photos_V1_PhotoVisibility? = nil
-  fileprivate var _setFavorite: Bool? = nil
-  fileprivate var _favorite: Bool? = nil
-  fileprivate var _setTags: Bool? = nil
+  fileprivate var _storage = _StorageClass.defaultInstance
 }
 
 public nonisolated struct Mavio_Photos_V1_UpdateAssetsResponse: Sendable {
@@ -5989,6 +6061,69 @@ public nonisolated struct Mavio_Photos_V1_SearchPhotosRequest: @unchecked Sendab
   public var hasPartnerUserID: Bool {_storage._partnerUserID != nil}
   /// Clears the value of `partnerUserID`. Subsequent reads from it will return its default value.
   public mutating func clearPartnerUserID() {_uniqueStorage()._partnerUserID = nil}
+
+  public var hasBbox_p: Bool {
+    get {_storage._hasBbox_p ?? false}
+    set {_uniqueStorage()._hasBbox_p = newValue}
+  }
+  /// Returns true if `hasBbox_p` has been explicitly set.
+  public var hasHasBbox_p: Bool {_storage._hasBbox_p != nil}
+  /// Clears the value of `hasBbox_p`. Subsequent reads from it will return its default value.
+  public mutating func clearHasBbox_p() {_uniqueStorage()._hasBbox_p = nil}
+
+  public var west: Double {
+    get {_storage._west ?? 0}
+    set {_uniqueStorage()._west = newValue}
+  }
+  /// Returns true if `west` has been explicitly set.
+  public var hasWest: Bool {_storage._west != nil}
+  /// Clears the value of `west`. Subsequent reads from it will return its default value.
+  public mutating func clearWest() {_uniqueStorage()._west = nil}
+
+  public var south: Double {
+    get {_storage._south ?? 0}
+    set {_uniqueStorage()._south = newValue}
+  }
+  /// Returns true if `south` has been explicitly set.
+  public var hasSouth: Bool {_storage._south != nil}
+  /// Clears the value of `south`. Subsequent reads from it will return its default value.
+  public mutating func clearSouth() {_uniqueStorage()._south = nil}
+
+  public var east: Double {
+    get {_storage._east ?? 0}
+    set {_uniqueStorage()._east = newValue}
+  }
+  /// Returns true if `east` has been explicitly set.
+  public var hasEast: Bool {_storage._east != nil}
+  /// Clears the value of `east`. Subsequent reads from it will return its default value.
+  public mutating func clearEast() {_uniqueStorage()._east = nil}
+
+  public var north: Double {
+    get {_storage._north ?? 0}
+    set {_uniqueStorage()._north = newValue}
+  }
+  /// Returns true if `north` has been explicitly set.
+  public var hasNorth: Bool {_storage._north != nil}
+  /// Clears the value of `north`. Subsequent reads from it will return its default value.
+  public mutating func clearNorth() {_uniqueStorage()._north = nil}
+
+  public var includeArchived: Bool {
+    get {_storage._includeArchived ?? false}
+    set {_uniqueStorage()._includeArchived = newValue}
+  }
+  /// Returns true if `includeArchived` has been explicitly set.
+  public var hasIncludeArchived: Bool {_storage._includeArchived != nil}
+  /// Clears the value of `includeArchived`. Subsequent reads from it will return its default value.
+  public mutating func clearIncludeArchived() {_uniqueStorage()._includeArchived = nil}
+
+  public var withSharedAlbums: Bool {
+    get {_storage._withSharedAlbums ?? false}
+    set {_uniqueStorage()._withSharedAlbums = newValue}
+  }
+  /// Returns true if `withSharedAlbums` has been explicitly set.
+  public var hasWithSharedAlbums: Bool {_storage._withSharedAlbums != nil}
+  /// Clears the value of `withSharedAlbums`. Subsequent reads from it will return its default value.
+  public mutating func clearWithSharedAlbums() {_uniqueStorage()._withSharedAlbums = nil}
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -10129,6 +10264,1447 @@ public nonisolated struct Mavio_Photos_V1_AdminUpdateUserPhotoQuotaResponse: Sen
   fileprivate var _settings: Mavio_Photos_V1_PhotoUserSettings? = nil
 }
 
+public nonisolated struct Mavio_Photos_V1_RestoreAllTrashRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Photos_V1_RestoreAllTrashResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var restored: Int32 {
+    get {_restored ?? 0}
+    set {_restored = newValue}
+  }
+  /// Returns true if `restored` has been explicitly set.
+  public var hasRestored: Bool {self._restored != nil}
+  /// Clears the value of `restored`. Subsequent reads from it will return its default value.
+  public mutating func clearRestored() {self._restored = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _restored: Int32? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_PhotoAssetFile: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var kind: String {
+    get {_kind ?? String()}
+    set {_kind = newValue}
+  }
+  /// Returns true if `kind` has been explicitly set.
+  public var hasKind: Bool {self._kind != nil}
+  /// Clears the value of `kind`. Subsequent reads from it will return its default value.
+  public mutating func clearKind() {self._kind = nil}
+
+  public var filename: String {
+    get {_filename ?? String()}
+    set {_filename = newValue}
+  }
+  /// Returns true if `filename` has been explicitly set.
+  public var hasFilename: Bool {self._filename != nil}
+  /// Clears the value of `filename`. Subsequent reads from it will return its default value.
+  public mutating func clearFilename() {self._filename = nil}
+
+  public var sizeBytes: Int64 {
+    get {_sizeBytes ?? 0}
+    set {_sizeBytes = newValue}
+  }
+  /// Returns true if `sizeBytes` has been explicitly set.
+  public var hasSizeBytes: Bool {self._sizeBytes != nil}
+  /// Clears the value of `sizeBytes`. Subsequent reads from it will return its default value.
+  public mutating func clearSizeBytes() {self._sizeBytes = nil}
+
+  public var modifiedAt: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {_modifiedAt ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_modifiedAt = newValue}
+  }
+  /// Returns true if `modifiedAt` has been explicitly set.
+  public var hasModifiedAt: Bool {self._modifiedAt != nil}
+  /// Clears the value of `modifiedAt`. Subsequent reads from it will return its default value.
+  public mutating func clearModifiedAt() {self._modifiedAt = nil}
+
+  public var downloadURL: String {
+    get {_downloadURL ?? String()}
+    set {_downloadURL = newValue}
+  }
+  /// Returns true if `downloadURL` has been explicitly set.
+  public var hasDownloadURL: Bool {self._downloadURL != nil}
+  /// Clears the value of `downloadURL`. Subsequent reads from it will return its default value.
+  public mutating func clearDownloadURL() {self._downloadURL = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _kind: String? = nil
+  fileprivate var _filename: String? = nil
+  fileprivate var _sizeBytes: Int64? = nil
+  fileprivate var _modifiedAt: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+  fileprivate var _downloadURL: String? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_ListAssetFilesRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var itemID: String {
+    get {_itemID ?? String()}
+    set {_itemID = newValue}
+  }
+  /// Returns true if `itemID` has been explicitly set.
+  public var hasItemID: Bool {self._itemID != nil}
+  /// Clears the value of `itemID`. Subsequent reads from it will return its default value.
+  public mutating func clearItemID() {self._itemID = nil}
+
+  public var lockedToken: String {
+    get {_lockedToken ?? String()}
+    set {_lockedToken = newValue}
+  }
+  /// Returns true if `lockedToken` has been explicitly set.
+  public var hasLockedToken: Bool {self._lockedToken != nil}
+  /// Clears the value of `lockedToken`. Subsequent reads from it will return its default value.
+  public mutating func clearLockedToken() {self._lockedToken = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _itemID: String? = nil
+  fileprivate var _lockedToken: String? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_ListAssetFilesResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var files: [Mavio_Photos_V1_PhotoAssetFile] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Photos_V1_DeleteAssetFileRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var itemID: String {
+    get {_itemID ?? String()}
+    set {_itemID = newValue}
+  }
+  /// Returns true if `itemID` has been explicitly set.
+  public var hasItemID: Bool {self._itemID != nil}
+  /// Clears the value of `itemID`. Subsequent reads from it will return its default value.
+  public mutating func clearItemID() {self._itemID = nil}
+
+  public var kind: String {
+    get {_kind ?? String()}
+    set {_kind = newValue}
+  }
+  /// Returns true if `kind` has been explicitly set.
+  public var hasKind: Bool {self._kind != nil}
+  /// Clears the value of `kind`. Subsequent reads from it will return its default value.
+  public mutating func clearKind() {self._kind = nil}
+
+  public var lockedToken: String {
+    get {_lockedToken ?? String()}
+    set {_lockedToken = newValue}
+  }
+  /// Returns true if `lockedToken` has been explicitly set.
+  public var hasLockedToken: Bool {self._lockedToken != nil}
+  /// Clears the value of `lockedToken`. Subsequent reads from it will return its default value.
+  public mutating func clearLockedToken() {self._lockedToken = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _itemID: String? = nil
+  fileprivate var _kind: String? = nil
+  fileprivate var _lockedToken: String? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_DeleteAssetFileResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Photos_V1_DeletePersonRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var personID: String {
+    get {_personID ?? String()}
+    set {_personID = newValue}
+  }
+  /// Returns true if `personID` has been explicitly set.
+  public var hasPersonID: Bool {self._personID != nil}
+  /// Clears the value of `personID`. Subsequent reads from it will return its default value.
+  public mutating func clearPersonID() {self._personID = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _personID: String? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_DeletePersonResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Photos_V1_DeletePeopleRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var personIds: [String] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Photos_V1_DeletePeopleResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var deleted: Int32 {
+    get {_deleted ?? 0}
+    set {_deleted = newValue}
+  }
+  /// Returns true if `deleted` has been explicitly set.
+  public var hasDeleted: Bool {self._deleted != nil}
+  /// Clears the value of `deleted`. Subsequent reads from it will return its default value.
+  public mutating func clearDeleted() {self._deleted = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _deleted: Int32? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_BulkUpdatePeopleRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var personIds: [String] = []
+
+  public var setHidden: Bool {
+    get {_setHidden ?? false}
+    set {_setHidden = newValue}
+  }
+  /// Returns true if `setHidden` has been explicitly set.
+  public var hasSetHidden: Bool {self._setHidden != nil}
+  /// Clears the value of `setHidden`. Subsequent reads from it will return its default value.
+  public mutating func clearSetHidden() {self._setHidden = nil}
+
+  public var hidden: Bool {
+    get {_hidden ?? false}
+    set {_hidden = newValue}
+  }
+  /// Returns true if `hidden` has been explicitly set.
+  public var hasHidden: Bool {self._hidden != nil}
+  /// Clears the value of `hidden`. Subsequent reads from it will return its default value.
+  public mutating func clearHidden() {self._hidden = nil}
+
+  public var setFavorite: Bool {
+    get {_setFavorite ?? false}
+    set {_setFavorite = newValue}
+  }
+  /// Returns true if `setFavorite` has been explicitly set.
+  public var hasSetFavorite: Bool {self._setFavorite != nil}
+  /// Clears the value of `setFavorite`. Subsequent reads from it will return its default value.
+  public mutating func clearSetFavorite() {self._setFavorite = nil}
+
+  public var favorite: Bool {
+    get {_favorite ?? false}
+    set {_favorite = newValue}
+  }
+  /// Returns true if `favorite` has been explicitly set.
+  public var hasFavorite: Bool {self._favorite != nil}
+  /// Clears the value of `favorite`. Subsequent reads from it will return its default value.
+  public mutating func clearFavorite() {self._favorite = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _setHidden: Bool? = nil
+  fileprivate var _hidden: Bool? = nil
+  fileprivate var _setFavorite: Bool? = nil
+  fileprivate var _favorite: Bool? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_BulkUpdatePeopleResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var updated: Int32 {
+    get {_updated ?? 0}
+    set {_updated = newValue}
+  }
+  /// Returns true if `updated` has been explicitly set.
+  public var hasUpdated: Bool {self._updated != nil}
+  /// Clears the value of `updated`. Subsequent reads from it will return its default value.
+  public mutating func clearUpdated() {self._updated = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _updated: Int32? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_ReassignFacesRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// Either provide explicit face_ids OR (source_person_id + item_ids) to bulk
+  /// unmerge faces of source_person_id on selected photos.
+  public var faceIds: [String] = []
+
+  public var sourcePersonID: String {
+    get {_sourcePersonID ?? String()}
+    set {_sourcePersonID = newValue}
+  }
+  /// Returns true if `sourcePersonID` has been explicitly set.
+  public var hasSourcePersonID: Bool {self._sourcePersonID != nil}
+  /// Clears the value of `sourcePersonID`. Subsequent reads from it will return its default value.
+  public mutating func clearSourcePersonID() {self._sourcePersonID = nil}
+
+  public var itemIds: [String] = []
+
+  public var targetPersonID: String {
+    get {_targetPersonID ?? String()}
+    set {_targetPersonID = newValue}
+  }
+  /// Returns true if `targetPersonID` has been explicitly set.
+  public var hasTargetPersonID: Bool {self._targetPersonID != nil}
+  /// Clears the value of `targetPersonID`. Subsequent reads from it will return its default value.
+  public mutating func clearTargetPersonID() {self._targetPersonID = nil}
+
+  public var newPersonName: String {
+    get {_newPersonName ?? String()}
+    set {_newPersonName = newValue}
+  }
+  /// Returns true if `newPersonName` has been explicitly set.
+  public var hasNewPersonName: Bool {self._newPersonName != nil}
+  /// Clears the value of `newPersonName`. Subsequent reads from it will return its default value.
+  public mutating func clearNewPersonName() {self._newPersonName = nil}
+
+  public var detach: Bool {
+    get {_detach ?? false}
+    set {_detach = newValue}
+  }
+  /// Returns true if `detach` has been explicitly set.
+  public var hasDetach: Bool {self._detach != nil}
+  /// Clears the value of `detach`. Subsequent reads from it will return its default value.
+  public mutating func clearDetach() {self._detach = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _sourcePersonID: String? = nil
+  fileprivate var _targetPersonID: String? = nil
+  fileprivate var _newPersonName: String? = nil
+  fileprivate var _detach: Bool? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_ReassignFacesResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var reassigned: Int32 {
+    get {_reassigned ?? 0}
+    set {_reassigned = newValue}
+  }
+  /// Returns true if `reassigned` has been explicitly set.
+  public var hasReassigned: Bool {self._reassigned != nil}
+  /// Clears the value of `reassigned`. Subsequent reads from it will return its default value.
+  public mutating func clearReassigned() {self._reassigned = nil}
+
+  public var person: Mavio_Photos_V1_PhotoPerson {
+    get {_person ?? Mavio_Photos_V1_PhotoPerson()}
+    set {_person = newValue}
+  }
+  /// Returns true if `person` has been explicitly set.
+  public var hasPerson: Bool {self._person != nil}
+  /// Clears the value of `person`. Subsequent reads from it will return its default value.
+  public mutating func clearPerson() {self._person = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _reassigned: Int32? = nil
+  fileprivate var _person: Mavio_Photos_V1_PhotoPerson? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_GetPersonStatsRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var personID: String {
+    get {_personID ?? String()}
+    set {_personID = newValue}
+  }
+  /// Returns true if `personID` has been explicitly set.
+  public var hasPersonID: Bool {self._personID != nil}
+  /// Clears the value of `personID`. Subsequent reads from it will return its default value.
+  public mutating func clearPersonID() {self._personID = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _personID: String? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_GetPersonStatsResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var photoCount: Int32 {
+    get {_photoCount ?? 0}
+    set {_photoCount = newValue}
+  }
+  /// Returns true if `photoCount` has been explicitly set.
+  public var hasPhotoCount: Bool {self._photoCount != nil}
+  /// Clears the value of `photoCount`. Subsequent reads from it will return its default value.
+  public mutating func clearPhotoCount() {self._photoCount = nil}
+
+  public var videoCount: Int32 {
+    get {_videoCount ?? 0}
+    set {_videoCount = newValue}
+  }
+  /// Returns true if `videoCount` has been explicitly set.
+  public var hasVideoCount: Bool {self._videoCount != nil}
+  /// Clears the value of `videoCount`. Subsequent reads from it will return its default value.
+  public mutating func clearVideoCount() {self._videoCount = nil}
+
+  public var totalCount: Int32 {
+    get {_totalCount ?? 0}
+    set {_totalCount = newValue}
+  }
+  /// Returns true if `totalCount` has been explicitly set.
+  public var hasTotalCount: Bool {self._totalCount != nil}
+  /// Clears the value of `totalCount`. Subsequent reads from it will return its default value.
+  public mutating func clearTotalCount() {self._totalCount = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _photoCount: Int32? = nil
+  fileprivate var _videoCount: Int32? = nil
+  fileprivate var _totalCount: Int32? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_BulkSharePeopleRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var personIds: [String] = []
+
+  public var userIds: [String] = []
+
+  public var revoke: Bool {
+    get {_revoke ?? false}
+    set {_revoke = newValue}
+  }
+  /// Returns true if `revoke` has been explicitly set.
+  public var hasRevoke: Bool {self._revoke != nil}
+  /// Clears the value of `revoke`. Subsequent reads from it will return its default value.
+  public mutating func clearRevoke() {self._revoke = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _revoke: Bool? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_BulkSharePeopleResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var updated: Int32 {
+    get {_updated ?? 0}
+    set {_updated = newValue}
+  }
+  /// Returns true if `updated` has been explicitly set.
+  public var hasUpdated: Bool {self._updated != nil}
+  /// Clears the value of `updated`. Subsequent reads from it will return its default value.
+  public mutating func clearUpdated() {self._updated = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _updated: Int32? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_GetSearchSuggestionsRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// "country", "state", "city", "make", "model", "lens_model"
+  public var field: String {
+    get {_field ?? String()}
+    set {_field = newValue}
+  }
+  /// Returns true if `field` has been explicitly set.
+  public var hasField: Bool {self._field != nil}
+  /// Clears the value of `field`. Subsequent reads from it will return its default value.
+  public mutating func clearField() {self._field = nil}
+
+  public var prefix: String {
+    get {_prefix ?? String()}
+    set {_prefix = newValue}
+  }
+  /// Returns true if `prefix` has been explicitly set.
+  public var hasPrefix: Bool {self._prefix != nil}
+  /// Clears the value of `prefix`. Subsequent reads from it will return its default value.
+  public mutating func clearPrefix() {self._prefix = nil}
+
+  public var limit: Int32 {
+    get {_limit ?? 0}
+    set {_limit = newValue}
+  }
+  /// Returns true if `limit` has been explicitly set.
+  public var hasLimit: Bool {self._limit != nil}
+  /// Clears the value of `limit`. Subsequent reads from it will return its default value.
+  public mutating func clearLimit() {self._limit = nil}
+
+  public var withPartners: Bool {
+    get {_withPartners ?? false}
+    set {_withPartners = newValue}
+  }
+  /// Returns true if `withPartners` has been explicitly set.
+  public var hasWithPartners: Bool {self._withPartners != nil}
+  /// Clears the value of `withPartners`. Subsequent reads from it will return its default value.
+  public mutating func clearWithPartners() {self._withPartners = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _field: String? = nil
+  fileprivate var _prefix: String? = nil
+  fileprivate var _limit: Int32? = nil
+  fileprivate var _withPartners: Bool? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_GetSearchSuggestionsResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var values: [String] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Photos_V1_GetSearchStatsRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var filter: Mavio_Photos_V1_SearchPhotosRequest {
+    get {_filter ?? Mavio_Photos_V1_SearchPhotosRequest()}
+    set {_filter = newValue}
+  }
+  /// Returns true if `filter` has been explicitly set.
+  public var hasFilter: Bool {self._filter != nil}
+  /// Clears the value of `filter`. Subsequent reads from it will return its default value.
+  public mutating func clearFilter() {self._filter = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _filter: Mavio_Photos_V1_SearchPhotosRequest? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_GetSearchStatsResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var total: Int32 {
+    get {_total ?? 0}
+    set {_total = newValue}
+  }
+  /// Returns true if `total` has been explicitly set.
+  public var hasTotal: Bool {self._total != nil}
+  /// Clears the value of `total`. Subsequent reads from it will return its default value.
+  public mutating func clearTotal() {self._total = nil}
+
+  public var photoCount: Int32 {
+    get {_photoCount ?? 0}
+    set {_photoCount = newValue}
+  }
+  /// Returns true if `photoCount` has been explicitly set.
+  public var hasPhotoCount: Bool {self._photoCount != nil}
+  /// Clears the value of `photoCount`. Subsequent reads from it will return its default value.
+  public mutating func clearPhotoCount() {self._photoCount = nil}
+
+  public var videoCount: Int32 {
+    get {_videoCount ?? 0}
+    set {_videoCount = newValue}
+  }
+  /// Returns true if `videoCount` has been explicitly set.
+  public var hasVideoCount: Bool {self._videoCount != nil}
+  /// Clears the value of `videoCount`. Subsequent reads from it will return its default value.
+  public mutating func clearVideoCount() {self._videoCount = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _total: Int32? = nil
+  fileprivate var _photoCount: Int32? = nil
+  fileprivate var _videoCount: Int32? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_DuplicateWorkflowRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var workflowID: String {
+    get {_workflowID ?? String()}
+    set {_workflowID = newValue}
+  }
+  /// Returns true if `workflowID` has been explicitly set.
+  public var hasWorkflowID: Bool {self._workflowID != nil}
+  /// Clears the value of `workflowID`. Subsequent reads from it will return its default value.
+  public mutating func clearWorkflowID() {self._workflowID = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _workflowID: String? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_DuplicateWorkflowResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var workflow: Mavio_Photos_V1_PhotoWorkflow {
+    get {_workflow ?? Mavio_Photos_V1_PhotoWorkflow()}
+    set {_workflow = newValue}
+  }
+  /// Returns true if `workflow` has been explicitly set.
+  public var hasWorkflow: Bool {self._workflow != nil}
+  /// Clears the value of `workflow`. Subsequent reads from it will return its default value.
+  public mutating func clearWorkflow() {self._workflow = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _workflow: Mavio_Photos_V1_PhotoWorkflow? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_PhotoWorkflowTemplate: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var key: String {
+    get {_key ?? String()}
+    set {_key = newValue}
+  }
+  /// Returns true if `key` has been explicitly set.
+  public var hasKey: Bool {self._key != nil}
+  /// Clears the value of `key`. Subsequent reads from it will return its default value.
+  public mutating func clearKey() {self._key = nil}
+
+  public var name: String {
+    get {_name ?? String()}
+    set {_name = newValue}
+  }
+  /// Returns true if `name` has been explicitly set.
+  public var hasName: Bool {self._name != nil}
+  /// Clears the value of `name`. Subsequent reads from it will return its default value.
+  public mutating func clearName() {self._name = nil}
+
+  public var description_p: String {
+    get {_description_p ?? String()}
+    set {_description_p = newValue}
+  }
+  /// Returns true if `description_p` has been explicitly set.
+  public var hasDescription_p: Bool {self._description_p != nil}
+  /// Clears the value of `description_p`. Subsequent reads from it will return its default value.
+  public mutating func clearDescription_p() {self._description_p = nil}
+
+  public var trigger: String {
+    get {_trigger ?? String()}
+    set {_trigger = newValue}
+  }
+  /// Returns true if `trigger` has been explicitly set.
+  public var hasTrigger: Bool {self._trigger != nil}
+  /// Clears the value of `trigger`. Subsequent reads from it will return its default value.
+  public mutating func clearTrigger() {self._trigger = nil}
+
+  public var filtersJson: String {
+    get {_filtersJson ?? String()}
+    set {_filtersJson = newValue}
+  }
+  /// Returns true if `filtersJson` has been explicitly set.
+  public var hasFiltersJson: Bool {self._filtersJson != nil}
+  /// Clears the value of `filtersJson`. Subsequent reads from it will return its default value.
+  public mutating func clearFiltersJson() {self._filtersJson = nil}
+
+  public var actionsJson: String {
+    get {_actionsJson ?? String()}
+    set {_actionsJson = newValue}
+  }
+  /// Returns true if `actionsJson` has been explicitly set.
+  public var hasActionsJson: Bool {self._actionsJson != nil}
+  /// Clears the value of `actionsJson`. Subsequent reads from it will return its default value.
+  public mutating func clearActionsJson() {self._actionsJson = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _key: String? = nil
+  fileprivate var _name: String? = nil
+  fileprivate var _description_p: String? = nil
+  fileprivate var _trigger: String? = nil
+  fileprivate var _filtersJson: String? = nil
+  fileprivate var _actionsJson: String? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_ListWorkflowTemplatesRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Photos_V1_ListWorkflowTemplatesResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var templates: [Mavio_Photos_V1_PhotoWorkflowTemplate] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Photos_V1_PhotoSystemConfig: @unchecked Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var thumbnailSize: Int32 {
+    get {_storage._thumbnailSize ?? 0}
+    set {_uniqueStorage()._thumbnailSize = newValue}
+  }
+  /// Returns true if `thumbnailSize` has been explicitly set.
+  public var hasThumbnailSize: Bool {_storage._thumbnailSize != nil}
+  /// Clears the value of `thumbnailSize`. Subsequent reads from it will return its default value.
+  public mutating func clearThumbnailSize() {_uniqueStorage()._thumbnailSize = nil}
+
+  public var previewSize: Int32 {
+    get {_storage._previewSize ?? 0}
+    set {_uniqueStorage()._previewSize = newValue}
+  }
+  /// Returns true if `previewSize` has been explicitly set.
+  public var hasPreviewSize: Bool {_storage._previewSize != nil}
+  /// Clears the value of `previewSize`. Subsequent reads from it will return its default value.
+  public mutating func clearPreviewSize() {_uniqueStorage()._previewSize = nil}
+
+  public var fullsizeSize: Int32 {
+    get {_storage._fullsizeSize ?? 0}
+    set {_uniqueStorage()._fullsizeSize = newValue}
+  }
+  /// Returns true if `fullsizeSize` has been explicitly set.
+  public var hasFullsizeSize: Bool {_storage._fullsizeSize != nil}
+  /// Clears the value of `fullsizeSize`. Subsequent reads from it will return its default value.
+  public mutating func clearFullsizeSize() {_uniqueStorage()._fullsizeSize = nil}
+
+  public var imageQuality: Int32 {
+    get {_storage._imageQuality ?? 0}
+    set {_uniqueStorage()._imageQuality = newValue}
+  }
+  /// Returns true if `imageQuality` has been explicitly set.
+  public var hasImageQuality: Bool {_storage._imageQuality != nil}
+  /// Clears the value of `imageQuality`. Subsequent reads from it will return its default value.
+  public mutating func clearImageQuality() {_uniqueStorage()._imageQuality = nil}
+
+  public var extractRawEmbed: Bool {
+    get {_storage._extractRawEmbed ?? false}
+    set {_uniqueStorage()._extractRawEmbed = newValue}
+  }
+  /// Returns true if `extractRawEmbed` has been explicitly set.
+  public var hasExtractRawEmbed: Bool {_storage._extractRawEmbed != nil}
+  /// Clears the value of `extractRawEmbed`. Subsequent reads from it will return its default value.
+  public mutating func clearExtractRawEmbed() {_uniqueStorage()._extractRawEmbed = nil}
+
+  public var videoCodec: String {
+    get {_storage._videoCodec ?? String()}
+    set {_uniqueStorage()._videoCodec = newValue}
+  }
+  /// Returns true if `videoCodec` has been explicitly set.
+  public var hasVideoCodec: Bool {_storage._videoCodec != nil}
+  /// Clears the value of `videoCodec`. Subsequent reads from it will return its default value.
+  public mutating func clearVideoCodec() {_uniqueStorage()._videoCodec = nil}
+
+  public var videoCrf: Int32 {
+    get {_storage._videoCrf ?? 0}
+    set {_uniqueStorage()._videoCrf = newValue}
+  }
+  /// Returns true if `videoCrf` has been explicitly set.
+  public var hasVideoCrf: Bool {_storage._videoCrf != nil}
+  /// Clears the value of `videoCrf`. Subsequent reads from it will return its default value.
+  public mutating func clearVideoCrf() {_uniqueStorage()._videoCrf = nil}
+
+  public var videoMaxResolution: Int32 {
+    get {_storage._videoMaxResolution ?? 0}
+    set {_uniqueStorage()._videoMaxResolution = newValue}
+  }
+  /// Returns true if `videoMaxResolution` has been explicitly set.
+  public var hasVideoMaxResolution: Bool {_storage._videoMaxResolution != nil}
+  /// Clears the value of `videoMaxResolution`. Subsequent reads from it will return its default value.
+  public mutating func clearVideoMaxResolution() {_uniqueStorage()._videoMaxResolution = nil}
+
+  public var videoHwaccel: Bool {
+    get {_storage._videoHwaccel ?? false}
+    set {_uniqueStorage()._videoHwaccel = newValue}
+  }
+  /// Returns true if `videoHwaccel` has been explicitly set.
+  public var hasVideoHwaccel: Bool {_storage._videoHwaccel != nil}
+  /// Clears the value of `videoHwaccel`. Subsequent reads from it will return its default value.
+  public mutating func clearVideoHwaccel() {_uniqueStorage()._videoHwaccel = nil}
+
+  public var videoToneMapping: String {
+    get {_storage._videoToneMapping ?? String()}
+    set {_uniqueStorage()._videoToneMapping = newValue}
+  }
+  /// Returns true if `videoToneMapping` has been explicitly set.
+  public var hasVideoToneMapping: Bool {_storage._videoToneMapping != nil}
+  /// Clears the value of `videoToneMapping`. Subsequent reads from it will return its default value.
+  public mutating func clearVideoToneMapping() {_uniqueStorage()._videoToneMapping = nil}
+
+  public var mlClipModel: String {
+    get {_storage._mlClipModel ?? String()}
+    set {_uniqueStorage()._mlClipModel = newValue}
+  }
+  /// Returns true if `mlClipModel` has been explicitly set.
+  public var hasMlClipModel: Bool {_storage._mlClipModel != nil}
+  /// Clears the value of `mlClipModel`. Subsequent reads from it will return its default value.
+  public mutating func clearMlClipModel() {_uniqueStorage()._mlClipModel = nil}
+
+  public var mlFaceModel: String {
+    get {_storage._mlFaceModel ?? String()}
+    set {_uniqueStorage()._mlFaceModel = newValue}
+  }
+  /// Returns true if `mlFaceModel` has been explicitly set.
+  public var hasMlFaceModel: Bool {_storage._mlFaceModel != nil}
+  /// Clears the value of `mlFaceModel`. Subsequent reads from it will return its default value.
+  public mutating func clearMlFaceModel() {_uniqueStorage()._mlFaceModel = nil}
+
+  public var mlOcrModel: String {
+    get {_storage._mlOcrModel ?? String()}
+    set {_uniqueStorage()._mlOcrModel = newValue}
+  }
+  /// Returns true if `mlOcrModel` has been explicitly set.
+  public var hasMlOcrModel: Bool {_storage._mlOcrModel != nil}
+  /// Clears the value of `mlOcrModel`. Subsequent reads from it will return its default value.
+  public mutating func clearMlOcrModel() {_uniqueStorage()._mlOcrModel = nil}
+
+  public var mlMinFaceScore: Float {
+    get {_storage._mlMinFaceScore ?? 0}
+    set {_uniqueStorage()._mlMinFaceScore = newValue}
+  }
+  /// Returns true if `mlMinFaceScore` has been explicitly set.
+  public var hasMlMinFaceScore: Bool {_storage._mlMinFaceScore != nil}
+  /// Clears the value of `mlMinFaceScore`. Subsequent reads from it will return its default value.
+  public mutating func clearMlMinFaceScore() {_uniqueStorage()._mlMinFaceScore = nil}
+
+  public var mlMaxFaceDistance: Float {
+    get {_storage._mlMaxFaceDistance ?? 0}
+    set {_uniqueStorage()._mlMaxFaceDistance = newValue}
+  }
+  /// Returns true if `mlMaxFaceDistance` has been explicitly set.
+  public var hasMlMaxFaceDistance: Bool {_storage._mlMaxFaceDistance != nil}
+  /// Clears the value of `mlMaxFaceDistance`. Subsequent reads from it will return its default value.
+  public mutating func clearMlMaxFaceDistance() {_uniqueStorage()._mlMaxFaceDistance = nil}
+
+  public var mlDefaultMinFaces: Int32 {
+    get {_storage._mlDefaultMinFaces ?? 0}
+    set {_uniqueStorage()._mlDefaultMinFaces = newValue}
+  }
+  /// Returns true if `mlDefaultMinFaces` has been explicitly set.
+  public var hasMlDefaultMinFaces: Bool {_storage._mlDefaultMinFaces != nil}
+  /// Clears the value of `mlDefaultMinFaces`. Subsequent reads from it will return its default value.
+  public mutating func clearMlDefaultMinFaces() {_uniqueStorage()._mlDefaultMinFaces = nil}
+
+  public var mlClipMinScore: Float {
+    get {_storage._mlClipMinScore ?? 0}
+    set {_uniqueStorage()._mlClipMinScore = newValue}
+  }
+  /// Returns true if `mlClipMinScore` has been explicitly set.
+  public var hasMlClipMinScore: Bool {_storage._mlClipMinScore != nil}
+  /// Clears the value of `mlClipMinScore`. Subsequent reads from it will return its default value.
+  public mutating func clearMlClipMinScore() {_uniqueStorage()._mlClipMinScore = nil}
+
+  public var mlOcrMaxResolution: Int32 {
+    get {_storage._mlOcrMaxResolution ?? 0}
+    set {_uniqueStorage()._mlOcrMaxResolution = newValue}
+  }
+  /// Returns true if `mlOcrMaxResolution` has been explicitly set.
+  public var hasMlOcrMaxResolution: Bool {_storage._mlOcrMaxResolution != nil}
+  /// Clears the value of `mlOcrMaxResolution`. Subsequent reads from it will return its default value.
+  public mutating func clearMlOcrMaxResolution() {_uniqueStorage()._mlOcrMaxResolution = nil}
+
+  public var mlModelTtlSeconds: Int32 {
+    get {_storage._mlModelTtlSeconds ?? 0}
+    set {_uniqueStorage()._mlModelTtlSeconds = newValue}
+  }
+  /// Returns true if `mlModelTtlSeconds` has been explicitly set.
+  public var hasMlModelTtlSeconds: Bool {_storage._mlModelTtlSeconds != nil}
+  /// Clears the value of `mlModelTtlSeconds`. Subsequent reads from it will return its default value.
+  public mutating func clearMlModelTtlSeconds() {_uniqueStorage()._mlModelTtlSeconds = nil}
+
+  public var mlPreferHardwareEp: Bool {
+    get {_storage._mlPreferHardwareEp ?? false}
+    set {_uniqueStorage()._mlPreferHardwareEp = newValue}
+  }
+  /// Returns true if `mlPreferHardwareEp` has been explicitly set.
+  public var hasMlPreferHardwareEp: Bool {_storage._mlPreferHardwareEp != nil}
+  /// Clears the value of `mlPreferHardwareEp`. Subsequent reads from it will return its default value.
+  public mutating func clearMlPreferHardwareEp() {_uniqueStorage()._mlPreferHardwareEp = nil}
+
+  public var trashRetentionDays: Int32 {
+    get {_storage._trashRetentionDays ?? 0}
+    set {_uniqueStorage()._trashRetentionDays = newValue}
+  }
+  /// Returns true if `trashRetentionDays` has been explicitly set.
+  public var hasTrashRetentionDays: Bool {_storage._trashRetentionDays != nil}
+  /// Clears the value of `trashRetentionDays`. Subsequent reads from it will return its default value.
+  public mutating func clearTrashRetentionDays() {_uniqueStorage()._trashRetentionDays = nil}
+
+  public var defaultStorageTemplate: String {
+    get {_storage._defaultStorageTemplate ?? String()}
+    set {_uniqueStorage()._defaultStorageTemplate = newValue}
+  }
+  /// Returns true if `defaultStorageTemplate` has been explicitly set.
+  public var hasDefaultStorageTemplate: Bool {_storage._defaultStorageTemplate != nil}
+  /// Clears the value of `defaultStorageTemplate`. Subsequent reads from it will return its default value.
+  public mutating func clearDefaultStorageTemplate() {_uniqueStorage()._defaultStorageTemplate = nil}
+
+  public var mapLightTileURL: String {
+    get {_storage._mapLightTileURL ?? String()}
+    set {_uniqueStorage()._mapLightTileURL = newValue}
+  }
+  /// Returns true if `mapLightTileURL` has been explicitly set.
+  public var hasMapLightTileURL: Bool {_storage._mapLightTileURL != nil}
+  /// Clears the value of `mapLightTileURL`. Subsequent reads from it will return its default value.
+  public mutating func clearMapLightTileURL() {_uniqueStorage()._mapLightTileURL = nil}
+
+  public var mapDarkTileURL: String {
+    get {_storage._mapDarkTileURL ?? String()}
+    set {_uniqueStorage()._mapDarkTileURL = newValue}
+  }
+  /// Returns true if `mapDarkTileURL` has been explicitly set.
+  public var hasMapDarkTileURL: Bool {_storage._mapDarkTileURL != nil}
+  /// Clears the value of `mapDarkTileURL`. Subsequent reads from it will return its default value.
+  public mutating func clearMapDarkTileURL() {_uniqueStorage()._mapDarkTileURL = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _storage = _StorageClass.defaultInstance
+}
+
+public nonisolated struct Mavio_Photos_V1_GetPhotoSystemConfigRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Photos_V1_GetPhotoSystemConfigResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var config: Mavio_Photos_V1_PhotoSystemConfig {
+    get {_config ?? Mavio_Photos_V1_PhotoSystemConfig()}
+    set {_config = newValue}
+  }
+  /// Returns true if `config` has been explicitly set.
+  public var hasConfig: Bool {self._config != nil}
+  /// Clears the value of `config`. Subsequent reads from it will return its default value.
+  public mutating func clearConfig() {self._config = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _config: Mavio_Photos_V1_PhotoSystemConfig? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_UpdatePhotoSystemConfigRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var config: Mavio_Photos_V1_PhotoSystemConfig {
+    get {_config ?? Mavio_Photos_V1_PhotoSystemConfig()}
+    set {_config = newValue}
+  }
+  /// Returns true if `config` has been explicitly set.
+  public var hasConfig: Bool {self._config != nil}
+  /// Clears the value of `config`. Subsequent reads from it will return its default value.
+  public mutating func clearConfig() {self._config = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _config: Mavio_Photos_V1_PhotoSystemConfig? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_UpdatePhotoSystemConfigResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var config: Mavio_Photos_V1_PhotoSystemConfig {
+    get {_config ?? Mavio_Photos_V1_PhotoSystemConfig()}
+    set {_config = newValue}
+  }
+  /// Returns true if `config` has been explicitly set.
+  public var hasConfig: Bool {self._config != nil}
+  /// Clears the value of `config`. Subsequent reads from it will return its default value.
+  public mutating func clearConfig() {self._config = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _config: Mavio_Photos_V1_PhotoSystemConfig? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_PhotoFailedJob: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var id: String {
+    get {_id ?? String()}
+    set {_id = newValue}
+  }
+  /// Returns true if `id` has been explicitly set.
+  public var hasID: Bool {self._id != nil}
+  /// Clears the value of `id`. Subsequent reads from it will return its default value.
+  public mutating func clearID() {self._id = nil}
+
+  public var queue: String {
+    get {_queue ?? String()}
+    set {_queue = newValue}
+  }
+  /// Returns true if `queue` has been explicitly set.
+  public var hasQueue: Bool {self._queue != nil}
+  /// Clears the value of `queue`. Subsequent reads from it will return its default value.
+  public mutating func clearQueue() {self._queue = nil}
+
+  public var itemID: String {
+    get {_itemID ?? String()}
+    set {_itemID = newValue}
+  }
+  /// Returns true if `itemID` has been explicitly set.
+  public var hasItemID: Bool {self._itemID != nil}
+  /// Clears the value of `itemID`. Subsequent reads from it will return its default value.
+  public mutating func clearItemID() {self._itemID = nil}
+
+  public var errorMessage: String {
+    get {_errorMessage ?? String()}
+    set {_errorMessage = newValue}
+  }
+  /// Returns true if `errorMessage` has been explicitly set.
+  public var hasErrorMessage: Bool {self._errorMessage != nil}
+  /// Clears the value of `errorMessage`. Subsequent reads from it will return its default value.
+  public mutating func clearErrorMessage() {self._errorMessage = nil}
+
+  public var failedAt: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {_failedAt ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_failedAt = newValue}
+  }
+  /// Returns true if `failedAt` has been explicitly set.
+  public var hasFailedAt: Bool {self._failedAt != nil}
+  /// Clears the value of `failedAt`. Subsequent reads from it will return its default value.
+  public mutating func clearFailedAt() {self._failedAt = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _id: String? = nil
+  fileprivate var _queue: String? = nil
+  fileprivate var _itemID: String? = nil
+  fileprivate var _errorMessage: String? = nil
+  fileprivate var _failedAt: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_PhotoQueueStatus: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var name: String {
+    get {_name ?? String()}
+    set {_name = newValue}
+  }
+  /// Returns true if `name` has been explicitly set.
+  public var hasName: Bool {self._name != nil}
+  /// Clears the value of `name`. Subsequent reads from it will return its default value.
+  public mutating func clearName() {self._name = nil}
+
+  public var waiting: Int32 {
+    get {_waiting ?? 0}
+    set {_waiting = newValue}
+  }
+  /// Returns true if `waiting` has been explicitly set.
+  public var hasWaiting: Bool {self._waiting != nil}
+  /// Clears the value of `waiting`. Subsequent reads from it will return its default value.
+  public mutating func clearWaiting() {self._waiting = nil}
+
+  public var active: Int32 {
+    get {_active ?? 0}
+    set {_active = newValue}
+  }
+  /// Returns true if `active` has been explicitly set.
+  public var hasActive: Bool {self._active != nil}
+  /// Clears the value of `active`. Subsequent reads from it will return its default value.
+  public mutating func clearActive() {self._active = nil}
+
+  public var completed: Int32 {
+    get {_completed ?? 0}
+    set {_completed = newValue}
+  }
+  /// Returns true if `completed` has been explicitly set.
+  public var hasCompleted: Bool {self._completed != nil}
+  /// Clears the value of `completed`. Subsequent reads from it will return its default value.
+  public mutating func clearCompleted() {self._completed = nil}
+
+  public var failed: Int32 {
+    get {_failed ?? 0}
+    set {_failed = newValue}
+  }
+  /// Returns true if `failed` has been explicitly set.
+  public var hasFailed: Bool {self._failed != nil}
+  /// Clears the value of `failed`. Subsequent reads from it will return its default value.
+  public mutating func clearFailed() {self._failed = nil}
+
+  public var paused: Bool {
+    get {_paused ?? false}
+    set {_paused = newValue}
+  }
+  /// Returns true if `paused` has been explicitly set.
+  public var hasPaused: Bool {self._paused != nil}
+  /// Clears the value of `paused`. Subsequent reads from it will return its default value.
+  public mutating func clearPaused() {self._paused = nil}
+
+  public var concurrency: Int32 {
+    get {_concurrency ?? 0}
+    set {_concurrency = newValue}
+  }
+  /// Returns true if `concurrency` has been explicitly set.
+  public var hasConcurrency: Bool {self._concurrency != nil}
+  /// Clears the value of `concurrency`. Subsequent reads from it will return its default value.
+  public mutating func clearConcurrency() {self._concurrency = nil}
+
+  public var recentFailures: [Mavio_Photos_V1_PhotoFailedJob] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _name: String? = nil
+  fileprivate var _waiting: Int32? = nil
+  fileprivate var _active: Int32? = nil
+  fileprivate var _completed: Int32? = nil
+  fileprivate var _failed: Int32? = nil
+  fileprivate var _paused: Bool? = nil
+  fileprivate var _concurrency: Int32? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_GetPhotoQueuesRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Photos_V1_GetPhotoQueuesResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var queues: [Mavio_Photos_V1_PhotoQueueStatus] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Photos_V1_UpdatePhotoQueueRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var name: String {
+    get {_name ?? String()}
+    set {_name = newValue}
+  }
+  /// Returns true if `name` has been explicitly set.
+  public var hasName: Bool {self._name != nil}
+  /// Clears the value of `name`. Subsequent reads from it will return its default value.
+  public mutating func clearName() {self._name = nil}
+
+  public var setPaused: Bool {
+    get {_setPaused ?? false}
+    set {_setPaused = newValue}
+  }
+  /// Returns true if `setPaused` has been explicitly set.
+  public var hasSetPaused: Bool {self._setPaused != nil}
+  /// Clears the value of `setPaused`. Subsequent reads from it will return its default value.
+  public mutating func clearSetPaused() {self._setPaused = nil}
+
+  public var paused: Bool {
+    get {_paused ?? false}
+    set {_paused = newValue}
+  }
+  /// Returns true if `paused` has been explicitly set.
+  public var hasPaused: Bool {self._paused != nil}
+  /// Clears the value of `paused`. Subsequent reads from it will return its default value.
+  public mutating func clearPaused() {self._paused = nil}
+
+  public var concurrency: Int32 {
+    get {_concurrency ?? 0}
+    set {_concurrency = newValue}
+  }
+  /// Returns true if `concurrency` has been explicitly set.
+  public var hasConcurrency: Bool {self._concurrency != nil}
+  /// Clears the value of `concurrency`. Subsequent reads from it will return its default value.
+  public mutating func clearConcurrency() {self._concurrency = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _name: String? = nil
+  fileprivate var _setPaused: Bool? = nil
+  fileprivate var _paused: Bool? = nil
+  fileprivate var _concurrency: Int32? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_UpdatePhotoQueueResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var queue: Mavio_Photos_V1_PhotoQueueStatus {
+    get {_queue ?? Mavio_Photos_V1_PhotoQueueStatus()}
+    set {_queue = newValue}
+  }
+  /// Returns true if `queue` has been explicitly set.
+  public var hasQueue: Bool {self._queue != nil}
+  /// Clears the value of `queue`. Subsequent reads from it will return its default value.
+  public mutating func clearQueue() {self._queue = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _queue: Mavio_Photos_V1_PhotoQueueStatus? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_EmptyPhotoQueueRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var name: String {
+    get {_name ?? String()}
+    set {_name = newValue}
+  }
+  /// Returns true if `name` has been explicitly set.
+  public var hasName: Bool {self._name != nil}
+  /// Clears the value of `name`. Subsequent reads from it will return its default value.
+  public mutating func clearName() {self._name = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _name: String? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_EmptyPhotoQueueResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var cleared: Int32 {
+    get {_cleared ?? 0}
+    set {_cleared = newValue}
+  }
+  /// Returns true if `cleared` has been explicitly set.
+  public var hasCleared: Bool {self._cleared != nil}
+  /// Clears the value of `cleared`. Subsequent reads from it will return its default value.
+  public mutating func clearCleared() {self._cleared = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _cleared: Int32? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_ValidatePhotoLibraryPathsRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var paths: [String] = []
+
+  public var exclusionPatterns: [String] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Mavio_Photos_V1_PhotoLibraryPathValidation: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var path: String {
+    get {_path ?? String()}
+    set {_path = newValue}
+  }
+  /// Returns true if `path` has been explicitly set.
+  public var hasPath: Bool {self._path != nil}
+  /// Clears the value of `path`. Subsequent reads from it will return its default value.
+  public mutating func clearPath() {self._path = nil}
+
+  public var valid: Bool {
+    get {_valid ?? false}
+    set {_valid = newValue}
+  }
+  /// Returns true if `valid` has been explicitly set.
+  public var hasValid: Bool {self._valid != nil}
+  /// Clears the value of `valid`. Subsequent reads from it will return its default value.
+  public mutating func clearValid() {self._valid = nil}
+
+  public var message: String {
+    get {_message ?? String()}
+    set {_message = newValue}
+  }
+  /// Returns true if `message` has been explicitly set.
+  public var hasMessage: Bool {self._message != nil}
+  /// Clears the value of `message`. Subsequent reads from it will return its default value.
+  public mutating func clearMessage() {self._message = nil}
+
+  public var sampleFiles: Int32 {
+    get {_sampleFiles ?? 0}
+    set {_sampleFiles = newValue}
+  }
+  /// Returns true if `sampleFiles` has been explicitly set.
+  public var hasSampleFiles: Bool {self._sampleFiles != nil}
+  /// Clears the value of `sampleFiles`. Subsequent reads from it will return its default value.
+  public mutating func clearSampleFiles() {self._sampleFiles = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _path: String? = nil
+  fileprivate var _valid: Bool? = nil
+  fileprivate var _message: String? = nil
+  fileprivate var _sampleFiles: Int32? = nil
+}
+
+public nonisolated struct Mavio_Photos_V1_ValidatePhotoLibraryPathsResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var results: [Mavio_Photos_V1_PhotoLibraryPathValidation] = []
+
+  public var invalidPatterns: [String] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
 
 fileprivate nonisolated let _protobuf_package = "mavio.photos.v1"
@@ -11350,7 +12926,7 @@ nonisolated extension Mavio_Photos_V1_GetTimeBucketResponse: SwiftProtobuf.Messa
 
 nonisolated extension Mavio_Photos_V1_GetMapClustersRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".GetMapClustersRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}west\0\u{1}south\0\u{1}east\0\u{1}north\0\u{1}zoom\0\u{3}with_partners\0\u{3}favorite_only\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}west\0\u{1}south\0\u{1}east\0\u{1}north\0\u{1}zoom\0\u{3}with_partners\0\u{3}favorite_only\0\u{3}include_archived\0\u{3}with_shared_albums\0\u{3}taken_after\0\u{3}taken_before\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -11365,6 +12941,10 @@ nonisolated extension Mavio_Photos_V1_GetMapClustersRequest: SwiftProtobuf.Messa
       case 5: try { try decoder.decodeSingularInt32Field(value: &self._zoom) }()
       case 6: try { try decoder.decodeSingularBoolField(value: &self._withPartners) }()
       case 7: try { try decoder.decodeSingularBoolField(value: &self._favoriteOnly) }()
+      case 8: try { try decoder.decodeSingularBoolField(value: &self._includeArchived) }()
+      case 9: try { try decoder.decodeSingularBoolField(value: &self._withSharedAlbums) }()
+      case 10: try { try decoder.decodeSingularMessageField(value: &self._takenAfter) }()
+      case 11: try { try decoder.decodeSingularMessageField(value: &self._takenBefore) }()
       default: break
       }
     }
@@ -11396,6 +12976,18 @@ nonisolated extension Mavio_Photos_V1_GetMapClustersRequest: SwiftProtobuf.Messa
     try { if let v = self._favoriteOnly {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 7)
     } }()
+    try { if let v = self._includeArchived {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 8)
+    } }()
+    try { if let v = self._withSharedAlbums {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 9)
+    } }()
+    try { if let v = self._takenAfter {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 10)
+    } }()
+    try { if let v = self._takenBefore {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 11)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -11407,6 +12999,10 @@ nonisolated extension Mavio_Photos_V1_GetMapClustersRequest: SwiftProtobuf.Messa
     if lhs._zoom != rhs._zoom {return false}
     if lhs._withPartners != rhs._withPartners {return false}
     if lhs._favoriteOnly != rhs._favoriteOnly {return false}
+    if lhs._includeArchived != rhs._includeArchived {return false}
+    if lhs._withSharedAlbums != rhs._withSharedAlbums {return false}
+    if lhs._takenAfter != rhs._takenAfter {return false}
+    if lhs._takenBefore != rhs._takenBefore {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -11860,93 +13456,181 @@ nonisolated extension Mavio_Photos_V1_GetAssetDetailResponse: SwiftProtobuf.Mess
 
 nonisolated extension Mavio_Photos_V1_UpdateAssetsRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".UpdateAssetsRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_ids\0\u{3}taken_at\0\u{3}local_offset_minutes\0\u{1}description\0\u{1}rating\0\u{1}latitude\0\u{1}longitude\0\u{3}set_coords\0\u{1}visibility\0\u{3}set_favorite\0\u{1}favorite\0\u{1}tags\0\u{3}set_tags\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_ids\0\u{3}taken_at\0\u{3}local_offset_minutes\0\u{1}description\0\u{1}rating\0\u{1}latitude\0\u{1}longitude\0\u{3}set_coords\0\u{1}visibility\0\u{3}set_favorite\0\u{1}favorite\0\u{1}tags\0\u{3}set_tags\0\u{3}set_live_photo_video_id\0\u{3}live_photo_video_id\0\u{3}time_zone\0\u{3}locked_token\0")
+
+  fileprivate class _StorageClass {
+    var _itemIds: [String] = []
+    var _takenAt: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+    var _localOffsetMinutes: Int32? = nil
+    var _description_p: String? = nil
+    var _rating: Int32? = nil
+    var _latitude: Double? = nil
+    var _longitude: Double? = nil
+    var _setCoords: Bool? = nil
+    var _visibility: Mavio_Photos_V1_PhotoVisibility? = nil
+    var _setFavorite: Bool? = nil
+    var _favorite: Bool? = nil
+    var _tags: [String] = []
+    var _setTags: Bool? = nil
+    var _setLivePhotoVideoID: Bool? = nil
+    var _livePhotoVideoID: String? = nil
+    var _timeZone: String? = nil
+    var _lockedToken: String? = nil
+
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _itemIds = source._itemIds
+      _takenAt = source._takenAt
+      _localOffsetMinutes = source._localOffsetMinutes
+      _description_p = source._description_p
+      _rating = source._rating
+      _latitude = source._latitude
+      _longitude = source._longitude
+      _setCoords = source._setCoords
+      _visibility = source._visibility
+      _setFavorite = source._setFavorite
+      _favorite = source._favorite
+      _tags = source._tags
+      _setTags = source._setTags
+      _setLivePhotoVideoID = source._setLivePhotoVideoID
+      _livePhotoVideoID = source._livePhotoVideoID
+      _timeZone = source._timeZone
+      _lockedToken = source._lockedToken
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
-    while let fieldNumber = try decoder.nextFieldNumber() {
-      // The use of inline closures is to circumvent an issue where the compiler
-      // allocates stack space for every case branch when no optimizations are
-      // enabled. https://github.com/apple/swift-protobuf/issues/1034
-      switch fieldNumber {
-      case 1: try { try decoder.decodeRepeatedStringField(value: &self.itemIds) }()
-      case 2: try { try decoder.decodeSingularMessageField(value: &self._takenAt) }()
-      case 3: try { try decoder.decodeSingularInt32Field(value: &self._localOffsetMinutes) }()
-      case 4: try { try decoder.decodeSingularStringField(value: &self._description_p) }()
-      case 5: try { try decoder.decodeSingularInt32Field(value: &self._rating) }()
-      case 6: try { try decoder.decodeSingularDoubleField(value: &self._latitude) }()
-      case 7: try { try decoder.decodeSingularDoubleField(value: &self._longitude) }()
-      case 8: try { try decoder.decodeSingularBoolField(value: &self._setCoords) }()
-      case 9: try { try decoder.decodeSingularEnumField(value: &self._visibility) }()
-      case 10: try { try decoder.decodeSingularBoolField(value: &self._setFavorite) }()
-      case 11: try { try decoder.decodeSingularBoolField(value: &self._favorite) }()
-      case 12: try { try decoder.decodeRepeatedStringField(value: &self.tags) }()
-      case 13: try { try decoder.decodeSingularBoolField(value: &self._setTags) }()
-      default: break
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeRepeatedStringField(value: &_storage._itemIds) }()
+        case 2: try { try decoder.decodeSingularMessageField(value: &_storage._takenAt) }()
+        case 3: try { try decoder.decodeSingularInt32Field(value: &_storage._localOffsetMinutes) }()
+        case 4: try { try decoder.decodeSingularStringField(value: &_storage._description_p) }()
+        case 5: try { try decoder.decodeSingularInt32Field(value: &_storage._rating) }()
+        case 6: try { try decoder.decodeSingularDoubleField(value: &_storage._latitude) }()
+        case 7: try { try decoder.decodeSingularDoubleField(value: &_storage._longitude) }()
+        case 8: try { try decoder.decodeSingularBoolField(value: &_storage._setCoords) }()
+        case 9: try { try decoder.decodeSingularEnumField(value: &_storage._visibility) }()
+        case 10: try { try decoder.decodeSingularBoolField(value: &_storage._setFavorite) }()
+        case 11: try { try decoder.decodeSingularBoolField(value: &_storage._favorite) }()
+        case 12: try { try decoder.decodeRepeatedStringField(value: &_storage._tags) }()
+        case 13: try { try decoder.decodeSingularBoolField(value: &_storage._setTags) }()
+        case 14: try { try decoder.decodeSingularBoolField(value: &_storage._setLivePhotoVideoID) }()
+        case 15: try { try decoder.decodeSingularStringField(value: &_storage._livePhotoVideoID) }()
+        case 16: try { try decoder.decodeSingularStringField(value: &_storage._timeZone) }()
+        case 17: try { try decoder.decodeSingularStringField(value: &_storage._lockedToken) }()
+        default: break
+        }
       }
     }
   }
 
   public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
-    // The use of inline closures is to circumvent an issue where the compiler
-    // allocates stack space for every if/case branch local when no optimizations
-    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
-    // https://github.com/apple/swift-protobuf/issues/1182
-    if !self.itemIds.isEmpty {
-      try visitor.visitRepeatedStringField(value: self.itemIds, fieldNumber: 1)
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      if !_storage._itemIds.isEmpty {
+        try visitor.visitRepeatedStringField(value: _storage._itemIds, fieldNumber: 1)
+      }
+      try { if let v = _storage._takenAt {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 2)
+      } }()
+      try { if let v = _storage._localOffsetMinutes {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 3)
+      } }()
+      try { if let v = _storage._description_p {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+      } }()
+      try { if let v = _storage._rating {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 5)
+      } }()
+      try { if let v = _storage._latitude {
+        try visitor.visitSingularDoubleField(value: v, fieldNumber: 6)
+      } }()
+      try { if let v = _storage._longitude {
+        try visitor.visitSingularDoubleField(value: v, fieldNumber: 7)
+      } }()
+      try { if let v = _storage._setCoords {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 8)
+      } }()
+      try { if let v = _storage._visibility {
+        try visitor.visitSingularEnumField(value: v, fieldNumber: 9)
+      } }()
+      try { if let v = _storage._setFavorite {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 10)
+      } }()
+      try { if let v = _storage._favorite {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 11)
+      } }()
+      if !_storage._tags.isEmpty {
+        try visitor.visitRepeatedStringField(value: _storage._tags, fieldNumber: 12)
+      }
+      try { if let v = _storage._setTags {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 13)
+      } }()
+      try { if let v = _storage._setLivePhotoVideoID {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 14)
+      } }()
+      try { if let v = _storage._livePhotoVideoID {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 15)
+      } }()
+      try { if let v = _storage._timeZone {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 16)
+      } }()
+      try { if let v = _storage._lockedToken {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 17)
+      } }()
     }
-    try { if let v = self._takenAt {
-      try visitor.visitSingularMessageField(value: v, fieldNumber: 2)
-    } }()
-    try { if let v = self._localOffsetMinutes {
-      try visitor.visitSingularInt32Field(value: v, fieldNumber: 3)
-    } }()
-    try { if let v = self._description_p {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
-    } }()
-    try { if let v = self._rating {
-      try visitor.visitSingularInt32Field(value: v, fieldNumber: 5)
-    } }()
-    try { if let v = self._latitude {
-      try visitor.visitSingularDoubleField(value: v, fieldNumber: 6)
-    } }()
-    try { if let v = self._longitude {
-      try visitor.visitSingularDoubleField(value: v, fieldNumber: 7)
-    } }()
-    try { if let v = self._setCoords {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 8)
-    } }()
-    try { if let v = self._visibility {
-      try visitor.visitSingularEnumField(value: v, fieldNumber: 9)
-    } }()
-    try { if let v = self._setFavorite {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 10)
-    } }()
-    try { if let v = self._favorite {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 11)
-    } }()
-    if !self.tags.isEmpty {
-      try visitor.visitRepeatedStringField(value: self.tags, fieldNumber: 12)
-    }
-    try { if let v = self._setTags {
-      try visitor.visitSingularBoolField(value: v, fieldNumber: 13)
-    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Mavio_Photos_V1_UpdateAssetsRequest, rhs: Mavio_Photos_V1_UpdateAssetsRequest) -> Bool {
-    if lhs.itemIds != rhs.itemIds {return false}
-    if lhs._takenAt != rhs._takenAt {return false}
-    if lhs._localOffsetMinutes != rhs._localOffsetMinutes {return false}
-    if lhs._description_p != rhs._description_p {return false}
-    if lhs._rating != rhs._rating {return false}
-    if lhs._latitude != rhs._latitude {return false}
-    if lhs._longitude != rhs._longitude {return false}
-    if lhs._setCoords != rhs._setCoords {return false}
-    if lhs._visibility != rhs._visibility {return false}
-    if lhs._setFavorite != rhs._setFavorite {return false}
-    if lhs._favorite != rhs._favorite {return false}
-    if lhs.tags != rhs.tags {return false}
-    if lhs._setTags != rhs._setTags {return false}
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._itemIds != rhs_storage._itemIds {return false}
+        if _storage._takenAt != rhs_storage._takenAt {return false}
+        if _storage._localOffsetMinutes != rhs_storage._localOffsetMinutes {return false}
+        if _storage._description_p != rhs_storage._description_p {return false}
+        if _storage._rating != rhs_storage._rating {return false}
+        if _storage._latitude != rhs_storage._latitude {return false}
+        if _storage._longitude != rhs_storage._longitude {return false}
+        if _storage._setCoords != rhs_storage._setCoords {return false}
+        if _storage._visibility != rhs_storage._visibility {return false}
+        if _storage._setFavorite != rhs_storage._setFavorite {return false}
+        if _storage._favorite != rhs_storage._favorite {return false}
+        if _storage._tags != rhs_storage._tags {return false}
+        if _storage._setTags != rhs_storage._setTags {return false}
+        if _storage._setLivePhotoVideoID != rhs_storage._setLivePhotoVideoID {return false}
+        if _storage._livePhotoVideoID != rhs_storage._livePhotoVideoID {return false}
+        if _storage._timeZone != rhs_storage._timeZone {return false}
+        if _storage._lockedToken != rhs_storage._lockedToken {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -16319,7 +18003,7 @@ nonisolated extension Mavio_Photos_V1_AckSyncCursorsResponse: SwiftProtobuf.Mess
 
 nonisolated extension Mavio_Photos_V1_SearchPhotosRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".SearchPhotosRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}query\0\u{3}library_ids\0\u{3}media_type\0\u{3}person_ids\0\u{3}album_id\0\u{1}make\0\u{1}model\0\u{3}lens_model\0\u{1}country\0\u{1}state\0\u{1}city\0\u{1}tag\0\u{3}taken_after\0\u{3}taken_before\0\u{3}favorite_only\0\u{3}has_location_only\0\u{3}live_photo_only\0\u{3}motion_photo_only\0\u{3}hdr_only\0\u{3}panorama_only\0\u{3}min_rating\0\u{3}with_partners\0\u{3}order_asc\0\u{1}limit\0\u{1}offset\0\u{3}order_by\0\u{3}tag_id\0\u{3}not_in_album\0\u{3}without_location\0\u{3}min_file_size\0\u{3}offline_only\0\u{3}geohash_prefix\0\u{3}partner_user_id\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}query\0\u{3}library_ids\0\u{3}media_type\0\u{3}person_ids\0\u{3}album_id\0\u{1}make\0\u{1}model\0\u{3}lens_model\0\u{1}country\0\u{1}state\0\u{1}city\0\u{1}tag\0\u{3}taken_after\0\u{3}taken_before\0\u{3}favorite_only\0\u{3}has_location_only\0\u{3}live_photo_only\0\u{3}motion_photo_only\0\u{3}hdr_only\0\u{3}panorama_only\0\u{3}min_rating\0\u{3}with_partners\0\u{3}order_asc\0\u{1}limit\0\u{1}offset\0\u{3}order_by\0\u{3}tag_id\0\u{3}not_in_album\0\u{3}without_location\0\u{3}min_file_size\0\u{3}offline_only\0\u{3}geohash_prefix\0\u{3}partner_user_id\0\u{3}has_bbox\0\u{1}west\0\u{1}south\0\u{1}east\0\u{1}north\0\u{3}include_archived\0\u{3}with_shared_albums\0")
 
   fileprivate class _StorageClass {
     var _query: String? = nil
@@ -16355,6 +18039,13 @@ nonisolated extension Mavio_Photos_V1_SearchPhotosRequest: SwiftProtobuf.Message
     var _offlineOnly: Bool? = nil
     var _geohashPrefix: String? = nil
     var _partnerUserID: String? = nil
+    var _hasBbox_p: Bool? = nil
+    var _west: Double? = nil
+    var _south: Double? = nil
+    var _east: Double? = nil
+    var _north: Double? = nil
+    var _includeArchived: Bool? = nil
+    var _withSharedAlbums: Bool? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -16398,6 +18089,13 @@ nonisolated extension Mavio_Photos_V1_SearchPhotosRequest: SwiftProtobuf.Message
       _offlineOnly = source._offlineOnly
       _geohashPrefix = source._geohashPrefix
       _partnerUserID = source._partnerUserID
+      _hasBbox_p = source._hasBbox_p
+      _west = source._west
+      _south = source._south
+      _east = source._east
+      _north = source._north
+      _includeArchived = source._includeArchived
+      _withSharedAlbums = source._withSharedAlbums
     }
   }
 
@@ -16449,6 +18147,13 @@ nonisolated extension Mavio_Photos_V1_SearchPhotosRequest: SwiftProtobuf.Message
         case 31: try { try decoder.decodeSingularBoolField(value: &_storage._offlineOnly) }()
         case 32: try { try decoder.decodeSingularStringField(value: &_storage._geohashPrefix) }()
         case 33: try { try decoder.decodeSingularStringField(value: &_storage._partnerUserID) }()
+        case 34: try { try decoder.decodeSingularBoolField(value: &_storage._hasBbox_p) }()
+        case 35: try { try decoder.decodeSingularDoubleField(value: &_storage._west) }()
+        case 36: try { try decoder.decodeSingularDoubleField(value: &_storage._south) }()
+        case 37: try { try decoder.decodeSingularDoubleField(value: &_storage._east) }()
+        case 38: try { try decoder.decodeSingularDoubleField(value: &_storage._north) }()
+        case 39: try { try decoder.decodeSingularBoolField(value: &_storage._includeArchived) }()
+        case 40: try { try decoder.decodeSingularBoolField(value: &_storage._withSharedAlbums) }()
         default: break
         }
       }
@@ -16560,6 +18265,27 @@ nonisolated extension Mavio_Photos_V1_SearchPhotosRequest: SwiftProtobuf.Message
       try { if let v = _storage._partnerUserID {
         try visitor.visitSingularStringField(value: v, fieldNumber: 33)
       } }()
+      try { if let v = _storage._hasBbox_p {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 34)
+      } }()
+      try { if let v = _storage._west {
+        try visitor.visitSingularDoubleField(value: v, fieldNumber: 35)
+      } }()
+      try { if let v = _storage._south {
+        try visitor.visitSingularDoubleField(value: v, fieldNumber: 36)
+      } }()
+      try { if let v = _storage._east {
+        try visitor.visitSingularDoubleField(value: v, fieldNumber: 37)
+      } }()
+      try { if let v = _storage._north {
+        try visitor.visitSingularDoubleField(value: v, fieldNumber: 38)
+      } }()
+      try { if let v = _storage._includeArchived {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 39)
+      } }()
+      try { if let v = _storage._withSharedAlbums {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 40)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -16602,6 +18328,13 @@ nonisolated extension Mavio_Photos_V1_SearchPhotosRequest: SwiftProtobuf.Message
         if _storage._offlineOnly != rhs_storage._offlineOnly {return false}
         if _storage._geohashPrefix != rhs_storage._geohashPrefix {return false}
         if _storage._partnerUserID != rhs_storage._partnerUserID {return false}
+        if _storage._hasBbox_p != rhs_storage._hasBbox_p {return false}
+        if _storage._west != rhs_storage._west {return false}
+        if _storage._south != rhs_storage._south {return false}
+        if _storage._east != rhs_storage._east {return false}
+        if _storage._north != rhs_storage._north {return false}
+        if _storage._includeArchived != rhs_storage._includeArchived {return false}
+        if _storage._withSharedAlbums != rhs_storage._withSharedAlbums {return false}
         return true
       }
       if !storagesAreEqual {return false}
@@ -21769,6 +23502,1831 @@ nonisolated extension Mavio_Photos_V1_AdminUpdateUserPhotoQuotaResponse: SwiftPr
 
   public static func ==(lhs: Mavio_Photos_V1_AdminUpdateUserPhotoQuotaResponse, rhs: Mavio_Photos_V1_AdminUpdateUserPhotoQuotaResponse) -> Bool {
     if lhs._settings != rhs._settings {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_RestoreAllTrashRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".RestoreAllTrashRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap()
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    // Load everything into unknown fields
+    while try decoder.nextFieldNumber() != nil {}
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_RestoreAllTrashRequest, rhs: Mavio_Photos_V1_RestoreAllTrashRequest) -> Bool {
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_RestoreAllTrashResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".RestoreAllTrashResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}restored\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularInt32Field(value: &self._restored) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._restored {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_RestoreAllTrashResponse, rhs: Mavio_Photos_V1_RestoreAllTrashResponse) -> Bool {
+    if lhs._restored != rhs._restored {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_PhotoAssetFile: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".PhotoAssetFile"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}kind\0\u{1}filename\0\u{3}size_bytes\0\u{3}modified_at\0\u{3}download_url\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._kind) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._filename) }()
+      case 3: try { try decoder.decodeSingularInt64Field(value: &self._sizeBytes) }()
+      case 4: try { try decoder.decodeSingularMessageField(value: &self._modifiedAt) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self._downloadURL) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._kind {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._filename {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._sizeBytes {
+      try visitor.visitSingularInt64Field(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._modifiedAt {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._downloadURL {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 5)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_PhotoAssetFile, rhs: Mavio_Photos_V1_PhotoAssetFile) -> Bool {
+    if lhs._kind != rhs._kind {return false}
+    if lhs._filename != rhs._filename {return false}
+    if lhs._sizeBytes != rhs._sizeBytes {return false}
+    if lhs._modifiedAt != rhs._modifiedAt {return false}
+    if lhs._downloadURL != rhs._downloadURL {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_ListAssetFilesRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ListAssetFilesRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_id\0\u{3}locked_token\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._itemID) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._lockedToken) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._itemID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._lockedToken {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_ListAssetFilesRequest, rhs: Mavio_Photos_V1_ListAssetFilesRequest) -> Bool {
+    if lhs._itemID != rhs._itemID {return false}
+    if lhs._lockedToken != rhs._lockedToken {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_ListAssetFilesResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ListAssetFilesResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}files\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedMessageField(value: &self.files) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.files.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.files, fieldNumber: 1)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_ListAssetFilesResponse, rhs: Mavio_Photos_V1_ListAssetFilesResponse) -> Bool {
+    if lhs.files != rhs.files {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_DeleteAssetFileRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".DeleteAssetFileRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}item_id\0\u{1}kind\0\u{3}locked_token\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._itemID) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._kind) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self._lockedToken) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._itemID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._kind {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._lockedToken {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_DeleteAssetFileRequest, rhs: Mavio_Photos_V1_DeleteAssetFileRequest) -> Bool {
+    if lhs._itemID != rhs._itemID {return false}
+    if lhs._kind != rhs._kind {return false}
+    if lhs._lockedToken != rhs._lockedToken {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_DeleteAssetFileResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".DeleteAssetFileResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap()
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    // Load everything into unknown fields
+    while try decoder.nextFieldNumber() != nil {}
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_DeleteAssetFileResponse, rhs: Mavio_Photos_V1_DeleteAssetFileResponse) -> Bool {
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_DeletePersonRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".DeletePersonRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}person_id\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._personID) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._personID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_DeletePersonRequest, rhs: Mavio_Photos_V1_DeletePersonRequest) -> Bool {
+    if lhs._personID != rhs._personID {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_DeletePersonResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".DeletePersonResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap()
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    // Load everything into unknown fields
+    while try decoder.nextFieldNumber() != nil {}
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_DeletePersonResponse, rhs: Mavio_Photos_V1_DeletePersonResponse) -> Bool {
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_DeletePeopleRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".DeletePeopleRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}person_ids\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedStringField(value: &self.personIds) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.personIds.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.personIds, fieldNumber: 1)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_DeletePeopleRequest, rhs: Mavio_Photos_V1_DeletePeopleRequest) -> Bool {
+    if lhs.personIds != rhs.personIds {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_DeletePeopleResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".DeletePeopleResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}deleted\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularInt32Field(value: &self._deleted) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._deleted {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_DeletePeopleResponse, rhs: Mavio_Photos_V1_DeletePeopleResponse) -> Bool {
+    if lhs._deleted != rhs._deleted {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_BulkUpdatePeopleRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".BulkUpdatePeopleRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}person_ids\0\u{3}set_hidden\0\u{1}hidden\0\u{3}set_favorite\0\u{1}favorite\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedStringField(value: &self.personIds) }()
+      case 2: try { try decoder.decodeSingularBoolField(value: &self._setHidden) }()
+      case 3: try { try decoder.decodeSingularBoolField(value: &self._hidden) }()
+      case 4: try { try decoder.decodeSingularBoolField(value: &self._setFavorite) }()
+      case 5: try { try decoder.decodeSingularBoolField(value: &self._favorite) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if !self.personIds.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.personIds, fieldNumber: 1)
+    }
+    try { if let v = self._setHidden {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._hidden {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._setFavorite {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._favorite {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 5)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_BulkUpdatePeopleRequest, rhs: Mavio_Photos_V1_BulkUpdatePeopleRequest) -> Bool {
+    if lhs.personIds != rhs.personIds {return false}
+    if lhs._setHidden != rhs._setHidden {return false}
+    if lhs._hidden != rhs._hidden {return false}
+    if lhs._setFavorite != rhs._setFavorite {return false}
+    if lhs._favorite != rhs._favorite {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_BulkUpdatePeopleResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".BulkUpdatePeopleResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}updated\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularInt32Field(value: &self._updated) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._updated {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_BulkUpdatePeopleResponse, rhs: Mavio_Photos_V1_BulkUpdatePeopleResponse) -> Bool {
+    if lhs._updated != rhs._updated {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_ReassignFacesRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ReassignFacesRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}face_ids\0\u{3}source_person_id\0\u{3}item_ids\0\u{3}target_person_id\0\u{3}new_person_name\0\u{1}detach\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedStringField(value: &self.faceIds) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._sourcePersonID) }()
+      case 3: try { try decoder.decodeRepeatedStringField(value: &self.itemIds) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self._targetPersonID) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self._newPersonName) }()
+      case 6: try { try decoder.decodeSingularBoolField(value: &self._detach) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if !self.faceIds.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.faceIds, fieldNumber: 1)
+    }
+    try { if let v = self._sourcePersonID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    if !self.itemIds.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.itemIds, fieldNumber: 3)
+    }
+    try { if let v = self._targetPersonID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._newPersonName {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 5)
+    } }()
+    try { if let v = self._detach {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 6)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_ReassignFacesRequest, rhs: Mavio_Photos_V1_ReassignFacesRequest) -> Bool {
+    if lhs.faceIds != rhs.faceIds {return false}
+    if lhs._sourcePersonID != rhs._sourcePersonID {return false}
+    if lhs.itemIds != rhs.itemIds {return false}
+    if lhs._targetPersonID != rhs._targetPersonID {return false}
+    if lhs._newPersonName != rhs._newPersonName {return false}
+    if lhs._detach != rhs._detach {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_ReassignFacesResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ReassignFacesResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}reassigned\0\u{1}person\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularInt32Field(value: &self._reassigned) }()
+      case 2: try { try decoder.decodeSingularMessageField(value: &self._person) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._reassigned {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._person {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 2)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_ReassignFacesResponse, rhs: Mavio_Photos_V1_ReassignFacesResponse) -> Bool {
+    if lhs._reassigned != rhs._reassigned {return false}
+    if lhs._person != rhs._person {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_GetPersonStatsRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetPersonStatsRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}person_id\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._personID) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._personID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_GetPersonStatsRequest, rhs: Mavio_Photos_V1_GetPersonStatsRequest) -> Bool {
+    if lhs._personID != rhs._personID {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_GetPersonStatsResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetPersonStatsResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}photo_count\0\u{3}video_count\0\u{3}total_count\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularInt32Field(value: &self._photoCount) }()
+      case 2: try { try decoder.decodeSingularInt32Field(value: &self._videoCount) }()
+      case 3: try { try decoder.decodeSingularInt32Field(value: &self._totalCount) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._photoCount {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._videoCount {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._totalCount {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 3)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_GetPersonStatsResponse, rhs: Mavio_Photos_V1_GetPersonStatsResponse) -> Bool {
+    if lhs._photoCount != rhs._photoCount {return false}
+    if lhs._videoCount != rhs._videoCount {return false}
+    if lhs._totalCount != rhs._totalCount {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_BulkSharePeopleRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".BulkSharePeopleRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}person_ids\0\u{3}user_ids\0\u{1}revoke\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedStringField(value: &self.personIds) }()
+      case 2: try { try decoder.decodeRepeatedStringField(value: &self.userIds) }()
+      case 3: try { try decoder.decodeSingularBoolField(value: &self._revoke) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if !self.personIds.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.personIds, fieldNumber: 1)
+    }
+    if !self.userIds.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.userIds, fieldNumber: 2)
+    }
+    try { if let v = self._revoke {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 3)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_BulkSharePeopleRequest, rhs: Mavio_Photos_V1_BulkSharePeopleRequest) -> Bool {
+    if lhs.personIds != rhs.personIds {return false}
+    if lhs.userIds != rhs.userIds {return false}
+    if lhs._revoke != rhs._revoke {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_BulkSharePeopleResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".BulkSharePeopleResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}updated\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularInt32Field(value: &self._updated) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._updated {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_BulkSharePeopleResponse, rhs: Mavio_Photos_V1_BulkSharePeopleResponse) -> Bool {
+    if lhs._updated != rhs._updated {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_GetSearchSuggestionsRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetSearchSuggestionsRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}field\0\u{1}prefix\0\u{1}limit\0\u{3}with_partners\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._field) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._prefix) }()
+      case 3: try { try decoder.decodeSingularInt32Field(value: &self._limit) }()
+      case 4: try { try decoder.decodeSingularBoolField(value: &self._withPartners) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._field {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._prefix {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._limit {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._withPartners {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 4)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_GetSearchSuggestionsRequest, rhs: Mavio_Photos_V1_GetSearchSuggestionsRequest) -> Bool {
+    if lhs._field != rhs._field {return false}
+    if lhs._prefix != rhs._prefix {return false}
+    if lhs._limit != rhs._limit {return false}
+    if lhs._withPartners != rhs._withPartners {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_GetSearchSuggestionsResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetSearchSuggestionsResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}values\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedStringField(value: &self.values) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.values.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.values, fieldNumber: 1)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_GetSearchSuggestionsResponse, rhs: Mavio_Photos_V1_GetSearchSuggestionsResponse) -> Bool {
+    if lhs.values != rhs.values {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_GetSearchStatsRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetSearchStatsRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}filter\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._filter) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._filter {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_GetSearchStatsRequest, rhs: Mavio_Photos_V1_GetSearchStatsRequest) -> Bool {
+    if lhs._filter != rhs._filter {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_GetSearchStatsResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetSearchStatsResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}total\0\u{3}photo_count\0\u{3}video_count\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularInt32Field(value: &self._total) }()
+      case 2: try { try decoder.decodeSingularInt32Field(value: &self._photoCount) }()
+      case 3: try { try decoder.decodeSingularInt32Field(value: &self._videoCount) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._total {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._photoCount {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._videoCount {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 3)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_GetSearchStatsResponse, rhs: Mavio_Photos_V1_GetSearchStatsResponse) -> Bool {
+    if lhs._total != rhs._total {return false}
+    if lhs._photoCount != rhs._photoCount {return false}
+    if lhs._videoCount != rhs._videoCount {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_DuplicateWorkflowRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".DuplicateWorkflowRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}workflow_id\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._workflowID) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._workflowID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_DuplicateWorkflowRequest, rhs: Mavio_Photos_V1_DuplicateWorkflowRequest) -> Bool {
+    if lhs._workflowID != rhs._workflowID {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_DuplicateWorkflowResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".DuplicateWorkflowResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}workflow\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._workflow) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._workflow {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_DuplicateWorkflowResponse, rhs: Mavio_Photos_V1_DuplicateWorkflowResponse) -> Bool {
+    if lhs._workflow != rhs._workflow {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_PhotoWorkflowTemplate: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".PhotoWorkflowTemplate"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}key\0\u{1}name\0\u{1}description\0\u{1}trigger\0\u{3}filters_json\0\u{3}actions_json\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._key) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._name) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self._description_p) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self._trigger) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self._filtersJson) }()
+      case 6: try { try decoder.decodeSingularStringField(value: &self._actionsJson) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._key {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._name {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._description_p {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._trigger {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._filtersJson {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 5)
+    } }()
+    try { if let v = self._actionsJson {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 6)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_PhotoWorkflowTemplate, rhs: Mavio_Photos_V1_PhotoWorkflowTemplate) -> Bool {
+    if lhs._key != rhs._key {return false}
+    if lhs._name != rhs._name {return false}
+    if lhs._description_p != rhs._description_p {return false}
+    if lhs._trigger != rhs._trigger {return false}
+    if lhs._filtersJson != rhs._filtersJson {return false}
+    if lhs._actionsJson != rhs._actionsJson {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_ListWorkflowTemplatesRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ListWorkflowTemplatesRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap()
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    // Load everything into unknown fields
+    while try decoder.nextFieldNumber() != nil {}
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_ListWorkflowTemplatesRequest, rhs: Mavio_Photos_V1_ListWorkflowTemplatesRequest) -> Bool {
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_ListWorkflowTemplatesResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ListWorkflowTemplatesResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}templates\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedMessageField(value: &self.templates) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.templates.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.templates, fieldNumber: 1)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_ListWorkflowTemplatesResponse, rhs: Mavio_Photos_V1_ListWorkflowTemplatesResponse) -> Bool {
+    if lhs.templates != rhs.templates {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_PhotoSystemConfig: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".PhotoSystemConfig"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}thumbnail_size\0\u{3}preview_size\0\u{3}fullsize_size\0\u{3}image_quality\0\u{3}extract_raw_embed\0\u{3}video_codec\0\u{3}video_crf\0\u{3}video_max_resolution\0\u{3}video_hwaccel\0\u{3}video_tone_mapping\0\u{3}ml_clip_model\0\u{3}ml_face_model\0\u{3}ml_ocr_model\0\u{3}ml_min_face_score\0\u{3}ml_max_face_distance\0\u{3}ml_default_min_faces\0\u{3}ml_clip_min_score\0\u{3}ml_ocr_max_resolution\0\u{3}ml_model_ttl_seconds\0\u{3}ml_prefer_hardware_ep\0\u{3}trash_retention_days\0\u{3}default_storage_template\0\u{3}map_light_tile_url\0\u{3}map_dark_tile_url\0")
+
+  fileprivate class _StorageClass {
+    var _thumbnailSize: Int32? = nil
+    var _previewSize: Int32? = nil
+    var _fullsizeSize: Int32? = nil
+    var _imageQuality: Int32? = nil
+    var _extractRawEmbed: Bool? = nil
+    var _videoCodec: String? = nil
+    var _videoCrf: Int32? = nil
+    var _videoMaxResolution: Int32? = nil
+    var _videoHwaccel: Bool? = nil
+    var _videoToneMapping: String? = nil
+    var _mlClipModel: String? = nil
+    var _mlFaceModel: String? = nil
+    var _mlOcrModel: String? = nil
+    var _mlMinFaceScore: Float? = nil
+    var _mlMaxFaceDistance: Float? = nil
+    var _mlDefaultMinFaces: Int32? = nil
+    var _mlClipMinScore: Float? = nil
+    var _mlOcrMaxResolution: Int32? = nil
+    var _mlModelTtlSeconds: Int32? = nil
+    var _mlPreferHardwareEp: Bool? = nil
+    var _trashRetentionDays: Int32? = nil
+    var _defaultStorageTemplate: String? = nil
+    var _mapLightTileURL: String? = nil
+    var _mapDarkTileURL: String? = nil
+
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _thumbnailSize = source._thumbnailSize
+      _previewSize = source._previewSize
+      _fullsizeSize = source._fullsizeSize
+      _imageQuality = source._imageQuality
+      _extractRawEmbed = source._extractRawEmbed
+      _videoCodec = source._videoCodec
+      _videoCrf = source._videoCrf
+      _videoMaxResolution = source._videoMaxResolution
+      _videoHwaccel = source._videoHwaccel
+      _videoToneMapping = source._videoToneMapping
+      _mlClipModel = source._mlClipModel
+      _mlFaceModel = source._mlFaceModel
+      _mlOcrModel = source._mlOcrModel
+      _mlMinFaceScore = source._mlMinFaceScore
+      _mlMaxFaceDistance = source._mlMaxFaceDistance
+      _mlDefaultMinFaces = source._mlDefaultMinFaces
+      _mlClipMinScore = source._mlClipMinScore
+      _mlOcrMaxResolution = source._mlOcrMaxResolution
+      _mlModelTtlSeconds = source._mlModelTtlSeconds
+      _mlPreferHardwareEp = source._mlPreferHardwareEp
+      _trashRetentionDays = source._trashRetentionDays
+      _defaultStorageTemplate = source._defaultStorageTemplate
+      _mapLightTileURL = source._mapLightTileURL
+      _mapDarkTileURL = source._mapDarkTileURL
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeSingularInt32Field(value: &_storage._thumbnailSize) }()
+        case 2: try { try decoder.decodeSingularInt32Field(value: &_storage._previewSize) }()
+        case 3: try { try decoder.decodeSingularInt32Field(value: &_storage._fullsizeSize) }()
+        case 4: try { try decoder.decodeSingularInt32Field(value: &_storage._imageQuality) }()
+        case 5: try { try decoder.decodeSingularBoolField(value: &_storage._extractRawEmbed) }()
+        case 6: try { try decoder.decodeSingularStringField(value: &_storage._videoCodec) }()
+        case 7: try { try decoder.decodeSingularInt32Field(value: &_storage._videoCrf) }()
+        case 8: try { try decoder.decodeSingularInt32Field(value: &_storage._videoMaxResolution) }()
+        case 9: try { try decoder.decodeSingularBoolField(value: &_storage._videoHwaccel) }()
+        case 10: try { try decoder.decodeSingularStringField(value: &_storage._videoToneMapping) }()
+        case 11: try { try decoder.decodeSingularStringField(value: &_storage._mlClipModel) }()
+        case 12: try { try decoder.decodeSingularStringField(value: &_storage._mlFaceModel) }()
+        case 13: try { try decoder.decodeSingularStringField(value: &_storage._mlOcrModel) }()
+        case 14: try { try decoder.decodeSingularFloatField(value: &_storage._mlMinFaceScore) }()
+        case 15: try { try decoder.decodeSingularFloatField(value: &_storage._mlMaxFaceDistance) }()
+        case 16: try { try decoder.decodeSingularInt32Field(value: &_storage._mlDefaultMinFaces) }()
+        case 17: try { try decoder.decodeSingularFloatField(value: &_storage._mlClipMinScore) }()
+        case 18: try { try decoder.decodeSingularInt32Field(value: &_storage._mlOcrMaxResolution) }()
+        case 19: try { try decoder.decodeSingularInt32Field(value: &_storage._mlModelTtlSeconds) }()
+        case 20: try { try decoder.decodeSingularBoolField(value: &_storage._mlPreferHardwareEp) }()
+        case 21: try { try decoder.decodeSingularInt32Field(value: &_storage._trashRetentionDays) }()
+        case 22: try { try decoder.decodeSingularStringField(value: &_storage._defaultStorageTemplate) }()
+        case 23: try { try decoder.decodeSingularStringField(value: &_storage._mapLightTileURL) }()
+        case 24: try { try decoder.decodeSingularStringField(value: &_storage._mapDarkTileURL) }()
+        default: break
+        }
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      try { if let v = _storage._thumbnailSize {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 1)
+      } }()
+      try { if let v = _storage._previewSize {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
+      } }()
+      try { if let v = _storage._fullsizeSize {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 3)
+      } }()
+      try { if let v = _storage._imageQuality {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 4)
+      } }()
+      try { if let v = _storage._extractRawEmbed {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 5)
+      } }()
+      try { if let v = _storage._videoCodec {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 6)
+      } }()
+      try { if let v = _storage._videoCrf {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 7)
+      } }()
+      try { if let v = _storage._videoMaxResolution {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 8)
+      } }()
+      try { if let v = _storage._videoHwaccel {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 9)
+      } }()
+      try { if let v = _storage._videoToneMapping {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 10)
+      } }()
+      try { if let v = _storage._mlClipModel {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 11)
+      } }()
+      try { if let v = _storage._mlFaceModel {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 12)
+      } }()
+      try { if let v = _storage._mlOcrModel {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 13)
+      } }()
+      try { if let v = _storage._mlMinFaceScore {
+        try visitor.visitSingularFloatField(value: v, fieldNumber: 14)
+      } }()
+      try { if let v = _storage._mlMaxFaceDistance {
+        try visitor.visitSingularFloatField(value: v, fieldNumber: 15)
+      } }()
+      try { if let v = _storage._mlDefaultMinFaces {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 16)
+      } }()
+      try { if let v = _storage._mlClipMinScore {
+        try visitor.visitSingularFloatField(value: v, fieldNumber: 17)
+      } }()
+      try { if let v = _storage._mlOcrMaxResolution {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 18)
+      } }()
+      try { if let v = _storage._mlModelTtlSeconds {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 19)
+      } }()
+      try { if let v = _storage._mlPreferHardwareEp {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 20)
+      } }()
+      try { if let v = _storage._trashRetentionDays {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 21)
+      } }()
+      try { if let v = _storage._defaultStorageTemplate {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 22)
+      } }()
+      try { if let v = _storage._mapLightTileURL {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 23)
+      } }()
+      try { if let v = _storage._mapDarkTileURL {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 24)
+      } }()
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_PhotoSystemConfig, rhs: Mavio_Photos_V1_PhotoSystemConfig) -> Bool {
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._thumbnailSize != rhs_storage._thumbnailSize {return false}
+        if _storage._previewSize != rhs_storage._previewSize {return false}
+        if _storage._fullsizeSize != rhs_storage._fullsizeSize {return false}
+        if _storage._imageQuality != rhs_storage._imageQuality {return false}
+        if _storage._extractRawEmbed != rhs_storage._extractRawEmbed {return false}
+        if _storage._videoCodec != rhs_storage._videoCodec {return false}
+        if _storage._videoCrf != rhs_storage._videoCrf {return false}
+        if _storage._videoMaxResolution != rhs_storage._videoMaxResolution {return false}
+        if _storage._videoHwaccel != rhs_storage._videoHwaccel {return false}
+        if _storage._videoToneMapping != rhs_storage._videoToneMapping {return false}
+        if _storage._mlClipModel != rhs_storage._mlClipModel {return false}
+        if _storage._mlFaceModel != rhs_storage._mlFaceModel {return false}
+        if _storage._mlOcrModel != rhs_storage._mlOcrModel {return false}
+        if _storage._mlMinFaceScore != rhs_storage._mlMinFaceScore {return false}
+        if _storage._mlMaxFaceDistance != rhs_storage._mlMaxFaceDistance {return false}
+        if _storage._mlDefaultMinFaces != rhs_storage._mlDefaultMinFaces {return false}
+        if _storage._mlClipMinScore != rhs_storage._mlClipMinScore {return false}
+        if _storage._mlOcrMaxResolution != rhs_storage._mlOcrMaxResolution {return false}
+        if _storage._mlModelTtlSeconds != rhs_storage._mlModelTtlSeconds {return false}
+        if _storage._mlPreferHardwareEp != rhs_storage._mlPreferHardwareEp {return false}
+        if _storage._trashRetentionDays != rhs_storage._trashRetentionDays {return false}
+        if _storage._defaultStorageTemplate != rhs_storage._defaultStorageTemplate {return false}
+        if _storage._mapLightTileURL != rhs_storage._mapLightTileURL {return false}
+        if _storage._mapDarkTileURL != rhs_storage._mapDarkTileURL {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_GetPhotoSystemConfigRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetPhotoSystemConfigRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap()
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    // Load everything into unknown fields
+    while try decoder.nextFieldNumber() != nil {}
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_GetPhotoSystemConfigRequest, rhs: Mavio_Photos_V1_GetPhotoSystemConfigRequest) -> Bool {
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_GetPhotoSystemConfigResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetPhotoSystemConfigResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}config\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._config) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._config {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_GetPhotoSystemConfigResponse, rhs: Mavio_Photos_V1_GetPhotoSystemConfigResponse) -> Bool {
+    if lhs._config != rhs._config {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_UpdatePhotoSystemConfigRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".UpdatePhotoSystemConfigRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}config\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._config) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._config {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_UpdatePhotoSystemConfigRequest, rhs: Mavio_Photos_V1_UpdatePhotoSystemConfigRequest) -> Bool {
+    if lhs._config != rhs._config {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_UpdatePhotoSystemConfigResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".UpdatePhotoSystemConfigResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}config\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._config) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._config {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_UpdatePhotoSystemConfigResponse, rhs: Mavio_Photos_V1_UpdatePhotoSystemConfigResponse) -> Bool {
+    if lhs._config != rhs._config {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_PhotoFailedJob: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".PhotoFailedJob"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}queue\0\u{3}item_id\0\u{3}error_message\0\u{3}failed_at\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._id) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._queue) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self._itemID) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self._errorMessage) }()
+      case 5: try { try decoder.decodeSingularMessageField(value: &self._failedAt) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._id {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._queue {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._itemID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._errorMessage {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._failedAt {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 5)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_PhotoFailedJob, rhs: Mavio_Photos_V1_PhotoFailedJob) -> Bool {
+    if lhs._id != rhs._id {return false}
+    if lhs._queue != rhs._queue {return false}
+    if lhs._itemID != rhs._itemID {return false}
+    if lhs._errorMessage != rhs._errorMessage {return false}
+    if lhs._failedAt != rhs._failedAt {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_PhotoQueueStatus: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".PhotoQueueStatus"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}name\0\u{1}waiting\0\u{1}active\0\u{1}completed\0\u{1}failed\0\u{1}paused\0\u{1}concurrency\0\u{3}recent_failures\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._name) }()
+      case 2: try { try decoder.decodeSingularInt32Field(value: &self._waiting) }()
+      case 3: try { try decoder.decodeSingularInt32Field(value: &self._active) }()
+      case 4: try { try decoder.decodeSingularInt32Field(value: &self._completed) }()
+      case 5: try { try decoder.decodeSingularInt32Field(value: &self._failed) }()
+      case 6: try { try decoder.decodeSingularBoolField(value: &self._paused) }()
+      case 7: try { try decoder.decodeSingularInt32Field(value: &self._concurrency) }()
+      case 8: try { try decoder.decodeRepeatedMessageField(value: &self.recentFailures) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._name {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._waiting {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._active {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._completed {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._failed {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 5)
+    } }()
+    try { if let v = self._paused {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 6)
+    } }()
+    try { if let v = self._concurrency {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 7)
+    } }()
+    if !self.recentFailures.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.recentFailures, fieldNumber: 8)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_PhotoQueueStatus, rhs: Mavio_Photos_V1_PhotoQueueStatus) -> Bool {
+    if lhs._name != rhs._name {return false}
+    if lhs._waiting != rhs._waiting {return false}
+    if lhs._active != rhs._active {return false}
+    if lhs._completed != rhs._completed {return false}
+    if lhs._failed != rhs._failed {return false}
+    if lhs._paused != rhs._paused {return false}
+    if lhs._concurrency != rhs._concurrency {return false}
+    if lhs.recentFailures != rhs.recentFailures {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_GetPhotoQueuesRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetPhotoQueuesRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap()
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    // Load everything into unknown fields
+    while try decoder.nextFieldNumber() != nil {}
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_GetPhotoQueuesRequest, rhs: Mavio_Photos_V1_GetPhotoQueuesRequest) -> Bool {
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_GetPhotoQueuesResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetPhotoQueuesResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}queues\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedMessageField(value: &self.queues) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.queues.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.queues, fieldNumber: 1)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_GetPhotoQueuesResponse, rhs: Mavio_Photos_V1_GetPhotoQueuesResponse) -> Bool {
+    if lhs.queues != rhs.queues {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_UpdatePhotoQueueRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".UpdatePhotoQueueRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}name\0\u{3}set_paused\0\u{1}paused\0\u{1}concurrency\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._name) }()
+      case 2: try { try decoder.decodeSingularBoolField(value: &self._setPaused) }()
+      case 3: try { try decoder.decodeSingularBoolField(value: &self._paused) }()
+      case 4: try { try decoder.decodeSingularInt32Field(value: &self._concurrency) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._name {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._setPaused {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._paused {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._concurrency {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 4)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_UpdatePhotoQueueRequest, rhs: Mavio_Photos_V1_UpdatePhotoQueueRequest) -> Bool {
+    if lhs._name != rhs._name {return false}
+    if lhs._setPaused != rhs._setPaused {return false}
+    if lhs._paused != rhs._paused {return false}
+    if lhs._concurrency != rhs._concurrency {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_UpdatePhotoQueueResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".UpdatePhotoQueueResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}queue\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._queue) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._queue {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_UpdatePhotoQueueResponse, rhs: Mavio_Photos_V1_UpdatePhotoQueueResponse) -> Bool {
+    if lhs._queue != rhs._queue {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_EmptyPhotoQueueRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".EmptyPhotoQueueRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}name\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._name) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._name {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_EmptyPhotoQueueRequest, rhs: Mavio_Photos_V1_EmptyPhotoQueueRequest) -> Bool {
+    if lhs._name != rhs._name {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_EmptyPhotoQueueResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".EmptyPhotoQueueResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}cleared\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularInt32Field(value: &self._cleared) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._cleared {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_EmptyPhotoQueueResponse, rhs: Mavio_Photos_V1_EmptyPhotoQueueResponse) -> Bool {
+    if lhs._cleared != rhs._cleared {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_ValidatePhotoLibraryPathsRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ValidatePhotoLibraryPathsRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}paths\0\u{3}exclusion_patterns\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedStringField(value: &self.paths) }()
+      case 2: try { try decoder.decodeRepeatedStringField(value: &self.exclusionPatterns) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.paths.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.paths, fieldNumber: 1)
+    }
+    if !self.exclusionPatterns.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.exclusionPatterns, fieldNumber: 2)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_ValidatePhotoLibraryPathsRequest, rhs: Mavio_Photos_V1_ValidatePhotoLibraryPathsRequest) -> Bool {
+    if lhs.paths != rhs.paths {return false}
+    if lhs.exclusionPatterns != rhs.exclusionPatterns {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_PhotoLibraryPathValidation: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".PhotoLibraryPathValidation"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}path\0\u{1}valid\0\u{1}message\0\u{3}sample_files\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._path) }()
+      case 2: try { try decoder.decodeSingularBoolField(value: &self._valid) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self._message) }()
+      case 4: try { try decoder.decodeSingularInt32Field(value: &self._sampleFiles) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._path {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._valid {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._message {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._sampleFiles {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 4)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_PhotoLibraryPathValidation, rhs: Mavio_Photos_V1_PhotoLibraryPathValidation) -> Bool {
+    if lhs._path != rhs._path {return false}
+    if lhs._valid != rhs._valid {return false}
+    if lhs._message != rhs._message {return false}
+    if lhs._sampleFiles != rhs._sampleFiles {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Photos_V1_ValidatePhotoLibraryPathsResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ValidatePhotoLibraryPathsResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}results\0\u{3}invalid_patterns\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedMessageField(value: &self.results) }()
+      case 2: try { try decoder.decodeRepeatedStringField(value: &self.invalidPatterns) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.results.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.results, fieldNumber: 1)
+    }
+    if !self.invalidPatterns.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.invalidPatterns, fieldNumber: 2)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Photos_V1_ValidatePhotoLibraryPathsResponse, rhs: Mavio_Photos_V1_ValidatePhotoLibraryPathsResponse) -> Bool {
+    if lhs.results != rhs.results {return false}
+    if lhs.invalidPatterns != rhs.invalidPatterns {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

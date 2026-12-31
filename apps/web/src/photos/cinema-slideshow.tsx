@@ -11,12 +11,13 @@ import {
   type ServerEntry,
   usePhotoAssetDetail,
 } from "@mavio/client-ts";
-import Hls from "hls.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { useMusicPlayer } from "../music/music-context.tsx";
+import { attachPhotoVideoSource } from "./hls-video.tsx";
+import { type SlideshowSettings, SlideshowSettingsModal } from "./modals.tsx";
 
 export interface CinemaSlideshowProps {
   server: ServerEntry;
@@ -43,6 +44,45 @@ export function CinemaSlideshow({
   const [paused, setPaused] = useState(false);
   const [showHud, setShowHud] = useState(true);
   const [motionDone, setMotionDone] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settings, setSettings] = useState<SlideshowSettings>({
+    order: "forward",
+    intervalMs,
+    showMetadata: true,
+    loop: true,
+  });
+
+  const orderedIds = useMemo(() => {
+    if (settings.order === "reverse") return [...itemIds].reverse();
+    if (settings.order === "shuffle") {
+      const copy = [...itemIds];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j]!, copy[i]!];
+      }
+      return copy;
+    }
+    return itemIds;
+  }, [itemIds, settings.order]);
+
+  // P2-05: Keep index clamped inside orderedIds when list or order changes.
+  useEffect(() => {
+    if (orderedIds.length === 0) return;
+    setIndex((i) => Math.max(0, Math.min(orderedIds.length - 1, i)));
+  }, [orderedIds.length]);
+
+  const advance = () => {
+    setIndex((i) => {
+      if (i + 1 >= orderedIds.length) {
+        if (!settings.loop) {
+          setPaused(true);
+          return i;
+        }
+        return 0;
+      }
+      return i + 1;
+    });
+  };
   const videoRef = useRef<HTMLVideoElement>(null);
   const music = useMusicPlayer();
   const savedVolumeRef = useRef<number | null>(null);
@@ -51,7 +91,7 @@ export function CinemaSlideshow({
   const musicVolumeRef = useRef(music.volume);
   musicVolumeRef.current = music.volume;
 
-  const itemId = itemIds[index];
+  const itemId = orderedIds[index] ?? orderedIds[0];
   const preloaded = assets?.find((a) => a.itemId === itemId);
   const detail = usePhotoAssetDetail(server, itemId, lockedToken);
   const asset = detail.data?.asset ?? preloaded;
@@ -61,18 +101,23 @@ export function CinemaSlideshow({
     if (!asset || !isVideo) return "";
     return photoMediaUrl(server, asset.streamUrl || asset.originalUrl);
   }, [asset, isVideo, server]);
+  const videoFallback = useMemo(() => {
+    if (!asset || !isVideo) return "";
+    return photoMediaUrl(server, asset.originalUrl);
+  }, [asset, isVideo, server]);
 
   useEffect(() => {
     const el = videoRef.current;
     if (!el || !videoSrc) return;
-    if (videoSrc.includes(".m3u8") && Hls.isSupported()) {
-      const hls = new Hls();
-      hls.loadSource(videoSrc);
-      hls.attachMedia(el);
-      return () => hls.destroy();
-    }
-    el.src = videoSrc;
-  }, [videoSrc]);
+    return attachPhotoVideoSource(el, videoSrc, {
+      server,
+      lockedToken,
+      fallbackUrl: videoFallback,
+      onManifestParsed: () => {
+        void el.play().catch(() => {});
+      },
+    });
+  }, [lockedToken, server, videoFallback, videoSrc]);
   const hasMotionVideo = !!(asset?.motionUrl && !isVideo);
   const playingInlineMotion = hasMotionVideo && !motionDone;
 
@@ -107,12 +152,10 @@ export function CinemaSlideshow({
 
   // Auto-advance timer for still photos (waits until inline Live Photo finishes).
   useEffect(() => {
-    if (paused || isVideo || playingInlineMotion || itemIds.length <= 1) return;
-    const timer = window.setTimeout(() => {
-      setIndex((i) => (i + 1) % itemIds.length);
-    }, intervalMs);
+    if (paused || settingsOpen || isVideo || playingInlineMotion || orderedIds.length <= 1) return;
+    const timer = window.setTimeout(advance, settings.intervalMs);
     return () => window.clearTimeout(timer);
-  }, [index, intervalMs, isVideo, playingInlineMotion, itemIds.length, paused]);
+  }, [index, settings.intervalMs, settings.loop, settingsOpen, isVideo, playingInlineMotion, orderedIds.length, paused]);
 
   // Auto-hide HUD after 3.5s of inactivity for pure cinema immersion.
   useEffect(() => {
@@ -121,7 +164,7 @@ export function CinemaSlideshow({
     return () => window.clearTimeout(timer);
   }, [showHud, index]);
 
-  // TV D-pad & keyboard navigation.
+  // TV D-pad & keyboard navigation (P2-05: uses orderedIds.length).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       setShowHud(true);
@@ -130,10 +173,10 @@ export function CinemaSlideshow({
         onClose();
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
-        setIndex((i) => (i + 1) % itemIds.length);
+        if (orderedIds.length > 0) setIndex((i) => (i + 1) % orderedIds.length);
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        setIndex((i) => (i - 1 + itemIds.length) % itemIds.length);
+        if (orderedIds.length > 0) setIndex((i) => (i - 1 + orderedIds.length) % orderedIds.length);
       } else if (e.key === " " || e.key === "Enter") {
         e.preventDefault();
         setPaused((p) => !p);
@@ -141,7 +184,7 @@ export function CinemaSlideshow({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [itemIds.length, onClose]);
+  }, [orderedIds.length, onClose]);
 
   const ambientBg = asset?.palette?.[0] ?? "#0c0d10";
   const accentGlow = asset?.palette?.[1] ?? "#1f2937";
@@ -166,9 +209,9 @@ export function CinemaSlideshow({
         background: `radial-gradient(circle at 50% 45%, ${accentGlow}55 0%, ${ambientBg}cc 55%, #050608 100%)`,
       }}
     >
-      {/* Progress bar across top */}
+      {/* Progress bar across top (P2-05: aligned to orderedIds) */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex gap-1 px-6 pt-4">
-        {itemIds.slice(0, 30).map((id, idx) => (
+        {orderedIds.slice(0, 40).map((id, idx) => (
           <div key={id} className="h-1 flex-1 overflow-hidden rounded-full bg-white/20">
             <div
               className="h-full bg-white transition-all duration-300"
@@ -187,7 +230,7 @@ export function CinemaSlideshow({
         <div>
           <div className="type-title3 font-semibold drop-shadow">{title}</div>
           <div className="text-xs text-white/75">
-            {index + 1} / {itemIds.length}
+            {index + 1} / {orderedIds.length}
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -198,6 +241,14 @@ export function CinemaSlideshow({
           >
             <Icon name="music" size={16} />
             <span>{music.playing ? `${t("photos.soundtrack")} · Playing` : t("photos.soundtrack")}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            title="Slideshow settings"
+            className="flex size-10 items-center justify-center rounded-full bg-black/50 backdrop-blur-md hover:bg-black/75"
+          >
+            <Icon name="settings" size={18} />
           </button>
           <button
             type="button"
@@ -225,7 +276,7 @@ export function CinemaSlideshow({
           poster={asset.previewUrl ? photoMediaUrl(server, asset.previewUrl) : undefined}
           autoPlay
           playsInline
-          onEnded={() => setIndex((i) => (i + 1) % itemIds.length)}
+          onEnded={advance}
           className="max-h-full max-w-full object-contain shadow-2xl"
         />
       ) : playingInlineMotion && asset?.motionUrl ? (
@@ -250,30 +301,38 @@ export function CinemaSlideshow({
       ) : null}
 
       {/* Lower-third caption overlay (Date · Location · Age) */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-10 pt-16 pb-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            {captionDate && <div className="type-title2 font-semibold drop-shadow">{captionDate}</div>}
-            {(captionLocation || ageBadges.length > 0) && (
-              <div className="mt-1 flex flex-wrap items-center gap-3 text-sm text-white/85">
-                {captionLocation && (
-                  <span className="inline-flex items-center gap-1">
-                    <Icon name="map" size={15} /> {captionLocation}
-                  </span>
-                )}
-                {ageBadges.map((b) => (
-                  <span key={b} className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs backdrop-blur-sm">
-                    {b}
-                  </span>
-                ))}
-              </div>
+      {settings.showMetadata && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-10 pt-16 pb-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              {captionDate && <div className="type-title2 font-semibold drop-shadow">{captionDate}</div>}
+              {(captionLocation || ageBadges.length > 0) && (
+                <div className="mt-1 flex flex-wrap items-center gap-3 text-sm text-white/85">
+                  {captionLocation && (
+                    <span className="inline-flex items-center gap-1">
+                      <Icon name="map" size={15} /> {captionLocation}
+                    </span>
+                  )}
+                  {ageBadges.map((b) => (
+                    <span key={b} className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs backdrop-blur-sm">
+                      {b}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+            {asset?.exif?.description && (
+              <p className="max-w-md text-right text-sm text-white/80 drop-shadow">{asset.exif.description}</p>
             )}
           </div>
-          {asset?.exif?.description && (
-            <p className="max-w-md text-right text-sm text-white/80 drop-shadow">{asset.exif.description}</p>
-          )}
         </div>
-      </div>
+      )}
+      <SlideshowSettingsModal
+        open={settingsOpen}
+        value={settings}
+        onClose={() => setSettingsOpen(false)}
+        onChange={setSettings}
+      />
     </div>
   );
 }

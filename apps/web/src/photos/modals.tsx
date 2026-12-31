@@ -9,7 +9,10 @@ import {
   SharedLinkKind,
   usePhotoActions,
   usePhotoCalendarHeatmap,
+  usePhotoSearchStats,
+  usePhotoSearchSuggestions,
 } from "@mavio/client-ts";
+import { useNavigate } from "@tanstack/react-router";
 import { renderSVG } from "uqr";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -289,7 +292,9 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
     ["⌘C / Ctrl+C", "Copy current photo to clipboard"],
     ["Shift + Click", "Select range of photos"],
     ["⌘A / Ctrl+A", "Select all visible photos"],
-    ["G", "Jump to date (calendar heatmap)"],
+    ["⌘K / Ctrl+K", "Open quick search & autocomplete"],
+    ["D / M / Y", "Step timeline by day / month / year"],
+    ["G", "Jump to exact date or calendar heatmap"],
     ["⌘V / Ctrl+V", "Paste image from clipboard to upload"],
     ["Delete", "Move photo to Trash"],
     ["?", "Open keyboard shortcuts"],
@@ -475,6 +480,7 @@ export function JumpToDateDialog({
   }, [heatmap]);
 
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const [exactDate, setExactDate] = useState("");
 
   return (
     <dialog
@@ -491,6 +497,32 @@ export function JumpToDateDialog({
           <Icon name="close" size={18} />
         </button>
       </div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!exactDate) return;
+          const [y, m] = exactDate.split("-").map(Number);
+          if (y && m) {
+            onJumpMonth(y * 100 + m);
+            onClose();
+          }
+        }}
+        className="mb-3 flex items-center gap-2"
+      >
+        <input
+          type="date"
+          value={exactDate}
+          onChange={(e) => setExactDate(e.target.value)}
+          className="flex-1 rounded-xl border border-border bg-surface px-3 py-1.5 text-sm text-on-background"
+        />
+        <button
+          type="submit"
+          disabled={!exactDate}
+          className="rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
+        >
+          Go
+        </button>
+      </form>
       {byYearMonth.length === 0 ? (
         <p className="py-8 text-center text-sm text-text-secondary">No dated photos yet.</p>
       ) : (
@@ -529,4 +561,441 @@ export function JumpToDateDialog({
       )}
     </dialog>
   );
+}
+
+// ============================================================================
+// Map Settings Modal (G-04)
+// ============================================================================
+
+export interface PhotoMapSettings {
+  darkMode: boolean;
+  favoriteOnly: boolean;
+  includeArchived: boolean;
+  withPartners: boolean;
+  withSharedAlbums: boolean;
+  showTimelinePanel: boolean;
+  takenAfter: string;
+  takenBefore: string;
+}
+
+export const DEFAULT_MAP_SETTINGS: PhotoMapSettings = {
+  darkMode: true,
+  favoriteOnly: false,
+  includeArchived: false,
+  withPartners: true,
+  withSharedAlbums: true,
+  showTimelinePanel: true,
+  takenAfter: "",
+  takenBefore: "",
+};
+
+export function MapSettingsModal({
+  open,
+  value,
+  onClose,
+  onApply,
+}: {
+  open: boolean;
+  value: PhotoMapSettings;
+  onClose: () => void;
+  onApply: (next: PhotoMapSettings) => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useNativeDialog(ref, open);
+  const [draft, setDraft] = useState<PhotoMapSettings>(value);
+
+  useEffect(() => {
+    if (open) setDraft(value);
+  }, [open, value]);
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      aria-labelledby="map-settings-title"
+      className="m-auto w-[min(440px,calc(100vw-2rem))] rounded-2xl border border-border bg-surface-raised p-5 text-on-background shadow-level3 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+    >
+      <div className="mb-3 flex items-center justify-between">
+        <h1 id="map-settings-title" className="type-title3 font-semibold">
+          Map Settings
+        </h1>
+        <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 hover:bg-fill">
+          <Icon name="close" size={18} />
+        </button>
+      </div>
+      <div className="flex flex-col gap-2.5 text-sm">
+        {(
+          [
+            ["darkMode", "Dark map tiles"],
+            ["favoriteOnly", "Only favorites"],
+            ["includeArchived", "Include archived assets"],
+            ["withPartners", "Include partner shared photos"],
+            ["withSharedAlbums", "Include shared albums"],
+            ["showTimelinePanel", "Show viewport timeline side panel"],
+          ] as const
+        ).map(([k, label]) => (
+          <label key={k} className="flex cursor-pointer items-center justify-between rounded-xl bg-surface px-3 py-2">
+            <span>{label}</span>
+            <input
+              type="checkbox"
+              checked={draft[k]}
+              onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.checked }))}
+              className="accent-accent"
+            />
+          </label>
+        ))}
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <label className="flex flex-col gap-1 text-xs text-text-secondary">
+            From Date
+            <input
+              type="date"
+              value={draft.takenAfter}
+              onChange={(e) => setDraft((d) => ({ ...d, takenAfter: e.target.value }))}
+              className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm text-on-background"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-text-secondary">
+            To Date
+            <input
+              type="date"
+              value={draft.takenBefore}
+              onChange={(e) => setDraft((d) => ({ ...d, takenBefore: e.target.value }))}
+              className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm text-on-background"
+            />
+          </label>
+        </div>
+      </div>
+      <div className="mt-4 flex justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => setDraft(DEFAULT_MAP_SETTINGS)}
+          className="rounded-xl bg-fill px-3 py-1.5 text-xs font-medium"
+        >
+          Reset
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onApply(draft);
+            onClose();
+          }}
+          className="rounded-xl bg-accent px-4 py-1.5 text-xs font-semibold text-white"
+        >
+          Apply
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
+// ============================================================================
+// Global ⌘K Quick Search Modal with History, Autocomplete & Live Stats (G-11)
+// ============================================================================
+
+const SEARCH_HISTORY_KEY = "mavio_photos_search_history_v1";
+
+function loadSearchHistory(): string[] {
+  try {
+    const raw = localStorage.getItem(SEARCH_HISTORY_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr.filter((x): x is string => typeof x === "string").slice(0, 10) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveSearchHistory(term: string) {
+  const clean = term.trim();
+  if (!clean) return;
+  const next = [clean, ...loadSearchHistory().filter((x) => x.toLowerCase() !== clean.toLowerCase())].slice(0, 10);
+  try {
+    localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function QuickSearchModal({
+  open,
+  server,
+  onClose,
+}: {
+  open: boolean;
+  server: ServerEntry | undefined;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useNativeDialog(ref, open);
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const [history, setHistory] = useState<string[]>([]);
+  const citySug = usePhotoSearchSuggestions(server, "city", query, true, open && query.trim().length > 0).data ?? [];
+  const modelSug = usePhotoSearchSuggestions(server, "model", query, true, open && query.trim().length > 0).data ?? [];
+  const stats = usePhotoSearchStats(server, { query: query.trim(), withPartners: true }, open && query.trim().length >= 2).data;
+
+  useEffect(() => {
+    if (open) {
+      setHistory(loadSearchHistory());
+    }
+  }, [open]);
+
+  const go = (q: string) => {
+    const clean = q.trim();
+    if (!clean) return;
+    saveSearchHistory(clean);
+    onClose();
+    void navigate({ to: "/photos/explore", search: { q: clean } as never });
+  };
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      aria-labelledby="quick-search-title"
+      className="m-auto w-[min(560px,calc(100vw-2rem))] rounded-2xl border border-border bg-surface-raised p-4 text-on-background shadow-level3 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+    >
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          go(query);
+        }}
+        className="flex items-center gap-2 border-b border-border pb-3"
+      >
+        <Icon name="search" size={18} className="text-text-secondary" />
+        <input
+          id="quick-search-title"
+          autoFocus
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search photos by scene, OCR text, person, city, camera..."
+          className="flex-1 bg-transparent text-sm outline-none"
+        />
+        {stats && query.trim().length >= 2 && (
+          <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-medium text-accent-text">
+            {stats.total} hits ({stats.photoCount}P / {stats.videoCount}V)
+          </span>
+        )}
+        <button type="button" onClick={onClose} className="rounded-lg p-1 hover:bg-fill">
+          <Icon name="close" size={16} />
+        </button>
+      </form>
+
+      <div className="mt-3 flex max-h-72 flex-col gap-3 overflow-y-auto text-xs">
+        {(citySug.length > 0 || modelSug.length > 0) && (
+          <div>
+            <div className="mb-1.5 font-semibold text-text-secondary">Suggestions</div>
+            <div className="flex flex-wrap gap-1.5">
+              {citySug.slice(0, 6).map((c) => (
+                <button
+                  key={`c-${c}`}
+                  type="button"
+                  onClick={() => go(c)}
+                  className="rounded-full bg-fill px-2.5 py-1 hover:bg-accent/20"
+                >
+                  📍 {c}
+                </button>
+              ))}
+              {modelSug.slice(0, 6).map((m) => (
+                <button
+                  key={`m-${m}`}
+                  type="button"
+                  onClick={() => go(m)}
+                  className="rounded-full bg-fill px-2.5 py-1 hover:bg-accent/20"
+                >
+                  📷 {m}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {history.length > 0 && (
+          <div>
+            <div className="mb-1.5 flex items-center justify-between">
+              <span className="font-semibold text-text-secondary">Recent Searches</span>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    localStorage.removeItem(SEARCH_HISTORY_KEY);
+                  } catch {
+                    // ignore
+                  }
+                  setHistory([]);
+                }}
+                className="text-[11px] text-text-tertiary hover:text-danger"
+              >
+                Clear
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {history.map((h) => (
+                <button
+                  key={h}
+                  type="button"
+                  onClick={() => go(h)}
+                  className="rounded-full border border-border bg-surface px-2.5 py-1 hover:border-accent"
+                >
+                  {h}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </dialog>
+  );
+}
+
+// ============================================================================
+// Slideshow Settings Modal (G-15)
+// ============================================================================
+
+export interface SlideshowSettings {
+  order: "forward" | "reverse" | "shuffle";
+  intervalMs: number;
+  showMetadata: boolean;
+  loop: boolean;
+}
+
+export function SlideshowSettingsModal({
+  open,
+  value,
+  onClose,
+  onChange,
+}: {
+  open: boolean;
+  value: SlideshowSettings;
+  onClose: () => void;
+  onChange: (next: SlideshowSettings) => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useNativeDialog(ref, open);
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      aria-labelledby="slideshow-settings-title"
+      className="m-auto w-[min(380px,calc(100vw-2rem))] rounded-2xl border border-border bg-surface-raised p-5 text-on-background shadow-level3 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+    >
+      <div className="mb-3 flex items-center justify-between">
+        <h1 id="slideshow-settings-title" className="type-title3 font-semibold">
+          Slideshow Settings
+        </h1>
+        <button type="button" onClick={onClose} className="rounded-lg p-1.5 hover:bg-fill">
+          <Icon name="close" size={18} />
+        </button>
+      </div>
+      <div className="flex flex-col gap-3 text-sm">
+        <label className="flex flex-col gap-1 text-xs text-text-secondary">
+          Playback Order
+          <select
+            value={value.order}
+            onChange={(e) => onChange({ ...value, order: e.target.value as SlideshowSettings["order"] })}
+            className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm text-on-background"
+          >
+            <option value="forward">Chronological (Forward)</option>
+            <option value="reverse">Reverse</option>
+            <option value="shuffle">Shuffle</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-text-secondary">
+          Slide Duration: {(value.intervalMs / 1000).toFixed(1)}s
+          <input
+            type="range"
+            min={2000}
+            max={15000}
+            step={500}
+            value={value.intervalMs}
+            onChange={(e) => onChange({ ...value, intervalMs: Number(e.target.value) })}
+            className="accent-accent"
+          />
+        </label>
+        <label className="flex cursor-pointer items-center justify-between rounded-xl bg-surface px-3 py-2">
+          <span>Show date, place & age overlay</span>
+          <input
+            type="checkbox"
+            checked={value.showMetadata}
+            onChange={(e) => onChange({ ...value, showMetadata: e.target.checked })}
+            className="accent-accent"
+          />
+        </label>
+        <label className="flex cursor-pointer items-center justify-between rounded-xl bg-surface px-3 py-2">
+          <span>Loop continuously</span>
+          <input
+            type="checkbox"
+            checked={value.loop}
+            onChange={(e) => onChange({ ...value, loop: e.target.checked })}
+            className="accent-accent"
+          />
+        </label>
+      </div>
+    </dialog>
+  );
+}
+
+// ============================================================================
+// Birthday Confetti Celebration Canvas Overlay (G-15)
+// ============================================================================
+
+export function BirthdayConfetti() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const colors = ["#f43f5e", "#f59e0b", "#10b981", "#3b82f6", "#a855f7", "#ec4899"];
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const particles = Array.from({ length: 70 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * canvas.height * 0.5,
+      vx: (Math.random() - 0.5) * 2.5,
+      vy: 2 + Math.random() * 3.5,
+      size: 5 + Math.random() * 6,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.2,
+      color: colors[Math.floor(Math.random() * colors.length)]!,
+    }));
+
+    let rafId = 0;
+    let frames = 0;
+    const tick = () => {
+      frames++;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const alpha = frames > 180 ? Math.max(0, 1 - (frames - 180) / 90) : 1;
+      ctx.globalAlpha = alpha;
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+        ctx.restore();
+      }
+      if (frames < 270) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-40" />;
 }

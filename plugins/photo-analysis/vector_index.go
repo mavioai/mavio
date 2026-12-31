@@ -103,6 +103,16 @@ func (idx *VectorIndex) Count() int {
 	return len(idx.entries)
 }
 
+// Clear removes all indexed vectors from memory (used when hot-switching the
+// semantic CLIP/SigLIP model so vectors from incompatible embedding spaces
+// are never compared against each other).
+func (idx *VectorIndex) Clear() {
+	idx.mu.Lock()
+	defer idx.mu.Unlock()
+	idx.entries = nil
+	idx.byID = make(map[string]int)
+}
+
 // Upsert inserts or replaces itemID's quantized vector along with its ownerID.
 func (idx *VectorIndex) Upsert(itemID, ownerID string, quantized []byte, scale float32) {
 	if itemID == "" || len(quantized) == 0 {

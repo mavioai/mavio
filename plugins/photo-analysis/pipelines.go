@@ -383,7 +383,7 @@ func (p *plugin) detectFacesLocal(cfg config, img image.Image) []*pluginv1.Detec
 		return nil
 	}
 	detAny, releaseDet, err := p.pool.Acquire("face-det:"+detPath, func() (any, error) {
-		return newORTSession(detPath, true, cfg.ModelDir)
+		return newORTSession(detPath, cfg.PreferHardwareEP, cfg.ModelDir)
 	})
 	if err != nil {
 		return nil
@@ -400,13 +400,17 @@ func (p *plugin) detectFacesLocal(cfg config, img image.Image) []*pluginv1.Detec
 	if err != nil {
 		return nil
 	}
-	boxes := decodeSCRFDLetterbox(outs, detSize, scale, origW, origH, 0.65)
+	minScore := cfg.MinFaceScore
+	if minScore <= 0 || minScore >= 1 {
+		minScore = 0.65
+	}
+	boxes := decodeSCRFDLetterbox(outs, detSize, scale, origW, origH, minScore)
 	if len(boxes) == 0 {
 		return nil
 	}
 
 	recAny, releaseRec, err := p.pool.Acquire("face-rec:"+recPath, func() (any, error) {
-		return newORTSession(recPath, true, cfg.ModelDir)
+		return newORTSession(recPath, cfg.PreferHardwareEP, cfg.ModelDir)
 	})
 	var recSess *ortSession
 	if err == nil {
@@ -586,7 +590,7 @@ func (p *plugin) extractOCRLocal(cfg config, img image.Image) []*pluginv1.Detect
 		return nil
 	}
 	detAny, releaseDet, err := p.pool.Acquire("ocr-det:"+detPath, func() (any, error) {
-		return newORTSession(detPath, true, cfg.ModelDir)
+		return newORTSession(detPath, cfg.PreferHardwareEP, cfg.ModelDir)
 	})
 	if err != nil {
 		return nil
@@ -598,8 +602,12 @@ func (p *plugin) extractOCRLocal(cfg config, img image.Image) []*pluginv1.Detect
 	}
 	// Aspect-preserving 32-aligned resize (Immich / PaddleOCR PP-OCRv5 DBNet):
 	// OpenCV BGR planes normalized with ImageNet mean/std in BGR order
-	// (RGB [123.675, 116.28, 103.53] / [58.395, 57.12, 57.375], P1-04).
-	detW, detH := ocrResizeDims(origW, origH, 736)
+	// (RGB [123.675, 116.28, 103.53] / [58.395, 57.12, 57.375], P1-04 & P1-03).
+	maxOCR := cfg.OCRMaxResolution
+	if maxOCR < 320 || maxOCR > 4096 {
+		maxOCR = 736
+	}
+	detW, detH := ocrResizeDims(origW, origH, maxOCR)
 	detInput := imageCropToCHW(img, 0, 0, 1, 1, detW, detH, true, 1.0,
 		[3]float32{103.53, 116.28, 123.675}, [3]float32{57.375, 57.12, 58.395})
 	probMap, outShape, err := detSess.runFloat32(detInput, []int64{1, 3, int64(detH), int64(detW)})
@@ -613,7 +621,7 @@ func (p *plugin) extractOCRLocal(cfg config, img image.Image) []*pluginv1.Detect
 	}
 
 	recAny, releaseRec, err := p.pool.Acquire("ocr-rec:"+recPath, func() (any, error) {
-		return newORTSession(recPath, true, cfg.ModelDir)
+		return newORTSession(recPath, cfg.PreferHardwareEP, cfg.ModelDir)
 	})
 	if err != nil {
 		return nil

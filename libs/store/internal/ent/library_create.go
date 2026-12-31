@@ -277,6 +277,12 @@ func (_c *LibraryCreate) SetNillableStorageTemplate(v *string) *LibraryCreate {
 	return _c
 }
 
+// SetExclusionPatterns sets the "exclusion_patterns" field.
+func (_c *LibraryCreate) SetExclusionPatterns(v []string) *LibraryCreate {
+	_c.mutation.SetExclusionPatterns(v)
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *LibraryCreate) SetCreatedAt(v time.Time) *LibraryCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -668,6 +674,10 @@ func (_c *LibraryCreate) createSpec() (*Library, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.StorageTemplate(); ok {
 		_spec.SetField(library.FieldStorageTemplate, field.TypeString, value)
 		_node.StorageTemplate = value
+	}
+	if value, ok := _c.mutation.ExclusionPatterns(); ok {
+		_spec.SetField(library.FieldExclusionPatterns, field.TypeJSON, value)
+		_node.ExclusionPatterns = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(library.FieldCreatedAt, field.TypeTime, value)
@@ -1091,6 +1101,24 @@ func (u *LibraryUpsert) UpdateStorageTemplate() *LibraryUpsert {
 	return u
 }
 
+// SetExclusionPatterns sets the "exclusion_patterns" field.
+func (u *LibraryUpsert) SetExclusionPatterns(v []string) *LibraryUpsert {
+	u.Set(library.FieldExclusionPatterns, v)
+	return u
+}
+
+// UpdateExclusionPatterns sets the "exclusion_patterns" field to the value that was provided on create.
+func (u *LibraryUpsert) UpdateExclusionPatterns() *LibraryUpsert {
+	u.SetExcluded(library.FieldExclusionPatterns)
+	return u
+}
+
+// ClearExclusionPatterns clears the value of the "exclusion_patterns" field.
+func (u *LibraryUpsert) ClearExclusionPatterns() *LibraryUpsert {
+	u.SetNull(library.FieldExclusionPatterns)
+	return u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (u *LibraryUpsert) SetUpdatedAt(v time.Time) *LibraryUpsert {
 	u.Set(library.FieldUpdatedAt, v)
@@ -1480,6 +1508,27 @@ func (u *LibraryUpsertOne) SetStorageTemplate(v string) *LibraryUpsertOne {
 func (u *LibraryUpsertOne) UpdateStorageTemplate() *LibraryUpsertOne {
 	return u.Update(func(s *LibraryUpsert) {
 		s.UpdateStorageTemplate()
+	})
+}
+
+// SetExclusionPatterns sets the "exclusion_patterns" field.
+func (u *LibraryUpsertOne) SetExclusionPatterns(v []string) *LibraryUpsertOne {
+	return u.Update(func(s *LibraryUpsert) {
+		s.SetExclusionPatterns(v)
+	})
+}
+
+// UpdateExclusionPatterns sets the "exclusion_patterns" field to the value that was provided on create.
+func (u *LibraryUpsertOne) UpdateExclusionPatterns() *LibraryUpsertOne {
+	return u.Update(func(s *LibraryUpsert) {
+		s.UpdateExclusionPatterns()
+	})
+}
+
+// ClearExclusionPatterns clears the value of the "exclusion_patterns" field.
+func (u *LibraryUpsertOne) ClearExclusionPatterns() *LibraryUpsertOne {
+	return u.Update(func(s *LibraryUpsert) {
+		s.ClearExclusionPatterns()
 	})
 }
 
@@ -2041,6 +2090,27 @@ func (u *LibraryUpsertBulk) SetStorageTemplate(v string) *LibraryUpsertBulk {
 func (u *LibraryUpsertBulk) UpdateStorageTemplate() *LibraryUpsertBulk {
 	return u.Update(func(s *LibraryUpsert) {
 		s.UpdateStorageTemplate()
+	})
+}
+
+// SetExclusionPatterns sets the "exclusion_patterns" field.
+func (u *LibraryUpsertBulk) SetExclusionPatterns(v []string) *LibraryUpsertBulk {
+	return u.Update(func(s *LibraryUpsert) {
+		s.SetExclusionPatterns(v)
+	})
+}
+
+// UpdateExclusionPatterns sets the "exclusion_patterns" field to the value that was provided on create.
+func (u *LibraryUpsertBulk) UpdateExclusionPatterns() *LibraryUpsertBulk {
+	return u.Update(func(s *LibraryUpsert) {
+		s.UpdateExclusionPatterns()
+	})
+}
+
+// ClearExclusionPatterns clears the value of the "exclusion_patterns" field.
+func (u *LibraryUpsertBulk) ClearExclusionPatterns() *LibraryUpsertBulk {
+	return u.Update(func(s *LibraryUpsert) {
+		s.ClearExclusionPatterns()
 	})
 }
 

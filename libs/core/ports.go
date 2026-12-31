@@ -772,6 +772,10 @@ type PhotoExtrasRepository interface {
 	GetUserSettings(ctx context.Context, userID ID) (PhotoUserSettings, error)
 	PutUserSettings(ctx context.Context, s *PhotoUserSettings) error
 
+	// Server-wide administrator Photos system configuration.
+	GetSystemConfig(ctx context.Context) (PhotoSystemConfig, error)
+	PutSystemConfig(ctx context.Context, cfg *PhotoSystemConfig) error
+
 	// Automation workflows.
 	ListWorkflows(ctx context.Context, ownerID ID) ([]PhotoWorkflow, error)
 	GetWorkflow(ctx context.Context, id ID) (PhotoWorkflow, error)

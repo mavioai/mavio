@@ -99,8 +99,43 @@ type Library struct {
 	// StorageTemplate controls how uploaded files are filed below the
 	// library's first path (e.g. "{{y}}/{{y}}-{{MM}}/{{filename}}").
 	StorageTemplate string
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
+	// ExclusionPatterns holds gitignore-style glob patterns skipped during
+	// reconciliation scans (e.g. "@eaDir", "#recycle", "**/.DS_Store").
+	ExclusionPatterns []string
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
+}
+
+// DefaultPhotoExclusionPatterns lists standard NAS/OS junk directories and
+// files ignored when scanning Photos and HomeVideos libraries unless the
+// administrator specifies custom ExclusionPatterns.
+var DefaultPhotoExclusionPatterns = []string{
+	"@eaDir",
+	"#recycle",
+	".DS_Store",
+	"Thumbs.db",
+	".Trash*",
+	".Spotlight-V100",
+}
+
+// EffectiveExclusionPatterns returns the active exclusion patterns for l.
+// A nil/empty slice falls back to DefaultPhotoExclusionPatterns for Photos and
+// HomeVideos libraries. Passing a slice containing only empty/blank strings
+// (e.g. [""]) explicitly disables all default exclusions (P2-01).
+func (l *Library) EffectiveExclusionPatterns() []string {
+	if len(l.ExclusionPatterns) > 0 {
+		out := make([]string, 0, len(l.ExclusionPatterns))
+		for _, p := range l.ExclusionPatterns {
+			if s := strings.TrimSpace(p); s != "" {
+				out = append(out, s)
+			}
+		}
+		return out
+	}
+	if l.Kind == LibraryPhotos || l.Kind == LibraryHomeVideos {
+		return DefaultPhotoExclusionPatterns
+	}
+	return nil
 }
 
 // ProviderOrder names the providers a library uses of each capability, by

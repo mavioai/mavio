@@ -173,15 +173,47 @@ func (s *PhotosService) GetMapClusters(ctx context.Context, req *photosv1.GetMap
 		t := true
 		favPtr = &t
 	}
+	var after, before *time.Time
+	if req.HasTakenAfter() {
+		t := req.GetTakenAfter().AsTime().UTC()
+		after = &t
+	}
+	if req.HasTakenBefore() {
+		t := req.GetTakenBefore().AsTime().UTC()
+		before = &t
+	}
+	var extraItemIDs []core.ID
+	if req.GetWithSharedAlbums() {
+		if albums, aerr := s.store.PhotoAlbums().ListForUser(ctx, p.User.ID, s.homeMemberIDs(ctx)); aerr == nil {
+			seen := make(map[core.ID]bool)
+			for _, al := range albums {
+				if al.OwnerID == p.User.ID && !al.AutoHome {
+					continue
+				}
+				if ids, lerr := s.store.PhotoAlbums().ListAssetIDs(ctx, al.ID); lerr == nil {
+					for _, id := range ids {
+						if !seen[id] {
+							seen[id] = true
+							extraItemIDs = append(extraItemIDs, id)
+						}
+					}
+				}
+			}
+		}
+	}
 	clusters, err := s.store.PhotoAssets().GetMapClusters(ctx, core.MapClusterQuery{
-		OwnerIDs:   owners,
-		LibraryIDs: libIDs,
-		West:       req.GetWest(),
-		South:      req.GetSouth(),
-		East:       req.GetEast(),
-		North:      req.GetNorth(),
-		Precision:  zoomToGeohashPrecision(int(req.GetZoom())),
-		Favorite:   favPtr,
+		OwnerIDs:        owners,
+		LibraryIDs:      libIDs,
+		ExtraItemIDs:    extraItemIDs,
+		IncludeArchived: req.GetIncludeArchived(),
+		West:            req.GetWest(),
+		South:           req.GetSouth(),
+		East:            req.GetEast(),
+		North:           req.GetNorth(),
+		Precision:       zoomToGeohashPrecision(int(req.GetZoom())),
+		After:           after,
+		Before:          before,
+		Favorite:        favPtr,
 	}, p.User.ID)
 	if err != nil {
 		return nil, connectError(ctx, err)
@@ -330,6 +362,45 @@ func (s *PhotosService) UpdateAssets(ctx context.Context, req *photosv1.UpdateAs
 	if err := s.checkAssetsOwned(ctx, p.User, ids); err != nil {
 		return nil, err
 	}
+	// R2-P0-02: Enforce Locked Folder PIN token whenever ANY target asset (or its
+	// linked Live Photo companion video) is currently in the Locked Vault, so
+	// unauthenticated/expired sessions cannot unvault or mutate locked assets.
+	existingBundle, err := s.store.PhotoAssets().GetMany(ctx, ids)
+	if err != nil {
+		return nil, connectError(ctx, err)
+	}
+	needLockedAuth := false
+	var companionIDs []core.ID
+	companionSeen := make(map[core.ID]bool)
+	for _, id := range ids {
+		e, ok := existingBundle[id]
+		if !ok {
+			continue
+		}
+		if e.Asset.Visibility == core.PhotoVisibilityLocked {
+			needLockedAuth = true
+		}
+		if e.Asset.LivePhotoVideoID != nil {
+			cid := *e.Asset.LivePhotoVideoID
+			if !companionSeen[cid] {
+				companionSeen[cid] = true
+				companionIDs = append(companionIDs, cid)
+			}
+		}
+	}
+	if !needLockedAuth && len(companionIDs) > 0 {
+		if compBundle, cerr := s.store.PhotoAssets().GetMany(ctx, companionIDs); cerr == nil {
+			for _, cid := range companionIDs {
+				if ce, ok := compBundle[cid]; ok && ce.Asset.Visibility == core.PhotoVisibilityLocked {
+					needLockedAuth = true
+					break
+				}
+			}
+		}
+	}
+	if needLockedAuth && !s.svc.VerifyLockedToken(p.User.ID, req.GetLockedToken()) {
+		return nil, connect.NewError(connect.CodePermissionDenied, "valid locked_token required for locked folder operations")
+	}
 	var patch core.PhotoMetaPatch
 	if req.HasTakenAt() {
 		t := req.GetTakenAt().AsTime().UTC()
@@ -340,6 +411,121 @@ func (s *PhotosService) UpdateAssets(ctx context.Context, req *photosv1.UpdateAs
 		v := int(req.GetLocalOffsetMinutes())
 		patch.LocalOffsetMinutes = &v
 		patch.LockFields = append(patch.LockFields, "taken_at")
+	}
+	if tz := strings.TrimSpace(req.GetTimeZone()); tz != "" {
+		loc, terr := time.LoadLocation(tz)
+		if terr != nil {
+			return nil, connect.NewError(connect.CodeInvalidArgument, "invalid IANA timezone: "+tz)
+		}
+		patch.TimeZone = &tz
+		refTime := time.Now().UTC()
+		if patch.TakenAt != nil {
+			refTime = *patch.TakenAt
+		}
+		_, offSec := refTime.In(loc).Zone()
+		offMin := offSec / 60
+		patch.LocalOffsetMinutes = &offMin
+		patch.LockFields = append(patch.LockFields, "taken_at")
+	}
+	if req.GetSetLivePhotoVideoId() {
+		// G-02 & P0-02: Manual Live Photo link / unlink on a single caller-owned still photo,
+		// enforcing Locked Folder PIN verification and preventing cross-domain Locked leakage.
+		if len(ids) != 1 {
+			return nil, connect.NewError(connect.CodeInvalidArgument, "live photo link/unlink applies to a single asset")
+		}
+		stillEntry, gerr := s.store.PhotoAssets().Get(ctx, ids[0])
+		if gerr != nil {
+			return nil, connectError(ctx, gerr)
+		}
+		if stillEntry.Asset.MediaType != core.PhotoMediaImage {
+			return nil, connect.NewError(connect.CodeInvalidArgument, "target asset must be an image")
+		}
+		if stillEntry.Asset.TrashedAt != nil {
+			return nil, connect.NewError(connect.CodeFailedPrecondition, "cannot modify live photo link on a trashed asset")
+		}
+		stillLocked := stillEntry.Asset.Visibility == core.PhotoVisibilityLocked
+		checkLockedAuth := func() error {
+			if !s.svc.VerifyLockedToken(p.User.ID, req.GetLockedToken()) {
+				return connect.NewError(connect.CodePermissionDenied, "valid locked_token required for locked folder live photo operations")
+			}
+			return nil
+		}
+		if stillLocked {
+			if err := checkLockedAuth(); err != nil {
+				return nil, err
+			}
+		}
+		restoreVisibilityFor := func(stillVis core.PhotoVisibility) core.PhotoVisibility {
+			switch stillVis {
+			case core.PhotoVisibilityLocked:
+				return core.PhotoVisibilityLocked
+			case core.PhotoVisibilityArchive:
+				return core.PhotoVisibilityArchive
+			default:
+				return core.PhotoVisibilityTimeline
+			}
+		}
+		vidRaw := strings.TrimSpace(req.GetLivePhotoVideoId())
+		if vidRaw == "" {
+			// Unlink existing Live Photo companion and restore matching visibility domain.
+			if stillEntry.Asset.LivePhotoVideoID != nil {
+				oldVid := *stillEntry.Asset.LivePhotoVideoID
+				if oldEntry, oerr := s.store.PhotoAssets().Get(ctx, oldVid); oerr == nil && oldEntry.Asset.Visibility == core.PhotoVisibilityLocked {
+					if err := checkLockedAuth(); err != nil {
+						return nil, err
+					}
+				}
+				vis := restoreVisibilityFor(stillEntry.Asset.Visibility)
+				_ = s.store.PhotoAssets().UpdateMeta(ctx, []core.ID{oldVid}, core.PhotoMetaPatch{Visibility: &vis})
+			}
+			patch.ClearLivePhoto = true
+		} else {
+			vidID, perr := core.ParseID(vidRaw)
+			if perr != nil || vidID == ids[0] {
+				return nil, connect.NewError(connect.CodeInvalidArgument, "invalid live_photo_video_id")
+			}
+			if oerr := s.checkAssetsOwned(ctx, p.User, []core.ID{vidID}); oerr != nil {
+				return nil, oerr
+			}
+			vidEntry, vgerr := s.store.PhotoAssets().Get(ctx, vidID)
+			if vgerr != nil {
+				return nil, connectError(ctx, vgerr)
+			}
+			if vidEntry.Asset.MediaType != core.PhotoMediaVideo {
+				return nil, connect.NewError(connect.CodeInvalidArgument, "live_photo_video_id must reference a video asset")
+			}
+			if vidEntry.Asset.TrashedAt != nil {
+				return nil, connect.NewError(connect.CodeFailedPrecondition, "cannot link a trashed video asset")
+			}
+			vidLocked := vidEntry.Asset.Visibility == core.PhotoVisibilityLocked
+			if vidLocked {
+				if err := checkLockedAuth(); err != nil {
+					return nil, err
+				}
+			}
+			if stillLocked != vidLocked {
+				return nil, connect.NewError(connect.CodePermissionDenied, "cannot link locked and non-locked assets across visibility domains")
+			}
+			if stillEntry.Asset.LivePhotoVideoID != nil && *stillEntry.Asset.LivePhotoVideoID != vidID {
+				oldVid := *stillEntry.Asset.LivePhotoVideoID
+				if oldEntry, oerr := s.store.PhotoAssets().Get(ctx, oldVid); oerr == nil && oldEntry.Asset.Visibility == core.PhotoVisibilityLocked {
+					if err := checkLockedAuth(); err != nil {
+						return nil, err
+					}
+				}
+				vis := restoreVisibilityFor(stillEntry.Asset.Visibility)
+				_ = s.store.PhotoAssets().UpdateMeta(ctx, []core.ID{oldVid}, core.PhotoMetaPatch{Visibility: &vis})
+			}
+			companionVis := core.PhotoVisibilityHidden
+			if stillLocked {
+				// Never downgrade a Locked Folder companion video to plain hidden.
+				companionVis = core.PhotoVisibilityLocked
+			}
+			if uerr := s.store.PhotoAssets().UpdateMeta(ctx, []core.ID{vidID}, core.PhotoMetaPatch{Visibility: &companionVis}); uerr != nil {
+				return nil, connectError(ctx, uerr)
+			}
+			patch.LivePhotoVideoID = &vidID
+		}
 	}
 	if req.HasDescription() {
 		v := req.GetDescription()
@@ -379,7 +565,49 @@ func (s *PhotosService) UpdateAssets(ctx context.Context, req *photosv1.UpdateAs
 		return nil, connectError(ctx, err)
 	}
 	if patch.Visibility != nil {
-		s.svc.SyncAssetVectors(ctx, ids)
+		// R2-P0-02: Cascade Live Photo companion video visibility when moving
+		// between Locked Vault and Timeline/Archive, and strip newly-locked
+		// assets (plus their companions) from all albums to prevent shared-album leaks.
+		allCompanions := make([]core.ID, 0, len(companionIDs)+1)
+		if !patch.ClearLivePhoto {
+			allCompanions = append(allCompanions, companionIDs...)
+		}
+		if patch.LivePhotoVideoID != nil && !companionSeen[*patch.LivePhotoVideoID] {
+			allCompanions = append(allCompanions, *patch.LivePhotoVideoID)
+		}
+		allAffected := make([]core.ID, 0, len(ids)+len(allCompanions))
+		allAffected = append(allAffected, ids...)
+		allAffected = append(allAffected, allCompanions...)
+		switch *patch.Visibility {
+		case core.PhotoVisibilityLocked:
+			if len(allCompanions) > 0 {
+				lockedVis := core.PhotoVisibilityLocked
+				if uerr := s.store.PhotoAssets().UpdateMeta(ctx, allCompanions, core.PhotoMetaPatch{Visibility: &lockedVis}); uerr != nil {
+					return nil, connectError(ctx, uerr)
+				}
+			}
+			for _, aid := range allAffected {
+				if albums, aerr := s.store.PhotoAlbums().ListAlbumsForAsset(ctx, aid); aerr == nil {
+					for _, al := range albums {
+						_ = s.store.PhotoAlbums().RemoveAssets(ctx, al.ID, []core.ID{aid})
+					}
+				}
+			}
+		case core.PhotoVisibilityTimeline, core.PhotoVisibilityArchive:
+			if len(allCompanions) > 0 {
+				hiddenVis := core.PhotoVisibilityHidden
+				if uerr := s.store.PhotoAssets().UpdateMeta(ctx, allCompanions, core.PhotoMetaPatch{Visibility: &hiddenVis}); uerr != nil {
+					return nil, connectError(ctx, uerr)
+				}
+			}
+		}
+		s.svc.SyncAssetVectors(ctx, allAffected)
+	}
+	if patch.TakenAt != nil || patch.Description != nil || patch.Rating != nil || req.GetSetCoords() || req.GetSetTags() || patch.TimeZone != nil {
+		s.svc.TriggerWorkflows(ctx, p.User.ID, "asset.metadata", ids)
+	}
+	if req.GetSetTags() {
+		s.svc.TriggerWorkflows(ctx, p.User.ID, "asset.tagged", ids)
 	}
 	if req.GetSetFavorite() {
 		fav := req.GetFavorite()
@@ -1003,9 +1231,30 @@ func (s *PhotosService) SearchPhotos(ctx context.Context, req *photosv1.SearchPh
 		r := int(req.GetMinRating())
 		minRating = &r
 	}
+	var extraItemIDs []core.ID
+	if req.GetWithSharedAlbums() && albumID == nil {
+		if albums, aerr := s.store.PhotoAlbums().ListForUser(ctx, p.User.ID, s.homeMemberIDs(ctx)); aerr == nil {
+			seen := make(map[core.ID]bool)
+			for _, al := range albums {
+				if al.OwnerID == p.User.ID && !al.AutoHome {
+					continue
+				}
+				if ids, lerr := s.store.PhotoAlbums().ListAssetIDs(ctx, al.ID); lerr == nil {
+					for _, id := range ids {
+						if !seen[id] {
+							seen[id] = true
+							extraItemIDs = append(extraItemIDs, id)
+						}
+					}
+				}
+			}
+		}
+	}
 	q := core.PhotoSearchQuery{
 		OwnerIDs:        owners,
 		LibraryIDs:      libIDs,
+		IncludeArchived: req.GetIncludeArchived(),
+		ExtraItemIDs:    extraItemIDs,
 		Query:           strings.TrimSpace(req.GetQuery()),
 		MediaType:       photoMediaTypeFromProto(req.GetMediaType()),
 		PersonIDs:       personIDs,
@@ -1036,6 +1285,11 @@ func (s *PhotosService) SearchPhotos(ctx context.Context, req *photosv1.SearchPh
 		OrderAsc:        req.GetOrderAsc(),
 		Limit:           limit,
 		Offset:          max(0, int(req.GetOffset())),
+		HasBBox:         req.GetHasBbox(),
+		West:            req.GetWest(),
+		South:           req.GetSouth(),
+		East:            req.GetEast(),
+		North:           req.GetNorth(),
 	}
 
 	// Optional semantic vector search via plugins/photo-analysis (owner-scoped).
@@ -1055,10 +1309,14 @@ func (s *PhotosService) SearchPhotos(ctx context.Context, req *photosv1.SearchPh
 				for i, o := range vecOwners {
 					ownerStrs[i] = o.String()
 				}
+				minScore := float32(0.18)
+				if sysCfg, cerr := s.store.PhotoExtras().GetSystemConfig(ctx); cerr == nil && sysCfg.MLClipMinScore > 0 && sysCfg.MLClipMinScore < 1 {
+					minScore = sysCfg.MLClipMinScore
+				}
 				if sim, serr := vc.SearchSimilarVectors(ctx, pluginv1.SearchSimilarVectorsRequest_builder{
 					QueryEmbedding: enc.GetEmbedding(),
 					Limit:          new(int32(max(limit*3, 120))),
-					MinScore:       new(float32(0.18)),
+					MinScore:       new(minScore),
 					OwnerIds:       ownerStrs,
 				}.Build()); serr == nil && len(sim.GetMatches()) > 0 {
 					usedSemantic = true
@@ -1744,7 +2002,7 @@ func (s *PhotosService) assetSummaryToProto(ctx context.Context, entry *core.Pho
 		UpdateSeq:          new(a.UpdateSeq),
 	}
 	if a.MediaType == core.PhotoMediaVideo {
-		b.StreamUrl = new(photoTierURL(ctx, idStr, "video"))
+		b.StreamUrl = new(photoTierURL(ctx, idStr, "hls/master.m3u8"))
 	}
 	if a.LivePhotoVideoID != nil {
 		vidStr := a.LivePhotoVideoID.String()

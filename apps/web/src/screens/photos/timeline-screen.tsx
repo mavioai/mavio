@@ -33,7 +33,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { t } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
 import { CinemaSlideshow } from "../../photos/cinema-slideshow.tsx";
-import { PhotoSelectionBar } from "../../photos/justified-grid.tsx";
+import { type GridTile, PhotoSelectionBar } from "../../photos/justified-grid.tsx";
 import { PhotoLightbox } from "../../photos/lightbox.tsx";
 import { JumpToDateDialog } from "../../photos/modals.tsx";
 import { usePhotoSpace } from "../../photos/photo-context.tsx";
@@ -184,11 +184,14 @@ function DesktopTimeline({
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const lastClickedRef = useRef<string | null>(null);
   const [loadedMonthIds, setLoadedMonthIds] = useState<Record<number, string[]>>({});
+  const [loadedMonthTiles, setLoadedMonthTiles] = useState<Record<number, GridTile[]>>({});
   const [lightbox, setLightbox] = useState<{ ids: string[]; previewUrls?: string[]; index: number } | null>(null);
   const [slideshow, setSlideshow] = useState<{ title: string; itemIds: string[]; assets?: PhotoAsset[]; startIndex?: number } | null>(null);
   const [jumpOpen, setJumpOpen] = useState(false);
   const [scrubLabel, setScrubLabel] = useState<string | null>(null);
   const [scrubTopPct, setScrubTopPct] = useState<number>(0);
+  const [focusedBucketIdx, setFocusedBucketIdx] = useState<number>(0);
+  const deepLinkHandledRef = useRef(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -221,17 +224,24 @@ function DesktopTimeline({
     [favoriteOnly, mediaFilter, withPartners],
   );
 
-  const { userSettings } = usePhotoSpace();
+  const { userSettings, openQuickSearch } = usePhotoSpace();
   const buckets = usePhotoTimeBuckets(server, filter);
   const memoriesEnabled = userSettings?.memoriesEnabled ?? true;
   const memories = usePhotoMemories(server, false, memoriesEnabled);
   const actions = usePhotoActions(server);
 
-  const reportLoadedIds = useCallback((month: number, ids: string[]) => {
+  const reportLoadedIds = useCallback((month: number, ids: string[], tiles: GridTile[]) => {
     setLoadedMonthIds((prev) => {
       const cur = prev[month];
       if (cur && cur.length === ids.length && cur.every((v, i) => v === ids[i])) return prev;
       return { ...prev, [month]: ids };
+    });
+    setLoadedMonthTiles((prev) => {
+      const cur = prev[month];
+      if (cur && cur.length === tiles.length && cur.every((v, i) => v.id === tiles[i]?.id && v.isVideo === tiles[i]?.isVideo && v.isLivePhoto === tiles[i]?.isLivePhoto)) {
+        return prev;
+      }
+      return { ...prev, [month]: tiles };
     });
   }, []);
 
@@ -239,6 +249,25 @@ function DesktopTimeline({
     () => (buckets.data ?? []).flatMap((b) => loadedMonthIds[b.month] ?? []),
     [buckets.data, loadedMonthIds],
   );
+  const flatLoadedTiles = useMemo(
+    () => (buckets.data ?? []).flatMap((b) => loadedMonthTiles[b.month] ?? []),
+    [buckets.data, loadedMonthTiles],
+  );
+
+  // G-05: Auto-open Lightbox when navigated with ?asset=<itemId>
+  useEffect(() => {
+    if (deepLinkHandledRef.current || lightbox) return;
+    const params = new URLSearchParams(window.location.search);
+    const assetParam = params.get("asset");
+    if (!assetParam) return;
+    deepLinkHandledRef.current = true;
+    const idx = flatLoadedIds.indexOf(assetParam);
+    if (idx >= 0) {
+      setLightbox({ ids: flatLoadedIds, index: idx });
+    } else {
+      setLightbox({ ids: [assetParam], index: 0 });
+    }
+  }, [flatLoadedIds, lightbox]);
 
   const toggleSelect = useCallback(
     (id: string, shiftKey = false) => {
@@ -281,12 +310,23 @@ function DesktopTimeline({
     });
   }, []);
 
-  // Keyboard shortcuts: G = Jump to Date, Ctrl/⌘+A = Select All loaded, Escape = Clear selection
+  const selectedIds = Array.from(selected);
+  const bucketList = buckets.data ?? [];
+  const totalCount = useMemo(() => bucketList.reduce((acc, b) => acc + b.count, 0), [bucketList]);
+
+  const scrollToMonth = useCallback((month: number) => {
+    document.getElementById(`photo-month-${month}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+
+  // Keyboard shortcuts: G = Jump to Date, d/m/y = step buckets/months/years (G-11),
+  // Ctrl/⌘+A = Select All loaded, Escape = Clear selection.
+  // P2-06: Suppress when any modal/dialog is open (JumpToDateDialog, QuickSearchModal, ShortcutsDialog).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (lightbox || slideshow) return;
+      if (lightbox || slideshow || jumpOpen) return;
+      if (document.querySelector('dialog[open], [role="dialog"]')) return;
       if (e.key === "g" || e.key === "G") {
         e.preventDefault();
         setJumpOpen(true);
@@ -297,15 +337,39 @@ function DesktopTimeline({
         }
       } else if (e.key === "Escape" && selected.size > 0) {
         setSelected(new Set());
+      } else if (!e.metaKey && !e.ctrlKey && !e.altKey && bucketList.length > 0) {
+        const lower = e.key.toLowerCase();
+        const dir = e.shiftKey ? -1 : 1;
+        if (lower === "m" || lower === "d") {
+          e.preventDefault();
+          const nextIdx = Math.max(0, Math.min(bucketList.length - 1, focusedBucketIdx + dir));
+          setFocusedBucketIdx(nextIdx);
+          const target = bucketList[nextIdx];
+          if (target) scrollToMonth(target.month);
+        } else if (lower === "y") {
+          e.preventDefault();
+          const curYear = Math.floor((bucketList[focusedBucketIdx]?.month ?? bucketList[0]!.month) / 100);
+          let nextIdx = focusedBucketIdx;
+          if (dir > 0) {
+            const found = bucketList.findIndex((b, idx) => idx > focusedBucketIdx && Math.floor(b.month / 100) !== curYear);
+            if (found >= 0) nextIdx = found;
+          } else {
+            for (let i = focusedBucketIdx - 1; i >= 0; i--) {
+              if (Math.floor(bucketList[i]!.month / 100) !== curYear) {
+                nextIdx = i;
+                break;
+              }
+            }
+          }
+          setFocusedBucketIdx(nextIdx);
+          const target = bucketList[nextIdx];
+          if (target) scrollToMonth(target.month);
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [flatLoadedIds, lightbox, selected.size, slideshow]);
-
-  const selectedIds = Array.from(selected);
-  const bucketList = buckets.data ?? [];
-  const totalCount = useMemo(() => bucketList.reduce((acc, b) => acc + b.count, 0), [bucketList]);
+  }, [bucketList, flatLoadedIds, focusedBucketIdx, jumpOpen, lightbox, scrollToMonth, selected.size, slideshow]);
 
   const years = useMemo(() => {
     const seen = new Set<number>();
@@ -325,10 +389,6 @@ function DesktopTimeline({
     }
     return out;
   }, [bucketList, totalCount]);
-
-  const scrollToMonth = useCallback((month: number) => {
-    document.getElementById(`photo-month-${month}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
 
   const scrubAtClientY = useCallback(
     (clientY: number, jump: boolean) => {
@@ -425,6 +485,10 @@ function DesktopTimeline({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" onClick={openQuickSearch} title="Quick Search (⌘K)">
+            <Icon name="search" size={15} />
+            <span>Search (⌘K)</span>
+          </Button>
           <Button variant="secondary" onClick={() => setJumpOpen(true)} title="Jump to date (G)">
             <Icon name="activity" size={15} />
             <span>Jump (G)</span>
@@ -480,10 +544,11 @@ function DesktopTimeline({
         </section>
       )}
 
-      {/* Full Immich-grade Multi-select Action Bar */}
+      {/* Full Immich-grade Multi-select Action Bar (with G-02 Link/Unlink Live Photo) */}
       <PhotoSelectionBar
         server={server}
         selectedIds={selectedIds}
+        tiles={flatLoadedTiles}
         onClear={() => setSelected(new Set())}
       />
 
@@ -630,7 +695,7 @@ function MonthBucketSection({
   selected: Set<string>;
   onToggleSelect: (id: string, shiftKey?: boolean) => void;
   onToggleMonthSelect: (ids: string[]) => void;
-  onLoadedIds: (month: number, ids: string[]) => void;
+  onLoadedIds: (month: number, ids: string[], tiles: GridTile[]) => void;
   onOpenLightbox: (ids: string[], previewUrls: string[], idx: number) => void;
   onStartSlideshow: (title: string, ids: string[]) => void;
 }) {
@@ -663,9 +728,23 @@ function MonthBucketSection({
 
   useEffect(() => {
     if (data?.itemIds) {
-      onLoadedIds(month, data.itemIds);
+      const monthTiles: GridTile[] = data.itemIds.map((id, i) => {
+        const flags = data.flags[i] ?? 0;
+        return {
+          id,
+          aspectRatio: data.ratios[i] || 1.33,
+          thumbUrl: photoMediaUrl(server, data.thumbUrls[i]),
+          isVideo: (flags & PHOTO_FLAG_VIDEO) !== 0,
+          isFavorite: (flags & PHOTO_FLAG_FAVORITE) !== 0,
+          isLivePhoto: (flags & PHOTO_FLAG_LIVE_PHOTO) !== 0,
+          isMotionPhoto: (flags & PHOTO_FLAG_MOTION_PHOTO) !== 0,
+          isHDR: (flags & PHOTO_FLAG_HDR) !== 0,
+          durationMs: data.durationMs[i] ?? 0,
+        };
+      });
+      onLoadedIds(month, data.itemIds, monthTiles);
     }
-  }, [data, month, onLoadedIds]);
+  }, [data, month, onLoadedIds, server]);
 
   const rows = useMemo(() => {
     if (!data) return [];

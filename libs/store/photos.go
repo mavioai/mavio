@@ -1232,6 +1232,84 @@ func (r photoAssetsRepo) GetMapClusters(ctx context.Context, q core.MapClusterQu
 	if err != nil {
 		return nil, err
 	}
+	if exifMap == nil {
+		exifMap = make(map[core.ID]*ent.AssetExif)
+	}
+	seenIDs := make(map[core.ID]bool, len(rows))
+	for _, r0 := range rows {
+		seenIDs[r0.ID] = true
+	}
+	// G-04 & P0-01: Optionally merge ONLY the caller's own archived assets
+	// (never partner archived assets!) when IncludeArchived is requested.
+	if q.IncludeArchived && !viewerID.IsZero() {
+		archTBQ := tbq
+		archTBQ.OwnerIDs = []core.ID{viewerID}
+		archTBQ.Visibility = core.PhotoVisibilityArchive
+		if aRows, aExif, _, _, _, aerr := r.filterAssets(ctx, archTBQ, viewerID, geoPred); aerr == nil {
+			for _, ar := range aRows {
+				if !seenIDs[ar.ID] {
+					seenIDs[ar.ID] = true
+					rows = append(rows, ar)
+				}
+			}
+			for id, ex := range aExif {
+				if exifMap[id] == nil {
+					exifMap[id] = ex
+				}
+			}
+		}
+	}
+	// G-04: Optionally merge geotagged assets from shared albums (ExtraItemIDs).
+	if len(q.ExtraItemIDs) > 0 {
+		var missing []core.ID
+		for _, id := range q.ExtraItemIDs {
+			if !seenIDs[id] {
+				missing = append(missing, id)
+			}
+		}
+		if len(missing) > 0 {
+			for chunk := range slices.Chunk(missing, photoInChunk) {
+				extraRows, eerr := r.s.read.PhotoAsset.Query().Where(
+					photoasset.IDIn(chunk...),
+					photoasset.TrashedAtIsNil(),
+					photoasset.VisibilityNotIn(string(core.PhotoVisibilityLocked), string(core.PhotoVisibilityHidden)),
+					geoPred,
+				).All(ctx)
+				if eerr != nil || len(extraRows) == 0 {
+					continue
+				}
+				eIDs := make([]core.ID, len(extraRows))
+				for i, er := range extraRows {
+					eIDs[i] = er.ID
+				}
+				eExifs, _ := r.s.read.AssetExif.Query().Where(assetexif.IDIn(eIDs...)).All(ctx)
+				for _, ex := range eExifs {
+					exifMap[ex.ID] = ex
+				}
+				for _, er := range extraRows {
+					if seenIDs[er.ID] {
+						continue
+					}
+					if tbq.HasBBox {
+						ex := exifMap[er.ID]
+						if ex == nil || ex.Latitude == nil || ex.Longitude == nil {
+							continue
+						}
+						lat, lon := *ex.Latitude, *ex.Longitude
+						lonOK := lon >= tbq.West && lon <= tbq.East
+						if tbq.West > tbq.East {
+							lonOK = lon >= tbq.West || lon <= tbq.East
+						}
+						if lat < tbq.South || lat > tbq.North || !lonOK {
+							continue
+						}
+					}
+					seenIDs[er.ID] = true
+					rows = append(rows, er)
+				}
+			}
+		}
+	}
 	type acc struct {
 		latSum, lonSum float64
 		count          int
@@ -1297,6 +1375,11 @@ func (r photoAssetsRepo) Search(ctx context.Context, q core.PhotoSearchQuery, vi
 		Favorite:    q.Favorite,
 		Trashed:     q.Trashed,
 		OrderAsc:    q.OrderAsc,
+		HasBBox:     q.HasBBox,
+		West:        q.West,
+		South:       q.South,
+		East:        q.East,
+		North:       q.North,
 	}
 	if len(q.PersonIDs) == 1 {
 		tbq.PersonID = &q.PersonIDs[0]
@@ -1382,6 +1465,114 @@ func (r photoAssetsRepo) Search(ctx context.Context, q core.PhotoSearchQuery, vi
 	rows, exifMap, favMap, _, _, err := r.filterAssets(ctx, tbq, viewerID, searchPred)
 	if err != nil {
 		return core.Page[core.PhotoAssetWithExif]{}, err
+	}
+	if exifMap == nil {
+		exifMap = make(map[core.ID]*ent.AssetExif)
+	}
+	if favMap == nil {
+		favMap = make(map[core.ID]bool)
+	}
+	// P2-04 & P0-01: Merge caller's own archived assets (never partners') when IncludeArchived is set.
+	if q.IncludeArchived && !viewerID.IsZero() && q.Visibility == "" {
+		seen := make(map[core.ID]bool, len(rows))
+		for _, r0 := range rows {
+			seen[r0.ID] = true
+		}
+		archTBQ := tbq
+		archTBQ.OwnerIDs = []core.ID{viewerID}
+		archTBQ.Visibility = core.PhotoVisibilityArchive
+		if aRows, aExif, aFav, _, _, aerr := r.filterAssets(ctx, archTBQ, viewerID, searchPred); aerr == nil {
+			for _, ar := range aRows {
+				if !seen[ar.ID] {
+					seen[ar.ID] = true
+					rows = append(rows, ar)
+				}
+			}
+			for id, ex := range aExif {
+				if exifMap[id] == nil {
+					exifMap[id] = ex
+				}
+			}
+			for id, fv := range aFav {
+				if fv {
+					favMap[id] = true
+				}
+			}
+		}
+	}
+	// P2-04: Merge extra readable assets (e.g. from shared albums for map viewport timeline).
+	if len(q.ExtraItemIDs) > 0 {
+		seen := make(map[core.ID]bool, len(rows))
+		for _, r0 := range rows {
+			seen[r0.ID] = true
+		}
+		var missing []core.ID
+		for _, id := range q.ExtraItemIDs {
+			if !seen[id] {
+				missing = append(missing, id)
+			}
+		}
+		for chunk := range slices.Chunk(missing, photoInChunk) {
+			extraQ := r.s.read.PhotoAsset.Query().Where(
+				photoasset.IDIn(chunk...),
+				photoasset.TrashedAtIsNil(),
+				photoasset.VisibilityNotIn(string(core.PhotoVisibilityLocked), string(core.PhotoVisibilityHidden)),
+				searchPred,
+			)
+			if q.TakenAfter != nil {
+				extraQ = extraQ.Where(photoasset.TakenAtGTE(q.TakenAfter.UTC()))
+			}
+			if q.TakenBefore != nil {
+				extraQ = extraQ.Where(photoasset.TakenAtLTE(q.TakenBefore.UTC()))
+			}
+			if q.HasBBox {
+				extraQ = extraQ.Where(predicate.PhotoAsset(func(s *entsql.Selector) {
+					s.Where(entsql.P(func(b *entsql.Builder) {
+						b.WriteString("EXISTS (SELECT 1 FROM asset_exifs ae WHERE ae.item_id = ").
+							WriteString(s.C(photoasset.FieldID)).
+							WriteString(" AND ae.latitude >= ").Arg(q.South).
+							WriteString(" AND ae.latitude <= ").Arg(q.North)
+						if q.West > q.East {
+							b.WriteString(" AND (ae.longitude >= ").Arg(q.West).
+								WriteString(" OR ae.longitude <= ").Arg(q.East).WriteString(")")
+						} else {
+							b.WriteString(" AND ae.longitude >= ").Arg(q.West).
+								WriteString(" AND ae.longitude <= ").Arg(q.East)
+						}
+						b.WriteString(")")
+					}))
+				}))
+			}
+			extraRows, eerr := extraQ.All(ctx)
+			if eerr != nil || len(extraRows) == 0 {
+				continue
+			}
+			eIDs := make([]core.ID, len(extraRows))
+			for i, er := range extraRows {
+				eIDs[i] = er.ID
+			}
+			if eExifs, err := r.s.read.AssetExif.Query().Where(assetexif.IDIn(eIDs...)).All(ctx); err == nil {
+				for _, ex := range eExifs {
+					exifMap[ex.ID] = ex
+				}
+			}
+			if !viewerID.IsZero() {
+				if uds, err := r.s.read.UserData.Query().Where(userdata.UserIDEQ(viewerID), userdata.ItemIDIn(eIDs...), userdata.FavoriteEQ(true)).All(ctx); err == nil {
+					for _, ud := range uds {
+						favMap[ud.ItemID] = true
+					}
+				}
+			}
+			for _, er := range extraRows {
+				if q.Favorite != nil && *q.Favorite && !favMap[er.ID] {
+					continue
+				}
+				if !seen[er.ID] {
+					seen[er.ID] = true
+					rows = append(rows, er)
+				}
+			}
+		}
 	}
 	if len(rows) == 0 {
 		return core.Page[core.PhotoAssetWithExif]{}, nil

@@ -1053,11 +1053,11 @@ func init() {
 	// library.DefaultStorageTemplate holds the default value on creation for the storage_template field.
 	library.DefaultStorageTemplate = libraryDescStorageTemplate.Default.(string)
 	// libraryDescCreatedAt is the schema descriptor for created_at field.
-	libraryDescCreatedAt := libraryFields[21].Descriptor()
+	libraryDescCreatedAt := libraryFields[22].Descriptor()
 	// library.DefaultCreatedAt holds the default value on creation for the created_at field.
 	library.DefaultCreatedAt = libraryDescCreatedAt.Default.(func() time.Time)
 	// libraryDescUpdatedAt is the schema descriptor for updated_at field.
-	libraryDescUpdatedAt := libraryFields[22].Descriptor()
+	libraryDescUpdatedAt := libraryFields[23].Descriptor()
 	// library.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	library.DefaultUpdatedAt = libraryDescUpdatedAt.Default.(func() time.Time)
 	// library.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

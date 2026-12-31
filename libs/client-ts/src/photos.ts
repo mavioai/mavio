@@ -16,26 +16,32 @@ import {
   PhotoAlbumSort,
   PhotoActivityKind,
   type PhotoAsset,
+  type PhotoAssetFile,
   PhotoAssetService,
   type PhotoClusterGroup,
   PhotoEditAction,
+  type PhotoFailedJob,
   type PhotoIntegrityReport,
   type PhotoJobQueueStat,
+  type PhotoLibraryPathValidation,
   PhotoMediaType,
   type PhotoMemory,
   PhotoMemoryKind,
   PhotoMirrorAxis,
   PhotoPersonService,
   type PhotoPlace,
+  type PhotoQueueStatus,
   PhotoSearchService,
   PhotoShareService,
   PhotoSyncService,
+  type PhotoSystemConfig,
   type PhotoTag,
   PhotoTagService,
   type PhotoUserSettings,
   PhotoVisibility,
   type PhotoWorkflow,
   type PhotoWorkflowLog,
+  type PhotoWorkflowTemplate,
   PhotoWorkflowService,
   SharedLinkKind,
   TimelineService,
@@ -63,14 +69,20 @@ export type {
   CalendarHeatmapDay,
   PhotoAlbum,
   PhotoAsset,
+  PhotoAssetFile,
   PhotoClusterGroup,
+  PhotoFailedJob,
   PhotoIntegrityReport,
   PhotoJobQueueStat,
+  PhotoLibraryPathValidation,
   PhotoPlace,
+  PhotoQueueStatus,
+  PhotoSystemConfig,
   PhotoTag,
   PhotoUserSettings,
   PhotoWorkflow,
   PhotoWorkflowLog,
+  PhotoWorkflowTemplate,
 };
 
 // Bitmask constants matching libs/core/photos.go PhotoTimelineFlags.
@@ -584,13 +596,32 @@ export function usePhotoTimeBucket(
 
 export function usePhotoMapClusters(
   server: ServerEntry | undefined,
-  bounds: { west: number; south: number; east: number; north: number; zoom: number; withPartners?: boolean; favoriteOnly?: boolean },
+  bounds: {
+    west: number;
+    south: number;
+    east: number;
+    north: number;
+    zoom: number;
+    withPartners?: boolean;
+    favoriteOnly?: boolean;
+    includeArchived?: boolean;
+    withSharedAlbums?: boolean;
+    takenAfter?: Date;
+    takenBefore?: Date;
+  },
   enabled = true,
 ) {
   const servers = useServersStore();
   return useQuery({
     queryKey: server ? serverKey(server.id, "photos", "map", bounds) : ["photos", "map", "none"],
-    queryFn: async () => (await servers.client(TimelineService, server!).getMapClusters(bounds)).clusters,
+    queryFn: async () =>
+      (
+        await servers.client(TimelineService, server!).getMapClusters({
+          ...bounds,
+          takenAfter: bounds.takenAfter ? timestampFromDate(bounds.takenAfter) : undefined,
+          takenBefore: bounds.takenBefore ? timestampFromDate(bounds.takenBefore) : undefined,
+        })
+      ).clusters,
     enabled: !!server?.token && enabled,
     staleTime: 30_000,
   });
@@ -721,6 +752,15 @@ export interface PhotoSearchParams {
   city?: string;
   geohashPrefix?: string;
   partnerUserId?: string;
+  hasBbox?: boolean;
+  west?: number;
+  south?: number;
+  east?: number;
+  north?: number;
+  includeArchived?: boolean;
+  withSharedAlbums?: boolean;
+  takenAfter?: Date;
+  takenBefore?: Date;
   tag?: string;
   favoriteOnly?: boolean;
   hasLocationOnly?: boolean;
@@ -745,7 +785,12 @@ export function usePhotoSearch(server: ServerEntry | undefined, params: PhotoSea
   const servers = useServersStore();
   return useQuery({
     queryKey: server ? serverKey(server.id, "photos", "search", params) : ["photos", "search", "none"],
-    queryFn: async () => servers.client(PhotoSearchService, server!).searchPhotos(params),
+    queryFn: async () =>
+      servers.client(PhotoSearchService, server!).searchPhotos({
+        ...params,
+        takenAfter: params.takenAfter ? timestampFromDate(params.takenAfter) : undefined,
+        takenBefore: params.takenBefore ? timestampFromDate(params.takenBefore) : undefined,
+      }),
     enabled: !!server?.token && enabled,
     staleTime: 15_000,
   });
@@ -943,6 +988,99 @@ export function usePhotoWorkflowLogs(server: ServerEntry | undefined, workflowId
   });
 }
 
+export function usePhotoAssetFiles(
+  server: ServerEntry | undefined,
+  itemId: string | undefined,
+  enabled = true,
+  lockedToken?: string,
+) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server
+      ? serverKey(server.id, "photos", "asset-files", itemId, lockedToken ?? "")
+      : ["photos", "asset-files", "none"],
+    queryFn: async () =>
+      (await servers.client(PhotoAssetService, server!).listAssetFiles({ itemId: itemId!, lockedToken: lockedToken ?? "" }))
+        .files,
+    enabled: !!server?.token && !!itemId && enabled,
+    staleTime: 30_000,
+  });
+}
+
+export function usePhotoPersonStats(server: ServerEntry | undefined, personId: string | undefined, enabled = true) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server ? serverKey(server.id, "photos", "person-stats", personId) : ["photos", "person-stats", "none"],
+    queryFn: async () => servers.client(PhotoPersonService, server!).getPersonStats({ personId: personId! }),
+    enabled: !!server?.token && !!personId && enabled,
+    staleTime: 30_000,
+  });
+}
+
+export function usePhotoSearchSuggestions(
+  server: ServerEntry | undefined,
+  field: string,
+  prefix: string,
+  withPartners = true,
+  enabled = true,
+) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server ? serverKey(server.id, "photos", "suggestions", field, prefix, withPartners) : ["photos", "suggestions", "none"],
+    queryFn: async () =>
+      (await servers.client(PhotoSearchService, server!).getSearchSuggestions({ field, prefix, limit: 20, withPartners })).values,
+    enabled: !!server?.token && !!field && enabled,
+    staleTime: 30_000,
+  });
+}
+
+export function usePhotoSearchStats(server: ServerEntry | undefined, filter: PhotoSearchParams, enabled = true) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server ? serverKey(server.id, "photos", "search-stats", filter) : ["photos", "search-stats", "none"],
+    queryFn: async () =>
+      servers.client(PhotoSearchService, server!).getSearchStats({
+        filter: {
+          ...filter,
+          takenAfter: filter.takenAfter ? timestampFromDate(filter.takenAfter) : undefined,
+          takenBefore: filter.takenBefore ? timestampFromDate(filter.takenBefore) : undefined,
+        },
+      }),
+    enabled: !!server?.token && enabled,
+    staleTime: 15_000,
+  });
+}
+
+export function usePhotoWorkflowTemplates(server: ServerEntry | undefined, enabled = true) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server ? serverKey(server.id, "photos", "workflow-templates") : ["photos", "workflow-templates", "none"],
+    queryFn: async () => (await servers.client(PhotoWorkflowService, server!).listWorkflowTemplates({})).templates,
+    enabled: !!server?.token && enabled,
+    staleTime: 300_000,
+  });
+}
+
+export function usePhotoSystemConfig(server: ServerEntry | undefined, enabled = true) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server ? serverKey(server.id, "photos", "system-config") : ["photos", "system-config", "none"],
+    queryFn: async () => (await servers.client(PhotoAdminService, server!).getPhotoSystemConfig({})).config,
+    enabled: !!server?.token && enabled,
+    staleTime: 60_000,
+  });
+}
+
+export function usePhotoQueues(server: ServerEntry | undefined, enabled = true) {
+  const servers = useServersStore();
+  return useQuery({
+    queryKey: server ? serverKey(server.id, "photos", "admin-queues") : ["photos", "admin-queues", "none"],
+    queryFn: async () => (await servers.client(PhotoAdminService, server!).getPhotoQueues({})).queues,
+    enabled: !!server?.token && enabled,
+    staleTime: 5_000,
+  });
+}
+
 export function usePhotoJobStats(server: ServerEntry | undefined, enabled = true) {
   const servers = useServersStore();
   return useQuery({
@@ -1010,6 +1148,10 @@ export function usePhotoActions(server: ServerEntry | undefined) {
         favorite?: boolean;
         tags?: string[];
         setTags?: boolean;
+        setLivePhotoVideoId?: boolean;
+        livePhotoVideoId?: string;
+        timeZone?: string;
+        lockedToken?: string;
       }) =>
         servers.client(PhotoAssetService, server!).updateAssets({
           ...input,
@@ -1136,6 +1278,8 @@ export function usePhotoActions(server: ServerEntry | undefined) {
         setName?: boolean;
         birthDate?: Date;
         setBirthDate?: boolean;
+        coverFaceId?: string;
+        linkedUserId?: string;
         hidden?: boolean;
         setHidden?: boolean;
         favorite?: boolean;
@@ -1457,6 +1601,77 @@ export function usePhotoActions(server: ServerEntry | undefined) {
       mutationFn: async (input: { userId: string; quotaBytes: bigint; storageLabel?: string }) =>
         servers.client(PhotoAdminService, server!).adminUpdateUserPhotoQuota(input),
       onSuccess: invalidateAll,
+    }),
+    // --- Extended v3 Mutations (G-02..G-15) ---
+    restoreAllTrash: useMutation({
+      mutationFn: async () => servers.client(PhotoAssetService, server!).restoreAllTrash({}),
+      onSuccess: invalidateAll,
+    }),
+    deleteAssetFile: useMutation({
+      mutationFn: async (input: { itemId: string; kind: string; lockedToken?: string }) =>
+        servers.client(PhotoAssetService, server!).deleteAssetFile({
+          itemId: input.itemId,
+          kind: input.kind,
+          lockedToken: input.lockedToken ?? "",
+        }),
+      onSuccess: invalidateAll,
+    }),
+    deletePerson: useMutation({
+      mutationFn: async (personId: string) => servers.client(PhotoPersonService, server!).deletePerson({ personId }),
+      onSuccess: invalidateAll,
+    }),
+    deletePeople: useMutation({
+      mutationFn: async (personIds: string[]) => servers.client(PhotoPersonService, server!).deletePeople({ personIds }),
+      onSuccess: invalidateAll,
+    }),
+    bulkUpdatePeople: useMutation({
+      mutationFn: async (input: {
+        personIds: string[];
+        setHidden?: boolean;
+        hidden?: boolean;
+        setFavorite?: boolean;
+        favorite?: boolean;
+      }) => servers.client(PhotoPersonService, server!).bulkUpdatePeople(input),
+      onSuccess: invalidateAll,
+    }),
+    reassignFaces: useMutation({
+      mutationFn: async (input: {
+        faceIds?: string[];
+        sourcePersonId?: string;
+        itemIds?: string[];
+        targetPersonId?: string;
+        newPersonName?: string;
+        detach?: boolean;
+      }) => servers.client(PhotoPersonService, server!).reassignFaces(input),
+      onSuccess: invalidateAll,
+    }),
+    bulkSharePeople: useMutation({
+      mutationFn: async (input: { personIds: string[]; userIds: string[]; revoke?: boolean }) =>
+        servers.client(PhotoPersonService, server!).bulkSharePeople(input),
+      onSuccess: invalidateAll,
+    }),
+    duplicateWorkflow: useMutation({
+      mutationFn: async (workflowId: string) =>
+        servers.client(PhotoWorkflowService, server!).duplicateWorkflow({ workflowId }),
+      onSuccess: invalidateAll,
+    }),
+    updatePhotoSystemConfig: useMutation({
+      mutationFn: async (config: Partial<PhotoSystemConfig>) =>
+        servers.client(PhotoAdminService, server!).updatePhotoSystemConfig({ config: config as PhotoSystemConfig }),
+      onSuccess: invalidateAll,
+    }),
+    updatePhotoQueue: useMutation({
+      mutationFn: async (input: { name: string; setPaused?: boolean; paused?: boolean; concurrency?: number }) =>
+        servers.client(PhotoAdminService, server!).updatePhotoQueue(input),
+      onSuccess: invalidateAll,
+    }),
+    emptyPhotoQueue: useMutation({
+      mutationFn: async (name: string) => servers.client(PhotoAdminService, server!).emptyPhotoQueue({ name }),
+      onSuccess: invalidateAll,
+    }),
+    validatePhotoLibraryPaths: useMutation({
+      mutationFn: async (input: { paths: string[]; exclusionPatterns?: string[] }) =>
+        servers.client(PhotoAdminService, server!).validatePhotoLibraryPaths(input),
     }),
   };
 }

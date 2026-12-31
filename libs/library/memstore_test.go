@@ -153,6 +153,8 @@ func (m *memStore) PhotoPeople() core.PhotoPersonRepository                 { pa
 func (m *memStore) PhotoShares() core.PhotoShareRepository                  { panic("unused") }
 func (m *memStore) PhotoMemories() core.PhotoMemoryRepository               { panic("unused") }
 func (m *memStore) PhotoSync() core.PhotoSyncRepository                     { panic("unused") }
+func (m *memStore) PhotoTags() core.PhotoTagRepository                      { panic("unused") }
+func (m *memStore) PhotoExtras() core.PhotoExtrasRepository                 { panic("unused") }
 func (m *memStore) InTx(_ context.Context, fn func(core.Store) error) error { return fn(m) }
 
 // present returns the items not missing, by path.

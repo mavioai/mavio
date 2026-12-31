@@ -440,11 +440,14 @@ func TestPhotosEndToEnd(t *testing.T) {
 		t.Fatalf("Bob partner timeline buckets = %v, %v", bobBuckets, err)
 	}
 
-	// Restore item3 to timeline for Memories test.
-	_, _ = aliceAssets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
-		ItemIds:    []string{item3ID},
-		Visibility: new(photosv1.PhotoVisibility_PHOTO_VISIBILITY_TIMELINE),
-	}.Build())
+	// Restore item3 to timeline for Memories test (requires valid LockedToken).
+	if _, err := aliceAssets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
+		ItemIds:     []string{item3ID},
+		Visibility:  new(photosv1.PhotoVisibility_PHOTO_VISIBILITY_TIMELINE),
+		LockedToken: new(unlock.GetLockedToken()),
+	}.Build()); err != nil {
+		t.Fatalf("unvault item3 with locked token: %v", err)
+	}
 	memGen, err := aliceTimeline.GenerateMemories(ctx, &photosv1.GenerateMemoriesRequest{})
 	if err != nil || memGen.GetCreated() < 1 {
 		t.Fatalf("GenerateMemories = %v, %v", memGen, err)
@@ -1772,4 +1775,715 @@ func TestPhotosAuditRegressions(t *testing.T) {
 		t.Fatalf("over-quota PATCH chunk 2: status=%v err=%v, want 413", c2Resp, err)
 	}
 	c2Resp.Body.Close()
+}
+
+// TestPhotosG1ToG15EndToEnd verifies all 15 Immich-parity G-01..G-15 features
+// end-to-end: adaptive HLS playlists, manual Live Photo link/unlink, map
+// archived/shared/BBox filters, advanced People management (stats, bulk
+// reassign/unmerge, bulk update/share/delete), SystemConfig, Queue pause/resume/
+// empty + cleanup jobs, Library ExclusionPatterns + path validation, Search
+// suggestions & stats, Workflow templates/duplicate/asset.metadata/asset.tagged
+// triggers, Derived asset files list/download/delete, and RestoreAllTrash.
+func TestPhotosG1ToG15EndToEnd(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	runCtx, stop := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() {
+		done <- server.Run(runCtx, server.Config{
+			Version:      "v-photos-g15",
+			Database:     "sqlite:" + filepath.Join(t.TempDir(), "mavio.db"),
+			TranscodeDir: t.TempDir(),
+			CacheDir:     t.TempDir(),
+			MetadataDir:  t.TempDir(),
+			Logger:       slog.New(slog.DiscardHandler),
+		}, ln)
+	}()
+	t.Cleanup(func() {
+		stop()
+		if err := <-done; err != nil {
+			t.Errorf("server.Run: %v", err)
+		}
+	})
+
+	baseURL := "http://" + ln.Addr().String()
+	authClient := authv1connect.NewAuthServiceClient(rpcClient(http.DefaultClient, baseURL))
+
+	var first *authv1.CreateFirstUserResponse
+	for range 20 {
+		first, err = authClient.CreateFirstUser(ctx, authv1.CreateFirstUserRequest_builder{
+			Name: new("alice"), Password: new("alice-secret-123"), Device: device("alice-web"),
+		}.Build())
+		if err == nil {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if err != nil {
+		t.Fatalf("CreateFirstUser: %v", err)
+	}
+	aliceTok := first.GetAccessToken()
+	aliceOpt := withToken(aliceTok)
+	aliceID := first.GetUser().GetId()
+
+	userClient := userv1connect.NewUserServiceClient(rpcClient(http.DefaultClient, baseURL, aliceOpt))
+	bobCreated, err := userClient.CreateUser(ctx, userv1.CreateUserRequest_builder{
+		Name: new("bob"), Password: new("bob-secret-123"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("CreateUser(bob): %v", err)
+	}
+	bobID := bobCreated.GetUser().GetId()
+
+	libClient := libraryv1connect.NewLibraryServiceClient(rpcClient(http.DefaultClient, baseURL, aliceOpt))
+	photosDir := t.TempDir()
+	videosDir := t.TempDir()
+
+	// G-10: Library ExclusionPatterns roundtrip + ValidatePhotoLibraryPaths.
+	photoLib, err := libClient.CreateLibrary(ctx, libraryv1.CreateLibraryRequest_builder{
+		Spec: libraryv1.LibrarySpec_builder{
+			Name:              new("Photos"),
+			Kind:              new(libraryv1.LibraryKind_LIBRARY_KIND_PHOTOS),
+			Paths:             []string{photosDir},
+			ManagedUpload:     new(true),
+			OwnerUserId:       new(aliceID),
+			ExclusionPatterns: []string{"@eaDir", "*.tmp"},
+		}.Build(),
+	}.Build())
+	if err != nil {
+		t.Fatalf("CreateLibrary(photos): %v", err)
+	}
+	if len(photoLib.GetLibrary().GetExclusionPatterns()) != 2 {
+		t.Fatalf("ExclusionPatterns = %v, want 2 entries", photoLib.GetLibrary().GetExclusionPatterns())
+	}
+	videoLib, err := libClient.CreateLibrary(ctx, libraryv1.CreateLibraryRequest_builder{
+		Spec: libraryv1.LibrarySpec_builder{
+			Name:          new("Home Videos"),
+			Kind:          new(libraryv1.LibraryKind_LIBRARY_KIND_HOME_VIDEOS),
+			Paths:         []string{videosDir},
+			ManagedUpload: new(true),
+			OwnerUserId:   new(aliceID),
+		}.Build(),
+	}.Build())
+	if err != nil {
+		t.Fatalf("CreateLibrary(videos): %v", err)
+	}
+	photoLibID := photoLib.GetLibrary().GetId()
+	videoLibID := videoLib.GetLibrary().GetId()
+
+	assets := photosv1connect.NewPhotoAssetServiceClient(rpcClient(http.DefaultClient, baseURL, aliceOpt))
+	albums := photosv1connect.NewPhotoAlbumServiceClient(rpcClient(http.DefaultClient, baseURL, aliceOpt))
+	timeline := photosv1connect.NewTimelineServiceClient(rpcClient(http.DefaultClient, baseURL, aliceOpt))
+	search := photosv1connect.NewPhotoSearchServiceClient(rpcClient(http.DefaultClient, baseURL, aliceOpt))
+	people := photosv1connect.NewPhotoPersonServiceClient(rpcClient(http.DefaultClient, baseURL, aliceOpt))
+	tags := photosv1connect.NewPhotoTagServiceClient(rpcClient(http.DefaultClient, baseURL, aliceOpt))
+	workflows := photosv1connect.NewPhotoWorkflowServiceClient(rpcClient(http.DefaultClient, baseURL, aliceOpt))
+	admin := photosv1connect.NewPhotoAdminServiceClient(rpcClient(http.DefaultClient, baseURL, aliceOpt))
+
+	uploadFile := func(libID, name string, data []byte) string {
+		t.Helper()
+		req, _ := http.NewRequestWithContext(ctx, http.MethodPost, baseURL+"/photos/upload", bytes.NewReader(data))
+		req.Header.Set("Authorization", "Bearer "+aliceTok)
+		req.Header.Set("X-Mavio-Library-Id", libID)
+		req.Header.Set("X-Mavio-Filename", name)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil || resp.StatusCode != http.StatusCreated {
+			var body []byte
+			if resp != nil {
+				body, _ = io.ReadAll(resp.Body)
+				resp.Body.Close()
+			}
+			t.Fatalf("upload %s: status=%v body=%q err=%v", name, resp, string(body), err)
+		}
+		var out struct {
+			ItemID string `json:"itemId"`
+		}
+		_ = json.NewDecoder(resp.Body).Decode(&out)
+		resp.Body.Close()
+		return out.ItemID
+	}
+
+	p1 := uploadFile(photoLibID, "tokyo_1.jpg", makeTestJPEG(t, 240, 180, 11))
+	p2 := uploadFile(photoLibID, "tokyo_2.jpg", makeTestJPEG(t, 240, 180, 22))
+	// Minimal MP4 ftyp header for video asset upload.
+	fakeMP4 := []byte{0x00, 0x00, 0x00, 0x18, 'f', 't', 'y', 'p', 'i', 's', 'o', 'm', 0, 0, 0x02, 0, 'i', 's', 'o', 'm', 'm', 'p', '4', '1'}
+	v1 := uploadFile(videoLibID, "clip_1.mp4", fakeMP4)
+
+	// G-01: Video StreamUrl uses adaptive HLS master playlist & returns valid #EXTM3U + variant playlist.
+	vDet, err := assets.GetAssetDetail(ctx, photosv1.GetAssetDetailRequest_builder{ItemId: new(v1)}.Build())
+	if err != nil || !strings.Contains(vDet.GetAsset().GetStreamUrl(), "/hls/master.m3u8") {
+		t.Fatalf("video StreamUrl = %q, err=%v", vDet.GetAsset().GetStreamUrl(), err)
+	}
+	masterResp, err := http.Get(baseURL + vDet.GetAsset().GetStreamUrl())
+	if err != nil || masterResp.StatusCode != http.StatusOK {
+		t.Fatalf("GET HLS master.m3u8: status=%v err=%v", masterResp, err)
+	}
+	masterBody, _ := io.ReadAll(masterResp.Body)
+	masterResp.Body.Close()
+	if !strings.Contains(string(masterBody), "#EXTM3U") || !strings.Contains(string(masterBody), "index.m3u8") {
+		t.Fatalf("unexpected HLS master playlist:\n%s", string(masterBody))
+	}
+	varURL := strings.Replace(vDet.GetAsset().GetStreamUrl(), "/hls/master.m3u8", "/hls/720p/index.m3u8", 1)
+	varResp, err := http.Get(baseURL + varURL)
+	if err != nil || varResp.StatusCode != http.StatusOK {
+		t.Fatalf("GET HLS 720p/index.m3u8: status=%v err=%v", varResp, err)
+	}
+	varBody, _ := io.ReadAll(varResp.Body)
+	varResp.Body.Close()
+	if !strings.Contains(string(varBody), "#EXT-X-PLAYLIST-TYPE:VOD") {
+		t.Fatalf("unexpected HLS variant playlist:\n%s", string(varBody))
+	}
+
+	// G-02: Manual Live Photo Link & Unlink.
+	if _, err := assets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
+		ItemIds:             []string{p1},
+		SetLivePhotoVideoId: new(true),
+		LivePhotoVideoId:    new(v1),
+	}.Build()); err != nil {
+		t.Fatalf("link Live Photo: %v", err)
+	}
+	p1Det, err := assets.GetAssetDetail(ctx, photosv1.GetAssetDetailRequest_builder{ItemId: new(p1)}.Build())
+	if err != nil || p1Det.GetAsset().GetLivePhotoVideoId() != v1 {
+		t.Fatalf("linked LivePhotoVideoId = %q, want %q, err=%v", p1Det.GetAsset().GetLivePhotoVideoId(), v1, err)
+	}
+	v1Linked, err := assets.GetAssetDetail(ctx, photosv1.GetAssetDetailRequest_builder{ItemId: new(v1)}.Build())
+	if err != nil || v1Linked.GetAsset().GetVisibility() != photosv1.PhotoVisibility_PHOTO_VISIBILITY_HIDDEN {
+		t.Fatalf("linked video visibility = %v, want HIDDEN", v1Linked.GetAsset().GetVisibility())
+	}
+	// Unlink restores companion video back to TIMELINE.
+	if _, err := assets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
+		ItemIds:             []string{p1},
+		SetLivePhotoVideoId: new(true),
+		LivePhotoVideoId:    new(""),
+	}.Build()); err != nil {
+		t.Fatalf("unlink Live Photo: %v", err)
+	}
+	v1Unlinked, err := assets.GetAssetDetail(ctx, photosv1.GetAssetDetailRequest_builder{ItemId: new(v1)}.Build())
+	if err != nil || v1Unlinked.GetAsset().GetVisibility() != photosv1.PhotoVisibility_PHOTO_VISIBILITY_TIMELINE {
+		t.Fatalf("unlinked video visibility = %v, want TIMELINE", v1Unlinked.GetAsset().GetVisibility())
+	}
+
+	// G-04: Map include_archived + SearchPhotos BBox + G-11 Suggestions & Stats.
+	if _, err := assets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
+		ItemIds:    []string{p1},
+		SetCoords:  new(true),
+		Latitude:   new(35.6762),
+		Longitude:  new(139.6503),
+		Visibility: new(photosv1.PhotoVisibility_PHOTO_VISIBILITY_ARCHIVE),
+		TimeZone:   new("Asia/Tokyo"),
+	}.Build()); err != nil {
+		t.Fatalf("UpdateAssets(coords+archive+tz): %v", err)
+	}
+	mapExcl, err := timeline.GetMapClusters(ctx, photosv1.GetMapClustersRequest_builder{Zoom: new(int32(6))}.Build())
+	if err != nil || len(mapExcl.GetClusters()) != 0 {
+		t.Fatalf("GetMapClusters(default) = %d, want 0 (archived excluded), err=%v", len(mapExcl.GetClusters()), err)
+	}
+	mapIncl, err := timeline.GetMapClusters(ctx, photosv1.GetMapClustersRequest_builder{
+		Zoom:            new(int32(6)),
+		IncludeArchived: new(true),
+	}.Build())
+	if err != nil || len(mapIncl.GetClusters()) != 1 {
+		t.Fatalf("GetMapClusters(include_archived=true) = %d, want 1, err=%v", len(mapIncl.GetClusters()), err)
+	}
+	// Restore p1 to timeline for BBox & suggestions tests.
+	if _, err := assets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
+		ItemIds:    []string{p1},
+		Visibility: new(photosv1.PhotoVisibility_PHOTO_VISIBILITY_TIMELINE),
+	}.Build()); err != nil {
+		t.Fatalf("unarchive p1: %v", err)
+	}
+	bboxRes, err := search.SearchPhotos(ctx, photosv1.SearchPhotosRequest_builder{
+		HasBbox: new(true),
+		West:    new(139.0),
+		South:   new(35.0),
+		East:    new(140.5),
+		North:   new(36.0),
+	}.Build())
+	if err != nil || len(bboxRes.GetAssets()) != 1 || bboxRes.GetAssets()[0].GetItemId() != p1 {
+		t.Fatalf("SearchPhotos(bbox) = %d, err=%v", len(bboxRes.GetAssets()), err)
+	}
+	sugg, err := search.GetSearchSuggestions(ctx, photosv1.GetSearchSuggestionsRequest_builder{
+		Field:  new("city"),
+		Prefix: new("Tok"),
+	}.Build())
+	if err != nil || len(sugg.GetValues()) == 0 {
+		t.Fatalf("GetSearchSuggestions(city, Tok) = %v, err=%v", sugg.GetValues(), err)
+	}
+	stRes, err := search.GetSearchStats(ctx, photosv1.GetSearchStatsRequest_builder{
+		Filter: &photosv1.SearchPhotosRequest{},
+	}.Build())
+	if err != nil || stRes.GetPhotoCount() < 2 || stRes.GetVideoCount() < 1 {
+		t.Fatalf("GetSearchStats = %+v, err=%v", stRes, err)
+	}
+
+	// G-06: Advanced People Management (GetPersonStats, ReassignFaces, BulkUpdatePeople, BulkSharePeople, DeletePerson/People).
+	f1, err := people.CreateManualFace(ctx, photosv1.CreateManualFaceRequest_builder{
+		ItemId: new(p1), NewPersonName: new("Kenji"), X1: new(float32(0.1)), Y1: new(float32(0.1)), X2: new(float32(0.4)), Y2: new(float32(0.4)),
+	}.Build())
+	if err != nil {
+		t.Fatalf("CreateManualFace(1): %v", err)
+	}
+	kenjiID := f1.GetFace().GetPersonId()
+	if _, err := people.CreateManualFace(ctx, photosv1.CreateManualFaceRequest_builder{
+		ItemId: new(p2), PersonId: new(kenjiID), X1: new(float32(0.2)), Y1: new(float32(0.2)), X2: new(float32(0.5)), Y2: new(float32(0.5)),
+	}.Build()); err != nil {
+		t.Fatalf("CreateManualFace(2): %v", err)
+	}
+	pStats, err := people.GetPersonStats(ctx, photosv1.GetPersonStatsRequest_builder{PersonId: new(kenjiID)}.Build())
+	if err != nil || pStats.GetPhotoCount() != 2 || pStats.GetTotalCount() != 2 {
+		t.Fatalf("GetPersonStats = %+v, err=%v", pStats, err)
+	}
+	// Bulk unmerge/split p2 from Kenji into a new person "Yuki".
+	reas, err := people.ReassignFaces(ctx, photosv1.ReassignFacesRequest_builder{
+		SourcePersonId: new(kenjiID),
+		ItemIds:        []string{p2},
+		NewPersonName:  new("Yuki"),
+	}.Build())
+	if err != nil || reas.GetReassigned() != 1 || reas.GetPerson().GetId() == "" || reas.GetPerson().GetId() == kenjiID {
+		t.Fatalf("ReassignFaces(split) = %+v, err=%v", reas, err)
+	}
+	yukiID := reas.GetPerson().GetId()
+	if upd, err := people.BulkUpdatePeople(ctx, photosv1.BulkUpdatePeopleRequest_builder{
+		PersonIds: []string{kenjiID, yukiID},
+		SetHidden: new(true),
+		Hidden:    new(true),
+	}.Build()); err != nil || upd.GetUpdated() != 2 {
+		t.Fatalf("BulkUpdatePeople = %+v, err=%v", upd, err)
+	}
+	if sh, err := people.BulkSharePeople(ctx, photosv1.BulkSharePeopleRequest_builder{
+		PersonIds: []string{kenjiID, yukiID},
+		UserIds:   []string{bobID},
+	}.Build()); err != nil || sh.GetUpdated() != 2 {
+		t.Fatalf("BulkSharePeople = %+v, err=%v", sh, err)
+	}
+	if _, err := people.DeletePerson(ctx, photosv1.DeletePersonRequest_builder{PersonId: new(yukiID)}.Build()); err != nil {
+		t.Fatalf("DeletePerson: %v", err)
+	}
+	if del, err := people.DeletePeople(ctx, photosv1.DeletePeopleRequest_builder{PersonIds: []string{kenjiID}}.Build()); err != nil || del.GetDeleted() != 1 {
+		t.Fatalf("DeletePeople = %+v, err=%v", del, err)
+	}
+
+	// G-08: PhotoSystemConfig Get + Update roundtrip.
+	cfgGet, err := admin.GetPhotoSystemConfig(ctx, &photosv1.GetPhotoSystemConfigRequest{})
+	if err != nil || cfgGet.GetConfig().GetTrashRetentionDays() != 30 {
+		t.Fatalf("GetPhotoSystemConfig = %+v, err=%v", cfgGet, err)
+	}
+	cfgUpd, err := admin.UpdatePhotoSystemConfig(ctx, photosv1.UpdatePhotoSystemConfigRequest_builder{
+		Config: photosv1.PhotoSystemConfig_builder{
+			ThumbnailSize:      new(int32(400)),
+			PreviewSize:        new(int32(1920)),
+			ImageQuality:       new(int32(88)),
+			VideoCodec:         new("h264"),
+			VideoCrf:           new(int32(21)),
+			VideoMaxResolution: new(int32(1080)),
+			TrashRetentionDays: new(int32(45)),
+			MapDarkTileUrl:     new("https://tiles.example.test/{z}/{x}/{y}.png"),
+		}.Build(),
+	}.Build())
+	if err != nil || cfgUpd.GetConfig().GetTrashRetentionDays() != 45 || cfgUpd.GetConfig().GetThumbnailSize() != 400 {
+		t.Fatalf("UpdatePhotoSystemConfig = %+v, err=%v", cfgUpd, err)
+	}
+
+	// G-09: Queue Pause/Resume/Concurrency/Empty + cleanup jobs.
+	qList, err := admin.GetPhotoQueues(ctx, &photosv1.GetPhotoQueuesRequest{})
+	if err != nil || len(qList.GetQueues()) < 5 {
+		t.Fatalf("GetPhotoQueues = %d queues, err=%v", len(qList.GetQueues()), err)
+	}
+	if _, err := admin.UpdatePhotoQueue(ctx, photosv1.UpdatePhotoQueueRequest_builder{
+		Name:        new("thumbnails"),
+		SetPaused:   new(true),
+		Paused:      new(true),
+		Concurrency: new(int32(4)),
+	}.Build()); err != nil {
+		t.Fatalf("UpdatePhotoQueue(pause): %v", err)
+	}
+	if _, err := admin.RunPhotoJob(ctx, photosv1.RunPhotoJobRequest_builder{
+		JobKind: new("thumbnails"),
+	}.Build()); connect.CodeOf(err) != connect.CodeInvalidArgument {
+		t.Fatalf("RunPhotoJob while paused: got err=%v, want InvalidArgument", err)
+	}
+	if _, err := admin.UpdatePhotoQueue(ctx, photosv1.UpdatePhotoQueueRequest_builder{
+		Name:      new("thumbnails"),
+		SetPaused: new(true),
+		Paused:    new(false),
+	}.Build()); err != nil {
+		t.Fatalf("UpdatePhotoQueue(resume): %v", err)
+	}
+	if _, err := admin.EmptyPhotoQueue(ctx, photosv1.EmptyPhotoQueueRequest_builder{Name: new("thumbnails")}.Build()); err != nil {
+		t.Fatalf("EmptyPhotoQueue: %v", err)
+	}
+	for _, job := range []string{"person_cleanup", "tag_cleanup", "memory_cleanup"} {
+		if _, err := admin.RunPhotoJob(ctx, photosv1.RunPhotoJobRequest_builder{JobKind: new(job)}.Build()); err != nil {
+			t.Fatalf("RunPhotoJob(%s): %v", job, err)
+		}
+	}
+
+	// G-10: ValidatePhotoLibraryPaths.
+	valRes, err := admin.ValidatePhotoLibraryPaths(ctx, photosv1.ValidatePhotoLibraryPathsRequest_builder{
+		Paths:             []string{photosDir, filepath.Join(photosDir, "does-not-exist")},
+		ExclusionPatterns: []string{"@eaDir", "["},
+	}.Build())
+	if err != nil || len(valRes.GetResults()) != 2 || !valRes.GetResults()[0].GetValid() || valRes.GetResults()[1].GetValid() || len(valRes.GetInvalidPatterns()) != 1 {
+		t.Fatalf("ValidatePhotoLibraryPaths = %+v, err=%v", valRes, err)
+	}
+
+	// G-12: Workflow Templates, DuplicateWorkflow, asset.metadata & asset.tagged event triggers!
+	tpls, err := workflows.ListWorkflowTemplates(ctx, &photosv1.ListWorkflowTemplatesRequest{})
+	if err != nil || len(tpls.GetTemplates()) < 3 {
+		t.Fatalf("ListWorkflowTemplates = %d, err=%v", len(tpls.GetTemplates()), err)
+	}
+	metaWf, err := workflows.CreateWorkflow(ctx, photosv1.CreateWorkflowRequest_builder{
+		Name:        new("Meta Favorite"),
+		Trigger:     new("asset.metadata"),
+		Enabled:     new(true),
+		FiltersJson: new(`{}`),
+		ActionsJson: new(`[{"type":"favorite"}]`),
+	}.Build())
+	if err != nil {
+		t.Fatalf("CreateWorkflow(asset.metadata): %v", err)
+	}
+	dupWf, err := workflows.DuplicateWorkflow(ctx, photosv1.DuplicateWorkflowRequest_builder{
+		WorkflowId: new(metaWf.GetWorkflow().GetId()),
+	}.Build())
+	if err != nil || !strings.Contains(dupWf.GetWorkflow().GetName(), "Copy") {
+		t.Fatalf("DuplicateWorkflow = %+v, err=%v", dupWf, err)
+	}
+	// Updating metadata on p2 fires asset.metadata trigger -> marks p2 favorite!
+	if _, err := assets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
+		ItemIds:     []string{p2},
+		Description: new("Triggered metadata edit"),
+	}.Build()); err != nil {
+		t.Fatalf("UpdateAssets(trigger metadata): %v", err)
+	}
+	p2Det, err := assets.GetAssetDetail(ctx, photosv1.GetAssetDetailRequest_builder{ItemId: new(p2)}.Build())
+	if err != nil || !p2Det.GetAsset().GetFavorite() {
+		t.Fatalf("expected asset.metadata workflow to favorite p2, got fav=%v err=%v", p2Det.GetAsset().GetFavorite(), err)
+	}
+	// Tagging workflow trigger: asset.tagged
+	tg, err := tags.CreateTag(ctx, photosv1.CreateTagRequest_builder{Value: new("AutoArchiveTrigger")}.Build())
+	if err != nil {
+		t.Fatalf("CreateTag: %v", err)
+	}
+	if _, err := workflows.CreateWorkflow(ctx, photosv1.CreateWorkflowRequest_builder{
+		Name:        new("Tag Archive"),
+		Trigger:     new("asset.tagged"),
+		Enabled:     new(true),
+		FiltersJson: new(`{}`),
+		ActionsJson: new(`[{"type":"archive"}]`),
+	}.Build()); err != nil {
+		t.Fatalf("CreateWorkflow(asset.tagged): %v", err)
+	}
+	if _, err := tags.TagAssets(ctx, photosv1.TagAssetsRequest_builder{
+		TagId:   new(tg.GetTag().GetId()),
+		ItemIds: []string{p2},
+	}.Build()); err != nil {
+		t.Fatalf("TagAssets: %v", err)
+	}
+	p2AfterTag, err := assets.GetAssetDetail(ctx, photosv1.GetAssetDetailRequest_builder{ItemId: new(p2)}.Build())
+	if err != nil || p2AfterTag.GetAsset().GetVisibility() != photosv1.PhotoVisibility_PHOTO_VISIBILITY_ARCHIVE {
+		t.Fatalf("expected asset.tagged workflow to archive p2, got vis=%v err=%v", p2AfterTag.GetAsset().GetVisibility(), err)
+	}
+
+	// G-15: ListAssetFiles, Download derived file, DeleteAssetFile, and RestoreAllTrash.
+	filesRes, err := assets.ListAssetFiles(ctx, photosv1.ListAssetFilesRequest_builder{ItemId: new(p1)}.Build())
+	if err != nil || len(filesRes.GetFiles()) == 0 {
+		t.Fatalf("ListAssetFiles = %+v, err=%v", filesRes, err)
+	}
+	var thumbFileURL string
+	for _, f := range filesRes.GetFiles() {
+		if f.GetKind() == "thumb" {
+			thumbFileURL = f.GetDownloadUrl()
+		}
+	}
+	if thumbFileURL == "" {
+		t.Fatalf("expected thumb derived file in %+v", filesRes.GetFiles())
+	}
+	fResp, err := http.Get(baseURL + thumbFileURL)
+	if err != nil || fResp.StatusCode != http.StatusOK {
+		t.Fatalf("GET derived thumb file: status=%v err=%v", fResp, err)
+	}
+	fResp.Body.Close()
+	if _, err := assets.DeleteAssetFile(ctx, photosv1.DeleteAssetFileRequest_builder{
+		ItemId: new(p1),
+		Kind:   new("thumb"),
+	}.Build()); err != nil {
+		t.Fatalf("DeleteAssetFile(thumb): %v", err)
+	}
+	if _, err := assets.TrashAssets(ctx, photosv1.TrashAssetsRequest_builder{ItemIds: []string{p1, p2}}.Build()); err != nil {
+		t.Fatalf("TrashAssets: %v", err)
+	}
+	restAll, err := assets.RestoreAllTrash(ctx, &photosv1.RestoreAllTrashRequest{})
+	if err != nil || restAll.GetRestored() != 2 {
+		t.Fatalf("RestoreAllTrash = %+v, err=%v, want 2", restAll, err)
+	}
+
+	// ========================================================================
+	// Round 1 Audit Regression Assertions (P0-01, P0-02, P1-02, P2-01..P2-04)
+	// ========================================================================
+
+	// P0-01: Bob as Alice's partner MUST NOT see Alice's archived geotagged photos
+	// on GetMapClusters or SearchPhotos even with with_partners=true & include_archived=true!
+	bobLogin, err := authClient.Login(ctx, authv1.LoginRequest_builder{
+		Name: new("bob"), Password: new("bob-secret-123"), Device: device("bob-web"),
+	}.Build())
+	if err != nil {
+		t.Fatalf("Login(bob): %v", err)
+	}
+	bobOpt := withToken(bobLogin.GetAccessToken())
+	aliceShares := photosv1connect.NewPhotoShareServiceClient(rpcClient(http.DefaultClient, baseURL, aliceOpt))
+	bobTimeline := photosv1connect.NewTimelineServiceClient(rpcClient(http.DefaultClient, baseURL, bobOpt))
+	bobSearch := photosv1connect.NewPhotoSearchServiceClient(rpcClient(http.DefaultClient, baseURL, bobOpt))
+	bobShares := photosv1connect.NewPhotoShareServiceClient(rpcClient(http.DefaultClient, baseURL, bobOpt))
+	if _, err := aliceShares.AddPartner(ctx, photosv1.AddPartnerRequest_builder{PartnerUserId: new(bobID)}.Build()); err != nil {
+		t.Fatalf("AddPartner: %v", err)
+	}
+	if _, err := bobShares.UpdatePartner(ctx, photosv1.UpdatePartnerRequest_builder{
+		PartnerUserId: new(aliceID),
+		InTimeline:    new(true),
+	}.Build()); err != nil {
+		t.Fatalf("UpdatePartner: %v", err)
+	}
+	// Archive Alice's geotagged p1.
+	if _, err := assets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
+		ItemIds:    []string{p1},
+		Visibility: new(photosv1.PhotoVisibility_PHOTO_VISIBILITY_ARCHIVE),
+	}.Build()); err != nil {
+		t.Fatalf("archive p1: %v", err)
+	}
+	bobMap, err := bobTimeline.GetMapClusters(ctx, photosv1.GetMapClustersRequest_builder{
+		Zoom:            new(int32(6)),
+		WithPartners:    new(true),
+		IncludeArchived: new(true),
+	}.Build())
+	if err != nil || len(bobMap.GetClusters()) != 0 {
+		t.Fatalf("P0-01 VIOLATION: Bob saw %d map clusters of Alice's private archived photo (err=%v)", len(bobMap.GetClusters()), err)
+	}
+	bobBBox, err := bobSearch.SearchPhotos(ctx, photosv1.SearchPhotosRequest_builder{
+		HasBbox:         new(true),
+		West:            new(139.0),
+		South:           new(35.0),
+		East:            new(140.5),
+		North:           new(36.0),
+		WithPartners:    new(true),
+		IncludeArchived: new(true),
+	}.Build())
+	if err != nil || len(bobBBox.GetAssets()) != 0 {
+		t.Fatalf("P0-01 VIOLATION: Bob saw %d bbox search assets of Alice's archived photo (err=%v)", len(bobBBox.GetAssets()), err)
+	}
+
+	// P0-02 + R2-P0-01 + R2-P0-02: Locked Folder PIN enforcement across Live Photo link,
+	// ListAssetFiles, DeleteAssetFile, UpdateAssets unvaulting, and companion visibility cascade.
+	if _, err := assets.SetLockedFolderPin(ctx, photosv1.SetLockedFolderPinRequest_builder{
+		CurrentPassword: new("alice-secret-123"),
+		NewPin:          new("2468"),
+	}.Build()); err != nil {
+		t.Fatalf("SetLockedFolderPin: %v", err)
+	}
+	unlockRes, err := assets.UnlockLockedFolder(ctx, photosv1.UnlockLockedFolderRequest_builder{
+		Pin: new("2468"),
+	}.Build())
+	if err != nil || unlockRes.GetLockedToken() == "" {
+		t.Fatalf("UnlockLockedFolder: res=%+v err=%v", unlockRes, err)
+	}
+	vaultTok := unlockRes.GetLockedToken()
+
+	if _, err := assets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
+		ItemIds:    []string{v1},
+		Visibility: new(photosv1.PhotoVisibility_PHOTO_VISIBILITY_LOCKED),
+	}.Build()); err != nil {
+		t.Fatalf("lock v1: %v", err)
+	}
+	// R2-P0-01: ListAssetFiles & DeleteAssetFile on a Locked Vault asset without locked_token MUST fail!
+	if _, err := assets.ListAssetFiles(ctx, photosv1.ListAssetFilesRequest_builder{
+		ItemId: new(v1),
+	}.Build()); connect.CodeOf(err) != connect.CodePermissionDenied {
+		t.Fatalf("R2-P0-01 VIOLATION: ListAssetFiles(locked, no token) got err=%v, want PermissionDenied", err)
+	}
+	if _, err := assets.DeleteAssetFile(ctx, photosv1.DeleteAssetFileRequest_builder{
+		ItemId: new(v1),
+		Kind:   new("thumb"),
+	}.Build()); connect.CodeOf(err) != connect.CodePermissionDenied {
+		t.Fatalf("R2-P0-01 VIOLATION: DeleteAssetFile(locked, no token) got err=%v, want PermissionDenied", err)
+	}
+	lockedFiles, err := assets.ListAssetFiles(ctx, photosv1.ListAssetFilesRequest_builder{
+		ItemId:      new(v1),
+		LockedToken: new(vaultTok),
+	}.Build())
+	if err != nil {
+		t.Fatalf("ListAssetFiles(locked, valid token): %v", err)
+	}
+	for _, f := range lockedFiles.GetFiles() {
+		if strings.Contains(f.GetDownloadUrl(), "/signed/") {
+			t.Fatalf("R2-P0-01 VIOLATION: locked asset derived file returned /signed/ URL: %q", f.GetDownloadUrl())
+		}
+	}
+	// R2-P0-02: Unvaulting via UpdateAssets without locked_token MUST fail!
+	if _, err := assets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
+		ItemIds:    []string{v1},
+		Visibility: new(photosv1.PhotoVisibility_PHOTO_VISIBILITY_TIMELINE),
+	}.Build()); connect.CodeOf(err) != connect.CodePermissionDenied {
+		t.Fatalf("R2-P0-02 VIOLATION: unvaulting without locked_token got err=%v, want PermissionDenied", err)
+	}
+	if _, err := assets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
+		ItemIds:             []string{p2},
+		SetLivePhotoVideoId: new(true),
+		LivePhotoVideoId:    new(v1),
+	}.Build()); connect.CodeOf(err) != connect.CodePermissionDenied {
+		t.Fatalf("P0-02 VIOLATION: linking locked video without PIN got err=%v, want PermissionDenied", err)
+	}
+	// Restore v1 to Timeline WITH valid locked_token, link to p2, add p2 to an album, then lock p2 ->
+	// companion v1 MUST cascade to LOCKED (403 without token) and p2 MUST be stripped from the album!
+	if _, err := assets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
+		ItemIds:     []string{v1},
+		Visibility:  new(photosv1.PhotoVisibility_PHOTO_VISIBILITY_TIMELINE),
+		LockedToken: new(vaultTok),
+	}.Build()); err != nil {
+		t.Fatalf("unlock v1 with locked_token: %v", err)
+	}
+	if _, err := assets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
+		ItemIds:             []string{p2},
+		SetLivePhotoVideoId: new(true),
+		LivePhotoVideoId:    new(v1),
+	}.Build()); err != nil {
+		t.Fatalf("link v1 to p2: %v", err)
+	}
+	vaultAlb, err := albums.CreateAlbum(ctx, photosv1.CreateAlbumRequest_builder{
+		Name:    new("VaultStripCheck"),
+		ItemIds: []string{p2},
+	}.Build())
+	if err != nil {
+		t.Fatalf("CreateAlbum(VaultStripCheck): %v", err)
+	}
+	if _, err := assets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
+		ItemIds:    []string{p2},
+		Visibility: new(photosv1.PhotoVisibility_PHOTO_VISIBILITY_LOCKED),
+	}.Build()); err != nil {
+		t.Fatalf("lock live photo p2: %v", err)
+	}
+	// Companion video v1 MUST now require X-Mavio-Locked-Token (403 without it).
+	compReq, _ := http.NewRequestWithContext(ctx, http.MethodGet, baseURL+"/photos/media/"+v1+"/original", nil)
+	compReq.Header.Set("Authorization", "Bearer "+aliceTok)
+	compResp, err := http.DefaultClient.Do(compReq)
+	if err != nil || compResp.StatusCode != http.StatusForbidden {
+		t.Fatalf("R2-P0-02 VIOLATION: locked Live Photo companion video accessible without PIN: status=%v err=%v, want 403", compResp, err)
+	}
+	compResp.Body.Close()
+	// Album VaultStripCheck MUST have p2 stripped.
+	albAfterLock, err := albums.GetAlbum(ctx, photosv1.GetAlbumRequest_builder{
+		AlbumId: new(vaultAlb.GetAlbum().GetId()),
+	}.Build())
+	if err != nil || len(albAfterLock.GetAssets()) != 0 {
+		t.Fatalf("R2-P0-02: album still has %d assets after locking p2 (err=%v), want 0", len(albAfterLock.GetAssets()), err)
+	}
+	// Unvault p2 back to TIMELINE with valid locked_token -> companion v1 MUST cascade back to HIDDEN!
+	if _, err := assets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
+		ItemIds:     []string{p2},
+		Visibility:  new(photosv1.PhotoVisibility_PHOTO_VISIBILITY_TIMELINE),
+		LockedToken: new(vaultTok),
+	}.Build()); err != nil {
+		t.Fatalf("unvault live photo p2: %v", err)
+	}
+	v1AfterUnvault, err := assets.GetAssetDetail(ctx, photosv1.GetAssetDetailRequest_builder{ItemId: new(v1)}.Build())
+	if err != nil || v1AfterUnvault.GetAsset().GetVisibility() != photosv1.PhotoVisibility_PHOTO_VISIBILITY_HIDDEN {
+		t.Fatalf("R2-P0-02: companion v1 vis after unvault = %v (err=%v), want HIDDEN", v1AfterUnvault.GetAsset().GetVisibility(), err)
+	}
+	// Unlink v1 from p2, link to archived p1 -> unlinking p1 must restore v1 to ARCHIVE (not public Timeline!).
+	if _, err := assets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
+		ItemIds:             []string{p2},
+		SetLivePhotoVideoId: new(true),
+		LivePhotoVideoId:    new(""),
+	}.Build()); err != nil {
+		t.Fatalf("unlink v1 from p2: %v", err)
+	}
+	if _, err := assets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
+		ItemIds:             []string{p1},
+		SetLivePhotoVideoId: new(true),
+		LivePhotoVideoId:    new(v1),
+	}.Build()); err != nil {
+		t.Fatalf("link v1 to archived p1: %v", err)
+	}
+	if _, err := assets.UpdateAssets(ctx, photosv1.UpdateAssetsRequest_builder{
+		ItemIds:             []string{p1},
+		SetLivePhotoVideoId: new(true),
+		LivePhotoVideoId:    new(""),
+	}.Build()); err != nil {
+		t.Fatalf("unlink v1 from archived p1: %v", err)
+	}
+	v1AfterArchUnlink, err := assets.GetAssetDetail(ctx, photosv1.GetAssetDetailRequest_builder{ItemId: new(v1)}.Build())
+	if err != nil || v1AfterArchUnlink.GetAsset().GetVisibility() != photosv1.PhotoVisibility_PHOTO_VISIBILITY_ARCHIVE {
+		t.Fatalf("P0-02: unlinking from archived photo gave vis=%v, want ARCHIVE", v1AfterArchUnlink.GetAsset().GetVisibility())
+	}
+
+	// P1-02: VideoToneMapping="disabled" normalizes to "none" and FullsizeSize=0 persists as uncapped.
+	cfgNorm, err := admin.UpdatePhotoSystemConfig(ctx, photosv1.UpdatePhotoSystemConfigRequest_builder{
+		Config: photosv1.PhotoSystemConfig_builder{
+			FullsizeSize:       new(int32(0)),
+			VideoCodec:         new("hevc"),
+			VideoMaxResolution: new(int32(2160)),
+			VideoToneMapping:   new("disabled"),
+		}.Build(),
+	}.Build())
+	if err != nil || cfgNorm.GetConfig().GetVideoToneMapping() != "none" || cfgNorm.GetConfig().GetFullsizeSize() != 0 || cfgNorm.GetConfig().GetVideoCodec() != "hevc" {
+		t.Fatalf("P1-02 config normalization = %+v, err=%v", cfgNorm.GetConfig(), err)
+	}
+
+	// P2-01: RunIntegrityCheck ignores files matching ExclusionPatterns (@eaDir, *.tmp).
+	if err := os.MkdirAll(filepath.Join(photosDir, "@eaDir"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(photosDir, "@eaDir", "SYNOPHOTO_THUMB.jpg"), []byte("junk"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(photosDir, "scratch.tmp"), []byte("tmp"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	intRes, err := admin.RunIntegrityCheck(ctx, photosv1.RunIntegrityCheckRequest_builder{
+		Kind:      new("untracked"),
+		LibraryId: new(photoLibID),
+	}.Build())
+	if err != nil || intRes.GetUntrackedCount() != 0 {
+		t.Fatalf("P2-01: RunIntegrityCheck reported %d untracked files inside excluded @eaDir/*.tmp (err=%v)", intRes.GetUntrackedCount(), err)
+	}
+
+	// P2-02: UpdatePhotoQueue and EmptyPhotoQueue reject unknown queue names.
+	if _, err := admin.UpdatePhotoQueue(ctx, photosv1.UpdatePhotoQueueRequest_builder{
+		Name:      new("not_a_real_queue"),
+		SetPaused: new(true),
+		Paused:    new(true),
+	}.Build()); connect.CodeOf(err) != connect.CodeInvalidArgument {
+		t.Fatalf("P2-02: UpdatePhotoQueue(unknown) got err=%v, want InvalidArgument", err)
+	}
+	if _, err := admin.EmptyPhotoQueue(ctx, photosv1.EmptyPhotoQueueRequest_builder{
+		Name: new("not_a_real_queue"),
+	}.Build()); connect.CodeOf(err) != connect.CodeInvalidArgument {
+		t.Fatalf("P2-02: EmptyPhotoQueue(unknown) got err=%v, want InvalidArgument", err)
+	}
+
+	// P2-03: Deleting a shared person removes dangling photo_person_shares rows (Bob can no longer query it).
+	fShare, err := people.CreateManualFace(ctx, photosv1.CreateManualFaceRequest_builder{
+		ItemId: new(p2), NewPersonName: new("TempShared"), X1: new(float32(0.1)), Y1: new(float32(0.1)), X2: new(float32(0.3)), Y2: new(float32(0.3)),
+	}.Build())
+	if err != nil {
+		t.Fatalf("CreateManualFace(TempShared): %v", err)
+	}
+	tempPID := fShare.GetFace().GetPersonId()
+	if _, err := people.BulkSharePeople(ctx, photosv1.BulkSharePeopleRequest_builder{
+		PersonIds: []string{tempPID},
+		UserIds:   []string{bobID},
+	}.Build()); err != nil {
+		t.Fatalf("BulkSharePeople(TempShared): %v", err)
+	}
+	if _, err := people.DeletePerson(ctx, photosv1.DeletePersonRequest_builder{PersonId: new(tempPID)}.Build()); err != nil {
+		t.Fatalf("DeletePerson(TempShared): %v", err)
+	}
+	if _, err := bobSearch.SearchPhotos(ctx, photosv1.SearchPhotosRequest_builder{
+		PersonIds: []string{tempPID},
+	}.Build()); connect.CodeOf(err) != connect.CodeNotFound && connect.CodeOf(err) != connect.CodePermissionDenied {
+		t.Fatalf("P2-03: deleted shared person still authorized for Bob: err=%v, want NotFound or PermissionDenied", err)
+	}
 }

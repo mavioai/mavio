@@ -209,3 +209,27 @@ class ClusterFacesResponse(_message.Message):
     CLUSTERS_FIELD_NUMBER: _ClassVar[int]
     clusters: _containers.RepeatedCompositeFieldContainer[FaceCluster]
     def __init__(self, clusters: _Optional[_Iterable[_Union[FaceCluster, _Mapping]]] = ...) -> None: ...
+
+class ConfigureVisionRequest(_message.Message):
+    __slots__ = ("clip_model", "face_model", "ocr_model", "min_face_score", "ocr_max_resolution", "model_ttl_seconds", "prefer_hardware_ep")
+    CLIP_MODEL_FIELD_NUMBER: _ClassVar[int]
+    FACE_MODEL_FIELD_NUMBER: _ClassVar[int]
+    OCR_MODEL_FIELD_NUMBER: _ClassVar[int]
+    MIN_FACE_SCORE_FIELD_NUMBER: _ClassVar[int]
+    OCR_MAX_RESOLUTION_FIELD_NUMBER: _ClassVar[int]
+    MODEL_TTL_SECONDS_FIELD_NUMBER: _ClassVar[int]
+    PREFER_HARDWARE_EP_FIELD_NUMBER: _ClassVar[int]
+    clip_model: str
+    face_model: str
+    ocr_model: str
+    min_face_score: float
+    ocr_max_resolution: int
+    model_ttl_seconds: int
+    prefer_hardware_ep: bool
+    def __init__(self, clip_model: _Optional[str] = ..., face_model: _Optional[str] = ..., ocr_model: _Optional[str] = ..., min_face_score: _Optional[float] = ..., ocr_max_resolution: _Optional[int] = ..., model_ttl_seconds: _Optional[int] = ..., prefer_hardware_ep: _Optional[bool] = ...) -> None: ...
+
+class ConfigureVisionResponse(_message.Message):
+    __slots__ = ("capabilities",)
+    CAPABILITIES_FIELD_NUMBER: _ClassVar[int]
+    capabilities: GetVisionCapabilitiesResponse
+    def __init__(self, capabilities: _Optional[_Union[GetVisionCapabilitiesResponse, _Mapping]] = ...) -> None: ...

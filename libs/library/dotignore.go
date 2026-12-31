@@ -23,6 +23,28 @@ type ignoreRule struct {
 	anchored bool
 }
 
+// ParseExclusionPatterns parses library-level exclusion patterns (such as
+// "@eaDir", "#recycle", or "**/.DS_Store"). Unlike .ignore files, patterns
+// starting with "#" (e.g. Synology's "#recycle") are treated as literal names
+// rather than comments unless followed by whitespace.
+func ParseExclusionPatterns(patterns []string) IgnoreRules {
+	if len(patterns) == 0 {
+		return IgnoreRules{}
+	}
+	escaped := make([]string, 0, len(patterns))
+	for _, p := range patterns {
+		p = strings.TrimSpace(p)
+		if p == "" || strings.HasPrefix(p, "# ") || p == "#" {
+			continue
+		}
+		if strings.HasPrefix(p, "#") {
+			p = `\` + p
+		}
+		escaped = append(escaped, p)
+	}
+	return ParseIgnoreRules(escaped)
+}
+
 // ParseIgnoreRules parses the lines of an .ignore file. Blank lines and
 // comments are skipped, and so are invalid patterns: a backslash escapes
 // only punctuation and spaces.
@@ -121,11 +143,13 @@ func CheckIgnoreRules(p string, rules []string, isDir, normalize bool) bool {
 
 // IgnoreFiles finds the .ignore file governing a path within a file
 // system: the nearest one in the path's folder or above. Parsed files are
-// cached until their size or modification time changes.
+// cached until their size or modification time changes. Optional ExtraRules
+// (e.g. a library's configured ExclusionPatterns) are tested first.
 type IgnoreFiles struct {
-	FS    fs.FS
-	mu    sync.Mutex
-	cache map[string]cachedIgnore
+	FS         fs.FS
+	ExtraRules IgnoreRules
+	mu         sync.Mutex
+	cache      map[string]cachedIgnore
 	// absent are the folders known to have no .ignore file, from their
 	// listings or a stat finding none: an IgnoreFiles serves one scan,
 	// which looks for none of them again.
@@ -156,8 +180,11 @@ type cachedIgnore struct {
 }
 
 // Ignored reports whether the slash-separated path p, relative to the file
-// system root, is ignored by an .ignore file.
+// system root, is ignored by library exclusion rules or an .ignore file.
 func (f *IgnoreFiles) Ignored(p string, isDir bool) (bool, error) {
+	if !f.ExtraRules.Empty() && f.ExtraRules.Ignored(p, isDir) {
+		return true, nil
+	}
 	dir := path.Dir(p)
 	if isDir {
 		dir = p

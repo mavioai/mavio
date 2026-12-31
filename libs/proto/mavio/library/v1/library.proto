@@ -131,6 +131,8 @@ message Library {
   string owner_user_id = 26;
   // Path template used to organize uploaded files below the library's first path.
   string storage_template = 27;
+  // Gitignore-style glob patterns excluded during reconciliation scans.
+  repeated string exclusion_patterns = 28;
 }
 
 // ScanProgress tells how far a library's scan and the work it queued
@@ -326,6 +328,15 @@ message LibrarySpec {
   bool managed_upload = 17;
   string owner_user_id = 18;
   string storage_template = 19 [(buf.validate.field).string.max_len = 256];
+  repeated string exclusion_patterns = 20 [(buf.validate.field).repeated = {
+    max_items: 128
+    items: {
+      string: {
+        min_len: 1
+        max_len: 256
+      }
+    }
+  }];
 }
 
 message ListLibrariesRequest {}

@@ -779,6 +779,108 @@ public nonisolated struct Mavio_Plugin_V1_ClusterFacesResponse: Sendable {
   public init() {}
 }
 
+public nonisolated struct Mavio_Plugin_V1_ConfigureVisionRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var clipModel: String {
+    get {_clipModel ?? String()}
+    set {_clipModel = newValue}
+  }
+  /// Returns true if `clipModel` has been explicitly set.
+  public var hasClipModel: Bool {self._clipModel != nil}
+  /// Clears the value of `clipModel`. Subsequent reads from it will return its default value.
+  public mutating func clearClipModel() {self._clipModel = nil}
+
+  public var faceModel: String {
+    get {_faceModel ?? String()}
+    set {_faceModel = newValue}
+  }
+  /// Returns true if `faceModel` has been explicitly set.
+  public var hasFaceModel: Bool {self._faceModel != nil}
+  /// Clears the value of `faceModel`. Subsequent reads from it will return its default value.
+  public mutating func clearFaceModel() {self._faceModel = nil}
+
+  public var ocrModel: String {
+    get {_ocrModel ?? String()}
+    set {_ocrModel = newValue}
+  }
+  /// Returns true if `ocrModel` has been explicitly set.
+  public var hasOcrModel: Bool {self._ocrModel != nil}
+  /// Clears the value of `ocrModel`. Subsequent reads from it will return its default value.
+  public mutating func clearOcrModel() {self._ocrModel = nil}
+
+  public var minFaceScore: Float {
+    get {_minFaceScore ?? 0}
+    set {_minFaceScore = newValue}
+  }
+  /// Returns true if `minFaceScore` has been explicitly set.
+  public var hasMinFaceScore: Bool {self._minFaceScore != nil}
+  /// Clears the value of `minFaceScore`. Subsequent reads from it will return its default value.
+  public mutating func clearMinFaceScore() {self._minFaceScore = nil}
+
+  public var ocrMaxResolution: Int32 {
+    get {_ocrMaxResolution ?? 0}
+    set {_ocrMaxResolution = newValue}
+  }
+  /// Returns true if `ocrMaxResolution` has been explicitly set.
+  public var hasOcrMaxResolution: Bool {self._ocrMaxResolution != nil}
+  /// Clears the value of `ocrMaxResolution`. Subsequent reads from it will return its default value.
+  public mutating func clearOcrMaxResolution() {self._ocrMaxResolution = nil}
+
+  public var modelTtlSeconds: Int32 {
+    get {_modelTtlSeconds ?? 0}
+    set {_modelTtlSeconds = newValue}
+  }
+  /// Returns true if `modelTtlSeconds` has been explicitly set.
+  public var hasModelTtlSeconds: Bool {self._modelTtlSeconds != nil}
+  /// Clears the value of `modelTtlSeconds`. Subsequent reads from it will return its default value.
+  public mutating func clearModelTtlSeconds() {self._modelTtlSeconds = nil}
+
+  public var preferHardwareEp: Bool {
+    get {_preferHardwareEp ?? false}
+    set {_preferHardwareEp = newValue}
+  }
+  /// Returns true if `preferHardwareEp` has been explicitly set.
+  public var hasPreferHardwareEp: Bool {self._preferHardwareEp != nil}
+  /// Clears the value of `preferHardwareEp`. Subsequent reads from it will return its default value.
+  public mutating func clearPreferHardwareEp() {self._preferHardwareEp = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _clipModel: String? = nil
+  fileprivate var _faceModel: String? = nil
+  fileprivate var _ocrModel: String? = nil
+  fileprivate var _minFaceScore: Float? = nil
+  fileprivate var _ocrMaxResolution: Int32? = nil
+  fileprivate var _modelTtlSeconds: Int32? = nil
+  fileprivate var _preferHardwareEp: Bool? = nil
+}
+
+public nonisolated struct Mavio_Plugin_V1_ConfigureVisionResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var capabilities: Mavio_Plugin_V1_GetVisionCapabilitiesResponse {
+    get {_capabilities ?? Mavio_Plugin_V1_GetVisionCapabilitiesResponse()}
+    set {_capabilities = newValue}
+  }
+  /// Returns true if `capabilities` has been explicitly set.
+  public var hasCapabilities: Bool {self._capabilities != nil}
+  /// Clears the value of `capabilities`. Subsequent reads from it will return its default value.
+  public mutating func clearCapabilities() {self._capabilities = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _capabilities: Mavio_Plugin_V1_GetVisionCapabilitiesResponse? = nil
+}
+
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
 
 fileprivate nonisolated let _protobuf_package = "mavio.plugin.v1"
@@ -1608,6 +1710,104 @@ nonisolated extension Mavio_Plugin_V1_ClusterFacesResponse: SwiftProtobuf.Messag
 
   public static func ==(lhs: Mavio_Plugin_V1_ClusterFacesResponse, rhs: Mavio_Plugin_V1_ClusterFacesResponse) -> Bool {
     if lhs.clusters != rhs.clusters {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_ConfigureVisionRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ConfigureVisionRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}clip_model\0\u{3}face_model\0\u{3}ocr_model\0\u{3}min_face_score\0\u{3}ocr_max_resolution\0\u{3}model_ttl_seconds\0\u{3}prefer_hardware_ep\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._clipModel) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._faceModel) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self._ocrModel) }()
+      case 4: try { try decoder.decodeSingularFloatField(value: &self._minFaceScore) }()
+      case 5: try { try decoder.decodeSingularInt32Field(value: &self._ocrMaxResolution) }()
+      case 6: try { try decoder.decodeSingularInt32Field(value: &self._modelTtlSeconds) }()
+      case 7: try { try decoder.decodeSingularBoolField(value: &self._preferHardwareEp) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._clipModel {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._faceModel {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._ocrModel {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._minFaceScore {
+      try visitor.visitSingularFloatField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._ocrMaxResolution {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 5)
+    } }()
+    try { if let v = self._modelTtlSeconds {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 6)
+    } }()
+    try { if let v = self._preferHardwareEp {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 7)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_ConfigureVisionRequest, rhs: Mavio_Plugin_V1_ConfigureVisionRequest) -> Bool {
+    if lhs._clipModel != rhs._clipModel {return false}
+    if lhs._faceModel != rhs._faceModel {return false}
+    if lhs._ocrModel != rhs._ocrModel {return false}
+    if lhs._minFaceScore != rhs._minFaceScore {return false}
+    if lhs._ocrMaxResolution != rhs._ocrMaxResolution {return false}
+    if lhs._modelTtlSeconds != rhs._modelTtlSeconds {return false}
+    if lhs._preferHardwareEp != rhs._preferHardwareEp {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Mavio_Plugin_V1_ConfigureVisionResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ConfigureVisionResponse"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}capabilities\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._capabilities) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._capabilities {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Mavio_Plugin_V1_ConfigureVisionResponse, rhs: Mavio_Plugin_V1_ConfigureVisionResponse) -> Bool {
+    if lhs._capabilities != rhs._capabilities {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

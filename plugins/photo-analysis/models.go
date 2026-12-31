@@ -52,11 +52,43 @@ var knownModels = map[string]modelSpec{
 			{RemotePath: "recognition/model.onnx", LocalName: "w600k_mbf.onnx"},
 		},
 	},
+	"antelopev2": {
+		Name:        "antelopev2",
+		Capability:  "faces",
+		RepoID:      "immich-app/antelopev2",
+		ApproxBytes: 360 << 20,
+		Files: []modelFile{
+			{RemotePath: "detection/model.onnx", LocalName: "scrfd_10g_bnkps.onnx"},
+			{RemotePath: "recognition/model.onnx", LocalName: "glintr100.onnx"},
+		},
+	},
 	"ViT-B-16-SigLIP2-256": {
 		Name:        "ViT-B-16-SigLIP2-256",
 		Capability:  "semantic",
 		RepoID:      "immich-app/ViT-B-16-SigLIP2-256",
 		ApproxBytes: 420 << 20,
+		Files: []modelFile{
+			{RemotePath: "visual/model.onnx", LocalName: "visual.onnx"},
+			{RemotePath: "textual/model.onnx", LocalName: "textual.onnx"},
+			{RemotePath: "textual/tokenizer.json", LocalName: "tokenizer.json"},
+		},
+	},
+	"ViT-SO400M-16-SigLIP2-384": {
+		Name:        "ViT-SO400M-16-SigLIP2-384",
+		Capability:  "semantic",
+		RepoID:      "immich-app/ViT-SO400M-16-SigLIP2-384",
+		ApproxBytes: 1200 << 20,
+		Files: []modelFile{
+			{RemotePath: "visual/model.onnx", LocalName: "visual.onnx"},
+			{RemotePath: "textual/model.onnx", LocalName: "textual.onnx"},
+			{RemotePath: "textual/tokenizer.json", LocalName: "tokenizer.json"},
+		},
+	},
+	"XLM-Roberta-Large-Vit-B-16Plus": {
+		Name:        "XLM-Roberta-Large-Vit-B-16Plus",
+		Capability:  "semantic",
+		RepoID:      "immich-app/XLM-Roberta-Large-Vit-B-16Plus",
+		ApproxBytes: 1450 << 20,
 		Files: []modelFile{
 			{RemotePath: "visual/model.onnx", LocalName: "visual.onnx"},
 			{RemotePath: "textual/model.onnx", LocalName: "textual.onnx"},

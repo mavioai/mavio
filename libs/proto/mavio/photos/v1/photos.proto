@@ -102,6 +102,19 @@ service PhotoAssetService {
       body: "*"
     };
   }
+  rpc RestoreAllTrash(RestoreAllTrashRequest) returns (RestoreAllTrashResponse) {
+    option (google.api.http) = {
+      post: "/v1/photos/trash:restore-all"
+      body: "*"
+    };
+  }
+  rpc ListAssetFiles(ListAssetFilesRequest) returns (ListAssetFilesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/photos/assets/{item_id}/files"};
+  }
+  rpc DeleteAssetFile(DeleteAssetFileRequest) returns (DeleteAssetFileResponse) {
+    option (google.api.http) = {delete: "/v1/photos/assets/{item_id}/files/{kind}"};
+  }
   rpc UnlockLockedFolder(UnlockLockedFolderRequest) returns (UnlockLockedFolderResponse) {
     option (google.api.http) = {
       post: "/v1/photos/locked:unlock"
@@ -379,6 +392,37 @@ service PhotoPersonService {
   rpc LeaveClusterGroup(LeaveClusterGroupRequest) returns (LeaveClusterGroupResponse) {
     option (google.api.http) = {delete: "/v1/photos/cluster-groups/{group_id}/members/me"};
   }
+  rpc DeletePerson(DeletePersonRequest) returns (DeletePersonResponse) {
+    option (google.api.http) = {delete: "/v1/photos/people/{person_id}"};
+  }
+  rpc DeletePeople(DeletePeopleRequest) returns (DeletePeopleResponse) {
+    option (google.api.http) = {
+      post: "/v1/photos/people:bulk-delete"
+      body: "*"
+    };
+  }
+  rpc BulkUpdatePeople(BulkUpdatePeopleRequest) returns (BulkUpdatePeopleResponse) {
+    option (google.api.http) = {
+      patch: "/v1/photos/people"
+      body: "*"
+    };
+  }
+  rpc ReassignFaces(ReassignFacesRequest) returns (ReassignFacesResponse) {
+    option (google.api.http) = {
+      post: "/v1/photos/faces:bulk-reassign"
+      body: "*"
+    };
+  }
+  rpc GetPersonStats(GetPersonStatsRequest) returns (GetPersonStatsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/photos/people/{person_id}/stats"};
+  }
+  rpc BulkSharePeople(BulkSharePeopleRequest) returns (BulkSharePeopleResponse) {
+    option (google.api.http) = {
+      post: "/v1/photos/people:bulk-share"
+      body: "*"
+    };
+  }
 }
 
 // PhotoShareService manages Partner timeline sharing and external SharedLinks.
@@ -495,6 +539,16 @@ service PhotoSearchService {
     option idempotency_level = NO_SIDE_EFFECTS;
     option (google.api.http) = {get: "/v1/photos/map/reverse-geocode"};
   }
+  rpc GetSearchSuggestions(GetSearchSuggestionsRequest) returns (GetSearchSuggestionsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/photos/search/suggestions"};
+  }
+  rpc GetSearchStats(GetSearchStatsRequest) returns (GetSearchStatsResponse) {
+    option (google.api.http) = {
+      post: "/v1/photos/search/stats"
+      body: "*"
+    };
+  }
 }
 
 // PhotoTagService manages hierarchical slash-delimited photo tags.
@@ -563,6 +617,16 @@ service PhotoWorkflowService {
     option idempotency_level = NO_SIDE_EFFECTS;
     option (google.api.http) = {get: "/v1/photos/workflows/{workflow_id}/logs"};
   }
+  rpc DuplicateWorkflow(DuplicateWorkflowRequest) returns (DuplicateWorkflowResponse) {
+    option (google.api.http) = {
+      post: "/v1/photos/workflows/{workflow_id}:duplicate"
+      body: "*"
+    };
+  }
+  rpc ListWorkflowTemplates(ListWorkflowTemplatesRequest) returns (ListWorkflowTemplatesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/photos/workflows/templates"};
+  }
 }
 
 // PhotoAdminService exposes administrator maintenance, storage template
@@ -609,6 +673,35 @@ service PhotoAdminService {
   rpc AdminUpdateUserPhotoQuota(AdminUpdateUserPhotoQuotaRequest) returns (AdminUpdateUserPhotoQuotaResponse) {
     option (google.api.http) = {
       put: "/v1/photos/admin/users/{user_id}/quota"
+      body: "*"
+    };
+  }
+  rpc GetPhotoSystemConfig(GetPhotoSystemConfigRequest) returns (GetPhotoSystemConfigResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/photos/admin/config"};
+  }
+  rpc UpdatePhotoSystemConfig(UpdatePhotoSystemConfigRequest) returns (UpdatePhotoSystemConfigResponse) {
+    option (google.api.http) = {
+      put: "/v1/photos/admin/config"
+      body: "*"
+    };
+  }
+  rpc GetPhotoQueues(GetPhotoQueuesRequest) returns (GetPhotoQueuesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {get: "/v1/photos/admin/queues"};
+  }
+  rpc UpdatePhotoQueue(UpdatePhotoQueueRequest) returns (UpdatePhotoQueueResponse) {
+    option (google.api.http) = {
+      patch: "/v1/photos/admin/queues/{name}"
+      body: "*"
+    };
+  }
+  rpc EmptyPhotoQueue(EmptyPhotoQueueRequest) returns (EmptyPhotoQueueResponse) {
+    option (google.api.http) = {delete: "/v1/photos/admin/queues/{name}/failed"};
+  }
+  rpc ValidatePhotoLibraryPaths(ValidatePhotoLibraryPathsRequest) returns (ValidatePhotoLibraryPathsResponse) {
+    option (google.api.http) = {
+      post: "/v1/photos/admin/libraries:validate"
       body: "*"
     };
   }
@@ -853,6 +946,10 @@ message GetMapClustersRequest {
   int32 zoom = 5;
   bool with_partners = 6;
   bool favorite_only = 7;
+  bool include_archived = 8;
+  bool with_shared_albums = 9;
+  google.protobuf.Timestamp taken_after = 10;
+  google.protobuf.Timestamp taken_before = 11;
 }
 
 message MapCluster {
@@ -936,6 +1033,10 @@ message UpdateAssetsRequest {
   bool favorite = 11;
   repeated string tags = 12;
   bool set_tags = 13;
+  bool set_live_photo_video_id = 14;
+  string live_photo_video_id = 15;
+  string time_zone = 16;
+  string locked_token = 17;
 }
 
 message UpdateAssetsResponse {
@@ -1632,6 +1733,13 @@ message SearchPhotosRequest {
   bool offline_only = 31;
   string geohash_prefix = 32;
   string partner_user_id = 33;
+  bool has_bbox = 34;
+  double west = 35;
+  double south = 36;
+  double east = 37;
+  double north = 38;
+  bool include_archived = 39;
+  bool with_shared_albums = 40;
 }
 
 message SearchPhotosResponse {
@@ -2427,4 +2535,263 @@ message AdminUpdateUserPhotoQuotaRequest {
 
 message AdminUpdateUserPhotoQuotaResponse {
   PhotoUserSettings settings = 1;
+}
+
+// ============================================================================
+// Extended Photos v3 Messages (G-02..G-15 Parity)
+// ============================================================================
+
+message RestoreAllTrashRequest {}
+
+message RestoreAllTrashResponse {
+  int32 restored = 1;
+}
+
+message PhotoAssetFile {
+  string kind = 1;
+  string filename = 2;
+  int64 size_bytes = 3;
+  google.protobuf.Timestamp modified_at = 4;
+  string download_url = 5;
+}
+
+message ListAssetFilesRequest {
+  string item_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string locked_token = 2;
+}
+
+message ListAssetFilesResponse {
+  repeated PhotoAssetFile files = 1;
+}
+
+message DeleteAssetFileRequest {
+  string item_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string kind = 2 [(buf.validate.field).required = true];
+  string locked_token = 3;
+}
+
+message DeleteAssetFileResponse {}
+
+message DeletePersonRequest {
+  string person_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message DeletePersonResponse {}
+
+message DeletePeopleRequest {
+  repeated string person_ids = 1 [(buf.validate.field).repeated.min_items = 1];
+}
+
+message DeletePeopleResponse {
+  int32 deleted = 1;
+}
+
+message BulkUpdatePeopleRequest {
+  repeated string person_ids = 1 [(buf.validate.field).repeated.min_items = 1];
+  bool set_hidden = 2;
+  bool hidden = 3;
+  bool set_favorite = 4;
+  bool favorite = 5;
+}
+
+message BulkUpdatePeopleResponse {
+  int32 updated = 1;
+}
+
+message ReassignFacesRequest {
+  // Either provide explicit face_ids OR (source_person_id + item_ids) to bulk
+  // unmerge faces of source_person_id on selected photos.
+  repeated string face_ids = 1;
+  string source_person_id = 2;
+  repeated string item_ids = 3;
+  string target_person_id = 4;
+  string new_person_name = 5;
+  bool detach = 6;
+}
+
+message ReassignFacesResponse {
+  int32 reassigned = 1;
+  PhotoPerson person = 2;
+}
+
+message GetPersonStatsRequest {
+  string person_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message GetPersonStatsResponse {
+  int32 photo_count = 1;
+  int32 video_count = 2;
+  int32 total_count = 3;
+}
+
+message BulkSharePeopleRequest {
+  repeated string person_ids = 1 [(buf.validate.field).repeated.min_items = 1];
+  repeated string user_ids = 2 [(buf.validate.field).repeated.min_items = 1];
+  bool revoke = 3;
+}
+
+message BulkSharePeopleResponse {
+  int32 updated = 1;
+}
+
+message GetSearchSuggestionsRequest {
+  // "country", "state", "city", "make", "model", "lens_model"
+  string field = 1 [(buf.validate.field).required = true];
+  string prefix = 2;
+  int32 limit = 3;
+  bool with_partners = 4;
+}
+
+message GetSearchSuggestionsResponse {
+  repeated string values = 1;
+}
+
+message GetSearchStatsRequest {
+  SearchPhotosRequest filter = 1;
+}
+
+message GetSearchStatsResponse {
+  int32 total = 1;
+  int32 photo_count = 2;
+  int32 video_count = 3;
+}
+
+message DuplicateWorkflowRequest {
+  string workflow_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message DuplicateWorkflowResponse {
+  PhotoWorkflow workflow = 1;
+}
+
+message PhotoWorkflowTemplate {
+  string key = 1;
+  string name = 2;
+  string description = 3;
+  string trigger = 4;
+  string filters_json = 5;
+  string actions_json = 6;
+}
+
+message ListWorkflowTemplatesRequest {}
+
+message ListWorkflowTemplatesResponse {
+  repeated PhotoWorkflowTemplate templates = 1;
+}
+
+message PhotoSystemConfig {
+  int32 thumbnail_size = 1;
+  int32 preview_size = 2;
+  int32 fullsize_size = 3;
+  int32 image_quality = 4;
+  bool extract_raw_embed = 5;
+  string video_codec = 6;
+  int32 video_crf = 7;
+  int32 video_max_resolution = 8;
+  bool video_hwaccel = 9;
+  string video_tone_mapping = 10;
+  string ml_clip_model = 11;
+  string ml_face_model = 12;
+  string ml_ocr_model = 13;
+  float ml_min_face_score = 14;
+  float ml_max_face_distance = 15;
+  int32 ml_default_min_faces = 16;
+  float ml_clip_min_score = 17;
+  int32 ml_ocr_max_resolution = 18;
+  int32 ml_model_ttl_seconds = 19;
+  bool ml_prefer_hardware_ep = 20;
+  int32 trash_retention_days = 21;
+  string default_storage_template = 22;
+  string map_light_tile_url = 23;
+  string map_dark_tile_url = 24;
+}
+
+message GetPhotoSystemConfigRequest {}
+
+message GetPhotoSystemConfigResponse {
+  PhotoSystemConfig config = 1;
+}
+
+message UpdatePhotoSystemConfigRequest {
+  PhotoSystemConfig config = 1 [(buf.validate.field).required = true];
+}
+
+message UpdatePhotoSystemConfigResponse {
+  PhotoSystemConfig config = 1;
+}
+
+message PhotoFailedJob {
+  string id = 1;
+  string queue = 2;
+  string item_id = 3;
+  string error_message = 4;
+  google.protobuf.Timestamp failed_at = 5;
+}
+
+message PhotoQueueStatus {
+  string name = 1;
+  int32 waiting = 2;
+  int32 active = 3;
+  int32 completed = 4;
+  int32 failed = 5;
+  bool paused = 6;
+  int32 concurrency = 7;
+  repeated PhotoFailedJob recent_failures = 8;
+}
+
+message GetPhotoQueuesRequest {}
+
+message GetPhotoQueuesResponse {
+  repeated PhotoQueueStatus queues = 1;
+}
+
+message UpdatePhotoQueueRequest {
+  string name = 1 [(buf.validate.field).required = true];
+  bool set_paused = 2;
+  bool paused = 3;
+  int32 concurrency = 4;
+}
+
+message UpdatePhotoQueueResponse {
+  PhotoQueueStatus queue = 1;
+}
+
+message EmptyPhotoQueueRequest {
+  string name = 1 [(buf.validate.field).required = true];
+}
+
+message EmptyPhotoQueueResponse {
+  int32 cleared = 1;
+}
+
+message ValidatePhotoLibraryPathsRequest {
+  repeated string paths = 1;
+  repeated string exclusion_patterns = 2;
+}
+
+message PhotoLibraryPathValidation {
+  string path = 1;
+  bool valid = 2;
+  string message = 3;
+  int32 sample_files = 4;
+}
+
+message ValidatePhotoLibraryPathsResponse {
+  repeated PhotoLibraryPathValidation results = 1;
+  repeated string invalid_patterns = 2;
 }

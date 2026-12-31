@@ -185,6 +185,35 @@ func TestIgnoreFilesConcurrent(t *testing.T) {
 	wg.Wait()
 }
 
+func TestIgnoreFilesExtraRules(t *testing.T) {
+	t.Parallel()
+	f := &IgnoreFiles{
+		FS: fstest.MapFS{
+			"2026/@eaDir/IMG_001.jpg": {},
+			"#recycle/old.jpg":        {},
+			"2026/IMG_001.jpg":        {},
+			"2026/IMG_001.tmp":        {},
+		},
+		ExtraRules: ParseExclusionPatterns([]string{"@eaDir", "#recycle", "*.tmp"}),
+	}
+	cases := []struct {
+		p     string
+		isDir bool
+		want  bool
+	}{
+		{"2026/@eaDir", true, true},
+		{"2026/@eaDir/IMG_001.jpg", false, true},
+		{"#recycle/old.jpg", false, true},
+		{"2026/IMG_001.tmp", false, true},
+		{"2026/IMG_001.jpg", false, false},
+	}
+	for _, tc := range cases {
+		if got := ignored(t, f, tc.p, tc.isDir); got != tc.want {
+			t.Errorf("ExtraRules %s (dir=%v): got = %v, want = %v", tc.p, tc.isDir, got, tc.want)
+		}
+	}
+}
+
 func write(t *testing.T, name, content string) {
 	t.Helper()
 	if err := os.WriteFile(name, []byte(content), 0o644); err != nil {

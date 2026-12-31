@@ -60,6 +60,8 @@ type Library struct {
 	OwnerUserID *core.ID `json:"owner_user_id,omitempty"`
 	// StorageTemplate holds the value of the "storage_template" field.
 	StorageTemplate string `json:"storage_template,omitempty"`
+	// ExclusionPatterns holds the value of the "exclusion_patterns" field.
+	ExclusionPatterns []string `json:"exclusion_patterns,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -141,7 +143,7 @@ func (*Library) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case library.FieldOwnerUserID:
 			values[i] = &sql.NullScanner{S: new(core.ID)}
-		case library.FieldPaths, library.FieldStorageClasses, library.FieldProviderOrder, library.FieldVirtualEpisodes, library.FieldHubs:
+		case library.FieldPaths, library.FieldStorageClasses, library.FieldProviderOrder, library.FieldVirtualEpisodes, library.FieldHubs, library.FieldExclusionPatterns:
 			values[i] = new([]byte)
 		case library.FieldID:
 			values[i] = new(core.ID)
@@ -305,6 +307,14 @@ func (_m *Library) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.StorageTemplate = value.String
 			}
+		case library.FieldExclusionPatterns:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field exclusion_patterns", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.ExclusionPatterns); err != nil {
+					return fmt.Errorf("unmarshal field exclusion_patterns: %w", err)
+				}
+			}
 		case library.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
@@ -439,6 +449,9 @@ func (_m *Library) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("storage_template=")
 	builder.WriteString(_m.StorageTemplate)
+	builder.WriteString(", ")
+	builder.WriteString("exclusion_patterns=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ExclusionPatterns))
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

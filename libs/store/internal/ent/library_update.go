@@ -350,6 +350,24 @@ func (_u *LibraryUpdate) SetNillableStorageTemplate(v *string) *LibraryUpdate {
 	return _u
 }
 
+// SetExclusionPatterns sets the "exclusion_patterns" field.
+func (_u *LibraryUpdate) SetExclusionPatterns(v []string) *LibraryUpdate {
+	_u.mutation.SetExclusionPatterns(v)
+	return _u
+}
+
+// AppendExclusionPatterns appends value to the "exclusion_patterns" field.
+func (_u *LibraryUpdate) AppendExclusionPatterns(v []string) *LibraryUpdate {
+	_u.mutation.AppendExclusionPatterns(v)
+	return _u
+}
+
+// ClearExclusionPatterns clears the value of the "exclusion_patterns" field.
+func (_u *LibraryUpdate) ClearExclusionPatterns() *LibraryUpdate {
+	_u.mutation.ClearExclusionPatterns()
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *LibraryUpdate) SetUpdatedAt(v time.Time) *LibraryUpdate {
 	_u.mutation.SetUpdatedAt(v)
@@ -679,6 +697,17 @@ func (_u *LibraryUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.StorageTemplate(); ok {
 		_spec.SetField(library.FieldStorageTemplate, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ExclusionPatterns(); ok {
+		_spec.SetField(library.FieldExclusionPatterns, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedExclusionPatterns(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, library.FieldExclusionPatterns, value)
+		})
+	}
+	if _u.mutation.ExclusionPatternsCleared() {
+		_spec.ClearField(library.FieldExclusionPatterns, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(library.FieldUpdatedAt, field.TypeTime, value)
@@ -1228,6 +1257,24 @@ func (_u *LibraryUpdateOne) SetNillableStorageTemplate(v *string) *LibraryUpdate
 	return _u
 }
 
+// SetExclusionPatterns sets the "exclusion_patterns" field.
+func (_u *LibraryUpdateOne) SetExclusionPatterns(v []string) *LibraryUpdateOne {
+	_u.mutation.SetExclusionPatterns(v)
+	return _u
+}
+
+// AppendExclusionPatterns appends value to the "exclusion_patterns" field.
+func (_u *LibraryUpdateOne) AppendExclusionPatterns(v []string) *LibraryUpdateOne {
+	_u.mutation.AppendExclusionPatterns(v)
+	return _u
+}
+
+// ClearExclusionPatterns clears the value of the "exclusion_patterns" field.
+func (_u *LibraryUpdateOne) ClearExclusionPatterns() *LibraryUpdateOne {
+	_u.mutation.ClearExclusionPatterns()
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *LibraryUpdateOne) SetUpdatedAt(v time.Time) *LibraryUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
@@ -1587,6 +1634,17 @@ func (_u *LibraryUpdateOne) sqlSave(ctx context.Context) (_node *Library, err er
 	}
 	if value, ok := _u.mutation.StorageTemplate(); ok {
 		_spec.SetField(library.FieldStorageTemplate, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ExclusionPatterns(); ok {
+		_spec.SetField(library.FieldExclusionPatterns, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedExclusionPatterns(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, library.FieldExclusionPatterns, value)
+		})
+	}
+	if _u.mutation.ExclusionPatternsCleared() {
+		_spec.ClearField(library.FieldExclusionPatterns, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(library.FieldUpdatedAt, field.TypeTime, value)

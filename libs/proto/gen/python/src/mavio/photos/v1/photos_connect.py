@@ -400,6 +400,15 @@ class PhotoAssetService(Protocol):
     async def empty_trash(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyTrashRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyTrashResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def restore_all_trash(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.RestoreAllTrashRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.RestoreAllTrashResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def list_asset_files(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.ListAssetFilesRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ListAssetFilesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def delete_asset_file(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.DeleteAssetFileRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.DeleteAssetFileResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
     async def unlock_locked_folder(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.UnlockLockedFolderRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.UnlockLockedFolderResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
@@ -547,6 +556,36 @@ class PhotoAssetServiceASGIApplication(ConnectASGIApplication[PhotoAssetService]
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=svc.empty_trash,
+                ),
+                "/mavio.photos.v1.PhotoAssetService/RestoreAllTrash": Endpoint.unary(
+                    method=MethodInfo(
+                        name="RestoreAllTrash",
+                        service_name="mavio.photos.v1.PhotoAssetService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.RestoreAllTrashRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.RestoreAllTrashResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.restore_all_trash,
+                ),
+                "/mavio.photos.v1.PhotoAssetService/ListAssetFiles": Endpoint.unary(
+                    method=MethodInfo(
+                        name="ListAssetFiles",
+                        service_name="mavio.photos.v1.PhotoAssetService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.ListAssetFilesRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.ListAssetFilesResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.list_asset_files,
+                ),
+                "/mavio.photos.v1.PhotoAssetService/DeleteAssetFile": Endpoint.unary(
+                    method=MethodInfo(
+                        name="DeleteAssetFile",
+                        service_name="mavio.photos.v1.PhotoAssetService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.DeleteAssetFileRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.DeleteAssetFileResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.delete_asset_file,
                 ),
                 "/mavio.photos.v1.PhotoAssetService/UnlockLockedFolder": Endpoint.unary(
                     method=MethodInfo(
@@ -937,6 +976,68 @@ class PhotoAssetServiceClient(ConnectClient):
                 service_name="mavio.photos.v1.PhotoAssetService",
                 input=mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyTrashRequest,
                 output=mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyTrashResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def restore_all_trash(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.RestoreAllTrashRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.RestoreAllTrashResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="RestoreAllTrash",
+                service_name="mavio.photos.v1.PhotoAssetService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.RestoreAllTrashRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.RestoreAllTrashResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def list_asset_files(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.ListAssetFilesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ListAssetFilesResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListAssetFiles",
+                service_name="mavio.photos.v1.PhotoAssetService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.ListAssetFilesRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.ListAssetFilesResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def delete_asset_file(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.DeleteAssetFileRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.DeleteAssetFileResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="DeleteAssetFile",
+                service_name="mavio.photos.v1.PhotoAssetService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.DeleteAssetFileRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.DeleteAssetFileResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,
@@ -2075,6 +2176,24 @@ class PhotoPersonService(Protocol):
     async def leave_cluster_group(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.LeaveClusterGroupRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.LeaveClusterGroupResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def delete_person(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePersonRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePersonResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def delete_people(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePeopleRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePeopleResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def bulk_update_people(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.BulkUpdatePeopleRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.BulkUpdatePeopleResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def reassign_faces(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.ReassignFacesRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ReassignFacesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def get_person_stats(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetPersonStatsRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetPersonStatsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def bulk_share_people(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.BulkSharePeopleRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.BulkSharePeopleResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
 
 class PhotoPersonServiceASGIApplication(ConnectASGIApplication[PhotoPersonService]):
     def __init__(self, service: PhotoPersonService | AsyncGenerator[PhotoPersonService], *, interceptors: Iterable[Interceptor]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
@@ -2220,6 +2339,66 @@ class PhotoPersonServiceASGIApplication(ConnectASGIApplication[PhotoPersonServic
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=svc.leave_cluster_group,
+                ),
+                "/mavio.photos.v1.PhotoPersonService/DeletePerson": Endpoint.unary(
+                    method=MethodInfo(
+                        name="DeletePerson",
+                        service_name="mavio.photos.v1.PhotoPersonService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePersonRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePersonResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.delete_person,
+                ),
+                "/mavio.photos.v1.PhotoPersonService/DeletePeople": Endpoint.unary(
+                    method=MethodInfo(
+                        name="DeletePeople",
+                        service_name="mavio.photos.v1.PhotoPersonService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePeopleRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePeopleResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.delete_people,
+                ),
+                "/mavio.photos.v1.PhotoPersonService/BulkUpdatePeople": Endpoint.unary(
+                    method=MethodInfo(
+                        name="BulkUpdatePeople",
+                        service_name="mavio.photos.v1.PhotoPersonService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.BulkUpdatePeopleRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.BulkUpdatePeopleResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.bulk_update_people,
+                ),
+                "/mavio.photos.v1.PhotoPersonService/ReassignFaces": Endpoint.unary(
+                    method=MethodInfo(
+                        name="ReassignFaces",
+                        service_name="mavio.photos.v1.PhotoPersonService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.ReassignFacesRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.ReassignFacesResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.reassign_faces,
+                ),
+                "/mavio.photos.v1.PhotoPersonService/GetPersonStats": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetPersonStats",
+                        service_name="mavio.photos.v1.PhotoPersonService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPersonStatsRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPersonStatsResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.get_person_stats,
+                ),
+                "/mavio.photos.v1.PhotoPersonService/BulkSharePeople": Endpoint.unary(
+                    method=MethodInfo(
+                        name="BulkSharePeople",
+                        service_name="mavio.photos.v1.PhotoPersonService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.BulkSharePeopleRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.BulkSharePeopleResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.bulk_share_people,
                 ),
             },
             interceptors=interceptors,
@@ -2516,6 +2695,128 @@ class PhotoPersonServiceClient(ConnectClient):
                 service_name="mavio.photos.v1.PhotoPersonService",
                 input=mavio_dot_photos_dot_v1_dot_photos__pb2.LeaveClusterGroupRequest,
                 output=mavio_dot_photos_dot_v1_dot_photos__pb2.LeaveClusterGroupResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def delete_person(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePersonRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePersonResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="DeletePerson",
+                service_name="mavio.photos.v1.PhotoPersonService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePersonRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePersonResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def delete_people(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePeopleRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePeopleResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="DeletePeople",
+                service_name="mavio.photos.v1.PhotoPersonService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePeopleRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePeopleResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def bulk_update_people(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.BulkUpdatePeopleRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.BulkUpdatePeopleResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="BulkUpdatePeople",
+                service_name="mavio.photos.v1.PhotoPersonService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.BulkUpdatePeopleRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.BulkUpdatePeopleResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def reassign_faces(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.ReassignFacesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ReassignFacesResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ReassignFaces",
+                service_name="mavio.photos.v1.PhotoPersonService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.ReassignFacesRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.ReassignFacesResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def get_person_stats(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetPersonStatsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetPersonStatsResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetPersonStats",
+                service_name="mavio.photos.v1.PhotoPersonService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPersonStatsRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPersonStatsResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def bulk_share_people(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.BulkSharePeopleRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.BulkSharePeopleResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="BulkSharePeople",
+                service_name="mavio.photos.v1.PhotoPersonService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.BulkSharePeopleRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.BulkSharePeopleResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,
@@ -3061,6 +3362,12 @@ class PhotoSearchService(Protocol):
     async def reverse_geocode(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.ReverseGeocodeRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ReverseGeocodeResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def get_search_suggestions(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchSuggestionsRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchSuggestionsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def get_search_stats(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchStatsRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchStatsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
 
 class PhotoSearchServiceASGIApplication(ConnectASGIApplication[PhotoSearchService]):
     def __init__(self, service: PhotoSearchService | AsyncGenerator[PhotoSearchService], *, interceptors: Iterable[Interceptor]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
@@ -3146,6 +3453,26 @@ class PhotoSearchServiceASGIApplication(ConnectASGIApplication[PhotoSearchServic
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=svc.reverse_geocode,
+                ),
+                "/mavio.photos.v1.PhotoSearchService/GetSearchSuggestions": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetSearchSuggestions",
+                        service_name="mavio.photos.v1.PhotoSearchService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchSuggestionsRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchSuggestionsResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.get_search_suggestions,
+                ),
+                "/mavio.photos.v1.PhotoSearchService/GetSearchStats": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetSearchStats",
+                        service_name="mavio.photos.v1.PhotoSearchService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchStatsRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchStatsResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.get_search_stats,
                 ),
             },
             interceptors=interceptors,
@@ -3334,6 +3661,48 @@ class PhotoSearchServiceClient(ConnectClient):
             headers=headers,
             timeout_ms=timeout_ms,
             use_get=use_get,
+        )
+
+    async def get_search_suggestions(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchSuggestionsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchSuggestionsResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetSearchSuggestions",
+                service_name="mavio.photos.v1.PhotoSearchService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchSuggestionsRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchSuggestionsResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def get_search_stats(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchStatsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchStatsResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetSearchStats",
+                service_name="mavio.photos.v1.PhotoSearchService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchStatsRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchStatsResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
         )
 
 
@@ -3579,6 +3948,12 @@ class PhotoWorkflowService(Protocol):
     async def list_workflow_logs(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowLogsRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowLogsResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def duplicate_workflow(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.DuplicateWorkflowRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.DuplicateWorkflowResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def list_workflow_templates(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowTemplatesRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowTemplatesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
 
 class PhotoWorkflowServiceASGIApplication(ConnectASGIApplication[PhotoWorkflowService]):
     def __init__(self, service: PhotoWorkflowService | AsyncGenerator[PhotoWorkflowService], *, interceptors: Iterable[Interceptor]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
@@ -3644,6 +4019,26 @@ class PhotoWorkflowServiceASGIApplication(ConnectASGIApplication[PhotoWorkflowSe
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=svc.list_workflow_logs,
+                ),
+                "/mavio.photos.v1.PhotoWorkflowService/DuplicateWorkflow": Endpoint.unary(
+                    method=MethodInfo(
+                        name="DuplicateWorkflow",
+                        service_name="mavio.photos.v1.PhotoWorkflowService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.DuplicateWorkflowRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.DuplicateWorkflowResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.duplicate_workflow,
+                ),
+                "/mavio.photos.v1.PhotoWorkflowService/ListWorkflowTemplates": Endpoint.unary(
+                    method=MethodInfo(
+                        name="ListWorkflowTemplates",
+                        service_name="mavio.photos.v1.PhotoWorkflowService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowTemplatesRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowTemplatesResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.list_workflow_templates,
                 ),
             },
             interceptors=interceptors,
@@ -3782,6 +4177,48 @@ class PhotoWorkflowServiceClient(ConnectClient):
             use_get=use_get,
         )
 
+    async def duplicate_workflow(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.DuplicateWorkflowRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.DuplicateWorkflowResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="DuplicateWorkflow",
+                service_name="mavio.photos.v1.PhotoWorkflowService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.DuplicateWorkflowRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.DuplicateWorkflowResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def list_workflow_templates(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowTemplatesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowTemplatesResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListWorkflowTemplates",
+                service_name="mavio.photos.v1.PhotoWorkflowService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowTemplatesRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowTemplatesResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
 
 
 class PhotoAdminService(Protocol):
@@ -3807,6 +4244,24 @@ class PhotoAdminService(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
     async def admin_update_user_photo_quota(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.AdminUpdateUserPhotoQuotaRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.AdminUpdateUserPhotoQuotaResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def get_photo_system_config(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoSystemConfigRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoSystemConfigResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def update_photo_system_config(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoSystemConfigRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoSystemConfigResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def get_photo_queues(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoQueuesRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoQueuesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def update_photo_queue(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoQueueRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoQueueResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def empty_photo_queue(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyPhotoQueueRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyPhotoQueueResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
+    async def validate_photo_library_paths(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.ValidatePhotoLibraryPathsRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ValidatePhotoLibraryPathsResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
 
@@ -3894,6 +4349,66 @@ class PhotoAdminServiceASGIApplication(ConnectASGIApplication[PhotoAdminService]
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=svc.admin_update_user_photo_quota,
+                ),
+                "/mavio.photos.v1.PhotoAdminService/GetPhotoSystemConfig": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetPhotoSystemConfig",
+                        service_name="mavio.photos.v1.PhotoAdminService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoSystemConfigRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoSystemConfigResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.get_photo_system_config,
+                ),
+                "/mavio.photos.v1.PhotoAdminService/UpdatePhotoSystemConfig": Endpoint.unary(
+                    method=MethodInfo(
+                        name="UpdatePhotoSystemConfig",
+                        service_name="mavio.photos.v1.PhotoAdminService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoSystemConfigRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoSystemConfigResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.update_photo_system_config,
+                ),
+                "/mavio.photos.v1.PhotoAdminService/GetPhotoQueues": Endpoint.unary(
+                    method=MethodInfo(
+                        name="GetPhotoQueues",
+                        service_name="mavio.photos.v1.PhotoAdminService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoQueuesRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoQueuesResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=svc.get_photo_queues,
+                ),
+                "/mavio.photos.v1.PhotoAdminService/UpdatePhotoQueue": Endpoint.unary(
+                    method=MethodInfo(
+                        name="UpdatePhotoQueue",
+                        service_name="mavio.photos.v1.PhotoAdminService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoQueueRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoQueueResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.update_photo_queue,
+                ),
+                "/mavio.photos.v1.PhotoAdminService/EmptyPhotoQueue": Endpoint.unary(
+                    method=MethodInfo(
+                        name="EmptyPhotoQueue",
+                        service_name="mavio.photos.v1.PhotoAdminService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyPhotoQueueRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyPhotoQueueResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.empty_photo_queue,
+                ),
+                "/mavio.photos.v1.PhotoAdminService/ValidatePhotoLibraryPaths": Endpoint.unary(
+                    method=MethodInfo(
+                        name="ValidatePhotoLibraryPaths",
+                        service_name="mavio.photos.v1.PhotoAdminService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.ValidatePhotoLibraryPathsRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.ValidatePhotoLibraryPathsResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.validate_photo_library_paths,
                 ),
             },
             interceptors=interceptors,
@@ -4066,6 +4581,130 @@ class PhotoAdminServiceClient(ConnectClient):
                 service_name="mavio.photos.v1.PhotoAdminService",
                 input=mavio_dot_photos_dot_v1_dot_photos__pb2.AdminUpdateUserPhotoQuotaRequest,
                 output=mavio_dot_photos_dot_v1_dot_photos__pb2.AdminUpdateUserPhotoQuotaResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def get_photo_system_config(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoSystemConfigRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoSystemConfigResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetPhotoSystemConfig",
+                service_name="mavio.photos.v1.PhotoAdminService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoSystemConfigRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoSystemConfigResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def update_photo_system_config(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoSystemConfigRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoSystemConfigResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="UpdatePhotoSystemConfig",
+                service_name="mavio.photos.v1.PhotoAdminService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoSystemConfigRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoSystemConfigResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def get_photo_queues(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoQueuesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoQueuesResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetPhotoQueues",
+                service_name="mavio.photos.v1.PhotoAdminService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoQueuesRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoQueuesResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    async def update_photo_queue(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoQueueRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoQueueResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="UpdatePhotoQueue",
+                service_name="mavio.photos.v1.PhotoAdminService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoQueueRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoQueueResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def empty_photo_queue(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyPhotoQueueRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyPhotoQueueResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="EmptyPhotoQueue",
+                service_name="mavio.photos.v1.PhotoAdminService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyPhotoQueueRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyPhotoQueueResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    async def validate_photo_library_paths(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.ValidatePhotoLibraryPathsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ValidatePhotoLibraryPathsResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ValidatePhotoLibraryPaths",
+                service_name="mavio.photos.v1.PhotoAdminService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.ValidatePhotoLibraryPathsRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.ValidatePhotoLibraryPathsResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,
@@ -4438,6 +5077,12 @@ class PhotoAssetServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def empty_trash(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyTrashRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyTrashResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def restore_all_trash(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.RestoreAllTrashRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.RestoreAllTrashResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def list_asset_files(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.ListAssetFilesRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ListAssetFilesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def delete_asset_file(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.DeleteAssetFileRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.DeleteAssetFileResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def unlock_locked_folder(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.UnlockLockedFolderRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.UnlockLockedFolderResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def check_assets_bulk(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.CheckAssetsBulkRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.CheckAssetsBulkResponse:
@@ -4561,6 +5206,36 @@ class PhotoAssetServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=service.empty_trash,
+                ),
+                "/mavio.photos.v1.PhotoAssetService/RestoreAllTrash": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="RestoreAllTrash",
+                        service_name="mavio.photos.v1.PhotoAssetService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.RestoreAllTrashRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.RestoreAllTrashResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.restore_all_trash,
+                ),
+                "/mavio.photos.v1.PhotoAssetService/ListAssetFiles": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="ListAssetFiles",
+                        service_name="mavio.photos.v1.PhotoAssetService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.ListAssetFilesRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.ListAssetFilesResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.list_asset_files,
+                ),
+                "/mavio.photos.v1.PhotoAssetService/DeleteAssetFile": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="DeleteAssetFile",
+                        service_name="mavio.photos.v1.PhotoAssetService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.DeleteAssetFileRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.DeleteAssetFileResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.delete_asset_file,
                 ),
                 "/mavio.photos.v1.PhotoAssetService/UnlockLockedFolder": EndpointSync.unary(
                     method=MethodInfo(
@@ -4951,6 +5626,68 @@ class PhotoAssetServiceClientSync(ConnectClientSync):
                 service_name="mavio.photos.v1.PhotoAssetService",
                 input=mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyTrashRequest,
                 output=mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyTrashResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def restore_all_trash(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.RestoreAllTrashRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.RestoreAllTrashResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="RestoreAllTrash",
+                service_name="mavio.photos.v1.PhotoAssetService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.RestoreAllTrashRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.RestoreAllTrashResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def list_asset_files(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.ListAssetFilesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ListAssetFilesResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListAssetFiles",
+                service_name="mavio.photos.v1.PhotoAssetService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.ListAssetFilesRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.ListAssetFilesResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def delete_asset_file(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.DeleteAssetFileRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.DeleteAssetFileResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="DeleteAssetFile",
+                service_name="mavio.photos.v1.PhotoAssetService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.DeleteAssetFileRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.DeleteAssetFileResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,
@@ -6054,6 +6791,18 @@ class PhotoPersonServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def leave_cluster_group(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.LeaveClusterGroupRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.LeaveClusterGroupResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def delete_person(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePersonRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePersonResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def delete_people(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePeopleRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePeopleResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def bulk_update_people(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.BulkUpdatePeopleRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.BulkUpdatePeopleResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def reassign_faces(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.ReassignFacesRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ReassignFacesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def get_person_stats(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetPersonStatsRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetPersonStatsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def bulk_share_people(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.BulkSharePeopleRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.BulkSharePeopleResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
 
 class PhotoPersonServiceWSGIApplication(ConnectWSGIApplication):
@@ -6199,6 +6948,66 @@ class PhotoPersonServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=service.leave_cluster_group,
+                ),
+                "/mavio.photos.v1.PhotoPersonService/DeletePerson": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="DeletePerson",
+                        service_name="mavio.photos.v1.PhotoPersonService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePersonRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePersonResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.delete_person,
+                ),
+                "/mavio.photos.v1.PhotoPersonService/DeletePeople": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="DeletePeople",
+                        service_name="mavio.photos.v1.PhotoPersonService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePeopleRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePeopleResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.delete_people,
+                ),
+                "/mavio.photos.v1.PhotoPersonService/BulkUpdatePeople": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="BulkUpdatePeople",
+                        service_name="mavio.photos.v1.PhotoPersonService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.BulkUpdatePeopleRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.BulkUpdatePeopleResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.bulk_update_people,
+                ),
+                "/mavio.photos.v1.PhotoPersonService/ReassignFaces": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="ReassignFaces",
+                        service_name="mavio.photos.v1.PhotoPersonService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.ReassignFacesRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.ReassignFacesResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.reassign_faces,
+                ),
+                "/mavio.photos.v1.PhotoPersonService/GetPersonStats": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetPersonStats",
+                        service_name="mavio.photos.v1.PhotoPersonService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPersonStatsRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPersonStatsResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.get_person_stats,
+                ),
+                "/mavio.photos.v1.PhotoPersonService/BulkSharePeople": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="BulkSharePeople",
+                        service_name="mavio.photos.v1.PhotoPersonService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.BulkSharePeopleRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.BulkSharePeopleResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.bulk_share_people,
                 ),
             },
             interceptors=interceptors,
@@ -6495,6 +7304,128 @@ class PhotoPersonServiceClientSync(ConnectClientSync):
                 service_name="mavio.photos.v1.PhotoPersonService",
                 input=mavio_dot_photos_dot_v1_dot_photos__pb2.LeaveClusterGroupRequest,
                 output=mavio_dot_photos_dot_v1_dot_photos__pb2.LeaveClusterGroupResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def delete_person(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePersonRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePersonResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="DeletePerson",
+                service_name="mavio.photos.v1.PhotoPersonService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePersonRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePersonResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def delete_people(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePeopleRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePeopleResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="DeletePeople",
+                service_name="mavio.photos.v1.PhotoPersonService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePeopleRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.DeletePeopleResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def bulk_update_people(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.BulkUpdatePeopleRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.BulkUpdatePeopleResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="BulkUpdatePeople",
+                service_name="mavio.photos.v1.PhotoPersonService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.BulkUpdatePeopleRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.BulkUpdatePeopleResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def reassign_faces(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.ReassignFacesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ReassignFacesResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ReassignFaces",
+                service_name="mavio.photos.v1.PhotoPersonService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.ReassignFacesRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.ReassignFacesResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def get_person_stats(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetPersonStatsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetPersonStatsResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetPersonStats",
+                service_name="mavio.photos.v1.PhotoPersonService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPersonStatsRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPersonStatsResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def bulk_share_people(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.BulkSharePeopleRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.BulkSharePeopleResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="BulkSharePeople",
+                service_name="mavio.photos.v1.PhotoPersonService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.BulkSharePeopleRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.BulkSharePeopleResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,
@@ -7012,6 +7943,10 @@ class PhotoSearchServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def reverse_geocode(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.ReverseGeocodeRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ReverseGeocodeResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def get_search_suggestions(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchSuggestionsRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchSuggestionsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def get_search_stats(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchStatsRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchStatsResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
 
 class PhotoSearchServiceWSGIApplication(ConnectWSGIApplication):
@@ -7097,6 +8032,26 @@ class PhotoSearchServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=service.reverse_geocode,
+                ),
+                "/mavio.photos.v1.PhotoSearchService/GetSearchSuggestions": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetSearchSuggestions",
+                        service_name="mavio.photos.v1.PhotoSearchService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchSuggestionsRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchSuggestionsResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.get_search_suggestions,
+                ),
+                "/mavio.photos.v1.PhotoSearchService/GetSearchStats": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetSearchStats",
+                        service_name="mavio.photos.v1.PhotoSearchService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchStatsRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchStatsResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.get_search_stats,
                 ),
             },
             interceptors=interceptors,
@@ -7285,6 +8240,48 @@ class PhotoSearchServiceClientSync(ConnectClientSync):
             headers=headers,
             timeout_ms=timeout_ms,
             use_get=use_get,
+        )
+
+    def get_search_suggestions(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchSuggestionsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchSuggestionsResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetSearchSuggestions",
+                service_name="mavio.photos.v1.PhotoSearchService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchSuggestionsRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchSuggestionsResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def get_search_stats(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchStatsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchStatsResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetSearchStats",
+                service_name="mavio.photos.v1.PhotoSearchService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchStatsRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetSearchStatsResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
         )
 
 class PhotoTagServiceSync(Protocol):
@@ -7514,6 +8511,10 @@ class PhotoWorkflowServiceSync(Protocol):
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def list_workflow_logs(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowLogsRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowLogsResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def duplicate_workflow(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.DuplicateWorkflowRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.DuplicateWorkflowResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def list_workflow_templates(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowTemplatesRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowTemplatesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
 
 class PhotoWorkflowServiceWSGIApplication(ConnectWSGIApplication):
@@ -7579,6 +8580,26 @@ class PhotoWorkflowServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
                     ),
                     function=service.list_workflow_logs,
+                ),
+                "/mavio.photos.v1.PhotoWorkflowService/DuplicateWorkflow": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="DuplicateWorkflow",
+                        service_name="mavio.photos.v1.PhotoWorkflowService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.DuplicateWorkflowRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.DuplicateWorkflowResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.duplicate_workflow,
+                ),
+                "/mavio.photos.v1.PhotoWorkflowService/ListWorkflowTemplates": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="ListWorkflowTemplates",
+                        service_name="mavio.photos.v1.PhotoWorkflowService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowTemplatesRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowTemplatesResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.list_workflow_templates,
                 ),
             },
             interceptors=interceptors,
@@ -7717,6 +8738,48 @@ class PhotoWorkflowServiceClientSync(ConnectClientSync):
             use_get=use_get,
         )
 
+    def duplicate_workflow(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.DuplicateWorkflowRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.DuplicateWorkflowResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="DuplicateWorkflow",
+                service_name="mavio.photos.v1.PhotoWorkflowService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.DuplicateWorkflowRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.DuplicateWorkflowResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def list_workflow_templates(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowTemplatesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowTemplatesResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ListWorkflowTemplates",
+                service_name="mavio.photos.v1.PhotoWorkflowService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowTemplatesRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.ListWorkflowTemplatesResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
 class PhotoAdminServiceSync(Protocol):
     def preview_storage_template(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.PreviewStorageTemplateRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.PreviewStorageTemplateResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
@@ -7733,6 +8796,18 @@ class PhotoAdminServiceSync(Protocol):
     def resolve_integrity_report(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.ResolveIntegrityReportRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ResolveIntegrityReportResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def admin_update_user_photo_quota(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.AdminUpdateUserPhotoQuotaRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.AdminUpdateUserPhotoQuotaResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def get_photo_system_config(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoSystemConfigRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoSystemConfigResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def update_photo_system_config(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoSystemConfigRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoSystemConfigResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def get_photo_queues(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoQueuesRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoQueuesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def update_photo_queue(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoQueueRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoQueueResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def empty_photo_queue(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyPhotoQueueRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyPhotoQueueResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def validate_photo_library_paths(self, request: mavio_dot_photos_dot_v1_dot_photos__pb2.ValidatePhotoLibraryPathsRequest, ctx: RequestContext) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ValidatePhotoLibraryPathsResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
 
@@ -7819,6 +8894,66 @@ class PhotoAdminServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=service.admin_update_user_photo_quota,
+                ),
+                "/mavio.photos.v1.PhotoAdminService/GetPhotoSystemConfig": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetPhotoSystemConfig",
+                        service_name="mavio.photos.v1.PhotoAdminService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoSystemConfigRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoSystemConfigResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.get_photo_system_config,
+                ),
+                "/mavio.photos.v1.PhotoAdminService/UpdatePhotoSystemConfig": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="UpdatePhotoSystemConfig",
+                        service_name="mavio.photos.v1.PhotoAdminService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoSystemConfigRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoSystemConfigResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.update_photo_system_config,
+                ),
+                "/mavio.photos.v1.PhotoAdminService/GetPhotoQueues": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="GetPhotoQueues",
+                        service_name="mavio.photos.v1.PhotoAdminService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoQueuesRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoQueuesResponse,
+                        idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+                    ),
+                    function=service.get_photo_queues,
+                ),
+                "/mavio.photos.v1.PhotoAdminService/UpdatePhotoQueue": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="UpdatePhotoQueue",
+                        service_name="mavio.photos.v1.PhotoAdminService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoQueueRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoQueueResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.update_photo_queue,
+                ),
+                "/mavio.photos.v1.PhotoAdminService/EmptyPhotoQueue": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="EmptyPhotoQueue",
+                        service_name="mavio.photos.v1.PhotoAdminService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyPhotoQueueRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyPhotoQueueResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.empty_photo_queue,
+                ),
+                "/mavio.photos.v1.PhotoAdminService/ValidatePhotoLibraryPaths": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="ValidatePhotoLibraryPaths",
+                        service_name="mavio.photos.v1.PhotoAdminService",
+                        input=mavio_dot_photos_dot_v1_dot_photos__pb2.ValidatePhotoLibraryPathsRequest,
+                        output=mavio_dot_photos_dot_v1_dot_photos__pb2.ValidatePhotoLibraryPathsResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.validate_photo_library_paths,
                 ),
             },
             interceptors=interceptors,
@@ -7991,6 +9126,130 @@ class PhotoAdminServiceClientSync(ConnectClientSync):
                 service_name="mavio.photos.v1.PhotoAdminService",
                 input=mavio_dot_photos_dot_v1_dot_photos__pb2.AdminUpdateUserPhotoQuotaRequest,
                 output=mavio_dot_photos_dot_v1_dot_photos__pb2.AdminUpdateUserPhotoQuotaResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def get_photo_system_config(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoSystemConfigRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoSystemConfigResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetPhotoSystemConfig",
+                service_name="mavio.photos.v1.PhotoAdminService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoSystemConfigRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoSystemConfigResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def update_photo_system_config(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoSystemConfigRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoSystemConfigResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="UpdatePhotoSystemConfig",
+                service_name="mavio.photos.v1.PhotoAdminService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoSystemConfigRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoSystemConfigResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def get_photo_queues(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoQueuesRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+        use_get: bool = False,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoQueuesResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="GetPhotoQueues",
+                service_name="mavio.photos.v1.PhotoAdminService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoQueuesRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.GetPhotoQueuesResponse,
+                idempotency_level=IdempotencyLevel.NO_SIDE_EFFECTS,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+            use_get=use_get,
+        )
+
+    def update_photo_queue(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoQueueRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoQueueResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="UpdatePhotoQueue",
+                service_name="mavio.photos.v1.PhotoAdminService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoQueueRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.UpdatePhotoQueueResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def empty_photo_queue(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyPhotoQueueRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyPhotoQueueResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="EmptyPhotoQueue",
+                service_name="mavio.photos.v1.PhotoAdminService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyPhotoQueueRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.EmptyPhotoQueueResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def validate_photo_library_paths(
+        self,
+        request: mavio_dot_photos_dot_v1_dot_photos__pb2.ValidatePhotoLibraryPathsRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_photos_dot_v1_dot_photos__pb2.ValidatePhotoLibraryPathsResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ValidatePhotoLibraryPaths",
+                service_name="mavio.photos.v1.PhotoAdminService",
+                input=mavio_dot_photos_dot_v1_dot_photos__pb2.ValidatePhotoLibraryPathsRequest,
+                output=mavio_dot_photos_dot_v1_dot_photos__pb2.ValidatePhotoLibraryPathsResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,

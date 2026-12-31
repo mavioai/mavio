@@ -22,6 +22,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/photomemory"
 	"github.com/mavioai/mavio/libs/store/internal/ent/photopartner"
 	"github.com/mavioai/mavio/libs/store/internal/ent/photoperson"
+	"github.com/mavioai/mavio/libs/store/internal/ent/photopersonshare"
 	"github.com/mavioai/mavio/libs/store/internal/ent/photosharedlink"
 	"github.com/mavioai/mavio/libs/store/internal/ent/photostack"
 	"github.com/mavioai/mavio/libs/store/internal/ent/photosynccursor"
@@ -640,6 +641,10 @@ func (r photoPeopleRepo) Delete(ctx context.Context, personID core.ID) error {
 			return mapErr(err, "get photo person for delete")
 		}
 		_, _ = tx.write.PhotoFace.Update().Where(photoface.PersonIDEQ(personID)).ClearPersonID().SetUpdateSeq(seq).Save(ctx)
+		// P2-03: Cascade-delete person share records so ListSharedPeopleForUser never returns dangling IDs.
+		if _, err := tx.write.PhotoPersonShare.Delete().Where(photopersonshare.PersonIDEQ(personID)).Exec(ctx); err != nil {
+			return mapErr(err, "delete photo person shares")
+		}
 		if err := recordPhotoTombstone(ctx, tx, p.OwnerID, core.PhotoSyncPeople, personID.String(), seq); err != nil {
 			return mapErr(err, "record person tombstone")
 		}
@@ -674,6 +679,12 @@ func (r photoPeopleRepo) Merge(ctx context.Context, targetID core.ID, sourceIDs 
 				SetUpdatedAt(now).
 				Save(ctx); err != nil {
 				return mapErr(err, "reassign merged faces")
+			}
+			// P2-03: Clean up photo_person_shares for merged source people.
+			if _, err := tx.write.PhotoPersonShare.Delete().
+				Where(photopersonshare.PersonIDIn(chunk...)).
+				Exec(ctx); err != nil {
+				return mapErr(err, "delete merged person shares")
 			}
 			for _, sid := range chunk {
 				_ = recordPhotoTombstone(ctx, tx, target.OwnerID, core.PhotoSyncPeople, sid.String(), seq)

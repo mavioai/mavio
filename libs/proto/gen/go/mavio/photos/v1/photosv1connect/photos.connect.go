@@ -93,6 +93,15 @@ const (
 	// PhotoAssetServiceEmptyTrashProcedure is the procedure name of the PhotoAssetService's EmptyTrash
 	// RPC.
 	PhotoAssetServiceEmptyTrashProcedure = "/mavio.photos.v1.PhotoAssetService/EmptyTrash"
+	// PhotoAssetServiceRestoreAllTrashProcedure is the procedure name of the PhotoAssetService's
+	// RestoreAllTrash RPC.
+	PhotoAssetServiceRestoreAllTrashProcedure = "/mavio.photos.v1.PhotoAssetService/RestoreAllTrash"
+	// PhotoAssetServiceListAssetFilesProcedure is the procedure name of the PhotoAssetService's
+	// ListAssetFiles RPC.
+	PhotoAssetServiceListAssetFilesProcedure = "/mavio.photos.v1.PhotoAssetService/ListAssetFiles"
+	// PhotoAssetServiceDeleteAssetFileProcedure is the procedure name of the PhotoAssetService's
+	// DeleteAssetFile RPC.
+	PhotoAssetServiceDeleteAssetFileProcedure = "/mavio.photos.v1.PhotoAssetService/DeleteAssetFile"
 	// PhotoAssetServiceUnlockLockedFolderProcedure is the procedure name of the PhotoAssetService's
 	// UnlockLockedFolder RPC.
 	PhotoAssetServiceUnlockLockedFolderProcedure = "/mavio.photos.v1.PhotoAssetService/UnlockLockedFolder"
@@ -255,6 +264,24 @@ const (
 	// PhotoPersonServiceLeaveClusterGroupProcedure is the procedure name of the PhotoPersonService's
 	// LeaveClusterGroup RPC.
 	PhotoPersonServiceLeaveClusterGroupProcedure = "/mavio.photos.v1.PhotoPersonService/LeaveClusterGroup"
+	// PhotoPersonServiceDeletePersonProcedure is the procedure name of the PhotoPersonService's
+	// DeletePerson RPC.
+	PhotoPersonServiceDeletePersonProcedure = "/mavio.photos.v1.PhotoPersonService/DeletePerson"
+	// PhotoPersonServiceDeletePeopleProcedure is the procedure name of the PhotoPersonService's
+	// DeletePeople RPC.
+	PhotoPersonServiceDeletePeopleProcedure = "/mavio.photos.v1.PhotoPersonService/DeletePeople"
+	// PhotoPersonServiceBulkUpdatePeopleProcedure is the procedure name of the PhotoPersonService's
+	// BulkUpdatePeople RPC.
+	PhotoPersonServiceBulkUpdatePeopleProcedure = "/mavio.photos.v1.PhotoPersonService/BulkUpdatePeople"
+	// PhotoPersonServiceReassignFacesProcedure is the procedure name of the PhotoPersonService's
+	// ReassignFaces RPC.
+	PhotoPersonServiceReassignFacesProcedure = "/mavio.photos.v1.PhotoPersonService/ReassignFaces"
+	// PhotoPersonServiceGetPersonStatsProcedure is the procedure name of the PhotoPersonService's
+	// GetPersonStats RPC.
+	PhotoPersonServiceGetPersonStatsProcedure = "/mavio.photos.v1.PhotoPersonService/GetPersonStats"
+	// PhotoPersonServiceBulkSharePeopleProcedure is the procedure name of the PhotoPersonService's
+	// BulkSharePeople RPC.
+	PhotoPersonServiceBulkSharePeopleProcedure = "/mavio.photos.v1.PhotoPersonService/BulkSharePeople"
 	// PhotoShareServiceListPartnersProcedure is the procedure name of the PhotoShareService's
 	// ListPartners RPC.
 	PhotoShareServiceListPartnersProcedure = "/mavio.photos.v1.PhotoShareService/ListPartners"
@@ -321,6 +348,12 @@ const (
 	// PhotoSearchServiceReverseGeocodeProcedure is the procedure name of the PhotoSearchService's
 	// ReverseGeocode RPC.
 	PhotoSearchServiceReverseGeocodeProcedure = "/mavio.photos.v1.PhotoSearchService/ReverseGeocode"
+	// PhotoSearchServiceGetSearchSuggestionsProcedure is the procedure name of the PhotoSearchService's
+	// GetSearchSuggestions RPC.
+	PhotoSearchServiceGetSearchSuggestionsProcedure = "/mavio.photos.v1.PhotoSearchService/GetSearchSuggestions"
+	// PhotoSearchServiceGetSearchStatsProcedure is the procedure name of the PhotoSearchService's
+	// GetSearchStats RPC.
+	PhotoSearchServiceGetSearchStatsProcedure = "/mavio.photos.v1.PhotoSearchService/GetSearchStats"
 	// PhotoTagServiceListTagsProcedure is the procedure name of the PhotoTagService's ListTags RPC.
 	PhotoTagServiceListTagsProcedure = "/mavio.photos.v1.PhotoTagService/ListTags"
 	// PhotoTagServiceCreateTagProcedure is the procedure name of the PhotoTagService's CreateTag RPC.
@@ -352,6 +385,12 @@ const (
 	// PhotoWorkflowServiceListWorkflowLogsProcedure is the procedure name of the PhotoWorkflowService's
 	// ListWorkflowLogs RPC.
 	PhotoWorkflowServiceListWorkflowLogsProcedure = "/mavio.photos.v1.PhotoWorkflowService/ListWorkflowLogs"
+	// PhotoWorkflowServiceDuplicateWorkflowProcedure is the procedure name of the
+	// PhotoWorkflowService's DuplicateWorkflow RPC.
+	PhotoWorkflowServiceDuplicateWorkflowProcedure = "/mavio.photos.v1.PhotoWorkflowService/DuplicateWorkflow"
+	// PhotoWorkflowServiceListWorkflowTemplatesProcedure is the procedure name of the
+	// PhotoWorkflowService's ListWorkflowTemplates RPC.
+	PhotoWorkflowServiceListWorkflowTemplatesProcedure = "/mavio.photos.v1.PhotoWorkflowService/ListWorkflowTemplates"
 	// PhotoAdminServicePreviewStorageTemplateProcedure is the procedure name of the PhotoAdminService's
 	// PreviewStorageTemplate RPC.
 	PhotoAdminServicePreviewStorageTemplateProcedure = "/mavio.photos.v1.PhotoAdminService/PreviewStorageTemplate"
@@ -376,6 +415,24 @@ const (
 	// PhotoAdminServiceAdminUpdateUserPhotoQuotaProcedure is the procedure name of the
 	// PhotoAdminService's AdminUpdateUserPhotoQuota RPC.
 	PhotoAdminServiceAdminUpdateUserPhotoQuotaProcedure = "/mavio.photos.v1.PhotoAdminService/AdminUpdateUserPhotoQuota"
+	// PhotoAdminServiceGetPhotoSystemConfigProcedure is the procedure name of the PhotoAdminService's
+	// GetPhotoSystemConfig RPC.
+	PhotoAdminServiceGetPhotoSystemConfigProcedure = "/mavio.photos.v1.PhotoAdminService/GetPhotoSystemConfig"
+	// PhotoAdminServiceUpdatePhotoSystemConfigProcedure is the procedure name of the
+	// PhotoAdminService's UpdatePhotoSystemConfig RPC.
+	PhotoAdminServiceUpdatePhotoSystemConfigProcedure = "/mavio.photos.v1.PhotoAdminService/UpdatePhotoSystemConfig"
+	// PhotoAdminServiceGetPhotoQueuesProcedure is the procedure name of the PhotoAdminService's
+	// GetPhotoQueues RPC.
+	PhotoAdminServiceGetPhotoQueuesProcedure = "/mavio.photos.v1.PhotoAdminService/GetPhotoQueues"
+	// PhotoAdminServiceUpdatePhotoQueueProcedure is the procedure name of the PhotoAdminService's
+	// UpdatePhotoQueue RPC.
+	PhotoAdminServiceUpdatePhotoQueueProcedure = "/mavio.photos.v1.PhotoAdminService/UpdatePhotoQueue"
+	// PhotoAdminServiceEmptyPhotoQueueProcedure is the procedure name of the PhotoAdminService's
+	// EmptyPhotoQueue RPC.
+	PhotoAdminServiceEmptyPhotoQueueProcedure = "/mavio.photos.v1.PhotoAdminService/EmptyPhotoQueue"
+	// PhotoAdminServiceValidatePhotoLibraryPathsProcedure is the procedure name of the
+	// PhotoAdminService's ValidatePhotoLibraryPaths RPC.
+	PhotoAdminServiceValidatePhotoLibraryPathsProcedure = "/mavio.photos.v1.PhotoAdminService/ValidatePhotoLibraryPaths"
 )
 
 var (
@@ -808,6 +865,28 @@ var (
 			Procedure:  PhotoAssetServiceEmptyTrashProcedure,
 		}
 	})
+	photoAssetServiceRestoreAllTrashSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoAssetService").Methods().ByName("RestoreAllTrash"),
+			Procedure:  PhotoAssetServiceRestoreAllTrashProcedure,
+		}
+	})
+	photoAssetServiceListAssetFilesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoAssetService").Methods().ByName("ListAssetFiles"),
+			Procedure:        PhotoAssetServiceListAssetFilesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	photoAssetServiceDeleteAssetFileSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoAssetService").Methods().ByName("DeleteAssetFile"),
+			Procedure:  PhotoAssetServiceDeleteAssetFileProcedure,
+		}
+	})
 	photoAssetServiceUnlockLockedFolderSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -993,6 +1072,9 @@ type PhotoAssetServiceClient interface {
 	RestoreAssets(context.Context, *v1.RestoreAssetsRequest) (*v1.RestoreAssetsResponse, error)
 	DeleteAssetsPermanently(context.Context, *v1.DeleteAssetsPermanentlyRequest) (*v1.DeleteAssetsPermanentlyResponse, error)
 	EmptyTrash(context.Context, *v1.EmptyTrashRequest) (*v1.EmptyTrashResponse, error)
+	RestoreAllTrash(context.Context, *v1.RestoreAllTrashRequest) (*v1.RestoreAllTrashResponse, error)
+	ListAssetFiles(context.Context, *v1.ListAssetFilesRequest) (*v1.ListAssetFilesResponse, error)
+	DeleteAssetFile(context.Context, *v1.DeleteAssetFileRequest) (*v1.DeleteAssetFileResponse, error)
 	UnlockLockedFolder(context.Context, *v1.UnlockLockedFolderRequest) (*v1.UnlockLockedFolderResponse, error)
 	CheckAssetsBulk(context.Context, *v1.CheckAssetsBulkRequest) (*v1.CheckAssetsBulkResponse, error)
 	VerifyBackedUpAssets(context.Context, *v1.VerifyBackedUpAssetsRequest) (*v1.VerifyBackedUpAssetsResponse, error)
@@ -1034,6 +1116,9 @@ type PhotoAssetServiceHandler interface {
 	RestoreAssets(context.Context, *v1.RestoreAssetsRequest) (*v1.RestoreAssetsResponse, error)
 	DeleteAssetsPermanently(context.Context, *v1.DeleteAssetsPermanentlyRequest) (*v1.DeleteAssetsPermanentlyResponse, error)
 	EmptyTrash(context.Context, *v1.EmptyTrashRequest) (*v1.EmptyTrashResponse, error)
+	RestoreAllTrash(context.Context, *v1.RestoreAllTrashRequest) (*v1.RestoreAllTrashResponse, error)
+	ListAssetFiles(context.Context, *v1.ListAssetFilesRequest) (*v1.ListAssetFilesResponse, error)
+	DeleteAssetFile(context.Context, *v1.DeleteAssetFileRequest) (*v1.DeleteAssetFileResponse, error)
 	UnlockLockedFolder(context.Context, *v1.UnlockLockedFolderRequest) (*v1.UnlockLockedFolderResponse, error)
 	CheckAssetsBulk(context.Context, *v1.CheckAssetsBulkRequest) (*v1.CheckAssetsBulkResponse, error)
 	VerifyBackedUpAssets(context.Context, *v1.VerifyBackedUpAssetsRequest) (*v1.VerifyBackedUpAssetsResponse, error)
@@ -1072,6 +1157,9 @@ func RegisterPhotoAssetServiceHandler(server *connect.Server, svc PhotoAssetServ
 		connect.Method{Spec: photoAssetServiceRestoreAssetsSpec(), Handler: adapter.restoreAssets},
 		connect.Method{Spec: photoAssetServiceDeleteAssetsPermanentlySpec(), Handler: adapter.deleteAssetsPermanently},
 		connect.Method{Spec: photoAssetServiceEmptyTrashSpec(), Handler: adapter.emptyTrash},
+		connect.Method{Spec: photoAssetServiceRestoreAllTrashSpec(), Handler: adapter.restoreAllTrash},
+		connect.Method{Spec: photoAssetServiceListAssetFilesSpec(), Handler: adapter.listAssetFiles},
+		connect.Method{Spec: photoAssetServiceDeleteAssetFileSpec(), Handler: adapter.deleteAssetFile},
 		connect.Method{Spec: photoAssetServiceUnlockLockedFolderSpec(), Handler: adapter.unlockLockedFolder},
 		connect.Method{Spec: photoAssetServiceCheckAssetsBulkSpec(), Handler: adapter.checkAssetsBulk},
 		connect.Method{Spec: photoAssetServiceVerifyBackedUpAssetsSpec(), Handler: adapter.verifyBackedUpAssets},
@@ -1128,6 +1216,18 @@ func (UnimplementedPhotoAssetServiceHandler) DeleteAssetsPermanently(context.Con
 
 func (UnimplementedPhotoAssetServiceHandler) EmptyTrash(context.Context, *v1.EmptyTrashRequest) (*v1.EmptyTrashResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoAssetService.EmptyTrash is not implemented")
+}
+
+func (UnimplementedPhotoAssetServiceHandler) RestoreAllTrash(context.Context, *v1.RestoreAllTrashRequest) (*v1.RestoreAllTrashResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoAssetService.RestoreAllTrash is not implemented")
+}
+
+func (UnimplementedPhotoAssetServiceHandler) ListAssetFiles(context.Context, *v1.ListAssetFilesRequest) (*v1.ListAssetFilesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoAssetService.ListAssetFiles is not implemented")
+}
+
+func (UnimplementedPhotoAssetServiceHandler) DeleteAssetFile(context.Context, *v1.DeleteAssetFileRequest) (*v1.DeleteAssetFileResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoAssetService.DeleteAssetFile is not implemented")
 }
 
 func (UnimplementedPhotoAssetServiceHandler) UnlockLockedFolder(context.Context, *v1.UnlockLockedFolderRequest) (*v1.UnlockLockedFolderResponse, error) {
@@ -1281,6 +1381,30 @@ func (c *photoAssetServiceClient) DeleteAssetsPermanently(ctx context.Context, r
 func (c *photoAssetServiceClient) EmptyTrash(ctx context.Context, req *v1.EmptyTrashRequest) (*v1.EmptyTrashResponse, error) {
 	var res v1.EmptyTrashResponse
 	if err := c.client.CallUnary(ctx, photoAssetServiceEmptyTrashSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoAssetServiceClient) RestoreAllTrash(ctx context.Context, req *v1.RestoreAllTrashRequest) (*v1.RestoreAllTrashResponse, error) {
+	var res v1.RestoreAllTrashResponse
+	if err := c.client.CallUnary(ctx, photoAssetServiceRestoreAllTrashSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoAssetServiceClient) ListAssetFiles(ctx context.Context, req *v1.ListAssetFilesRequest) (*v1.ListAssetFilesResponse, error) {
+	var res v1.ListAssetFilesResponse
+	if err := c.client.CallUnary(ctx, photoAssetServiceListAssetFilesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoAssetServiceClient) DeleteAssetFile(ctx context.Context, req *v1.DeleteAssetFileRequest) (*v1.DeleteAssetFileResponse, error) {
+	var res v1.DeleteAssetFileResponse
+	if err := c.client.CallUnary(ctx, photoAssetServiceDeleteAssetFileSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -1558,6 +1682,42 @@ func (h photoAssetServiceHandler) emptyTrash(ctx context.Context, _ connect.Spec
 		return err
 	}
 	res, err := h.svc.EmptyTrash(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoAssetServiceHandler) restoreAllTrash(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RestoreAllTrashRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RestoreAllTrash(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoAssetServiceHandler) listAssetFiles(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListAssetFilesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListAssetFiles(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoAssetServiceHandler) deleteAssetFile(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeleteAssetFileRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeleteAssetFile(ctx, &req)
 	if err != nil {
 		return err
 	}
@@ -2573,6 +2733,49 @@ var (
 			Procedure:  PhotoPersonServiceLeaveClusterGroupProcedure,
 		}
 	})
+	photoPersonServiceDeletePersonSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoPersonService").Methods().ByName("DeletePerson"),
+			Procedure:  PhotoPersonServiceDeletePersonProcedure,
+		}
+	})
+	photoPersonServiceDeletePeopleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoPersonService").Methods().ByName("DeletePeople"),
+			Procedure:  PhotoPersonServiceDeletePeopleProcedure,
+		}
+	})
+	photoPersonServiceBulkUpdatePeopleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoPersonService").Methods().ByName("BulkUpdatePeople"),
+			Procedure:  PhotoPersonServiceBulkUpdatePeopleProcedure,
+		}
+	})
+	photoPersonServiceReassignFacesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoPersonService").Methods().ByName("ReassignFaces"),
+			Procedure:  PhotoPersonServiceReassignFacesProcedure,
+		}
+	})
+	photoPersonServiceGetPersonStatsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoPersonService").Methods().ByName("GetPersonStats"),
+			Procedure:        PhotoPersonServiceGetPersonStatsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	photoPersonServiceBulkSharePeopleSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoPersonService").Methods().ByName("BulkSharePeople"),
+			Procedure:  PhotoPersonServiceBulkSharePeopleProcedure,
+		}
+	})
 )
 
 // PhotoPersonServiceClient is a client for the mavio.photos.v1.PhotoPersonService service.
@@ -2591,6 +2794,12 @@ type PhotoPersonServiceClient interface {
 	CreateClusterGroup(context.Context, *v1.CreateClusterGroupRequest) (*v1.CreateClusterGroupResponse, error)
 	JoinClusterGroup(context.Context, *v1.JoinClusterGroupRequest) (*v1.JoinClusterGroupResponse, error)
 	LeaveClusterGroup(context.Context, *v1.LeaveClusterGroupRequest) (*v1.LeaveClusterGroupResponse, error)
+	DeletePerson(context.Context, *v1.DeletePersonRequest) (*v1.DeletePersonResponse, error)
+	DeletePeople(context.Context, *v1.DeletePeopleRequest) (*v1.DeletePeopleResponse, error)
+	BulkUpdatePeople(context.Context, *v1.BulkUpdatePeopleRequest) (*v1.BulkUpdatePeopleResponse, error)
+	ReassignFaces(context.Context, *v1.ReassignFacesRequest) (*v1.ReassignFacesResponse, error)
+	GetPersonStats(context.Context, *v1.GetPersonStatsRequest) (*v1.GetPersonStatsResponse, error)
+	BulkSharePeople(context.Context, *v1.BulkSharePeopleRequest) (*v1.BulkSharePeopleResponse, error)
 }
 
 // NewPhotoPersonServiceClient constructs a client for the mavio.photos.v1.PhotoPersonService
@@ -2615,6 +2824,12 @@ type PhotoPersonServiceHandler interface {
 	CreateClusterGroup(context.Context, *v1.CreateClusterGroupRequest) (*v1.CreateClusterGroupResponse, error)
 	JoinClusterGroup(context.Context, *v1.JoinClusterGroupRequest) (*v1.JoinClusterGroupResponse, error)
 	LeaveClusterGroup(context.Context, *v1.LeaveClusterGroupRequest) (*v1.LeaveClusterGroupResponse, error)
+	DeletePerson(context.Context, *v1.DeletePersonRequest) (*v1.DeletePersonResponse, error)
+	DeletePeople(context.Context, *v1.DeletePeopleRequest) (*v1.DeletePeopleResponse, error)
+	BulkUpdatePeople(context.Context, *v1.BulkUpdatePeopleRequest) (*v1.BulkUpdatePeopleResponse, error)
+	ReassignFaces(context.Context, *v1.ReassignFacesRequest) (*v1.ReassignFacesResponse, error)
+	GetPersonStats(context.Context, *v1.GetPersonStatsRequest) (*v1.GetPersonStatsResponse, error)
+	BulkSharePeople(context.Context, *v1.BulkSharePeopleRequest) (*v1.BulkSharePeopleResponse, error)
 }
 
 // RegisterPhotoPersonServiceHandler registers svc as the mavio.photos.v1.PhotoPersonService
@@ -2636,6 +2851,12 @@ func RegisterPhotoPersonServiceHandler(server *connect.Server, svc PhotoPersonSe
 		connect.Method{Spec: photoPersonServiceCreateClusterGroupSpec(), Handler: adapter.createClusterGroup},
 		connect.Method{Spec: photoPersonServiceJoinClusterGroupSpec(), Handler: adapter.joinClusterGroup},
 		connect.Method{Spec: photoPersonServiceLeaveClusterGroupSpec(), Handler: adapter.leaveClusterGroup},
+		connect.Method{Spec: photoPersonServiceDeletePersonSpec(), Handler: adapter.deletePerson},
+		connect.Method{Spec: photoPersonServiceDeletePeopleSpec(), Handler: adapter.deletePeople},
+		connect.Method{Spec: photoPersonServiceBulkUpdatePeopleSpec(), Handler: adapter.bulkUpdatePeople},
+		connect.Method{Spec: photoPersonServiceReassignFacesSpec(), Handler: adapter.reassignFaces},
+		connect.Method{Spec: photoPersonServiceGetPersonStatsSpec(), Handler: adapter.getPersonStats},
+		connect.Method{Spec: photoPersonServiceBulkSharePeopleSpec(), Handler: adapter.bulkSharePeople},
 	)
 }
 
@@ -2696,6 +2917,30 @@ func (UnimplementedPhotoPersonServiceHandler) JoinClusterGroup(context.Context, 
 
 func (UnimplementedPhotoPersonServiceHandler) LeaveClusterGroup(context.Context, *v1.LeaveClusterGroupRequest) (*v1.LeaveClusterGroupResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoPersonService.LeaveClusterGroup is not implemented")
+}
+
+func (UnimplementedPhotoPersonServiceHandler) DeletePerson(context.Context, *v1.DeletePersonRequest) (*v1.DeletePersonResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoPersonService.DeletePerson is not implemented")
+}
+
+func (UnimplementedPhotoPersonServiceHandler) DeletePeople(context.Context, *v1.DeletePeopleRequest) (*v1.DeletePeopleResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoPersonService.DeletePeople is not implemented")
+}
+
+func (UnimplementedPhotoPersonServiceHandler) BulkUpdatePeople(context.Context, *v1.BulkUpdatePeopleRequest) (*v1.BulkUpdatePeopleResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoPersonService.BulkUpdatePeople is not implemented")
+}
+
+func (UnimplementedPhotoPersonServiceHandler) ReassignFaces(context.Context, *v1.ReassignFacesRequest) (*v1.ReassignFacesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoPersonService.ReassignFaces is not implemented")
+}
+
+func (UnimplementedPhotoPersonServiceHandler) GetPersonStats(context.Context, *v1.GetPersonStatsRequest) (*v1.GetPersonStatsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoPersonService.GetPersonStats is not implemented")
+}
+
+func (UnimplementedPhotoPersonServiceHandler) BulkSharePeople(context.Context, *v1.BulkSharePeopleRequest) (*v1.BulkSharePeopleResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoPersonService.BulkSharePeople is not implemented")
 }
 
 type photoPersonServiceClient struct {
@@ -2809,6 +3054,54 @@ func (c *photoPersonServiceClient) JoinClusterGroup(ctx context.Context, req *v1
 func (c *photoPersonServiceClient) LeaveClusterGroup(ctx context.Context, req *v1.LeaveClusterGroupRequest) (*v1.LeaveClusterGroupResponse, error) {
 	var res v1.LeaveClusterGroupResponse
 	if err := c.client.CallUnary(ctx, photoPersonServiceLeaveClusterGroupSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoPersonServiceClient) DeletePerson(ctx context.Context, req *v1.DeletePersonRequest) (*v1.DeletePersonResponse, error) {
+	var res v1.DeletePersonResponse
+	if err := c.client.CallUnary(ctx, photoPersonServiceDeletePersonSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoPersonServiceClient) DeletePeople(ctx context.Context, req *v1.DeletePeopleRequest) (*v1.DeletePeopleResponse, error) {
+	var res v1.DeletePeopleResponse
+	if err := c.client.CallUnary(ctx, photoPersonServiceDeletePeopleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoPersonServiceClient) BulkUpdatePeople(ctx context.Context, req *v1.BulkUpdatePeopleRequest) (*v1.BulkUpdatePeopleResponse, error) {
+	var res v1.BulkUpdatePeopleResponse
+	if err := c.client.CallUnary(ctx, photoPersonServiceBulkUpdatePeopleSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoPersonServiceClient) ReassignFaces(ctx context.Context, req *v1.ReassignFacesRequest) (*v1.ReassignFacesResponse, error) {
+	var res v1.ReassignFacesResponse
+	if err := c.client.CallUnary(ctx, photoPersonServiceReassignFacesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoPersonServiceClient) GetPersonStats(ctx context.Context, req *v1.GetPersonStatsRequest) (*v1.GetPersonStatsResponse, error) {
+	var res v1.GetPersonStatsResponse
+	if err := c.client.CallUnary(ctx, photoPersonServiceGetPersonStatsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoPersonServiceClient) BulkSharePeople(ctx context.Context, req *v1.BulkSharePeopleRequest) (*v1.BulkSharePeopleResponse, error) {
+	var res v1.BulkSharePeopleResponse
+	if err := c.client.CallUnary(ctx, photoPersonServiceBulkSharePeopleSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -2978,6 +3271,78 @@ func (h photoPersonServiceHandler) leaveClusterGroup(ctx context.Context, _ conn
 		return err
 	}
 	res, err := h.svc.LeaveClusterGroup(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoPersonServiceHandler) deletePerson(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeletePersonRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeletePerson(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoPersonServiceHandler) deletePeople(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DeletePeopleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeletePeople(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoPersonServiceHandler) bulkUpdatePeople(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.BulkUpdatePeopleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.BulkUpdatePeople(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoPersonServiceHandler) reassignFaces(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ReassignFacesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ReassignFaces(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoPersonServiceHandler) getPersonStats(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetPersonStatsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetPersonStats(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoPersonServiceHandler) bulkSharePeople(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.BulkSharePeopleRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.BulkSharePeople(ctx, &req)
 	if err != nil {
 		return err
 	}
@@ -3629,6 +3994,21 @@ var (
 			IdempotencyLevel: connect.IdempotencyNoSideEffects,
 		}
 	})
+	photoSearchServiceGetSearchSuggestionsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoSearchService").Methods().ByName("GetSearchSuggestions"),
+			Procedure:        PhotoSearchServiceGetSearchSuggestionsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	photoSearchServiceGetSearchStatsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoSearchService").Methods().ByName("GetSearchStats"),
+			Procedure:  PhotoSearchServiceGetSearchStatsProcedure,
+		}
+	})
 )
 
 // PhotoSearchServiceClient is a client for the mavio.photos.v1.PhotoSearchService service.
@@ -3641,6 +4021,8 @@ type PhotoSearchServiceClient interface {
 	ListLargeAssets(context.Context, *v1.ListLargeAssetsRequest) (*v1.ListLargeAssetsResponse, error)
 	ListPlaces(context.Context, *v1.ListPlacesRequest) (*v1.ListPlacesResponse, error)
 	ReverseGeocode(context.Context, *v1.ReverseGeocodeRequest) (*v1.ReverseGeocodeResponse, error)
+	GetSearchSuggestions(context.Context, *v1.GetSearchSuggestionsRequest) (*v1.GetSearchSuggestionsResponse, error)
+	GetSearchStats(context.Context, *v1.GetSearchStatsRequest) (*v1.GetSearchStatsResponse, error)
 }
 
 // NewPhotoSearchServiceClient constructs a client for the mavio.photos.v1.PhotoSearchService
@@ -3659,6 +4041,8 @@ type PhotoSearchServiceHandler interface {
 	ListLargeAssets(context.Context, *v1.ListLargeAssetsRequest) (*v1.ListLargeAssetsResponse, error)
 	ListPlaces(context.Context, *v1.ListPlacesRequest) (*v1.ListPlacesResponse, error)
 	ReverseGeocode(context.Context, *v1.ReverseGeocodeRequest) (*v1.ReverseGeocodeResponse, error)
+	GetSearchSuggestions(context.Context, *v1.GetSearchSuggestionsRequest) (*v1.GetSearchSuggestionsResponse, error)
+	GetSearchStats(context.Context, *v1.GetSearchStatsRequest) (*v1.GetSearchStatsResponse, error)
 }
 
 // RegisterPhotoSearchServiceHandler registers svc as the mavio.photos.v1.PhotoSearchService
@@ -3674,6 +4058,8 @@ func RegisterPhotoSearchServiceHandler(server *connect.Server, svc PhotoSearchSe
 		connect.Method{Spec: photoSearchServiceListLargeAssetsSpec(), Handler: adapter.listLargeAssets},
 		connect.Method{Spec: photoSearchServiceListPlacesSpec(), Handler: adapter.listPlaces},
 		connect.Method{Spec: photoSearchServiceReverseGeocodeSpec(), Handler: adapter.reverseGeocode},
+		connect.Method{Spec: photoSearchServiceGetSearchSuggestionsSpec(), Handler: adapter.getSearchSuggestions},
+		connect.Method{Spec: photoSearchServiceGetSearchStatsSpec(), Handler: adapter.getSearchStats},
 	)
 }
 
@@ -3710,6 +4096,14 @@ func (UnimplementedPhotoSearchServiceHandler) ListPlaces(context.Context, *v1.Li
 
 func (UnimplementedPhotoSearchServiceHandler) ReverseGeocode(context.Context, *v1.ReverseGeocodeRequest) (*v1.ReverseGeocodeResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoSearchService.ReverseGeocode is not implemented")
+}
+
+func (UnimplementedPhotoSearchServiceHandler) GetSearchSuggestions(context.Context, *v1.GetSearchSuggestionsRequest) (*v1.GetSearchSuggestionsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoSearchService.GetSearchSuggestions is not implemented")
+}
+
+func (UnimplementedPhotoSearchServiceHandler) GetSearchStats(context.Context, *v1.GetSearchStatsRequest) (*v1.GetSearchStatsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoSearchService.GetSearchStats is not implemented")
 }
 
 type photoSearchServiceClient struct {
@@ -3775,6 +4169,22 @@ func (c *photoSearchServiceClient) ListPlaces(ctx context.Context, req *v1.ListP
 func (c *photoSearchServiceClient) ReverseGeocode(ctx context.Context, req *v1.ReverseGeocodeRequest) (*v1.ReverseGeocodeResponse, error) {
 	var res v1.ReverseGeocodeResponse
 	if err := c.client.CallUnary(ctx, photoSearchServiceReverseGeocodeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoSearchServiceClient) GetSearchSuggestions(ctx context.Context, req *v1.GetSearchSuggestionsRequest) (*v1.GetSearchSuggestionsResponse, error) {
+	var res v1.GetSearchSuggestionsResponse
+	if err := c.client.CallUnary(ctx, photoSearchServiceGetSearchSuggestionsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoSearchServiceClient) GetSearchStats(ctx context.Context, req *v1.GetSearchStatsRequest) (*v1.GetSearchStatsResponse, error) {
+	var res v1.GetSearchStatsResponse
+	if err := c.client.CallUnary(ctx, photoSearchServiceGetSearchStatsSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -3872,6 +4282,30 @@ func (h photoSearchServiceHandler) reverseGeocode(ctx context.Context, _ connect
 		return err
 	}
 	res, err := h.svc.ReverseGeocode(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoSearchServiceHandler) getSearchSuggestions(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetSearchSuggestionsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetSearchSuggestions(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoSearchServiceHandler) getSearchStats(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetSearchStatsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetSearchStats(ctx, &req)
 	if err != nil {
 		return err
 	}
@@ -4162,6 +4596,21 @@ var (
 			IdempotencyLevel: connect.IdempotencyNoSideEffects,
 		}
 	})
+	photoWorkflowServiceDuplicateWorkflowSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoWorkflowService").Methods().ByName("DuplicateWorkflow"),
+			Procedure:  PhotoWorkflowServiceDuplicateWorkflowProcedure,
+		}
+	})
+	photoWorkflowServiceListWorkflowTemplatesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoWorkflowService").Methods().ByName("ListWorkflowTemplates"),
+			Procedure:        PhotoWorkflowServiceListWorkflowTemplatesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // PhotoWorkflowServiceClient is a client for the mavio.photos.v1.PhotoWorkflowService service.
@@ -4172,6 +4621,8 @@ type PhotoWorkflowServiceClient interface {
 	DeleteWorkflow(context.Context, *v1.DeleteWorkflowRequest) (*v1.DeleteWorkflowResponse, error)
 	RunWorkflow(context.Context, *v1.RunWorkflowRequest) (*v1.RunWorkflowResponse, error)
 	ListWorkflowLogs(context.Context, *v1.ListWorkflowLogsRequest) (*v1.ListWorkflowLogsResponse, error)
+	DuplicateWorkflow(context.Context, *v1.DuplicateWorkflowRequest) (*v1.DuplicateWorkflowResponse, error)
+	ListWorkflowTemplates(context.Context, *v1.ListWorkflowTemplatesRequest) (*v1.ListWorkflowTemplatesResponse, error)
 }
 
 // NewPhotoWorkflowServiceClient constructs a client for the mavio.photos.v1.PhotoWorkflowService
@@ -4189,6 +4640,8 @@ type PhotoWorkflowServiceHandler interface {
 	DeleteWorkflow(context.Context, *v1.DeleteWorkflowRequest) (*v1.DeleteWorkflowResponse, error)
 	RunWorkflow(context.Context, *v1.RunWorkflowRequest) (*v1.RunWorkflowResponse, error)
 	ListWorkflowLogs(context.Context, *v1.ListWorkflowLogsRequest) (*v1.ListWorkflowLogsResponse, error)
+	DuplicateWorkflow(context.Context, *v1.DuplicateWorkflowRequest) (*v1.DuplicateWorkflowResponse, error)
+	ListWorkflowTemplates(context.Context, *v1.ListWorkflowTemplatesRequest) (*v1.ListWorkflowTemplatesResponse, error)
 }
 
 // RegisterPhotoWorkflowServiceHandler registers svc as the mavio.photos.v1.PhotoWorkflowService
@@ -4202,6 +4655,8 @@ func RegisterPhotoWorkflowServiceHandler(server *connect.Server, svc PhotoWorkfl
 		connect.Method{Spec: photoWorkflowServiceDeleteWorkflowSpec(), Handler: adapter.deleteWorkflow},
 		connect.Method{Spec: photoWorkflowServiceRunWorkflowSpec(), Handler: adapter.runWorkflow},
 		connect.Method{Spec: photoWorkflowServiceListWorkflowLogsSpec(), Handler: adapter.listWorkflowLogs},
+		connect.Method{Spec: photoWorkflowServiceDuplicateWorkflowSpec(), Handler: adapter.duplicateWorkflow},
+		connect.Method{Spec: photoWorkflowServiceListWorkflowTemplatesSpec(), Handler: adapter.listWorkflowTemplates},
 	)
 }
 
@@ -4230,6 +4685,14 @@ func (UnimplementedPhotoWorkflowServiceHandler) RunWorkflow(context.Context, *v1
 
 func (UnimplementedPhotoWorkflowServiceHandler) ListWorkflowLogs(context.Context, *v1.ListWorkflowLogsRequest) (*v1.ListWorkflowLogsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoWorkflowService.ListWorkflowLogs is not implemented")
+}
+
+func (UnimplementedPhotoWorkflowServiceHandler) DuplicateWorkflow(context.Context, *v1.DuplicateWorkflowRequest) (*v1.DuplicateWorkflowResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoWorkflowService.DuplicateWorkflow is not implemented")
+}
+
+func (UnimplementedPhotoWorkflowServiceHandler) ListWorkflowTemplates(context.Context, *v1.ListWorkflowTemplatesRequest) (*v1.ListWorkflowTemplatesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoWorkflowService.ListWorkflowTemplates is not implemented")
 }
 
 type photoWorkflowServiceClient struct {
@@ -4279,6 +4742,22 @@ func (c *photoWorkflowServiceClient) RunWorkflow(ctx context.Context, req *v1.Ru
 func (c *photoWorkflowServiceClient) ListWorkflowLogs(ctx context.Context, req *v1.ListWorkflowLogsRequest) (*v1.ListWorkflowLogsResponse, error) {
 	var res v1.ListWorkflowLogsResponse
 	if err := c.client.CallUnary(ctx, photoWorkflowServiceListWorkflowLogsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoWorkflowServiceClient) DuplicateWorkflow(ctx context.Context, req *v1.DuplicateWorkflowRequest) (*v1.DuplicateWorkflowResponse, error) {
+	var res v1.DuplicateWorkflowResponse
+	if err := c.client.CallUnary(ctx, photoWorkflowServiceDuplicateWorkflowSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoWorkflowServiceClient) ListWorkflowTemplates(ctx context.Context, req *v1.ListWorkflowTemplatesRequest) (*v1.ListWorkflowTemplatesResponse, error) {
+	var res v1.ListWorkflowTemplatesResponse
+	if err := c.client.CallUnary(ctx, photoWorkflowServiceListWorkflowTemplatesSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -4358,6 +4837,30 @@ func (h photoWorkflowServiceHandler) listWorkflowLogs(ctx context.Context, _ con
 	return stream.Send(res)
 }
 
+func (h photoWorkflowServiceHandler) duplicateWorkflow(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DuplicateWorkflowRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DuplicateWorkflow(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoWorkflowServiceHandler) listWorkflowTemplates(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListWorkflowTemplatesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListWorkflowTemplates(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
 var (
 	photoAdminServicePreviewStorageTemplateSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
@@ -4417,6 +4920,50 @@ var (
 			Procedure:  PhotoAdminServiceAdminUpdateUserPhotoQuotaProcedure,
 		}
 	})
+	photoAdminServiceGetPhotoSystemConfigSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoAdminService").Methods().ByName("GetPhotoSystemConfig"),
+			Procedure:        PhotoAdminServiceGetPhotoSystemConfigProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	photoAdminServiceUpdatePhotoSystemConfigSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoAdminService").Methods().ByName("UpdatePhotoSystemConfig"),
+			Procedure:  PhotoAdminServiceUpdatePhotoSystemConfigProcedure,
+		}
+	})
+	photoAdminServiceGetPhotoQueuesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoAdminService").Methods().ByName("GetPhotoQueues"),
+			Procedure:        PhotoAdminServiceGetPhotoQueuesProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	photoAdminServiceUpdatePhotoQueueSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoAdminService").Methods().ByName("UpdatePhotoQueue"),
+			Procedure:  PhotoAdminServiceUpdatePhotoQueueProcedure,
+		}
+	})
+	photoAdminServiceEmptyPhotoQueueSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoAdminService").Methods().ByName("EmptyPhotoQueue"),
+			Procedure:  PhotoAdminServiceEmptyPhotoQueueProcedure,
+		}
+	})
+	photoAdminServiceValidatePhotoLibraryPathsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_photos_v1_photos_proto.Services().ByName("PhotoAdminService").Methods().ByName("ValidatePhotoLibraryPaths"),
+			Procedure:  PhotoAdminServiceValidatePhotoLibraryPathsProcedure,
+		}
+	})
 )
 
 // PhotoAdminServiceClient is a client for the mavio.photos.v1.PhotoAdminService service.
@@ -4429,6 +4976,12 @@ type PhotoAdminServiceClient interface {
 	ListIntegrityReports(context.Context, *v1.ListIntegrityReportsRequest) (*v1.ListIntegrityReportsResponse, error)
 	ResolveIntegrityReport(context.Context, *v1.ResolveIntegrityReportRequest) (*v1.ResolveIntegrityReportResponse, error)
 	AdminUpdateUserPhotoQuota(context.Context, *v1.AdminUpdateUserPhotoQuotaRequest) (*v1.AdminUpdateUserPhotoQuotaResponse, error)
+	GetPhotoSystemConfig(context.Context, *v1.GetPhotoSystemConfigRequest) (*v1.GetPhotoSystemConfigResponse, error)
+	UpdatePhotoSystemConfig(context.Context, *v1.UpdatePhotoSystemConfigRequest) (*v1.UpdatePhotoSystemConfigResponse, error)
+	GetPhotoQueues(context.Context, *v1.GetPhotoQueuesRequest) (*v1.GetPhotoQueuesResponse, error)
+	UpdatePhotoQueue(context.Context, *v1.UpdatePhotoQueueRequest) (*v1.UpdatePhotoQueueResponse, error)
+	EmptyPhotoQueue(context.Context, *v1.EmptyPhotoQueueRequest) (*v1.EmptyPhotoQueueResponse, error)
+	ValidatePhotoLibraryPaths(context.Context, *v1.ValidatePhotoLibraryPathsRequest) (*v1.ValidatePhotoLibraryPathsResponse, error)
 }
 
 // NewPhotoAdminServiceClient constructs a client for the mavio.photos.v1.PhotoAdminService service.
@@ -4447,6 +5000,12 @@ type PhotoAdminServiceHandler interface {
 	ListIntegrityReports(context.Context, *v1.ListIntegrityReportsRequest) (*v1.ListIntegrityReportsResponse, error)
 	ResolveIntegrityReport(context.Context, *v1.ResolveIntegrityReportRequest) (*v1.ResolveIntegrityReportResponse, error)
 	AdminUpdateUserPhotoQuota(context.Context, *v1.AdminUpdateUserPhotoQuotaRequest) (*v1.AdminUpdateUserPhotoQuotaResponse, error)
+	GetPhotoSystemConfig(context.Context, *v1.GetPhotoSystemConfigRequest) (*v1.GetPhotoSystemConfigResponse, error)
+	UpdatePhotoSystemConfig(context.Context, *v1.UpdatePhotoSystemConfigRequest) (*v1.UpdatePhotoSystemConfigResponse, error)
+	GetPhotoQueues(context.Context, *v1.GetPhotoQueuesRequest) (*v1.GetPhotoQueuesResponse, error)
+	UpdatePhotoQueue(context.Context, *v1.UpdatePhotoQueueRequest) (*v1.UpdatePhotoQueueResponse, error)
+	EmptyPhotoQueue(context.Context, *v1.EmptyPhotoQueueRequest) (*v1.EmptyPhotoQueueResponse, error)
+	ValidatePhotoLibraryPaths(context.Context, *v1.ValidatePhotoLibraryPathsRequest) (*v1.ValidatePhotoLibraryPathsResponse, error)
 }
 
 // RegisterPhotoAdminServiceHandler registers svc as the mavio.photos.v1.PhotoAdminService
@@ -4462,6 +5021,12 @@ func RegisterPhotoAdminServiceHandler(server *connect.Server, svc PhotoAdminServ
 		connect.Method{Spec: photoAdminServiceListIntegrityReportsSpec(), Handler: adapter.listIntegrityReports},
 		connect.Method{Spec: photoAdminServiceResolveIntegrityReportSpec(), Handler: adapter.resolveIntegrityReport},
 		connect.Method{Spec: photoAdminServiceAdminUpdateUserPhotoQuotaSpec(), Handler: adapter.adminUpdateUserPhotoQuota},
+		connect.Method{Spec: photoAdminServiceGetPhotoSystemConfigSpec(), Handler: adapter.getPhotoSystemConfig},
+		connect.Method{Spec: photoAdminServiceUpdatePhotoSystemConfigSpec(), Handler: adapter.updatePhotoSystemConfig},
+		connect.Method{Spec: photoAdminServiceGetPhotoQueuesSpec(), Handler: adapter.getPhotoQueues},
+		connect.Method{Spec: photoAdminServiceUpdatePhotoQueueSpec(), Handler: adapter.updatePhotoQueue},
+		connect.Method{Spec: photoAdminServiceEmptyPhotoQueueSpec(), Handler: adapter.emptyPhotoQueue},
+		connect.Method{Spec: photoAdminServiceValidatePhotoLibraryPathsSpec(), Handler: adapter.validatePhotoLibraryPaths},
 	)
 }
 
@@ -4498,6 +5063,30 @@ func (UnimplementedPhotoAdminServiceHandler) ResolveIntegrityReport(context.Cont
 
 func (UnimplementedPhotoAdminServiceHandler) AdminUpdateUserPhotoQuota(context.Context, *v1.AdminUpdateUserPhotoQuotaRequest) (*v1.AdminUpdateUserPhotoQuotaResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoAdminService.AdminUpdateUserPhotoQuota is not implemented")
+}
+
+func (UnimplementedPhotoAdminServiceHandler) GetPhotoSystemConfig(context.Context, *v1.GetPhotoSystemConfigRequest) (*v1.GetPhotoSystemConfigResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoAdminService.GetPhotoSystemConfig is not implemented")
+}
+
+func (UnimplementedPhotoAdminServiceHandler) UpdatePhotoSystemConfig(context.Context, *v1.UpdatePhotoSystemConfigRequest) (*v1.UpdatePhotoSystemConfigResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoAdminService.UpdatePhotoSystemConfig is not implemented")
+}
+
+func (UnimplementedPhotoAdminServiceHandler) GetPhotoQueues(context.Context, *v1.GetPhotoQueuesRequest) (*v1.GetPhotoQueuesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoAdminService.GetPhotoQueues is not implemented")
+}
+
+func (UnimplementedPhotoAdminServiceHandler) UpdatePhotoQueue(context.Context, *v1.UpdatePhotoQueueRequest) (*v1.UpdatePhotoQueueResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoAdminService.UpdatePhotoQueue is not implemented")
+}
+
+func (UnimplementedPhotoAdminServiceHandler) EmptyPhotoQueue(context.Context, *v1.EmptyPhotoQueueRequest) (*v1.EmptyPhotoQueueResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoAdminService.EmptyPhotoQueue is not implemented")
+}
+
+func (UnimplementedPhotoAdminServiceHandler) ValidatePhotoLibraryPaths(context.Context, *v1.ValidatePhotoLibraryPathsRequest) (*v1.ValidatePhotoLibraryPathsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.photos.v1.PhotoAdminService.ValidatePhotoLibraryPaths is not implemented")
 }
 
 type photoAdminServiceClient struct {
@@ -4563,6 +5152,54 @@ func (c *photoAdminServiceClient) ResolveIntegrityReport(ctx context.Context, re
 func (c *photoAdminServiceClient) AdminUpdateUserPhotoQuota(ctx context.Context, req *v1.AdminUpdateUserPhotoQuotaRequest) (*v1.AdminUpdateUserPhotoQuotaResponse, error) {
 	var res v1.AdminUpdateUserPhotoQuotaResponse
 	if err := c.client.CallUnary(ctx, photoAdminServiceAdminUpdateUserPhotoQuotaSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoAdminServiceClient) GetPhotoSystemConfig(ctx context.Context, req *v1.GetPhotoSystemConfigRequest) (*v1.GetPhotoSystemConfigResponse, error) {
+	var res v1.GetPhotoSystemConfigResponse
+	if err := c.client.CallUnary(ctx, photoAdminServiceGetPhotoSystemConfigSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoAdminServiceClient) UpdatePhotoSystemConfig(ctx context.Context, req *v1.UpdatePhotoSystemConfigRequest) (*v1.UpdatePhotoSystemConfigResponse, error) {
+	var res v1.UpdatePhotoSystemConfigResponse
+	if err := c.client.CallUnary(ctx, photoAdminServiceUpdatePhotoSystemConfigSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoAdminServiceClient) GetPhotoQueues(ctx context.Context, req *v1.GetPhotoQueuesRequest) (*v1.GetPhotoQueuesResponse, error) {
+	var res v1.GetPhotoQueuesResponse
+	if err := c.client.CallUnary(ctx, photoAdminServiceGetPhotoQueuesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoAdminServiceClient) UpdatePhotoQueue(ctx context.Context, req *v1.UpdatePhotoQueueRequest) (*v1.UpdatePhotoQueueResponse, error) {
+	var res v1.UpdatePhotoQueueResponse
+	if err := c.client.CallUnary(ctx, photoAdminServiceUpdatePhotoQueueSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoAdminServiceClient) EmptyPhotoQueue(ctx context.Context, req *v1.EmptyPhotoQueueRequest) (*v1.EmptyPhotoQueueResponse, error) {
+	var res v1.EmptyPhotoQueueResponse
+	if err := c.client.CallUnary(ctx, photoAdminServiceEmptyPhotoQueueSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *photoAdminServiceClient) ValidatePhotoLibraryPaths(ctx context.Context, req *v1.ValidatePhotoLibraryPathsRequest) (*v1.ValidatePhotoLibraryPathsResponse, error) {
+	var res v1.ValidatePhotoLibraryPathsResponse
+	if err := c.client.CallUnary(ctx, photoAdminServiceValidatePhotoLibraryPathsSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -4660,6 +5297,78 @@ func (h photoAdminServiceHandler) adminUpdateUserPhotoQuota(ctx context.Context,
 		return err
 	}
 	res, err := h.svc.AdminUpdateUserPhotoQuota(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoAdminServiceHandler) getPhotoSystemConfig(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetPhotoSystemConfigRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetPhotoSystemConfig(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoAdminServiceHandler) updatePhotoSystemConfig(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdatePhotoSystemConfigRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdatePhotoSystemConfig(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoAdminServiceHandler) getPhotoQueues(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetPhotoQueuesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetPhotoQueues(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoAdminServiceHandler) updatePhotoQueue(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.UpdatePhotoQueueRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.UpdatePhotoQueue(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoAdminServiceHandler) emptyPhotoQueue(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.EmptyPhotoQueueRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.EmptyPhotoQueue(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h photoAdminServiceHandler) validatePhotoLibraryPaths(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ValidatePhotoLibraryPathsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ValidatePhotoLibraryPaths(ctx, &req)
 	if err != nil {
 		return err
 	}

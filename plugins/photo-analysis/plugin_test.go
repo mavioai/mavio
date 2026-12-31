@@ -309,3 +309,113 @@ func TestTokenizerCTCNMSAndNoFakeSemanticFallback(t *testing.T) {
 		t.Fatalf("decodeSCRFD(shuffled) = %+v, want 1 box around [0.4..0.6]", gotBoxes)
 	}
 }
+
+func TestConfigureVisionAndModelRegistry(t *testing.T) {
+	t.Parallel()
+	// Verify expanded G-13 model registry contains Immich's flagship models.
+	for _, key := range []string{
+		"buffalo_l", "buffalo_s", "antelopev2",
+		"ViT-B-16-SigLIP2-256", "ViT-SO400M-16-SigLIP2-384", "XLM-Roberta-Large-Vit-B-16Plus",
+		"nllb-clip-base-siglip", "PP-OCRv5_mobile", "PP-OCRv5_server",
+	} {
+		spec, ok := knownModels[key]
+		if !ok || len(spec.Files) == 0 {
+			t.Fatalf("expected knownModels[%q] with files, got %+v", key, spec)
+		}
+	}
+	// Verify Immich-style alias normalization.
+	if got := normalizeModelAlias("semantic", "siglip2-so400m"); got != "ViT-SO400M-16-SigLIP2-384" {
+		t.Fatalf("normalizeModelAlias(siglip2-so400m) = %q, want ViT-SO400M-16-SigLIP2-384", got)
+	}
+	if got := normalizeModelAlias("semantic", "xlm-roberta-large"); got != "XLM-Roberta-Large-Vit-B-16Plus" {
+		t.Fatalf("normalizeModelAlias(xlm-roberta-large) = %q, want XLM-Roberta-Large-Vit-B-16Plus", got)
+	}
+	if got := normalizeModelAlias("faces", "antelopev2"); got != "antelopev2" {
+		t.Fatalf("normalizeModelAlias(antelopev2) = %q, want antelopev2", got)
+	}
+
+	p := newPlugin()
+	ctx := context.Background()
+	if _, err := p.Configure(ctx, pluginv1.ConfigureRequest_builder{
+		ConfigJson: new(`{"model_dir":"` + filepath.ToSlash(t.TempDir()) + `"}`),
+	}.Build()); err != nil {
+		t.Fatalf("Configure: %v", err)
+	}
+
+	// ConfigureVision hot-updates active models, thresholds, TTL, and hardware EP preference.
+	res, err := p.ConfigureVision(ctx, pluginv1.ConfigureVisionRequest_builder{
+		ClipModel:        new("siglip2-so400m"),
+		FaceModel:        new("antelopev2"),
+		OcrModel:         new("PP-OCRv5_server"),
+		MinFaceScore:     new(float32(0.8)),
+		OcrMaxResolution: new(int32(1024)),
+		ModelTtlSeconds:  new(int32(120)),
+		PreferHardwareEp: new(false),
+	}.Build())
+	if err != nil {
+		t.Fatalf("ConfigureVision: %v", err)
+	}
+	if res.GetCapabilities().GetSemanticModel() != "ViT-SO400M-16-SigLIP2-384" ||
+		res.GetCapabilities().GetFaceModel() != "antelopev2" ||
+		res.GetCapabilities().GetOcrModel() != "PP-OCRv5_server" {
+		t.Fatalf("ConfigureVision capabilities = %+v", res.GetCapabilities())
+	}
+	if p.cfg.IdleTTLSeconds != 120 || p.cfg.MinFaceScore != 0.8 || p.cfg.OCRMaxResolution != 1024 {
+		t.Fatalf("ConfigureVision did not update plugin cfg: %+v", p.cfg)
+	}
+
+	// P1-03: ModelTtlSeconds=0 disables idle eviction; toggling PreferHardwareEP closes pooled sessions.
+	now := time.Date(2026, 2, 1, 12, 0, 0, 0, time.UTC)
+	closed := 0
+	p.pool = newSessionPool(5*time.Minute, func(any) { closed++ })
+	p.pool.now = func() time.Time { return now }
+	_, rel, err := p.pool.Acquire("ep-test", func() (any, error) { return "s1", nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	rel()
+	if _, err := p.ConfigureVision(ctx, pluginv1.ConfigureVisionRequest_builder{
+		ModelTtlSeconds:  new(int32(0)),
+		PreferHardwareEp: new(false),
+	}.Build()); err != nil {
+		t.Fatalf("ConfigureVision(ttl=0): %v", err)
+	}
+	now = now.Add(24 * time.Hour)
+	if n := p.pool.EvictIdle(); n != 0 || closed != 0 {
+		t.Fatalf("TTL=0 should disable idle eviction, got evicted=%d closed=%d", n, closed)
+	}
+	if _, err := p.ConfigureVision(ctx, pluginv1.ConfigureVisionRequest_builder{
+		PreferHardwareEp: new(true),
+	}.Build()); err != nil {
+		t.Fatalf("ConfigureVision(toggle EP): %v", err)
+	}
+	if closed != 1 {
+		t.Fatalf("toggling PreferHardwareEP must close pooled sessions: closed=%d, want 1", closed)
+	}
+
+	// R2-P1-01: Switching ClipModel MUST clear the in-process VectorIndex so
+	// incompatible embedding spaces (even with matching 768-dim width) never mix.
+	qBytes, qScale := QuantizeInt8([]float32{1, 0, 0, 0})
+	p.vectors.Upsert("asset-1", "owner-1", qBytes, qScale)
+	if p.vectors.Count() != 1 {
+		t.Fatalf("vectors.Count before switch = %d, want 1", p.vectors.Count())
+	}
+	// Same model must preserve indexed vectors.
+	if _, err := p.ConfigureVision(ctx, pluginv1.ConfigureVisionRequest_builder{
+		ClipModel: new("ViT-SO400M-16-SigLIP2-384"),
+	}.Build()); err != nil {
+		t.Fatalf("ConfigureVision(same clip model): %v", err)
+	}
+	if p.vectors.Count() != 1 {
+		t.Fatalf("ConfigureVision with unchanged ClipModel cleared index: count=%d, want 1", p.vectors.Count())
+	}
+	// Different model MUST clear indexed vectors.
+	if _, err := p.ConfigureVision(ctx, pluginv1.ConfigureVisionRequest_builder{
+		ClipModel: new("nllb-clip-base-siglip"),
+	}.Build()); err != nil {
+		t.Fatalf("ConfigureVision(switch clip model): %v", err)
+	}
+	if p.vectors.Count() != 0 {
+		t.Fatalf("R2-P1-01 VIOLATION: switching ClipModel left %d stale vectors in index, want 0", p.vectors.Count())
+	}
+}

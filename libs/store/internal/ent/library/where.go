@@ -721,6 +721,16 @@ func StorageTemplateContainsFold(v string) predicate.Library {
 	return predicate.Library(sql.FieldContainsFold(FieldStorageTemplate, v))
 }
 
+// ExclusionPatternsIsNil applies the IsNil predicate on the "exclusion_patterns" field.
+func ExclusionPatternsIsNil() predicate.Library {
+	return predicate.Library(sql.FieldIsNull(FieldExclusionPatterns))
+}
+
+// ExclusionPatternsNotNil applies the NotNil predicate on the "exclusion_patterns" field.
+func ExclusionPatternsNotNil() predicate.Library {
+	return predicate.Library(sql.FieldNotNull(FieldExclusionPatterns))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.Library {
 	return predicate.Library(sql.FieldEQ(FieldCreatedAt, v))

@@ -47,6 +47,7 @@ func (Library) Fields() []ent.Field {
 		field.Bool("managed_upload").Default(false),
 		field.UUID("owner_user_id", core.ID{}).Optional().Nillable(),
 		field.String("storage_template").Default(""),
+		field.Strings("exclusion_patterns").Optional(),
 		field.Time("created_at").Default(time.Now).Immutable(),
 		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),
 	}

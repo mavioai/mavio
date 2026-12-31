@@ -19,18 +19,20 @@ import {
   usePhotoActions,
   usePhotoAlbumActivities,
   usePhotoAssetDetail,
+  usePhotoAssetFiles,
   usePhotoPeople,
   usePhotoSearchSimilar,
   usePhotoTags,
 } from "@mavio/client-ts";
-import Hls from "hls.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
 import { Button } from "../ui.tsx";
+import { attachPhotoVideoSource, downloadPhotoMedia, needsPhotoAuthHeaders, PhotoHlsVideo } from "./hls-video.tsx";
 import { LocationPickerDialog, MiniMapWidget } from "./map-view.tsx";
 import { SharedLinkDialog, ShiftDateDialog } from "./modals.tsx";
+import { Panorama360Viewer } from "./panorama-viewer.tsx";
 import { usePhotoSpace } from "./photo-context.tsx";
 
 export interface LightboxProps {
@@ -103,6 +105,10 @@ export function PhotoLightbox({
   const [renameFaceDraft, setRenameFaceDraft] = useState("");
   const [commentDraft, setCommentDraft] = useState("");
   const [showShiftDate, setShowShiftDate] = useState(false);
+  const [showExactDate, setShowExactDate] = useState(false);
+  const [exactDateDraft, setExactDateDraft] = useState("");
+  const [exactTzDraft, setExactTzDraft] = useState("");
+  const [videoSpeed, setVideoSpeed] = useState(1);
   const [showLocationPicker, setShowLocationPicker] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
 
@@ -113,6 +119,44 @@ export function PhotoLightbox({
   const actions = usePhotoActions(server);
   const allPeople = usePhotoPeople(server, false, showFaces || panel === "info").data ?? [];
   const allTags = usePhotoTags(server, panel === "info").data ?? [];
+  const assetFiles = usePhotoAssetFiles(server, itemId, panel === "info", lockedToken).data ?? [];
+
+  // G-05 & P1-07: Sync ?asset=<itemId> URL parameter for shareable deep links &
+  // browser Back close, using a stable ref for onClose (so parent re-renders
+  // never wipe ?asset=) and suppressing URL writes for Locked Folder assets.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !itemId || lockedToken) return;
+    const url = new URL(window.location.href);
+    const hadAsset = url.searchParams.has("asset");
+    url.searchParams.set("asset", itemId);
+    if (!hadAsset) {
+      window.history.pushState({ mavioLightbox: true }, "", url.toString());
+    } else {
+      window.history.replaceState({ mavioLightbox: true }, "", url.toString());
+    }
+  }, [itemId, lockedToken]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || lockedToken) return;
+    const onPop = () => {
+      const url = new URL(window.location.href);
+      if (!url.searchParams.has("asset")) {
+        onCloseRef.current();
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("asset")) {
+        url.searchParams.delete("asset");
+        window.history.replaceState(null, "", url.toString());
+      }
+    };
+  }, [lockedToken]);
 
   const activeAlbumId = albumId || asset?.albumIds?.[0];
   const activities = usePhotoAlbumActivities(server, panel === "activity" ? activeAlbumId : undefined, itemId).data ?? [];
@@ -173,23 +217,25 @@ export function PhotoLightbox({
     setEditorDirty(false);
   }, [asset]);
 
-  // Attach hls.js automatically if streamUrl is an HLS playlist (.m3u8).
+  // Attach hls.js automatically (with auth headers for Locked Folder / API Key, P1-01).
   const videoSrc = useMemo(() => {
     if (!asset || asset.mediaType !== PhotoMediaType.VIDEO) return "";
     return photoMediaUrl(server, asset.streamUrl || asset.originalUrl);
+  }, [asset, server]);
+  const videoFallbackUrl = useMemo(() => {
+    if (!asset || asset.mediaType !== PhotoMediaType.VIDEO) return "";
+    return photoMediaUrl(server, asset.originalUrl);
   }, [asset, server]);
 
   useEffect(() => {
     const el = videoRef.current;
     if (!el || !videoSrc) return;
-    if (videoSrc.includes(".m3u8") && Hls.isSupported()) {
-      const hls = new Hls();
-      hls.loadSource(videoSrc);
-      hls.attachMedia(el);
-      return () => hls.destroy();
-    }
-    el.src = videoSrc;
-  }, [videoSrc]);
+    return attachPhotoVideoSource(el, videoSrc, {
+      server,
+      lockedToken,
+      fallbackUrl: videoFallbackUrl,
+    });
+  }, [lockedToken, server, videoFallbackUrl, videoSrc]);
 
   // Preload adjacent signed preview URLs.
   useEffect(() => {
@@ -307,7 +353,7 @@ export function PhotoLightbox({
         setPanel((p) => (p === "info" ? "none" : "info"));
       } else if (e.key === "f" || e.key === "F") {
         if (asset) {
-          actions.updateAssets.mutate({ itemIds: [asset.itemId], setFavorite: true, favorite: !asset.favorite });
+          actions.updateAssets.mutate({ itemIds: [asset.itemId], setFavorite: true, favorite: !asset.favorite, lockedToken });
         }
       } else if (e.key === "z" || e.key === "Z") {
         setZoom((z) => {
@@ -511,7 +557,7 @@ export function PhotoLightbox({
   const saveInspectorMeta = () => {
     if (!asset) return;
     actions.updateAssets.mutate(
-      { itemIds: [asset.itemId], description: descDraft, rating: ratingDraft },
+      { itemIds: [asset.itemId], description: descDraft, rating: ratingDraft, lockedToken },
       { onSuccess: () => notify("Metadata saved") },
     );
   };
@@ -642,6 +688,7 @@ export function PhotoLightbox({
                   itemIds: [asset.itemId],
                   setFavorite: true,
                   favorite: !asset.favorite,
+                  lockedToken,
                 })
               }
               className="flex size-9 items-center justify-center rounded-full hover:bg-white/10"
@@ -664,6 +711,15 @@ export function PhotoLightbox({
               href={photoMediaUrl(server, asset.originalUrl)}
               download={asset.originalFileName}
               title="Download original"
+              onClick={(e) => {
+                const url = photoMediaUrl(server, asset.originalUrl);
+                if (needsPhotoAuthHeaders(url)) {
+                  e.preventDefault();
+                  void downloadPhotoMedia(url, asset.originalFileName, server, lockedToken).catch(() =>
+                    notify("Download failed"),
+                  );
+                }
+              }}
               className="flex size-9 items-center justify-center rounded-full hover:bg-white/10"
             >
               <Icon name="downloads" size={18} />
@@ -723,32 +779,56 @@ export function PhotoLightbox({
             </button>
           )}
 
-          {isVideo ? (
-            <video
-              ref={videoRef}
-              controls
-              autoPlay
-              playsInline
+          {isVideo && is360 ? (
+            <Panorama360Viewer
+              src={videoSrc}
+              fallbackUrl={videoFallbackUrl}
+              isVideo
+              server={server}
+              lockedToken={lockedToken}
               poster={asset ? photoMediaUrl(server, asset.previewUrl || asset.thumbUrl) : undefined}
-              className="max-h-full max-w-full rounded-lg"
             />
+          ) : isVideo ? (
+            <div className="relative flex max-h-full max-w-full flex-col items-center">
+              <video
+                ref={videoRef}
+                controls
+                autoPlay
+                playsInline
+                poster={asset ? photoMediaUrl(server, asset.previewUrl || asset.thumbUrl) : undefined}
+                className="max-h-[calc(100vh-11rem)] max-w-full rounded-lg"
+              />
+              <div className="mt-2 flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1 text-[11px] text-white/80">
+                <span>HLS Adaptive</span>
+                <span>·</span>
+                {[0.5, 1, 1.5, 2].map((spd) => (
+                  <button
+                    key={spd}
+                    type="button"
+                    onClick={() => {
+                      setVideoSpeed(spd);
+                      if (videoRef.current) videoRef.current.playbackRate = spd;
+                    }}
+                    className={`rounded-full px-1.5 py-0.5 ${videoSpeed === spd ? "bg-accent text-white" : "hover:bg-white/15"}`}
+                  >
+                    {spd}×
+                  </button>
+                ))}
+              </div>
+            </div>
           ) : playingMotion && asset?.motionUrl ? (
-            <video
+            <PhotoHlsVideo
               src={photoMediaUrl(server, asset.motionUrl)}
+              server={server}
+              lockedToken={lockedToken}
               autoPlay
+              controls={false}
               loop
               playsInline
               className="max-h-full max-w-full rounded-lg"
             />
           ) : is360 ? (
-            <div
-              className="h-full w-full cursor-grab bg-cover active:cursor-grabbing"
-              style={{
-                backgroundImage: `url(${imageSrc})`,
-                backgroundPosition: `${panoOffset.x}% ${panoOffset.y}%`,
-                backgroundSize: "180%",
-              }}
-            />
+            <Panorama360Viewer src={imageSrc} server={server} lockedToken={lockedToken} />
           ) : (
             <>
               <div
@@ -1191,14 +1271,74 @@ export function PhotoLightbox({
             <div className="flex flex-col gap-1.5 border-t border-white/10 pt-3 text-xs text-white/80">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-white">Details</span>
-                <button
-                  type="button"
-                  onClick={() => setShowShiftDate(true)}
-                  className="text-accent-text hover:underline"
-                >
-                  Edit Date / TZ
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (asset.takenAt) {
+                        const d = new Date(Number(asset.takenAt.seconds) * 1000);
+                        setExactDateDraft(d.toISOString().slice(0, 16));
+                      }
+                      setExactTzDraft(asset.exif?.timeZone ?? "");
+                      setShowExactDate((v) => !v);
+                    }}
+                    className="text-accent-text hover:underline"
+                  >
+                    Set Date
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowShiftDate(true)}
+                    className="text-accent-text hover:underline"
+                  >
+                    Shift TZ
+                  </button>
+                </div>
               </div>
+              {showExactDate && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!exactDateDraft) return;
+                    actions.updateAssets.mutate(
+                      {
+                        itemIds: [asset.itemId],
+                        takenAt: new Date(exactDateDraft),
+                        timeZone: exactTzDraft || undefined,
+                        lockedToken,
+                      },
+                      {
+                        onSuccess: () => {
+                          setShowExactDate(false);
+                          notify("Date updated");
+                        },
+                      },
+                    );
+                  }}
+                  className="my-1 flex flex-col gap-1.5 rounded-lg bg-white/10 p-2"
+                >
+                  <input
+                    type="datetime-local"
+                    value={exactDateDraft}
+                    onChange={(e) => setExactDateDraft(e.target.value)}
+                    className="rounded border border-white/15 bg-black/40 px-2 py-1 text-xs text-white"
+                  />
+                  <input
+                    value={exactTzDraft}
+                    onChange={(e) => setExactTzDraft(e.target.value)}
+                    placeholder="IANA TZ (e.g. Asia/Shanghai)"
+                    className="rounded border border-white/15 bg-black/40 px-2 py-1 text-xs text-white"
+                  />
+                  <div className="flex justify-end gap-1.5">
+                    <button type="button" onClick={() => setShowExactDate(false)} className="rounded bg-white/10 px-2 py-0.5">
+                      Cancel
+                    </button>
+                    <button type="submit" className="rounded bg-accent px-2 py-0.5 font-medium text-white">
+                      Save
+                    </button>
+                  </div>
+                </form>
+              )}
               <div className="break-all">{asset.originalFileName}</div>
               <div>
                 {asset.width} × {asset.height} · {formatPhotoBytes(asset.fileSize)}
@@ -1227,6 +1367,51 @@ export function PhotoLightbox({
                   {asset.exif.bitsPerSample > 0 && <span>{asset.exif.bitsPerSample}-bit</span>}
                   {asset.exif.isHdr && <span className="rounded bg-amber-400/20 px-1 text-amber-300">HDR</span>}
                 </div>
+              </div>
+            )}
+
+            {/* Derived & Companion Files (G-15) */}
+            {assetFiles.length > 0 && (
+              <div className="flex flex-col gap-1.5 border-t border-white/10 pt-3 text-xs">
+                <div className="font-semibold text-white">Derived Files ({assetFiles.length})</div>
+                {assetFiles.map((f) => (
+                  <div key={f.kind} className="flex items-center justify-between gap-2 rounded-lg bg-white/10 px-2.5 py-1.5">
+                    <div className="min-w-0">
+                      <div className="truncate font-medium text-white">{f.kind}</div>
+                      <div className="text-[10px] text-white/60">{formatPhotoBytes(f.sizeBytes)}</div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <a
+                        href={photoMediaUrl(server, f.downloadUrl)}
+                        download={f.filename}
+                        onClick={(e) => {
+                          const url = photoMediaUrl(server, f.downloadUrl);
+                          if (needsPhotoAuthHeaders(url)) {
+                            e.preventDefault();
+                            void downloadPhotoMedia(url, f.filename, server, lockedToken).catch(() =>
+                              notify(`Failed to download ${f.kind}`),
+                            );
+                          }
+                        }}
+                        className="rounded bg-white/15 px-2 py-0.5 text-[11px] hover:bg-white/25"
+                      >
+                        Get
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          actions.deleteAssetFile.mutate(
+                            { itemId: asset.itemId, kind: f.kind, lockedToken },
+                            { onSuccess: () => notify(`Deleted ${f.kind}`) },
+                          )
+                        }
+                        className="rounded bg-rose-500/20 px-2 py-0.5 text-[11px] text-rose-300 hover:bg-rose-500/35"
+                      >
+                        Del
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
 
@@ -1339,6 +1524,7 @@ export function PhotoLightbox({
                           asset.visibility === PhotoVisibility.ARCHIVE
                             ? PhotoVisibility.TIMELINE
                             : PhotoVisibility.ARCHIVE,
+                        lockedToken,
                       },
                       { onSuccess: () => notify("Updated archive state") },
                     )
@@ -1351,18 +1537,44 @@ export function PhotoLightbox({
                   type="button"
                   onClick={() =>
                     actions.updateAssets.mutate(
-                      { itemIds: [asset.itemId], visibility: PhotoVisibility.LOCKED },
-                      { onSuccess: () => notify("Moved to Locked Vault") },
+                      {
+                        itemIds: [asset.itemId],
+                        visibility:
+                          asset.visibility === PhotoVisibility.LOCKED
+                            ? PhotoVisibility.TIMELINE
+                            : PhotoVisibility.LOCKED,
+                        lockedToken,
+                      },
+                      {
+                        onSuccess: () =>
+                          notify(
+                            asset.visibility === PhotoVisibility.LOCKED
+                              ? "Moved out of Locked Vault"
+                              : "Moved to Locked Vault",
+                          ),
+                      },
                     )
                   }
                   className="rounded-lg bg-white/10 px-2 py-1.5 text-left hover:bg-white/20"
                 >
-                  Move to Vault
+                  {asset.visibility === PhotoVisibility.LOCKED ? "Move out of Vault" : "Move to Vault"}
                 </button>
                 {asset.isEdited && (
                   <a
                     href={photoMediaUrl(server, asset.fullsizeUrl || asset.previewUrl)}
                     download={`edited_${asset.originalFileName}.webp`}
+                    onClick={(e) => {
+                      const url = photoMediaUrl(server, asset.fullsizeUrl || asset.previewUrl);
+                      if (needsPhotoAuthHeaders(url)) {
+                        e.preventDefault();
+                        void downloadPhotoMedia(
+                          url,
+                          `edited_${asset.originalFileName}.webp`,
+                          server,
+                          lockedToken,
+                        ).catch(() => notify("Download failed"));
+                      }
+                    }}
                     className="rounded-lg bg-white/10 px-2 py-1.5 text-left hover:bg-white/20"
                   >
                     Download Edited
@@ -1392,6 +1604,20 @@ export function PhotoLightbox({
                 >
                   Refresh EXIF
                 </button>
+                {asset.livePhotoVideoId && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      actions.updateAssets.mutate(
+                        { itemIds: [asset.itemId], setLivePhotoVideoId: true, livePhotoVideoId: "", lockedToken },
+                        { onSuccess: () => notify("Live Photo unlinked") },
+                      )
+                    }
+                    className="rounded-lg bg-white/10 px-2 py-1.5 text-left hover:bg-white/20"
+                  >
+                    Unlink Live Photo
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() =>
@@ -1557,7 +1783,7 @@ export function PhotoLightbox({
           onClose={() => setShowLocationPicker(false)}
           onConfirm={(lat, lon) => {
             actions.updateAssets.mutate(
-              { itemIds: [asset.itemId], setCoords: true, latitude: lat, longitude: lon },
+              { itemIds: [asset.itemId], setCoords: true, latitude: lat, longitude: lon, lockedToken },
               {
                 onSuccess: () => {
                   setShowLocationPicker(false);

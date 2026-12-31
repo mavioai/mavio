@@ -14669,6 +14669,14 @@
             "type": "string",
             "title": "storage_template",
             "description": "Path template used to organize uploaded files below the library's first path."
+          },
+          "exclusionPatterns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "exclusion_patterns",
+            "description": "Gitignore-style glob patterns excluded during reconciliation scans."
           }
         },
         "title": "Library",
@@ -14815,6 +14823,16 @@
             "type": "string",
             "title": "storage_template",
             "maxLength": 256
+          },
+          "exclusionPatterns": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            },
+            "title": "exclusion_patterns",
+            "maxItems": 128
           }
         },
         "title": "LibrarySpec",
@@ -22633,6 +22651,45 @@
         "title": "AssetOcr",
         "additionalProperties": false
       },
+      "mavio.photos.v1.BulkSharePeopleRequest": {
+        "type": "object",
+        "properties": {
+          "personIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "person_ids",
+            "minItems": 1
+          },
+          "userIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "user_ids",
+            "minItems": 1
+          },
+          "revoke": {
+            "type": "boolean",
+            "title": "revoke"
+          }
+        },
+        "title": "BulkSharePeopleRequest",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.BulkSharePeopleResponse": {
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": "integer",
+            "title": "updated",
+            "format": "int32"
+          }
+        },
+        "title": "BulkSharePeopleResponse",
+        "additionalProperties": false
+      },
       "mavio.photos.v1.BulkUnstackRequest": {
         "type": "object",
         "properties": {
@@ -22658,6 +22715,49 @@
           }
         },
         "title": "BulkUnstackResponse",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.BulkUpdatePeopleRequest": {
+        "type": "object",
+        "properties": {
+          "personIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "person_ids",
+            "minItems": 1
+          },
+          "setHidden": {
+            "type": "boolean",
+            "title": "set_hidden"
+          },
+          "hidden": {
+            "type": "boolean",
+            "title": "hidden"
+          },
+          "setFavorite": {
+            "type": "boolean",
+            "title": "set_favorite"
+          },
+          "favorite": {
+            "type": "boolean",
+            "title": "favorite"
+          }
+        },
+        "title": "BulkUpdatePeopleRequest",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.BulkUpdatePeopleResponse": {
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": "integer",
+            "title": "updated",
+            "format": "int32"
+          }
+        },
+        "title": "BulkUpdatePeopleResponse",
         "additionalProperties": false
       },
       "mavio.photos.v1.CalendarHeatmapDay": {
@@ -23253,6 +23353,35 @@
         "title": "DeleteAlbumResponse",
         "additionalProperties": false
       },
+      "mavio.photos.v1.DeleteAssetFileRequest": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "title": "item_id",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "title": "kind"
+          },
+          "lockedToken": {
+            "type": "string",
+            "title": "locked_token"
+          }
+        },
+        "title": "DeleteAssetFileRequest",
+        "required": [
+          "itemId",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.DeleteAssetFileResponse": {
+        "type": "object",
+        "title": "DeleteAssetFileResponse",
+        "additionalProperties": false
+      },
       "mavio.photos.v1.DeleteAssetMetadataRequest": {
         "type": "object",
         "properties": {
@@ -23343,6 +23472,53 @@
       "mavio.photos.v1.DeleteMemoryResponse": {
         "type": "object",
         "title": "DeleteMemoryResponse",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.DeletePeopleRequest": {
+        "type": "object",
+        "properties": {
+          "personIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "person_ids",
+            "minItems": 1
+          }
+        },
+        "title": "DeletePeopleRequest",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.DeletePeopleResponse": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "integer",
+            "title": "deleted",
+            "format": "int32"
+          }
+        },
+        "title": "DeletePeopleResponse",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.DeletePersonRequest": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "title": "person_id",
+            "format": "uuid"
+          }
+        },
+        "title": "DeletePersonRequest",
+        "required": [
+          "personId"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.DeletePersonResponse": {
+        "type": "object",
+        "title": "DeletePersonResponse",
         "additionalProperties": false
       },
       "mavio.photos.v1.DeleteSharedLinkRequest": {
@@ -23489,6 +23665,58 @@
           }
         },
         "title": "DuplicateResolution",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.DuplicateWorkflowRequest": {
+        "type": "object",
+        "properties": {
+          "workflowId": {
+            "type": "string",
+            "title": "workflow_id",
+            "format": "uuid"
+          }
+        },
+        "title": "DuplicateWorkflowRequest",
+        "required": [
+          "workflowId"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.DuplicateWorkflowResponse": {
+        "type": "object",
+        "properties": {
+          "workflow": {
+            "title": "workflow",
+            "$ref": "#/components/schemas/mavio.photos.v1.PhotoWorkflow"
+          }
+        },
+        "title": "DuplicateWorkflowResponse",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.EmptyPhotoQueueRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "name"
+          }
+        },
+        "title": "EmptyPhotoQueueRequest",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.EmptyPhotoQueueResponse": {
+        "type": "object",
+        "properties": {
+          "cleared": {
+            "type": "integer",
+            "title": "cleared",
+            "format": "int32"
+          }
+        },
+        "title": "EmptyPhotoQueueResponse",
         "additionalProperties": false
       },
       "mavio.photos.v1.EmptyTrashRequest": {
@@ -23843,6 +24071,22 @@
           "favoriteOnly": {
             "type": "boolean",
             "title": "favorite_only"
+          },
+          "includeArchived": {
+            "type": "boolean",
+            "title": "include_archived"
+          },
+          "withSharedAlbums": {
+            "type": "boolean",
+            "title": "with_shared_albums"
+          },
+          "takenAfter": {
+            "title": "taken_after",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          },
+          "takenBefore": {
+            "title": "taken_before",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
           }
         },
         "title": "GetMapClustersRequest",
@@ -23888,6 +24132,43 @@
         "title": "GetPersonResponse",
         "additionalProperties": false
       },
+      "mavio.photos.v1.GetPersonStatsRequest": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "title": "person_id",
+            "format": "uuid"
+          }
+        },
+        "title": "GetPersonStatsRequest",
+        "required": [
+          "personId"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.GetPersonStatsResponse": {
+        "type": "object",
+        "properties": {
+          "photoCount": {
+            "type": "integer",
+            "title": "photo_count",
+            "format": "int32"
+          },
+          "videoCount": {
+            "type": "integer",
+            "title": "video_count",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "title": "total_count",
+            "format": "int32"
+          }
+        },
+        "title": "GetPersonStatsResponse",
+        "additionalProperties": false
+      },
       "mavio.photos.v1.GetPhotoJobStatsRequest": {
         "type": "object",
         "title": "GetPhotoJobStatsRequest",
@@ -23905,6 +24186,41 @@
           }
         },
         "title": "GetPhotoJobStatsResponse",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.GetPhotoQueuesRequest": {
+        "type": "object",
+        "title": "GetPhotoQueuesRequest",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.GetPhotoQueuesResponse": {
+        "type": "object",
+        "properties": {
+          "queues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.photos.v1.PhotoQueueStatus"
+            },
+            "title": "queues"
+          }
+        },
+        "title": "GetPhotoQueuesResponse",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.GetPhotoSystemConfigRequest": {
+        "type": "object",
+        "title": "GetPhotoSystemConfigRequest",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.GetPhotoSystemConfigResponse": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "title": "config",
+            "$ref": "#/components/schemas/mavio.photos.v1.PhotoSystemConfig"
+          }
+        },
+        "title": "GetPhotoSystemConfigResponse",
         "additionalProperties": false
       },
       "mavio.photos.v1.GetPhotoUserSettingsRequest": {
@@ -24016,6 +24332,81 @@
           }
         },
         "title": "GetSearchFiltersResponse",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.GetSearchStatsRequest": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "title": "filter",
+            "$ref": "#/components/schemas/mavio.photos.v1.SearchPhotosRequest"
+          }
+        },
+        "title": "GetSearchStatsRequest",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.GetSearchStatsResponse": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "total",
+            "format": "int32"
+          },
+          "photoCount": {
+            "type": "integer",
+            "title": "photo_count",
+            "format": "int32"
+          },
+          "videoCount": {
+            "type": "integer",
+            "title": "video_count",
+            "format": "int32"
+          }
+        },
+        "title": "GetSearchStatsResponse",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.GetSearchSuggestionsRequest": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "field",
+            "description": "\"country\", \"state\", \"city\", \"make\", \"model\", \"lens_model\""
+          },
+          "prefix": {
+            "type": "string",
+            "title": "prefix"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "limit",
+            "format": "int32"
+          },
+          "withPartners": {
+            "type": "boolean",
+            "title": "with_partners"
+          }
+        },
+        "title": "GetSearchSuggestionsRequest",
+        "required": [
+          "field"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.GetSearchSuggestionsResponse": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "values"
+          }
+        },
+        "title": "GetSearchSuggestionsResponse",
         "additionalProperties": false
       },
       "mavio.photos.v1.GetStackRequest": {
@@ -24508,6 +24899,39 @@
         "title": "ListAlbumsResponse",
         "additionalProperties": false
       },
+      "mavio.photos.v1.ListAssetFilesRequest": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "title": "item_id",
+            "format": "uuid"
+          },
+          "lockedToken": {
+            "type": "string",
+            "title": "locked_token"
+          }
+        },
+        "title": "ListAssetFilesRequest",
+        "required": [
+          "itemId"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.ListAssetFilesResponse": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.photos.v1.PhotoAssetFile"
+            },
+            "title": "files"
+          }
+        },
+        "title": "ListAssetFilesResponse",
+        "additionalProperties": false
+      },
       "mavio.photos.v1.ListAssetMetadataRequest": {
         "type": "object",
         "properties": {
@@ -24958,6 +25382,25 @@
           }
         },
         "title": "ListWorkflowLogsResponse",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.ListWorkflowTemplatesRequest": {
+        "type": "object",
+        "title": "ListWorkflowTemplatesRequest",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.ListWorkflowTemplatesResponse": {
+        "type": "object",
+        "properties": {
+          "templates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.photos.v1.PhotoWorkflowTemplate"
+            },
+            "title": "templates"
+          }
+        },
+        "title": "ListWorkflowTemplatesResponse",
         "additionalProperties": false
       },
       "mavio.photos.v1.ListWorkflowsRequest": {
@@ -25497,6 +25940,34 @@
         "title": "PhotoAsset",
         "additionalProperties": false
       },
+      "mavio.photos.v1.PhotoAssetFile": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "kind"
+          },
+          "filename": {
+            "type": "string",
+            "title": "filename"
+          },
+          "sizeBytes": {
+            "type": "string",
+            "title": "size_bytes",
+            "format": "int64"
+          },
+          "modifiedAt": {
+            "title": "modified_at",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          },
+          "downloadUrl": {
+            "type": "string",
+            "title": "download_url"
+          }
+        },
+        "title": "PhotoAssetFile",
+        "additionalProperties": false
+      },
       "mavio.photos.v1.PhotoAssetMetadataEntry": {
         "type": "object",
         "properties": {
@@ -25674,6 +26145,33 @@
         "title": "PhotoFace",
         "additionalProperties": false
       },
+      "mavio.photos.v1.PhotoFailedJob": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "id"
+          },
+          "queue": {
+            "type": "string",
+            "title": "queue"
+          },
+          "itemId": {
+            "type": "string",
+            "title": "item_id"
+          },
+          "errorMessage": {
+            "type": "string",
+            "title": "error_message"
+          },
+          "failedAt": {
+            "title": "failed_at",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          }
+        },
+        "title": "PhotoFailedJob",
+        "additionalProperties": false
+      },
       "mavio.photos.v1.PhotoFolder": {
         "type": "object",
         "properties": {
@@ -25786,6 +26284,30 @@
           }
         },
         "title": "PhotoJobQueueStat",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.PhotoLibraryPathValidation": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "path"
+          },
+          "valid": {
+            "type": "boolean",
+            "title": "valid"
+          },
+          "message": {
+            "type": "string",
+            "title": "message"
+          },
+          "sampleFiles": {
+            "type": "integer",
+            "title": "sample_files",
+            "format": "int32"
+          }
+        },
+        "title": "PhotoLibraryPathValidation",
         "additionalProperties": false
       },
       "mavio.photos.v1.PhotoMediaType": {
@@ -25969,6 +26491,53 @@
         "title": "PhotoPlace",
         "additionalProperties": false
       },
+      "mavio.photos.v1.PhotoQueueStatus": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "name"
+          },
+          "waiting": {
+            "type": "integer",
+            "title": "waiting",
+            "format": "int32"
+          },
+          "active": {
+            "type": "integer",
+            "title": "active",
+            "format": "int32"
+          },
+          "completed": {
+            "type": "integer",
+            "title": "completed",
+            "format": "int32"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "failed",
+            "format": "int32"
+          },
+          "paused": {
+            "type": "boolean",
+            "title": "paused"
+          },
+          "concurrency": {
+            "type": "integer",
+            "title": "concurrency",
+            "format": "int32"
+          },
+          "recentFailures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.photos.v1.PhotoFailedJob"
+            },
+            "title": "recent_failures"
+          }
+        },
+        "title": "PhotoQueueStatus",
+        "additionalProperties": false
+      },
       "mavio.photos.v1.PhotoStackInfo": {
         "type": "object",
         "properties": {
@@ -25991,6 +26560,158 @@
           }
         },
         "title": "PhotoStackInfo",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.PhotoSystemConfig": {
+        "type": "object",
+        "properties": {
+          "thumbnailSize": {
+            "type": "integer",
+            "title": "thumbnail_size",
+            "format": "int32"
+          },
+          "previewSize": {
+            "type": "integer",
+            "title": "preview_size",
+            "format": "int32"
+          },
+          "fullsizeSize": {
+            "type": "integer",
+            "title": "fullsize_size",
+            "format": "int32"
+          },
+          "imageQuality": {
+            "type": "integer",
+            "title": "image_quality",
+            "format": "int32"
+          },
+          "extractRawEmbed": {
+            "type": "boolean",
+            "title": "extract_raw_embed"
+          },
+          "videoCodec": {
+            "type": "string",
+            "title": "video_codec"
+          },
+          "videoCrf": {
+            "type": "integer",
+            "title": "video_crf",
+            "format": "int32"
+          },
+          "videoMaxResolution": {
+            "type": "integer",
+            "title": "video_max_resolution",
+            "format": "int32"
+          },
+          "videoHwaccel": {
+            "type": "boolean",
+            "title": "video_hwaccel"
+          },
+          "videoToneMapping": {
+            "type": "string",
+            "title": "video_tone_mapping"
+          },
+          "mlClipModel": {
+            "type": "string",
+            "title": "ml_clip_model"
+          },
+          "mlFaceModel": {
+            "type": "string",
+            "title": "ml_face_model"
+          },
+          "mlOcrModel": {
+            "type": "string",
+            "title": "ml_ocr_model"
+          },
+          "mlMinFaceScore": {
+            "oneOf": [
+              {
+                "type": "number",
+                "format": "float"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "NaN",
+                  "Infinity",
+                  "-Infinity"
+                ]
+              }
+            ],
+            "title": "ml_min_face_score"
+          },
+          "mlMaxFaceDistance": {
+            "oneOf": [
+              {
+                "type": "number",
+                "format": "float"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "NaN",
+                  "Infinity",
+                  "-Infinity"
+                ]
+              }
+            ],
+            "title": "ml_max_face_distance"
+          },
+          "mlDefaultMinFaces": {
+            "type": "integer",
+            "title": "ml_default_min_faces",
+            "format": "int32"
+          },
+          "mlClipMinScore": {
+            "oneOf": [
+              {
+                "type": "number",
+                "format": "float"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "NaN",
+                  "Infinity",
+                  "-Infinity"
+                ]
+              }
+            ],
+            "title": "ml_clip_min_score"
+          },
+          "mlOcrMaxResolution": {
+            "type": "integer",
+            "title": "ml_ocr_max_resolution",
+            "format": "int32"
+          },
+          "mlModelTtlSeconds": {
+            "type": "integer",
+            "title": "ml_model_ttl_seconds",
+            "format": "int32"
+          },
+          "mlPreferHardwareEp": {
+            "type": "boolean",
+            "title": "ml_prefer_hardware_ep"
+          },
+          "trashRetentionDays": {
+            "type": "integer",
+            "title": "trash_retention_days",
+            "format": "int32"
+          },
+          "defaultStorageTemplate": {
+            "type": "string",
+            "title": "default_storage_template"
+          },
+          "mapLightTileUrl": {
+            "type": "string",
+            "title": "map_light_tile_url"
+          },
+          "mapDarkTileUrl": {
+            "type": "string",
+            "title": "map_dark_tile_url"
+          }
+        },
+        "title": "PhotoSystemConfig",
         "additionalProperties": false
       },
       "mavio.photos.v1.PhotoTag": {
@@ -26174,6 +26895,37 @@
         "title": "PhotoWorkflowLog",
         "additionalProperties": false
       },
+      "mavio.photos.v1.PhotoWorkflowTemplate": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "key"
+          },
+          "name": {
+            "type": "string",
+            "title": "name"
+          },
+          "description": {
+            "type": "string",
+            "title": "description"
+          },
+          "trigger": {
+            "type": "string",
+            "title": "trigger"
+          },
+          "filtersJson": {
+            "type": "string",
+            "title": "filters_json"
+          },
+          "actionsJson": {
+            "type": "string",
+            "title": "actions_json"
+          }
+        },
+        "title": "PhotoWorkflowTemplate",
+        "additionalProperties": false
+      },
       "mavio.photos.v1.PreviewStorageTemplateRequest": {
         "type": "object",
         "properties": {
@@ -26244,6 +26996,60 @@
           }
         },
         "title": "ReassignFaceResponse",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.ReassignFacesRequest": {
+        "type": "object",
+        "properties": {
+          "faceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "face_ids",
+            "description": "Either provide explicit face_ids OR (source_person_id + item_ids) to bulk\n unmerge faces of source_person_id on selected photos."
+          },
+          "sourcePersonId": {
+            "type": "string",
+            "title": "source_person_id"
+          },
+          "itemIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "item_ids"
+          },
+          "targetPersonId": {
+            "type": "string",
+            "title": "target_person_id"
+          },
+          "newPersonName": {
+            "type": "string",
+            "title": "new_person_name"
+          },
+          "detach": {
+            "type": "boolean",
+            "title": "detach"
+          }
+        },
+        "title": "ReassignFacesRequest",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.ReassignFacesResponse": {
+        "type": "object",
+        "properties": {
+          "reassigned": {
+            "type": "integer",
+            "title": "reassigned",
+            "format": "int32"
+          },
+          "person": {
+            "title": "person",
+            "$ref": "#/components/schemas/mavio.photos.v1.PhotoPerson"
+          }
+        },
+        "title": "ReassignFacesResponse",
         "additionalProperties": false
       },
       "mavio.photos.v1.RemoveAlbumAssetsRequest": {
@@ -26432,6 +27238,23 @@
       "mavio.photos.v1.ResolveIntegrityReportResponse": {
         "type": "object",
         "title": "ResolveIntegrityReportResponse",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.RestoreAllTrashRequest": {
+        "type": "object",
+        "title": "RestoreAllTrashRequest",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.RestoreAllTrashResponse": {
+        "type": "object",
+        "properties": {
+          "restored": {
+            "type": "integer",
+            "title": "restored",
+            "format": "int32"
+          }
+        },
+        "title": "RestoreAllTrashResponse",
         "additionalProperties": false
       },
       "mavio.photos.v1.RestoreAssetsRequest": {
@@ -26853,6 +27676,86 @@
           "partnerUserId": {
             "type": "string",
             "title": "partner_user_id"
+          },
+          "hasBbox": {
+            "type": "boolean",
+            "title": "has_bbox"
+          },
+          "west": {
+            "oneOf": [
+              {
+                "type": "number",
+                "format": "double"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "NaN",
+                  "Infinity",
+                  "-Infinity"
+                ]
+              }
+            ],
+            "title": "west"
+          },
+          "south": {
+            "oneOf": [
+              {
+                "type": "number",
+                "format": "double"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "NaN",
+                  "Infinity",
+                  "-Infinity"
+                ]
+              }
+            ],
+            "title": "south"
+          },
+          "east": {
+            "oneOf": [
+              {
+                "type": "number",
+                "format": "double"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "NaN",
+                  "Infinity",
+                  "-Infinity"
+                ]
+              }
+            ],
+            "title": "east"
+          },
+          "north": {
+            "oneOf": [
+              {
+                "type": "number",
+                "format": "double"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "NaN",
+                  "Infinity",
+                  "-Infinity"
+                ]
+              }
+            ],
+            "title": "north"
+          },
+          "includeArchived": {
+            "type": "boolean",
+            "title": "include_archived"
+          },
+          "withSharedAlbums": {
+            "type": "boolean",
+            "title": "with_shared_albums"
           }
         },
         "title": "SearchPhotosRequest",
@@ -27681,6 +28584,22 @@
           "setTags": {
             "type": "boolean",
             "title": "set_tags"
+          },
+          "setLivePhotoVideoId": {
+            "type": "boolean",
+            "title": "set_live_photo_video_id"
+          },
+          "livePhotoVideoId": {
+            "type": "string",
+            "title": "live_photo_video_id"
+          },
+          "timeZone": {
+            "type": "string",
+            "title": "time_zone"
+          },
+          "lockedToken": {
+            "type": "string",
+            "title": "locked_token"
           }
         },
         "title": "UpdateAssetsRequest",
@@ -27874,6 +28793,69 @@
           }
         },
         "title": "UpdatePersonResponse",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.UpdatePhotoQueueRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "name"
+          },
+          "setPaused": {
+            "type": "boolean",
+            "title": "set_paused"
+          },
+          "paused": {
+            "type": "boolean",
+            "title": "paused"
+          },
+          "concurrency": {
+            "type": "integer",
+            "title": "concurrency",
+            "format": "int32"
+          }
+        },
+        "title": "UpdatePhotoQueueRequest",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.UpdatePhotoQueueResponse": {
+        "type": "object",
+        "properties": {
+          "queue": {
+            "title": "queue",
+            "$ref": "#/components/schemas/mavio.photos.v1.PhotoQueueStatus"
+          }
+        },
+        "title": "UpdatePhotoQueueResponse",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.UpdatePhotoSystemConfigRequest": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "title": "config",
+            "$ref": "#/components/schemas/mavio.photos.v1.PhotoSystemConfig"
+          }
+        },
+        "title": "UpdatePhotoSystemConfigRequest",
+        "required": [
+          "config"
+        ],
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.UpdatePhotoSystemConfigResponse": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "title": "config",
+            "$ref": "#/components/schemas/mavio.photos.v1.PhotoSystemConfig"
+          }
+        },
+        "title": "UpdatePhotoSystemConfigResponse",
         "additionalProperties": false
       },
       "mavio.photos.v1.UpdatePhotoUserSettingsRequest": {
@@ -28157,6 +29139,48 @@
           }
         },
         "title": "UpdateWorkflowResponse",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.ValidatePhotoLibraryPathsRequest": {
+        "type": "object",
+        "properties": {
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "paths"
+          },
+          "exclusionPatterns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "exclusion_patterns"
+          }
+        },
+        "title": "ValidatePhotoLibraryPathsRequest",
+        "additionalProperties": false
+      },
+      "mavio.photos.v1.ValidatePhotoLibraryPathsResponse": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/mavio.photos.v1.PhotoLibraryPathValidation"
+            },
+            "title": "results"
+          },
+          "invalidPatterns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "invalid_patterns"
+          }
+        },
+        "title": "ValidatePhotoLibraryPathsResponse",
         "additionalProperties": false
       },
       "mavio.photos.v1.VerifyBackedUpAssetsRequest": {
@@ -38303,18 +39327,43 @@
         }
       }
     },
-    "/v1/photos/admin/jobs:run": {
-      "post": {
+    "/v1/photos/admin/users/{userId}/quota": {
+      "put": {
         "tags": [
           "PhotoAdminService"
         ],
-        "summary": "RunPhotoJob",
-        "operationId": "mavio.photos.v1.PhotoAdminService.RunPhotoJob",
+        "summary": "AdminUpdateUserPhotoQuota",
+        "operationId": "mavio.photos.v1.PhotoAdminService.AdminUpdateUserPhotoQuota",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "user_id",
+              "format": "uuid"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.photos.v1.RunPhotoJobRequest"
+                "type": "object",
+                "properties": {
+                  "quotaBytes": {
+                    "type": "string",
+                    "title": "quota_bytes",
+                    "format": "int64"
+                  },
+                  "storageLabel": {
+                    "type": "string",
+                    "title": "storage_label"
+                  }
+                },
+                "title": "AdminUpdateUserPhotoQuotaRequest",
+                "additionalProperties": false
               }
             }
           },
@@ -38336,7 +39385,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.photos.v1.RunPhotoJobResponse"
+                  "$ref": "#/components/schemas/mavio.photos.v1.AdminUpdateUserPhotoQuotaResponse"
                 }
               }
             }
@@ -38344,49 +39393,44 @@
         }
       }
     },
-    "/v1/auth/api-keys": {
-      "get": {
-        "tags": [
-          "AuthService"
-        ],
-        "summary": "ListApiKeys",
-        "description": "ListApiKeys lists every API key. Administrators only.",
-        "operationId": "mavio.auth.v1.AuthService.ListApiKeys",
-        "responses": {
-          "default": {
-            "description": "An unexpected error response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/google.rpc.Status"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.auth.v1.ListApiKeysResponse"
-                }
-              }
-            }
-          }
-        }
-      },
+    "/v1/collections/{id}/items:add": {
       "post": {
         "tags": [
-          "AuthService"
+          "CollectionService"
         ],
-        "summary": "CreateApiKey",
-        "description": "CreateApiKey makes a token an integration calls the API with, as the\n administrator creating it; the token is returned once. Administrators\n only.",
-        "operationId": "mavio.auth.v1.AuthService.CreateApiKey",
+        "summary": "AddToCollection",
+        "description": "AddToCollection appends items not yet in the collection.",
+        "operationId": "mavio.library.v1.CollectionService.AddToCollection",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "id",
+              "format": "uuid"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.auth.v1.CreateApiKeyRequest"
+                "type": "object",
+                "properties": {
+                  "itemIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "title": "item_ids",
+                    "minItems": 1
+                  }
+                },
+                "title": "AddToCollectionRequest",
+                "additionalProperties": false
               }
             }
           },
@@ -38408,7 +39452,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.auth.v1.CreateApiKeyResponse"
+                  "$ref": "#/components/schemas/mavio.library.v1.AddToCollectionResponse"
                 }
               }
             }
@@ -38576,18 +39620,116 @@
         }
       }
     },
-    "/v1/photos/admin/storage-template:preview": {
-      "post": {
+    "/v1/acquisition/delay-profiles/{profile.id}": {
+      "put": {
         "tags": [
-          "PhotoAdminService"
+          "ProfileService"
         ],
-        "summary": "PreviewStorageTemplate",
-        "operationId": "mavio.photos.v1.PhotoAdminService.PreviewStorageTemplate",
+        "summary": "UpdateDelayProfile",
+        "operationId": "mavio.acquisition.v1.ProfileService.UpdateDelayProfile",
+        "parameters": [
+          {
+            "name": "profile.id",
+            "in": "path",
+            "description": "Set by the server.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "id"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.photos.v1.PreviewStorageTemplateRequest"
+                "type": "object",
+                "properties": {
+                  "profile": {
+                    "type": "object",
+                    "properties": {
+                      "default": {
+                        "type": "boolean",
+                        "title": "default",
+                        "description": "The default profile, which has no tags and comes last; set by the\n server."
+                      },
+                      "order": {
+                        "type": "integer",
+                        "title": "order",
+                        "format": "int32",
+                        "description": "Set by the server; ReorderDelayProfiles changes it."
+                      },
+                      "enableUsenet": {
+                        "type": "boolean",
+                        "title": "enable_usenet"
+                      },
+                      "enableTorrent": {
+                        "type": "boolean",
+                        "title": "enable_torrent"
+                      },
+                      "preferredProtocol": {
+                        "not": {
+                          "enum": [
+                            "DOWNLOAD_PROTOCOL_UNSPECIFIED"
+                          ]
+                        },
+                        "title": "preferred_protocol",
+                        "$ref": "#/components/schemas/mavio.acquisition.v1.DownloadProtocol"
+                      },
+                      "usenetDelay": {
+                        "title": "usenet_delay",
+                        "description": "duration.gte = 0s\n",
+                        "$ref": "#/components/schemas/google.protobuf.Duration"
+                      },
+                      "torrentDelay": {
+                        "title": "torrent_delay",
+                        "description": "duration.gte = 0s\n",
+                        "$ref": "#/components/schemas/google.protobuf.Duration"
+                      },
+                      "bypassIfHighestQuality": {
+                        "type": "boolean",
+                        "title": "bypass_if_highest_quality",
+                        "description": "The delay is bypassed for releases of the profile's best quality, or\n scoring at least minimum_custom_format_score."
+                      },
+                      "bypassIfAboveCustomFormatScore": {
+                        "type": "boolean",
+                        "title": "bypass_if_above_custom_format_score"
+                      },
+                      "minimumCustomFormatScore": {
+                        "type": "integer",
+                        "title": "minimum_custom_format_score",
+                        "format": "int32"
+                      },
+                      "tags": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 100,
+                          "minLength": 1
+                        },
+                        "title": "tags",
+                        "description": "Required but for the default profile."
+                      },
+                      "enableEd2k": {
+                        "type": "boolean",
+                        "title": "enable_ed2k"
+                      },
+                      "ed2kDelay": {
+                        "title": "ed2k_delay",
+                        "description": "duration.gte = 0s\n",
+                        "$ref": "#/components/schemas/google.protobuf.Duration"
+                      }
+                    },
+                    "title": "DelayProfile",
+                    "additionalProperties": false,
+                    "description": "DelayProfile holds releases back for a while, waiting for better ones,\n for the movies and series sharing one of its tags."
+                  }
+                },
+                "title": "UpdateDelayProfileRequest",
+                "required": [
+                  "profile"
+                ],
+                "additionalProperties": false
               }
             }
           },
@@ -38609,7 +39751,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.photos.v1.PreviewStorageTemplateResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateDelayProfileResponse"
                 }
               }
             }
@@ -39669,22 +40811,22 @@
         }
       }
     },
-    "/v1/ai/logins/{loginId}:cancel": {
-      "post": {
+    "/v1/photos/albums/{albumId}": {
+      "get": {
         "tags": [
-          "AiProviderService"
+          "PhotoAlbumService"
         ],
-        "summary": "CancelAiLogin",
-        "description": "CancelAiLogin abandons a login.",
-        "operationId": "mavio.system.v1.AiProviderService.CancelAiLogin",
+        "summary": "GetAlbum",
+        "operationId": "mavio.photos.v1.PhotoAlbumService.GetAlbum",
         "parameters": [
           {
-            "name": "loginId",
+            "name": "albumId",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "login_id"
+              "title": "album_id",
+              "format": "uuid"
             }
           }
         ],
@@ -39704,7 +40846,143 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.system.v1.CancelAiLoginResponse"
+                  "$ref": "#/components/schemas/mavio.photos.v1.GetAlbumResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "PhotoAlbumService"
+        ],
+        "summary": "DeleteAlbum",
+        "operationId": "mavio.photos.v1.PhotoAlbumService.DeleteAlbum",
+        "parameters": [
+          {
+            "name": "albumId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "album_id",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.DeleteAlbumResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "PhotoAlbumService"
+        ],
+        "summary": "UpdateAlbum",
+        "operationId": "mavio.photos.v1.PhotoAlbumService.UpdateAlbum",
+        "parameters": [
+          {
+            "name": "albumId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "album_id",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "title": "name"
+                  },
+                  "description": {
+                    "type": "string",
+                    "title": "description"
+                  },
+                  "coverItemId": {
+                    "type": "string",
+                    "title": "cover_item_id"
+                  },
+                  "sortOrder": {
+                    "title": "sort_order",
+                    "$ref": "#/components/schemas/mavio.photos.v1.PhotoAlbumSort"
+                  },
+                  "setPinned": {
+                    "type": "boolean",
+                    "title": "set_pinned"
+                  },
+                  "pinned": {
+                    "type": "boolean",
+                    "title": "pinned"
+                  },
+                  "setActivityEnabled": {
+                    "type": "boolean",
+                    "title": "set_activity_enabled"
+                  },
+                  "activityEnabled": {
+                    "type": "boolean",
+                    "title": "activity_enabled"
+                  },
+                  "setAutoHome": {
+                    "type": "boolean",
+                    "title": "set_auto_home"
+                  },
+                  "autoHome": {
+                    "type": "boolean",
+                    "title": "auto_home"
+                  }
+                },
+                "title": "UpdateAlbumRequest",
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.UpdateAlbumResponse"
                 }
               }
             }
@@ -40466,43 +41744,49 @@
         }
       }
     },
-    "/v1/photos/admin/users/{userId}/quota": {
-      "put": {
+    "/v1/auth/api-keys": {
+      "get": {
         "tags": [
-          "PhotoAdminService"
+          "AuthService"
         ],
-        "summary": "AdminUpdateUserPhotoQuota",
-        "operationId": "mavio.photos.v1.PhotoAdminService.AdminUpdateUserPhotoQuota",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "user_id",
-              "format": "uuid"
+        "summary": "ListApiKeys",
+        "description": "ListApiKeys lists every API key. Administrators only.",
+        "operationId": "mavio.auth.v1.AuthService.ListApiKeys",
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.auth.v1.ListApiKeysResponse"
+                }
+              }
             }
           }
+        }
+      },
+      "post": {
+        "tags": [
+          "AuthService"
         ],
+        "summary": "CreateApiKey",
+        "description": "CreateApiKey makes a token an integration calls the API with, as the\n administrator creating it; the token is returned once. Administrators\n only.",
+        "operationId": "mavio.auth.v1.AuthService.CreateApiKey",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "quotaBytes": {
-                    "type": "string",
-                    "title": "quota_bytes",
-                    "format": "int64"
-                  },
-                  "storageLabel": {
-                    "type": "string",
-                    "title": "storage_label"
-                  }
-                },
-                "title": "AdminUpdateUserPhotoQuotaRequest",
-                "additionalProperties": false
+                "$ref": "#/components/schemas/mavio.auth.v1.CreateApiKeyRequest"
               }
             }
           },
@@ -40524,7 +41808,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.photos.v1.AdminUpdateUserPhotoQuotaResponse"
+                  "$ref": "#/components/schemas/mavio.auth.v1.CreateApiKeyResponse"
                 }
               }
             }
@@ -41664,22 +42948,70 @@
         }
       }
     },
-    "/v1/collections/{id}/items:add": {
-      "post": {
+    "/v1/photos/albums/{albumId}/activities": {
+      "get": {
         "tags": [
-          "CollectionService"
+          "PhotoAlbumService"
         ],
-        "summary": "AddToCollection",
-        "description": "AddToCollection appends items not yet in the collection.",
-        "operationId": "mavio.library.v1.CollectionService.AddToCollection",
+        "summary": "ListAlbumActivities",
+        "operationId": "mavio.photos.v1.PhotoAlbumService.ListAlbumActivities",
         "parameters": [
           {
-            "name": "id",
+            "name": "albumId",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "id",
+              "title": "album_id",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "item_id"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.ListAlbumActivitiesResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "PhotoAlbumService"
+        ],
+        "summary": "AddAlbumActivity",
+        "operationId": "mavio.photos.v1.PhotoAlbumService.AddAlbumActivity",
+        "parameters": [
+          {
+            "name": "albumId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "album_id",
               "format": "uuid"
             }
           }
@@ -41690,17 +43022,23 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "itemIds": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "title": "item_ids",
-                    "minItems": 1
+                  "itemId": {
+                    "type": "string",
+                    "title": "item_id"
+                  },
+                  "kind": {
+                    "title": "kind",
+                    "$ref": "#/components/schemas/mavio.photos.v1.PhotoActivityKind"
+                  },
+                  "comment": {
+                    "type": "string",
+                    "title": "comment"
                   }
                 },
-                "title": "AddToCollectionRequest",
+                "title": "AddAlbumActivityRequest",
+                "required": [
+                  "kind"
+                ],
                 "additionalProperties": false
               }
             }
@@ -41723,7 +43061,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.library.v1.AddToCollectionResponse"
+                  "$ref": "#/components/schemas/mavio.photos.v1.AddAlbumActivityResponse"
                 }
               }
             }
@@ -52205,6 +53543,76 @@
         }
       }
     },
+    "/v1/photos/admin/config": {
+      "get": {
+        "tags": [
+          "PhotoAdminService"
+        ],
+        "summary": "GetPhotoSystemConfig",
+        "operationId": "mavio.photos.v1.PhotoAdminService.GetPhotoSystemConfig",
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.GetPhotoSystemConfigResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "PhotoAdminService"
+        ],
+        "summary": "UpdatePhotoSystemConfig",
+        "operationId": "mavio.photos.v1.PhotoAdminService.UpdatePhotoSystemConfig",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.photos.v1.UpdatePhotoSystemConfigRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.UpdatePhotoSystemConfigResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/photos/admin/integrity": {
       "get": {
         "tags": [
@@ -52409,6 +53817,312 @@
         }
       }
     },
+    "/v1/photos/admin/jobs:run": {
+      "post": {
+        "tags": [
+          "PhotoAdminService"
+        ],
+        "summary": "RunPhotoJob",
+        "operationId": "mavio.photos.v1.PhotoAdminService.RunPhotoJob",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.photos.v1.RunPhotoJobRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.RunPhotoJobResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/photos/admin/libraries:validate": {
+      "post": {
+        "tags": [
+          "PhotoAdminService"
+        ],
+        "summary": "ValidatePhotoLibraryPaths",
+        "operationId": "mavio.photos.v1.PhotoAdminService.ValidatePhotoLibraryPaths",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.photos.v1.ValidatePhotoLibraryPathsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.ValidatePhotoLibraryPathsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/photos/admin/queues": {
+      "get": {
+        "tags": [
+          "PhotoAdminService"
+        ],
+        "summary": "GetPhotoQueues",
+        "operationId": "mavio.photos.v1.PhotoAdminService.GetPhotoQueues",
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.GetPhotoQueuesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/photos/admin/queues/{name}": {
+      "patch": {
+        "tags": [
+          "PhotoAdminService"
+        ],
+        "summary": "UpdatePhotoQueue",
+        "operationId": "mavio.photos.v1.PhotoAdminService.UpdatePhotoQueue",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "name"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "setPaused": {
+                    "type": "boolean",
+                    "title": "set_paused"
+                  },
+                  "paused": {
+                    "type": "boolean",
+                    "title": "paused"
+                  },
+                  "concurrency": {
+                    "type": "integer",
+                    "title": "concurrency",
+                    "format": "int32"
+                  }
+                },
+                "title": "UpdatePhotoQueueRequest",
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.UpdatePhotoQueueResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/photos/admin/queues/{name}/failed": {
+      "delete": {
+        "tags": [
+          "PhotoAdminService"
+        ],
+        "summary": "EmptyPhotoQueue",
+        "operationId": "mavio.photos.v1.PhotoAdminService.EmptyPhotoQueue",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "name"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.EmptyPhotoQueueResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/photos/admin/storage-template:migrate": {
+      "post": {
+        "tags": [
+          "PhotoAdminService"
+        ],
+        "summary": "RunStorageTemplateMigration",
+        "operationId": "mavio.photos.v1.PhotoAdminService.RunStorageTemplateMigration",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.photos.v1.RunStorageTemplateMigrationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.RunStorageTemplateMigrationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/photos/admin/storage-template:preview": {
+      "post": {
+        "tags": [
+          "PhotoAdminService"
+        ],
+        "summary": "PreviewStorageTemplate",
+        "operationId": "mavio.photos.v1.PhotoAdminService.PreviewStorageTemplate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.photos.v1.PreviewStorageTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.PreviewStorageTemplateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/acquisition/custom-formats": {
       "get": {
         "tags": [
@@ -52479,18 +54193,57 @@
         }
       }
     },
-    "/v1/photos/admin/storage-template:migrate": {
+    "/v1/photos/albums": {
+      "get": {
+        "tags": [
+          "PhotoAlbumService"
+        ],
+        "summary": "ListAlbums",
+        "operationId": "mavio.photos.v1.PhotoAlbumService.ListAlbums",
+        "parameters": [
+          {
+            "name": "sharedOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "title": "shared_only"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.ListAlbumsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "tags": [
-          "PhotoAdminService"
+          "PhotoAlbumService"
         ],
-        "summary": "RunStorageTemplateMigration",
-        "operationId": "mavio.photos.v1.PhotoAdminService.RunStorageTemplateMigration",
+        "summary": "CreateAlbum",
+        "operationId": "mavio.photos.v1.PhotoAlbumService.CreateAlbum",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.photos.v1.RunStorageTemplateMigrationRequest"
+                "$ref": "#/components/schemas/mavio.photos.v1.CreateAlbumRequest"
               }
             }
           },
@@ -52512,7 +54265,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.photos.v1.RunStorageTemplateMigrationResponse"
+                  "$ref": "#/components/schemas/mavio.photos.v1.CreateAlbumResponse"
                 }
               }
             }
@@ -52520,121 +54273,25 @@
         }
       }
     },
-    "/v1/acquisition/delay-profiles/{profile.id}": {
-      "put": {
+    "/v1/ai/logins/{loginId}:cancel": {
+      "post": {
         "tags": [
-          "ProfileService"
+          "AiProviderService"
         ],
-        "summary": "UpdateDelayProfile",
-        "operationId": "mavio.acquisition.v1.ProfileService.UpdateDelayProfile",
+        "summary": "CancelAiLogin",
+        "description": "CancelAiLogin abandons a login.",
+        "operationId": "mavio.system.v1.AiProviderService.CancelAiLogin",
         "parameters": [
           {
-            "name": "profile.id",
+            "name": "loginId",
             "in": "path",
-            "description": "Set by the server.",
             "required": true,
             "schema": {
               "type": "string",
-              "title": "id"
+              "title": "login_id"
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "profile": {
-                    "type": "object",
-                    "properties": {
-                      "default": {
-                        "type": "boolean",
-                        "title": "default",
-                        "description": "The default profile, which has no tags and comes last; set by the\n server."
-                      },
-                      "order": {
-                        "type": "integer",
-                        "title": "order",
-                        "format": "int32",
-                        "description": "Set by the server; ReorderDelayProfiles changes it."
-                      },
-                      "enableUsenet": {
-                        "type": "boolean",
-                        "title": "enable_usenet"
-                      },
-                      "enableTorrent": {
-                        "type": "boolean",
-                        "title": "enable_torrent"
-                      },
-                      "preferredProtocol": {
-                        "not": {
-                          "enum": [
-                            "DOWNLOAD_PROTOCOL_UNSPECIFIED"
-                          ]
-                        },
-                        "title": "preferred_protocol",
-                        "$ref": "#/components/schemas/mavio.acquisition.v1.DownloadProtocol"
-                      },
-                      "usenetDelay": {
-                        "title": "usenet_delay",
-                        "description": "duration.gte = 0s\n",
-                        "$ref": "#/components/schemas/google.protobuf.Duration"
-                      },
-                      "torrentDelay": {
-                        "title": "torrent_delay",
-                        "description": "duration.gte = 0s\n",
-                        "$ref": "#/components/schemas/google.protobuf.Duration"
-                      },
-                      "bypassIfHighestQuality": {
-                        "type": "boolean",
-                        "title": "bypass_if_highest_quality",
-                        "description": "The delay is bypassed for releases of the profile's best quality, or\n scoring at least minimum_custom_format_score."
-                      },
-                      "bypassIfAboveCustomFormatScore": {
-                        "type": "boolean",
-                        "title": "bypass_if_above_custom_format_score"
-                      },
-                      "minimumCustomFormatScore": {
-                        "type": "integer",
-                        "title": "minimum_custom_format_score",
-                        "format": "int32"
-                      },
-                      "tags": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "maxLength": 100,
-                          "minLength": 1
-                        },
-                        "title": "tags",
-                        "description": "Required but for the default profile."
-                      },
-                      "enableEd2k": {
-                        "type": "boolean",
-                        "title": "enable_ed2k"
-                      },
-                      "ed2kDelay": {
-                        "title": "ed2k_delay",
-                        "description": "duration.gte = 0s\n",
-                        "$ref": "#/components/schemas/google.protobuf.Duration"
-                      }
-                    },
-                    "title": "DelayProfile",
-                    "additionalProperties": false,
-                    "description": "DelayProfile holds releases back for a while, waiting for better ones,\n for the movies and series sharing one of its tags."
-                  }
-                },
-                "title": "UpdateDelayProfileRequest",
-                "required": [
-                  "profile"
-                ],
-                "additionalProperties": false
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "default": {
             "description": "An unexpected error response.",
@@ -52651,7 +54308,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.UpdateDelayProfileResponse"
+                  "$ref": "#/components/schemas/mavio.system.v1.CancelAiLoginResponse"
                 }
               }
             }
@@ -52745,67 +54402,14 @@
         }
       }
     },
-    "/v1/wanted:search": {
-      "post": {
-        "tags": [
-          "WantedService"
-        ],
-        "summary": "SearchWanted",
-        "description": "SearchWanted queues searches for monitored movies or episodes, which\n grab the best releases they find.",
-        "operationId": "mavio.acquisition.v1.WantedService.SearchWanted",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/mavio.acquisition.v1.SearchWantedRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "An unexpected error response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/google.rpc.Status"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.acquisition.v1.SearchWantedResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/photos/albums/{albumId}": {
+    "/v1/plugin-catalogs/plugins": {
       "get": {
         "tags": [
-          "PhotoAlbumService"
+          "PluginManagementService"
         ],
-        "summary": "GetAlbum",
-        "operationId": "mavio.photos.v1.PhotoAlbumService.GetAlbum",
-        "parameters": [
-          {
-            "name": "albumId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "album_id",
-              "format": "uuid"
-            }
-          }
-        ],
+        "summary": "ListCatalogPlugins",
+        "description": "ListCatalogPlugins lists the plugins of the configured plugin\n catalogs, with the versions the server can run.",
+        "operationId": "mavio.system.v1.PluginManagementService.ListCatalogPlugins",
         "responses": {
           "default": {
             "description": "An unexpected error response.",
@@ -52822,317 +54426,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.photos.v1.GetAlbumResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "PhotoAlbumService"
-        ],
-        "summary": "DeleteAlbum",
-        "operationId": "mavio.photos.v1.PhotoAlbumService.DeleteAlbum",
-        "parameters": [
-          {
-            "name": "albumId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "album_id",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "An unexpected error response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/google.rpc.Status"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.photos.v1.DeleteAlbumResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "tags": [
-          "PhotoAlbumService"
-        ],
-        "summary": "UpdateAlbum",
-        "operationId": "mavio.photos.v1.PhotoAlbumService.UpdateAlbum",
-        "parameters": [
-          {
-            "name": "albumId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "album_id",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "title": "name"
-                  },
-                  "description": {
-                    "type": "string",
-                    "title": "description"
-                  },
-                  "coverItemId": {
-                    "type": "string",
-                    "title": "cover_item_id"
-                  },
-                  "sortOrder": {
-                    "title": "sort_order",
-                    "$ref": "#/components/schemas/mavio.photos.v1.PhotoAlbumSort"
-                  },
-                  "setPinned": {
-                    "type": "boolean",
-                    "title": "set_pinned"
-                  },
-                  "pinned": {
-                    "type": "boolean",
-                    "title": "pinned"
-                  },
-                  "setActivityEnabled": {
-                    "type": "boolean",
-                    "title": "set_activity_enabled"
-                  },
-                  "activityEnabled": {
-                    "type": "boolean",
-                    "title": "activity_enabled"
-                  },
-                  "setAutoHome": {
-                    "type": "boolean",
-                    "title": "set_auto_home"
-                  },
-                  "autoHome": {
-                    "type": "boolean",
-                    "title": "auto_home"
-                  }
-                },
-                "title": "UpdateAlbumRequest",
-                "additionalProperties": false
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "An unexpected error response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/google.rpc.Status"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.photos.v1.UpdateAlbumResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/photos/albums/{albumId}/activities": {
-      "get": {
-        "tags": [
-          "PhotoAlbumService"
-        ],
-        "summary": "ListAlbumActivities",
-        "operationId": "mavio.photos.v1.PhotoAlbumService.ListAlbumActivities",
-        "parameters": [
-          {
-            "name": "albumId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "album_id",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "itemId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "title": "item_id"
-            }
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "An unexpected error response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/google.rpc.Status"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.photos.v1.ListAlbumActivitiesResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "PhotoAlbumService"
-        ],
-        "summary": "AddAlbumActivity",
-        "operationId": "mavio.photos.v1.PhotoAlbumService.AddAlbumActivity",
-        "parameters": [
-          {
-            "name": "albumId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "album_id",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "itemId": {
-                    "type": "string",
-                    "title": "item_id"
-                  },
-                  "kind": {
-                    "title": "kind",
-                    "$ref": "#/components/schemas/mavio.photos.v1.PhotoActivityKind"
-                  },
-                  "comment": {
-                    "type": "string",
-                    "title": "comment"
-                  }
-                },
-                "title": "AddAlbumActivityRequest",
-                "required": [
-                  "kind"
-                ],
-                "additionalProperties": false
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "default": {
-            "description": "An unexpected error response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/google.rpc.Status"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.photos.v1.AddAlbumActivityResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/photos/albums/{albumId}/activities/{activityId}": {
-      "delete": {
-        "tags": [
-          "PhotoAlbumService"
-        ],
-        "summary": "DeleteAlbumActivity",
-        "operationId": "mavio.photos.v1.PhotoAlbumService.DeleteAlbumActivity",
-        "parameters": [
-          {
-            "name": "albumId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "album_id",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "activityId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "activity_id",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "An unexpected error response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/google.rpc.Status"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.photos.v1.DeleteAlbumActivityResponse"
+                  "$ref": "#/components/schemas/mavio.system.v1.ListCatalogPluginsResponse"
                 }
               }
             }
@@ -53764,6 +55058,117 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.photos.v1.SetAssetEditsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/photos/assets/{itemId}/files": {
+      "get": {
+        "tags": [
+          "PhotoAssetService"
+        ],
+        "summary": "ListAssetFiles",
+        "operationId": "mavio.photos.v1.PhotoAssetService.ListAssetFiles",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "item_id",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "lockedToken",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "locked_token"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.ListAssetFilesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/photos/assets/{itemId}/files/{kind}": {
+      "delete": {
+        "tags": [
+          "PhotoAssetService"
+        ],
+        "summary": "DeleteAssetFile",
+        "operationId": "mavio.photos.v1.PhotoAssetService.DeleteAssetFile",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "item_id",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "kind"
+            }
+          },
+          {
+            "name": "lockedToken",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "locked_token"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.DeleteAssetFileResponse"
                 }
               }
             }
@@ -54736,6 +56141,47 @@
         }
       }
     },
+    "/v1/photos/faces:bulk-reassign": {
+      "post": {
+        "tags": [
+          "PhotoPersonService"
+        ],
+        "summary": "ReassignFaces",
+        "operationId": "mavio.photos.v1.PhotoPersonService.ReassignFaces",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.photos.v1.ReassignFacesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.ReassignFacesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/photos/folders": {
       "get": {
         "tags": [
@@ -54982,6 +56428,48 @@
             "schema": {
               "type": "boolean",
               "title": "favorite_only"
+            }
+          },
+          {
+            "name": "includeArchived",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "title": "include_archived"
+            }
+          },
+          {
+            "name": "withSharedAlbums",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "title": "with_shared_albums"
+            }
+          },
+          {
+            "name": "takenAfter",
+            "in": "query",
+            "description": "A point in time in RFC 3339 format, with up to nanosecond precision. Output uses UTC (`Z`); input may use an offset from UTC.",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "2023-01-15T01:30:15.01Z",
+                "2024-12-25T12:00:00Z"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "takenBefore",
+            "in": "query",
+            "description": "A point in time in RFC 3339 format, with up to nanosecond precision. Output uses UTC (`Z`); input may use an offset from UTC.",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "2023-01-15T01:30:15.01Z",
+                "2024-12-25T12:00:00Z"
+              ],
+              "format": "date-time"
             }
           }
         ],
@@ -55601,6 +57089,45 @@
             }
           }
         }
+      },
+      "patch": {
+        "tags": [
+          "PhotoPersonService"
+        ],
+        "summary": "BulkUpdatePeople",
+        "operationId": "mavio.photos.v1.PhotoPersonService.BulkUpdatePeople",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.photos.v1.BulkUpdatePeopleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.BulkUpdatePeopleResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/photos/people/{personId}": {
@@ -55639,6 +57166,47 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.photos.v1.GetPersonResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "PhotoPersonService"
+        ],
+        "summary": "DeletePerson",
+        "operationId": "mavio.photos.v1.PhotoPersonService.DeletePerson",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "person_id",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.DeletePersonResponse"
                 }
               }
             }
@@ -55919,6 +57487,49 @@
         }
       }
     },
+    "/v1/photos/people/{personId}/stats": {
+      "get": {
+        "tags": [
+          "PhotoPersonService"
+        ],
+        "summary": "GetPersonStats",
+        "operationId": "mavio.photos.v1.PhotoPersonService.GetPersonStats",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "person_id",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.GetPersonStatsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/photos/people/{targetPersonId}:merge": {
       "post": {
         "tags": [
@@ -55977,6 +57588,88 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.photos.v1.MergePeopleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/photos/people:bulk-delete": {
+      "post": {
+        "tags": [
+          "PhotoPersonService"
+        ],
+        "summary": "DeletePeople",
+        "operationId": "mavio.photos.v1.PhotoPersonService.DeletePeople",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.photos.v1.DeletePeopleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.DeletePeopleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/photos/people:bulk-share": {
+      "post": {
+        "tags": [
+          "PhotoPersonService"
+        ],
+        "summary": "BulkSharePeople",
+        "operationId": "mavio.photos.v1.PhotoPersonService.BulkSharePeople",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.photos.v1.BulkSharePeopleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.BulkSharePeopleResponse"
                 }
               }
             }
@@ -56316,6 +58009,114 @@
               "type": "string",
               "title": "partner_user_id"
             }
+          },
+          {
+            "name": "hasBbox",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "title": "has_bbox"
+            }
+          },
+          {
+            "name": "west",
+            "in": "query",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "format": "double"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "NaN",
+                    "Infinity",
+                    "-Infinity"
+                  ]
+                }
+              ],
+              "title": "west"
+            }
+          },
+          {
+            "name": "south",
+            "in": "query",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "format": "double"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "NaN",
+                    "Infinity",
+                    "-Infinity"
+                  ]
+                }
+              ],
+              "title": "south"
+            }
+          },
+          {
+            "name": "east",
+            "in": "query",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "format": "double"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "NaN",
+                    "Infinity",
+                    "-Infinity"
+                  ]
+                }
+              ],
+              "title": "east"
+            }
+          },
+          {
+            "name": "north",
+            "in": "query",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "format": "double"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "NaN",
+                    "Infinity",
+                    "-Infinity"
+                  ]
+                }
+              ],
+              "title": "north"
+            }
+          },
+          {
+            "name": "includeArchived",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "title": "include_archived"
+            }
+          },
+          {
+            "name": "withSharedAlbums",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "title": "with_shared_albums"
+            }
           }
         ],
         "responses": {
@@ -56543,6 +58344,115 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.photos.v1.SearchSimilarResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/photos/search/stats": {
+      "post": {
+        "tags": [
+          "PhotoSearchService"
+        ],
+        "summary": "GetSearchStats",
+        "operationId": "mavio.photos.v1.PhotoSearchService.GetSearchStats",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.photos.v1.GetSearchStatsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.GetSearchStatsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/photos/search/suggestions": {
+      "get": {
+        "tags": [
+          "PhotoSearchService"
+        ],
+        "summary": "GetSearchSuggestions",
+        "operationId": "mavio.photos.v1.PhotoSearchService.GetSearchSuggestions",
+        "parameters": [
+          {
+            "name": "field",
+            "in": "query",
+            "description": "\"country\", \"state\", \"city\", \"make\", \"model\", \"lens_model\"",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "field"
+            }
+          },
+          {
+            "name": "prefix",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "title": "prefix"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "title": "limit",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "withPartners",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "title": "with_partners"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.GetSearchSuggestionsResponse"
                 }
               }
             }
@@ -58105,6 +60015,47 @@
         }
       }
     },
+    "/v1/photos/trash:restore-all": {
+      "post": {
+        "tags": [
+          "PhotoAssetService"
+        ],
+        "summary": "RestoreAllTrash",
+        "operationId": "mavio.photos.v1.PhotoAssetService.RestoreAllTrash",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mavio.photos.v1.RestoreAllTrashRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.RestoreAllTrashResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/photos/workflows": {
       "get": {
         "tags": [
@@ -58168,6 +60119,37 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.photos.v1.CreateWorkflowResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/photos/workflows/templates": {
+      "get": {
+        "tags": [
+          "PhotoWorkflowService"
+        ],
+        "summary": "ListWorkflowTemplates",
+        "operationId": "mavio.photos.v1.PhotoWorkflowService.ListWorkflowTemplates",
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.ListWorkflowTemplatesResponse"
                 }
               }
             }
@@ -58346,6 +60328,49 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/mavio.photos.v1.ListWorkflowLogsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/photos/workflows/{workflowId}:duplicate": {
+      "post": {
+        "tags": [
+          "PhotoWorkflowService"
+        ],
+        "summary": "DuplicateWorkflow",
+        "operationId": "mavio.photos.v1.PhotoWorkflowService.DuplicateWorkflow",
+        "parameters": [
+          {
+            "name": "workflowId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "workflow_id",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/google.rpc.Status"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/mavio.photos.v1.DuplicateWorkflowResponse"
                 }
               }
             }
@@ -59400,14 +61425,35 @@
         }
       }
     },
-    "/v1/plugin-catalogs/plugins": {
-      "get": {
+    "/v1/photos/albums/{albumId}/activities/{activityId}": {
+      "delete": {
         "tags": [
-          "PluginManagementService"
+          "PhotoAlbumService"
         ],
-        "summary": "ListCatalogPlugins",
-        "description": "ListCatalogPlugins lists the plugins of the configured plugin\n catalogs, with the versions the server can run.",
-        "operationId": "mavio.system.v1.PluginManagementService.ListCatalogPlugins",
+        "summary": "DeleteAlbumActivity",
+        "operationId": "mavio.photos.v1.PhotoAlbumService.DeleteAlbumActivity",
+        "parameters": [
+          {
+            "name": "albumId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "album_id",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "activityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "activity_id",
+              "format": "uuid"
+            }
+          }
+        ],
         "responses": {
           "default": {
             "description": "An unexpected error response.",
@@ -59424,7 +61470,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.system.v1.ListCatalogPluginsResponse"
+                  "$ref": "#/components/schemas/mavio.photos.v1.DeleteAlbumActivityResponse"
                 }
               }
             }
@@ -66856,57 +68902,19 @@
         }
       }
     },
-    "/v1/photos/albums": {
-      "get": {
-        "tags": [
-          "PhotoAlbumService"
-        ],
-        "summary": "ListAlbums",
-        "operationId": "mavio.photos.v1.PhotoAlbumService.ListAlbums",
-        "parameters": [
-          {
-            "name": "sharedOnly",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "title": "shared_only"
-            }
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "An unexpected error response.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/google.rpc.Status"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/mavio.photos.v1.ListAlbumsResponse"
-                }
-              }
-            }
-          }
-        }
-      },
+    "/v1/wanted:search": {
       "post": {
         "tags": [
-          "PhotoAlbumService"
+          "WantedService"
         ],
-        "summary": "CreateAlbum",
-        "operationId": "mavio.photos.v1.PhotoAlbumService.CreateAlbum",
+        "summary": "SearchWanted",
+        "description": "SearchWanted queues searches for monitored movies or episodes, which\n grab the best releases they find.",
+        "operationId": "mavio.acquisition.v1.WantedService.SearchWanted",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/mavio.photos.v1.CreateAlbumRequest"
+                "$ref": "#/components/schemas/mavio.acquisition.v1.SearchWantedRequest"
               }
             }
           },
@@ -66928,7 +68936,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mavio.photos.v1.CreateAlbumResponse"
+                  "$ref": "#/components/schemas/mavio.acquisition.v1.SearchWantedResponse"
                 }
               }
             }

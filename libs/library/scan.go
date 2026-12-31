@@ -245,7 +245,10 @@ func (sc *scan) root(ctx context.Context, base string) error {
 	defer s.Close()
 	rfs := newRootFS(ctx, s, base)
 	rfs.keep(base, info)
-	ignores := &IgnoreFiles{FS: core.StorageFS(ctx, s)}
+	ignores := &IgnoreFiles{
+		FS:         core.StorageFS(ctx, s),
+		ExtraRules: ParseExclusionPatterns(sc.lib.EffectiveExclusionPatterns()),
+	}
 	return sc.walk(ctx, rfs, ignores, sc.walkers(dev, sc.policy(base)), task{dir: base, scope: Scope{Kind: sc.lib.Kind, Root: base}})
 }
 

@@ -2662,6 +2662,338 @@ func (b0 ClusterFacesResponse_builder) Build() *ClusterFacesResponse {
 	return m0
 }
 
+type ConfigureVisionRequest struct {
+	state                       protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ClipModel        *string                `protobuf:"bytes,1,opt,name=clip_model,json=clipModel"`
+	xxx_hidden_FaceModel        *string                `protobuf:"bytes,2,opt,name=face_model,json=faceModel"`
+	xxx_hidden_OcrModel         *string                `protobuf:"bytes,3,opt,name=ocr_model,json=ocrModel"`
+	xxx_hidden_MinFaceScore     float32                `protobuf:"fixed32,4,opt,name=min_face_score,json=minFaceScore"`
+	xxx_hidden_OcrMaxResolution int32                  `protobuf:"varint,5,opt,name=ocr_max_resolution,json=ocrMaxResolution"`
+	xxx_hidden_ModelTtlSeconds  int32                  `protobuf:"varint,6,opt,name=model_ttl_seconds,json=modelTtlSeconds"`
+	xxx_hidden_PreferHardwareEp bool                   `protobuf:"varint,7,opt,name=prefer_hardware_ep,json=preferHardwareEp"`
+	XXX_raceDetectHookData      protoimpl.RaceDetectHookData
+	XXX_presence                [1]uint32
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
+}
+
+func (x *ConfigureVisionRequest) Reset() {
+	*x = ConfigureVisionRequest{}
+	mi := &file_mavio_plugin_v1_vision_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfigureVisionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfigureVisionRequest) ProtoMessage() {}
+
+func (x *ConfigureVisionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_plugin_v1_vision_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ConfigureVisionRequest) GetClipModel() string {
+	if x != nil {
+		if x.xxx_hidden_ClipModel != nil {
+			return *x.xxx_hidden_ClipModel
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ConfigureVisionRequest) GetFaceModel() string {
+	if x != nil {
+		if x.xxx_hidden_FaceModel != nil {
+			return *x.xxx_hidden_FaceModel
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ConfigureVisionRequest) GetOcrModel() string {
+	if x != nil {
+		if x.xxx_hidden_OcrModel != nil {
+			return *x.xxx_hidden_OcrModel
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ConfigureVisionRequest) GetMinFaceScore() float32 {
+	if x != nil {
+		return x.xxx_hidden_MinFaceScore
+	}
+	return 0
+}
+
+func (x *ConfigureVisionRequest) GetOcrMaxResolution() int32 {
+	if x != nil {
+		return x.xxx_hidden_OcrMaxResolution
+	}
+	return 0
+}
+
+func (x *ConfigureVisionRequest) GetModelTtlSeconds() int32 {
+	if x != nil {
+		return x.xxx_hidden_ModelTtlSeconds
+	}
+	return 0
+}
+
+func (x *ConfigureVisionRequest) GetPreferHardwareEp() bool {
+	if x != nil {
+		return x.xxx_hidden_PreferHardwareEp
+	}
+	return false
+}
+
+func (x *ConfigureVisionRequest) SetClipModel(v string) {
+	x.xxx_hidden_ClipModel = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 7)
+}
+
+func (x *ConfigureVisionRequest) SetFaceModel(v string) {
+	x.xxx_hidden_FaceModel = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 7)
+}
+
+func (x *ConfigureVisionRequest) SetOcrModel(v string) {
+	x.xxx_hidden_OcrModel = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 7)
+}
+
+func (x *ConfigureVisionRequest) SetMinFaceScore(v float32) {
+	x.xxx_hidden_MinFaceScore = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 7)
+}
+
+func (x *ConfigureVisionRequest) SetOcrMaxResolution(v int32) {
+	x.xxx_hidden_OcrMaxResolution = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 7)
+}
+
+func (x *ConfigureVisionRequest) SetModelTtlSeconds(v int32) {
+	x.xxx_hidden_ModelTtlSeconds = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 7)
+}
+
+func (x *ConfigureVisionRequest) SetPreferHardwareEp(v bool) {
+	x.xxx_hidden_PreferHardwareEp = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 7)
+}
+
+func (x *ConfigureVisionRequest) HasClipModel() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ConfigureVisionRequest) HasFaceModel() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ConfigureVisionRequest) HasOcrModel() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *ConfigureVisionRequest) HasMinFaceScore() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *ConfigureVisionRequest) HasOcrMaxResolution() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *ConfigureVisionRequest) HasModelTtlSeconds() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *ConfigureVisionRequest) HasPreferHardwareEp() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *ConfigureVisionRequest) ClearClipModel() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ClipModel = nil
+}
+
+func (x *ConfigureVisionRequest) ClearFaceModel() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_FaceModel = nil
+}
+
+func (x *ConfigureVisionRequest) ClearOcrModel() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_OcrModel = nil
+}
+
+func (x *ConfigureVisionRequest) ClearMinFaceScore() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_MinFaceScore = 0
+}
+
+func (x *ConfigureVisionRequest) ClearOcrMaxResolution() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_OcrMaxResolution = 0
+}
+
+func (x *ConfigureVisionRequest) ClearModelTtlSeconds() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_ModelTtlSeconds = 0
+}
+
+func (x *ConfigureVisionRequest) ClearPreferHardwareEp() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_PreferHardwareEp = false
+}
+
+type ConfigureVisionRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ClipModel        *string
+	FaceModel        *string
+	OcrModel         *string
+	MinFaceScore     *float32
+	OcrMaxResolution *int32
+	ModelTtlSeconds  *int32
+	PreferHardwareEp *bool
+}
+
+func (b0 ConfigureVisionRequest_builder) Build() *ConfigureVisionRequest {
+	m0 := &ConfigureVisionRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ClipModel != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 7)
+		x.xxx_hidden_ClipModel = b.ClipModel
+	}
+	if b.FaceModel != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 7)
+		x.xxx_hidden_FaceModel = b.FaceModel
+	}
+	if b.OcrModel != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 7)
+		x.xxx_hidden_OcrModel = b.OcrModel
+	}
+	if b.MinFaceScore != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 7)
+		x.xxx_hidden_MinFaceScore = *b.MinFaceScore
+	}
+	if b.OcrMaxResolution != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 7)
+		x.xxx_hidden_OcrMaxResolution = *b.OcrMaxResolution
+	}
+	if b.ModelTtlSeconds != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 7)
+		x.xxx_hidden_ModelTtlSeconds = *b.ModelTtlSeconds
+	}
+	if b.PreferHardwareEp != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 7)
+		x.xxx_hidden_PreferHardwareEp = *b.PreferHardwareEp
+	}
+	return m0
+}
+
+type ConfigureVisionResponse struct {
+	state                   protoimpl.MessageState         `protogen:"opaque.v1"`
+	xxx_hidden_Capabilities *GetVisionCapabilitiesResponse `protobuf:"bytes,1,opt,name=capabilities"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *ConfigureVisionResponse) Reset() {
+	*x = ConfigureVisionResponse{}
+	mi := &file_mavio_plugin_v1_vision_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfigureVisionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfigureVisionResponse) ProtoMessage() {}
+
+func (x *ConfigureVisionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_plugin_v1_vision_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ConfigureVisionResponse) GetCapabilities() *GetVisionCapabilitiesResponse {
+	if x != nil {
+		return x.xxx_hidden_Capabilities
+	}
+	return nil
+}
+
+func (x *ConfigureVisionResponse) SetCapabilities(v *GetVisionCapabilitiesResponse) {
+	x.xxx_hidden_Capabilities = v
+}
+
+func (x *ConfigureVisionResponse) HasCapabilities() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Capabilities != nil
+}
+
+func (x *ConfigureVisionResponse) ClearCapabilities() {
+	x.xxx_hidden_Capabilities = nil
+}
+
+type ConfigureVisionResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Capabilities *GetVisionCapabilitiesResponse
+}
+
+func (b0 ConfigureVisionResponse_builder) Build() *ConfigureVisionResponse {
+	m0 := &ConfigureVisionResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Capabilities = b.Capabilities
+	return m0
+}
+
 var File_mavio_plugin_v1_vision_proto protoreflect.FileDescriptor
 
 const file_mavio_plugin_v1_vision_proto_rawDesc = "" +
@@ -2757,7 +3089,19 @@ const file_mavio_plugin_v1_vision_proto_rawDesc = "" +
 	"\tperson_id\x18\x01 \x01(\tR\bpersonId\x12\x19\n" +
 	"\bface_ids\x18\x02 \x03(\tR\afaceIds\"P\n" +
 	"\x14ClusterFacesResponse\x128\n" +
-	"\bclusters\x18\x01 \x03(\v2\x1c.mavio.plugin.v1.FaceClusterR\bclusters2\x84\x05\n" +
+	"\bclusters\x18\x01 \x03(\v2\x1c.mavio.plugin.v1.FaceClusterR\bclusters\"\xa1\x02\n" +
+	"\x16ConfigureVisionRequest\x12\x1d\n" +
+	"\n" +
+	"clip_model\x18\x01 \x01(\tR\tclipModel\x12\x1d\n" +
+	"\n" +
+	"face_model\x18\x02 \x01(\tR\tfaceModel\x12\x1b\n" +
+	"\tocr_model\x18\x03 \x01(\tR\bocrModel\x12$\n" +
+	"\x0emin_face_score\x18\x04 \x01(\x02R\fminFaceScore\x12,\n" +
+	"\x12ocr_max_resolution\x18\x05 \x01(\x05R\x10ocrMaxResolution\x12*\n" +
+	"\x11model_ttl_seconds\x18\x06 \x01(\x05R\x0fmodelTtlSeconds\x12,\n" +
+	"\x12prefer_hardware_ep\x18\a \x01(\bR\x10preferHardwareEp\"m\n" +
+	"\x17ConfigureVisionResponse\x12R\n" +
+	"\fcapabilities\x18\x01 \x01(\v2..mavio.plugin.v1.GetVisionCapabilitiesResponseR\fcapabilities2\xea\x05\n" +
 	"\x15VisionProviderService\x12{\n" +
 	"\x15GetVisionCapabilities\x12-.mavio.plugin.v1.GetVisionCapabilitiesRequest\x1a..mavio.plugin.v1.GetVisionCapabilitiesResponse\"\x03\x90\x02\x01\x12[\n" +
 	"\fAnalyzeImage\x12$.mavio.plugin.v1.AnalyzeImageRequest\x1a%.mavio.plugin.v1.AnalyzeImageResponse\x12Z\n" +
@@ -2765,10 +3109,11 @@ const file_mavio_plugin_v1_vision_proto_rawDesc = "" +
 	"EncodeText\x12\".mavio.plugin.v1.EncodeTextRequest\x1a#.mavio.plugin.v1.EncodeTextResponse\"\x03\x90\x02\x01\x12x\n" +
 	"\x14SearchSimilarVectors\x12,.mavio.plugin.v1.SearchSimilarVectorsRequest\x1a-.mavio.plugin.v1.SearchSimilarVectorsResponse\"\x03\x90\x02\x01\x12^\n" +
 	"\rUpsertVectors\x12%.mavio.plugin.v1.UpsertVectorsRequest\x1a&.mavio.plugin.v1.UpsertVectorsResponse\x12[\n" +
-	"\fClusterFaces\x12$.mavio.plugin.v1.ClusterFacesRequest\x1a%.mavio.plugin.v1.ClusterFacesResponseB\xc5\x01\n" +
+	"\fClusterFaces\x12$.mavio.plugin.v1.ClusterFacesRequest\x1a%.mavio.plugin.v1.ClusterFacesResponse\x12d\n" +
+	"\x0fConfigureVision\x12'.mavio.plugin.v1.ConfigureVisionRequest\x1a(.mavio.plugin.v1.ConfigureVisionResponseB\xc5\x01\n" +
 	"\x13com.mavio.plugin.v1B\vVisionProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1;pluginv1\xa2\x02\x03MPX\xaa\x02\x0fMavio.Plugin.V1\xca\x02\x0fMavio\\Plugin\\V1\xe2\x02\x1bMavio\\Plugin\\V1\\GPBMetadata\xea\x02\x11Mavio::Plugin::V1b\beditionsp\xe8\a"
 
-var file_mavio_plugin_v1_vision_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_mavio_plugin_v1_vision_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_mavio_plugin_v1_vision_proto_goTypes = []any{
 	(*GetVisionCapabilitiesRequest)(nil),  // 0: mavio.plugin.v1.GetVisionCapabilitiesRequest
 	(*GetVisionCapabilitiesResponse)(nil), // 1: mavio.plugin.v1.GetVisionCapabilitiesResponse
@@ -2788,6 +3133,8 @@ var file_mavio_plugin_v1_vision_proto_goTypes = []any{
 	(*ClusterFacesRequest)(nil),           // 15: mavio.plugin.v1.ClusterFacesRequest
 	(*FaceCluster)(nil),                   // 16: mavio.plugin.v1.FaceCluster
 	(*ClusterFacesResponse)(nil),          // 17: mavio.plugin.v1.ClusterFacesResponse
+	(*ConfigureVisionRequest)(nil),        // 18: mavio.plugin.v1.ConfigureVisionRequest
+	(*ConfigureVisionResponse)(nil),       // 19: mavio.plugin.v1.ConfigureVisionResponse
 }
 var file_mavio_plugin_v1_vision_proto_depIdxs = []int32{
 	3,  // 0: mavio.plugin.v1.AnalyzeImageResponse.faces:type_name -> mavio.plugin.v1.DetectedFace
@@ -2797,23 +3144,26 @@ var file_mavio_plugin_v1_vision_proto_depIdxs = []int32{
 	5,  // 4: mavio.plugin.v1.UpsertVectorsRequest.vectors:type_name -> mavio.plugin.v1.QuantizedVector
 	14, // 5: mavio.plugin.v1.ClusterFacesRequest.faces:type_name -> mavio.plugin.v1.FaceVectorInput
 	16, // 6: mavio.plugin.v1.ClusterFacesResponse.clusters:type_name -> mavio.plugin.v1.FaceCluster
-	0,  // 7: mavio.plugin.v1.VisionProviderService.GetVisionCapabilities:input_type -> mavio.plugin.v1.GetVisionCapabilitiesRequest
-	2,  // 8: mavio.plugin.v1.VisionProviderService.AnalyzeImage:input_type -> mavio.plugin.v1.AnalyzeImageRequest
-	7,  // 9: mavio.plugin.v1.VisionProviderService.EncodeText:input_type -> mavio.plugin.v1.EncodeTextRequest
-	9,  // 10: mavio.plugin.v1.VisionProviderService.SearchSimilarVectors:input_type -> mavio.plugin.v1.SearchSimilarVectorsRequest
-	12, // 11: mavio.plugin.v1.VisionProviderService.UpsertVectors:input_type -> mavio.plugin.v1.UpsertVectorsRequest
-	15, // 12: mavio.plugin.v1.VisionProviderService.ClusterFaces:input_type -> mavio.plugin.v1.ClusterFacesRequest
-	1,  // 13: mavio.plugin.v1.VisionProviderService.GetVisionCapabilities:output_type -> mavio.plugin.v1.GetVisionCapabilitiesResponse
-	6,  // 14: mavio.plugin.v1.VisionProviderService.AnalyzeImage:output_type -> mavio.plugin.v1.AnalyzeImageResponse
-	8,  // 15: mavio.plugin.v1.VisionProviderService.EncodeText:output_type -> mavio.plugin.v1.EncodeTextResponse
-	11, // 16: mavio.plugin.v1.VisionProviderService.SearchSimilarVectors:output_type -> mavio.plugin.v1.SearchSimilarVectorsResponse
-	13, // 17: mavio.plugin.v1.VisionProviderService.UpsertVectors:output_type -> mavio.plugin.v1.UpsertVectorsResponse
-	17, // 18: mavio.plugin.v1.VisionProviderService.ClusterFaces:output_type -> mavio.plugin.v1.ClusterFacesResponse
-	13, // [13:19] is the sub-list for method output_type
-	7,  // [7:13] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	1,  // 7: mavio.plugin.v1.ConfigureVisionResponse.capabilities:type_name -> mavio.plugin.v1.GetVisionCapabilitiesResponse
+	0,  // 8: mavio.plugin.v1.VisionProviderService.GetVisionCapabilities:input_type -> mavio.plugin.v1.GetVisionCapabilitiesRequest
+	2,  // 9: mavio.plugin.v1.VisionProviderService.AnalyzeImage:input_type -> mavio.plugin.v1.AnalyzeImageRequest
+	7,  // 10: mavio.plugin.v1.VisionProviderService.EncodeText:input_type -> mavio.plugin.v1.EncodeTextRequest
+	9,  // 11: mavio.plugin.v1.VisionProviderService.SearchSimilarVectors:input_type -> mavio.plugin.v1.SearchSimilarVectorsRequest
+	12, // 12: mavio.plugin.v1.VisionProviderService.UpsertVectors:input_type -> mavio.plugin.v1.UpsertVectorsRequest
+	15, // 13: mavio.plugin.v1.VisionProviderService.ClusterFaces:input_type -> mavio.plugin.v1.ClusterFacesRequest
+	18, // 14: mavio.plugin.v1.VisionProviderService.ConfigureVision:input_type -> mavio.plugin.v1.ConfigureVisionRequest
+	1,  // 15: mavio.plugin.v1.VisionProviderService.GetVisionCapabilities:output_type -> mavio.plugin.v1.GetVisionCapabilitiesResponse
+	6,  // 16: mavio.plugin.v1.VisionProviderService.AnalyzeImage:output_type -> mavio.plugin.v1.AnalyzeImageResponse
+	8,  // 17: mavio.plugin.v1.VisionProviderService.EncodeText:output_type -> mavio.plugin.v1.EncodeTextResponse
+	11, // 18: mavio.plugin.v1.VisionProviderService.SearchSimilarVectors:output_type -> mavio.plugin.v1.SearchSimilarVectorsResponse
+	13, // 19: mavio.plugin.v1.VisionProviderService.UpsertVectors:output_type -> mavio.plugin.v1.UpsertVectorsResponse
+	17, // 20: mavio.plugin.v1.VisionProviderService.ClusterFaces:output_type -> mavio.plugin.v1.ClusterFacesResponse
+	19, // 21: mavio.plugin.v1.VisionProviderService.ConfigureVision:output_type -> mavio.plugin.v1.ConfigureVisionResponse
+	15, // [15:22] is the sub-list for method output_type
+	8,  // [8:15] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_mavio_plugin_v1_vision_proto_init() }
@@ -2827,7 +3177,7 @@ func file_mavio_plugin_v1_vision_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_plugin_v1_vision_proto_rawDesc), len(file_mavio_plugin_v1_vision_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   18,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

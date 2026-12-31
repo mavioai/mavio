@@ -54,6 +54,14 @@ pub type OwnedClusterFacesRequestView = ::buffa::view::OwnedView<
 pub type OwnedClusterFacesResponseView = ::buffa::view::OwnedView<
     crate::proto::mavio::plugin::v1::__buffa::view::ClusterFacesResponseView<'static>,
 >;
+///Shorthand for `OwnedView<ConfigureVisionRequestView<'static>>`.
+pub type OwnedConfigureVisionRequestView = ::buffa::view::OwnedView<
+    crate::proto::mavio::plugin::v1::__buffa::view::ConfigureVisionRequestView<'static>,
+>;
+///Shorthand for `OwnedView<ConfigureVisionResponseView<'static>>`.
+pub type OwnedConfigureVisionResponseView = ::buffa::view::OwnedView<
+    crate::proto::mavio::plugin::v1::__buffa::view::ConfigureVisionResponseView<'static>,
+>;
 impl ::connectrpc::Encodable<
     crate::proto::mavio::plugin::v1::GetVisionCapabilitiesResponse,
 >
@@ -274,6 +282,40 @@ for ::buffa::view::OwnedView<
         )
     }
 }
+impl ::connectrpc::Encodable<crate::proto::mavio::plugin::v1::ConfigureVisionResponse>
+for crate::proto::mavio::plugin::v1::__buffa::view::ConfigureVisionResponseView<'_> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self, codec)
+    }
+}
+impl ::connectrpc::Encodable<crate::proto::mavio::plugin::v1::ConfigureVisionResponse>
+for ::buffa::view::OwnedView<
+    crate::proto::mavio::plugin::v1::__buffa::view::ConfigureVisionResponseView<'static>,
+> {
+    fn encode(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::buffa::bytes::Bytes, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body(self.reborrow(), codec)
+    }
+    /// An `OwnedView` still holds the buffer it was decoded from, so
+    /// its large fields can be handed to the response body by
+    /// reference count instead of copied. The bare view impl above
+    /// cannot do this: it has borrows but no buffer to name.
+    fn encode_segments(
+        &self,
+        codec: ::connectrpc::CodecFormat,
+    ) -> ::std::result::Result<::connectrpc::EncodedBody, ::connectrpc::ConnectError> {
+        ::connectrpc::__codegen::encode_view_body_segments(
+            self.reborrow(),
+            self.bytes(),
+            codec,
+        )
+    }
+}
 /// Full service name for this service.
 pub const VISION_PROVIDER_SERVICE_SERVICE_NAME: &str = "mavio.plugin.v1.VisionProviderService";
 /// Static [`Spec`](::connectrpc::Spec) for the `GetVisionCapabilities` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
@@ -309,6 +351,12 @@ pub const VISION_PROVIDER_SERVICE_UPSERT_VECTORS_SPEC: ::connectrpc::Spec = ::co
 /// Static [`Spec`](::connectrpc::Spec) for the `ClusterFaces` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
 pub const VISION_PROVIDER_SERVICE_CLUSTER_FACES_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
         "/mavio.plugin.v1.VisionProviderService/ClusterFaces",
+        ::connectrpc::StreamType::Unary,
+    )
+    .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
+/// Static [`Spec`](::connectrpc::Spec) for the `ConfigureVision` RPC, as seen by the server; the generated client passes it with [`origin`](::connectrpc::Spec::origin) `Client` (compare across sides with [`Spec::same_method`](::connectrpc::Spec::same_method)).
+pub const VISION_PROVIDER_SERVICE_CONFIGURE_VISION_SPEC: ::connectrpc::Spec = ::connectrpc::Spec::server(
+        "/mavio.plugin.v1.VisionProviderService/ConfigureVision",
         ::connectrpc::StreamType::Unary,
     )
     .with_idempotency_level(::connectrpc::IdempotencyLevel::Unknown);
@@ -503,6 +551,30 @@ pub trait VisionProviderService: Send + Sync + 'static {
         Output = ::connectrpc::ServiceResult<
             impl ::connectrpc::Encodable<
                 crate::proto::mavio::plugin::v1::ClusterFacesResponse,
+            > + Send + use<'a, Self>,
+        >,
+    > + Send;
+    /// ConfigureVision hot-reloads model selection, thresholds, execution provider
+    /// preference and idle model TTL unloading inside the vision plugin (G-13).
+    ///
+    /// `'a` lets the response body borrow from `&self` (e.g. server-resident state).
+    ///
+    /// `request` is borrowed from the request body and is valid for the
+    /// duration of the call; message fields are read directly on it
+    /// (zero-copy). The response cannot borrow from `request` — use
+    /// `.to_owned_message()` (or copy the specific fields) for anything
+    /// returned, stored, or moved into `tokio::spawn`.
+    fn configure_vision<'a>(
+        &'a self,
+        ctx: ::connectrpc::RequestContext,
+        request: ::connectrpc::ServiceRequest<
+            '_,
+            crate::proto::mavio::plugin::v1::ConfigureVisionRequest,
+        >,
+    ) -> impl ::std::future::Future<
+        Output = ::connectrpc::ServiceResult<
+            impl ::connectrpc::Encodable<
+                crate::proto::mavio::plugin::v1::ConfigureVisionResponse,
             > + Send + use<'a, Self>,
         >,
     > + Send;
@@ -712,6 +784,35 @@ impl<S: VisionProviderService> VisionProviderServiceExt for S {
                 },
             )
             .with_spec(VISION_PROVIDER_SERVICE_CLUSTER_FACES_SPEC)
+            .route_view(
+                VISION_PROVIDER_SERVICE_SERVICE_NAME,
+                "ConfigureVision",
+                {
+                    let svc = ::std::sync::Arc::clone(&self);
+                    ::connectrpc::view_handler_fn(move |
+                        ctx,
+                        req: ::buffa::view::OwnedView<
+                            crate::proto::mavio::plugin::v1::__buffa::view::ConfigureVisionRequestView<
+                                'static,
+                            >,
+                        >,
+                        format|
+                    {
+                        let svc = ::std::sync::Arc::clone(&svc);
+                        async move {
+                            let sreq = ::connectrpc::ServiceRequest::<
+                                crate::proto::mavio::plugin::v1::ConfigureVisionRequest,
+                            >::from_parts(req.reborrow(), req.bytes());
+                            svc.configure_vision(ctx, sreq)
+                                .await?
+                                .encode::<
+                                    crate::proto::mavio::plugin::v1::ConfigureVisionResponse,
+                                >(format)
+                        }
+                    })
+                },
+            )
+            .with_spec(VISION_PROVIDER_SERVICE_CONFIGURE_VISION_SPEC)
     }
 }
 /// Type-inference marker used by [`Router::add_service`](::connectrpc::Router::add_service).
@@ -803,6 +904,12 @@ for VisionProviderServiceServer<T> {
                 Some(
                     ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
                         .with_spec(VISION_PROVIDER_SERVICE_CLUSTER_FACES_SPEC),
+                )
+            }
+            "ConfigureVision" => {
+                Some(
+                    ::connectrpc::dispatcher::codegen::MethodDescriptor::unary(false)
+                        .with_spec(VISION_PROVIDER_SERVICE_CONFIGURE_VISION_SPEC),
                 )
             }
             _ => None,
@@ -950,6 +1057,28 @@ for VisionProviderServiceServer<T> {
                         .await?
                         .encode::<
                             crate::proto::mavio::plugin::v1::ClusterFacesResponse,
+                        >(format)
+                })
+            }
+            "ConfigureVision" => {
+                let svc = ::std::sync::Arc::clone(&self.inner);
+                Box::pin(async move {
+                    let body = ::connectrpc::dispatcher::codegen::request_proto_bytes::<
+                        crate::proto::mavio::plugin::v1::ConfigureVisionRequest,
+                    >(request.encoded()?, format)?;
+                    let req: crate::proto::mavio::plugin::v1::__buffa::view::ConfigureVisionRequestView<
+                        '_,
+                    > = ::connectrpc::dispatcher::codegen::decode_borrowed_request_view(
+                        &body,
+                        ctx.decode_options(),
+                    )?;
+                    let req = ::connectrpc::ServiceRequest::<
+                        crate::proto::mavio::plugin::v1::ConfigureVisionRequest,
+                    >::from_parts(&req, &body);
+                    svc.configure_vision(ctx, req)
+                        .await?
+                        .encode::<
+                            crate::proto::mavio::plugin::v1::ConfigureVisionResponse,
                         >(format)
                 })
             }
@@ -1348,6 +1477,51 @@ where
                 &self.transport,
                 &self.config,
                 VISION_PROVIDER_SERVICE_CLUSTER_FACES_SPEC
+                    .with_origin(::connectrpc::SpecOrigin::Client),
+                request,
+                options,
+            )
+            .await
+    }
+    /// Call the ConfigureVision RPC. Sends a request to /mavio.plugin.v1.VisionProviderService/ConfigureVision.
+    pub async fn configure_vision(
+        &self,
+        request: crate::proto::mavio::plugin::v1::ConfigureVisionRequest,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::plugin::v1::__buffa::view::ConfigureVisionResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        self.configure_vision_with_options(
+                request,
+                ::connectrpc::client::CallOptions::default(),
+            )
+            .await
+    }
+    /// Call the ConfigureVision RPC with explicit per-call options. Options override [`ClientConfig`](::connectrpc::client::ClientConfig) defaults.
+    pub async fn configure_vision_with_options(
+        &self,
+        request: crate::proto::mavio::plugin::v1::ConfigureVisionRequest,
+        options: ::connectrpc::client::CallOptions,
+    ) -> Result<
+        ::connectrpc::client::UnaryResponse<
+            ::buffa::view::OwnedView<
+                crate::proto::mavio::plugin::v1::__buffa::view::ConfigureVisionResponseView<
+                    'static,
+                >,
+            >,
+        >,
+        ::connectrpc::ConnectError,
+    > {
+        ::connectrpc::client::call_unary(
+                &self.transport,
+                &self.config,
+                VISION_PROVIDER_SERVICE_CONFIGURE_VISION_SPEC
                     .with_origin(::connectrpc::SpecOrigin::Client),
                 request,
                 options,

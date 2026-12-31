@@ -647,6 +647,10 @@ pub struct Library {
     ///
     /// Field 27: `storage_template`
     pub storage_template: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Gitignore-style glob patterns excluded during reconciliation scans.
+    ///
+    /// Field 28: `exclusion_patterns`
+    pub exclusion_patterns: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -680,6 +684,7 @@ impl ::core::fmt::Debug for Library {
             .field("managed_upload", &self.managed_upload)
             .field("owner_user_id", &self.owner_user_id)
             .field("storage_template", &self.storage_template)
+            .field("exclusion_patterns", &self.exclusion_patterns)
             .finish()
     }
 }
@@ -970,6 +975,9 @@ impl ::buffa::Message for Library {
         if let Some(ref v) = self.storage_template {
             size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        for v in &self.exclusion_patterns {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1109,6 +1117,9 @@ impl ::buffa::Message for Library {
         }
         if let Some(ref v) = self.storage_template {
             ::buffa::types::put_string_field(27u32, v, buf);
+        }
+        for v in &self.exclusion_patterns {
+            ::buffa::types::put_string_field(28u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1407,6 +1418,17 @@ impl ::buffa::Message for Library {
                     buf,
                 )?;
             }
+            28u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __elem = ::buffa::types::decode_string(buf)?;
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&__elem),
+                )?;
+                self.exclusion_patterns.push(__elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -1442,6 +1464,7 @@ impl ::buffa::Message for Library {
         self.managed_upload = ::core::option::Option::None;
         self.owner_user_id = ::core::option::Option::None;
         self.storage_template = ::core::option::Option::None;
+        self.exclusion_patterns.clear();
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -2657,6 +2680,8 @@ pub struct LibrarySpec {
     pub owner_user_id: ::core::option::Option<::buffa::alloc::string::String>,
     /// Field 19: `storage_template`
     pub storage_template: ::core::option::Option<::buffa::alloc::string::String>,
+    /// Field 20: `exclusion_patterns`
+    pub exclusion_patterns: ::buffa::alloc::vec::Vec<::buffa::alloc::string::String>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -2682,6 +2707,7 @@ impl ::core::fmt::Debug for LibrarySpec {
             .field("managed_upload", &self.managed_upload)
             .field("owner_user_id", &self.owner_user_id)
             .field("storage_template", &self.storage_template)
+            .field("exclusion_patterns", &self.exclusion_patterns)
             .finish()
     }
 }
@@ -2903,6 +2929,9 @@ impl ::buffa::Message for LibrarySpec {
         if let Some(ref v) = self.storage_template {
             size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
         }
+        for v in &self.exclusion_patterns {
+            size += 2u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -2991,6 +3020,9 @@ impl ::buffa::Message for LibrarySpec {
         }
         if let Some(ref v) = self.storage_template {
             ::buffa::types::put_string_field(19u32, v, buf);
+        }
+        for v in &self.exclusion_patterns {
+            ::buffa::types::put_string_field(20u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -3201,6 +3233,17 @@ impl ::buffa::Message for LibrarySpec {
                     buf,
                 )?;
             }
+            20u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __elem = ::buffa::types::decode_string(buf)?;
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&__elem),
+                )?;
+                self.exclusion_patterns.push(__elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -3228,6 +3271,7 @@ impl ::buffa::Message for LibrarySpec {
         self.managed_upload = ::core::option::Option::None;
         self.owner_user_id = ::core::option::Option::None;
         self.storage_template = ::core::option::Option::None;
+        self.exclusion_patterns.clear();
         self.__buffa_unknown_fields.clear();
     }
 }

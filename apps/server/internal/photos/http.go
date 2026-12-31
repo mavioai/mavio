@@ -39,6 +39,12 @@ func (s *Service) SignedMediaHandler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /photos/media/faces/{face_id}/thumb", s.serveSignedFaceThumb)
 	mux.HandleFunc("HEAD /photos/media/faces/{face_id}/thumb", s.serveSignedFaceThumb)
+	// G-01: Dynamic adaptive HLS multi-bitrate streaming under the 3-segment signed scope.
+	mux.HandleFunc("GET /photos/media/{id}/hls/master.m3u8", s.serveSignedHLSMaster)
+	mux.HandleFunc("GET /photos/media/{id}/hls/{variant}/index.m3u8", s.serveSignedHLSVariant)
+	mux.HandleFunc("GET /photos/media/{id}/hls/{variant}/{seg}", s.serveSignedHLSSegment)
+	// G-15: Derived/companion asset file download (6 segments avoids ServeMux conflict with /faces/{face_id}/thumb).
+	mux.HandleFunc("GET /photos/media/{id}/files/{kind}/download", s.serveSignedAssetFile)
 	mux.HandleFunc("GET /photos/media/{id}/{tier}", s.serveMedia)
 	mux.HandleFunc("HEAD /photos/media/{id}/{tier}", s.serveMedia)
 	return mux
@@ -105,11 +111,105 @@ func (s *Service) DirectMediaHandler(resolve ResolveUser) http.Handler {
 		}
 		s.serveFaceThumb(w, r, faceID)
 	}
+	authAsset := func(w http.ResponseWriter, r *http.Request) (core.ID, bool) {
+		p, err := resolve(r)
+		if err != nil {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return core.NilID, false
+		}
+		itemID, err := core.ParseID(r.PathValue("id"))
+		if err != nil {
+			http.Error(w, "invalid asset id", http.StatusBadRequest)
+			return core.NilID, false
+		}
+		entry, err := s.store.PhotoAssets().Get(r.Context(), itemID)
+		if err != nil {
+			http.Error(w, "not found", http.StatusNotFound)
+			return core.NilID, false
+		}
+		if err := s.CanReadAsset(r.Context(), p.User, &entry.Asset, r.Header.Get("X-Mavio-Locked-Token")); err != nil {
+			http.Error(w, "forbidden", http.StatusForbidden)
+			return core.NilID, false
+		}
+		return itemID, true
+	}
 	mux.HandleFunc("GET /photos/media/faces/{face_id}/thumb", faceHandler)
 	mux.HandleFunc("HEAD /photos/media/faces/{face_id}/thumb", faceHandler)
+	mux.HandleFunc("GET /photos/media/{id}/hls/master.m3u8", func(w http.ResponseWriter, r *http.Request) {
+		if id, ok := authAsset(w, r); ok {
+			s.handleHLSMaster(w, r, id)
+		}
+	})
+	mux.HandleFunc("GET /photos/media/{id}/hls/{variant}/index.m3u8", func(w http.ResponseWriter, r *http.Request) {
+		if id, ok := authAsset(w, r); ok {
+			s.handleHLSVariantPlaylist(w, r, id, r.PathValue("variant"))
+		}
+	})
+	mux.HandleFunc("GET /photos/media/{id}/hls/{variant}/{seg}", func(w http.ResponseWriter, r *http.Request) {
+		if id, ok := authAsset(w, r); ok {
+			s.handleHLSSegment(w, r, id, r.PathValue("variant"), r.PathValue("seg"))
+		}
+	})
+	mux.HandleFunc("GET /photos/media/{id}/files/{kind}/download", func(w http.ResponseWriter, r *http.Request) {
+		if id, ok := authAsset(w, r); ok {
+			s.serveAssetFile(w, r, id, r.PathValue("kind"))
+		}
+	})
 	mux.HandleFunc("GET /photos/media/{id}/{tier}", handler)
 	mux.HandleFunc("HEAD /photos/media/{id}/{tier}", handler)
 	return mux
+}
+
+func (s *Service) serveSignedHLSMaster(w http.ResponseWriter, r *http.Request) {
+	itemID, err := core.ParseID(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid asset id", http.StatusBadRequest)
+		return
+	}
+	s.handleHLSMaster(w, r, itemID)
+}
+
+func (s *Service) serveSignedHLSVariant(w http.ResponseWriter, r *http.Request) {
+	itemID, err := core.ParseID(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid asset id", http.StatusBadRequest)
+		return
+	}
+	s.handleHLSVariantPlaylist(w, r, itemID, r.PathValue("variant"))
+}
+
+func (s *Service) serveSignedHLSSegment(w http.ResponseWriter, r *http.Request) {
+	itemID, err := core.ParseID(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid asset id", http.StatusBadRequest)
+		return
+	}
+	s.handleHLSSegment(w, r, itemID, r.PathValue("variant"), r.PathValue("seg"))
+}
+
+func (s *Service) serveSignedAssetFile(w http.ResponseWriter, r *http.Request) {
+	itemID, err := core.ParseID(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid asset id", http.StatusBadRequest)
+		return
+	}
+	s.serveAssetFile(w, r, itemID, r.PathValue("kind"))
+}
+
+func (s *Service) serveAssetFile(w http.ResponseWriter, r *http.Request, itemID core.ID, kind string) {
+	files, err := s.ListAssetFiles(r.Context(), itemID)
+	if err != nil {
+		http.Error(w, "not found", http.StatusNotFound)
+		return
+	}
+	for _, f := range files {
+		if f.Kind == kind && f.Path != "" {
+			w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, sanitizeZipName(f.Filename)))
+			http.ServeFile(w, r, f.Path)
+			return
+		}
+	}
+	http.Error(w, "derived file not found", http.StatusNotFound)
 }
 
 func (s *Service) serveSignedFaceThumb(w http.ResponseWriter, r *http.Request) {
@@ -350,10 +450,7 @@ func (s *Service) serveAssetTier(w http.ResponseWriter, r *http.Request, itemID 
 			if edited && len(entry.Edits) > 0 {
 				_ = s.RenderEditedTiers(ctx, itemID, entry.Edits)
 			} else if raw, rerr := s.readStorageFile(ctx, item.Path); rerr == nil && entry.Asset.MediaType == core.PhotoMediaImage {
-				if tiers, perr := imaging.ProcessPhoto(raw, imaging.PhotoOptions{
-					WantFullsize:    actualTier == "fullsize",
-					FallbackDecoder: s.ffmpegDecodeImage(ctx, item.Path),
-				}); perr == nil {
+				if tiers, perr := imaging.ProcessPhoto(raw, s.photoImagingOptions(ctx, actualTier == "fullsize", item.Path)); perr == nil {
 					_ = s.writeCachedTiers(itemID, false, tiers)
 				}
 			}
@@ -735,7 +832,13 @@ func (s *Service) finalizeUpload(w http.ResponseWriter, r *http.Request, sess *u
 	if us, uerr := s.store.PhotoExtras().GetUserSettings(ctx, sess.UserID); uerr == nil {
 		storageLabel = us.StorageLabel
 	}
-	rel, err := core.RenderStorageTemplate(lib.StorageTemplate, core.StorageTemplateMeta{
+	tmpl := lib.StorageTemplate
+	if tmpl == "" {
+		if sysCfg, cerr := s.store.PhotoExtras().GetSystemConfig(ctx); cerr == nil && sysCfg.DefaultStorageTemplate != "" {
+			tmpl = sysCfg.DefaultStorageTemplate
+		}
+	}
+	rel, err := core.RenderStorageTemplate(tmpl, core.StorageTemplateMeta{
 		TakenAt:            taken,
 		LocalOffsetMinutes: sess.LocalOffsetMinutes,
 		Filename:           base,

@@ -28,7 +28,9 @@ type PhotoOptions struct {
 	WantFullsize    bool
 	ThumbSize       int // default 320
 	PreviewSize     int // default 1440
+	FullsizeSize    int // 0 = uncapped, otherwise max width/height for fullsize tier
 	Quality         int // default 82
+	SkipRawEmbed    bool
 	FallbackDecoder func([]byte) (image.Image, error)
 }
 
@@ -40,9 +42,11 @@ func ProcessPhoto(data []byte, opts PhotoOptions) (PhotoTiers, error) {
 	meta := ParsePhotoMeta(data)
 	decodeSrc := data
 	usedRawPreview := false
-	if preview, ok := ExtractRawPreview(data); ok {
-		decodeSrc = preview
-		usedRawPreview = true
+	if !opts.SkipRawEmbed {
+		if preview, ok := ExtractRawPreview(data); ok {
+			decodeSrc = preview
+			usedRawPreview = true
+		}
 	}
 
 	img, err := decode(decodeSrc)
@@ -109,10 +113,14 @@ func ProcessPhoto(data []byte, opts PhotoOptions) (PhotoTiers, error) {
 
 	var fullBytes []byte
 	if opts.WantFullsize || len(opts.Edits) > 0 {
-		fullBytes, _, err = Render(img, Options{
+		fullOpts := Options{
 			Format:  WebP,
-			Quality: 90,
-		})
+			Quality: max(q, 88),
+		}
+		if opts.FullsizeSize > 0 {
+			fullOpts.SizeOptions = SizeOptions{MaxWidth: opts.FullsizeSize, MaxHeight: opts.FullsizeSize}
+		}
+		fullBytes, _, err = Render(img, fullOpts)
 		if err != nil {
 			return PhotoTiers{}, fmt.Errorf("imaging: render fullsize: %w", err)
 		}

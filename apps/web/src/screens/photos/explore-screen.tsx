@@ -7,13 +7,15 @@ import {
   PhotoMediaType,
   photoMediaUrl,
   usePhotoActions,
+  usePhotoAssetDetail,
   usePhotoClosestPeople,
   usePhotoPeople,
+  usePhotoPersonStats,
   usePhotoSearch,
   usePhotoSearchFilters,
 } from "@mavio/client-ts";
-import { Link, useParams } from "@tanstack/react-router";
-import { useCallback, useMemo, useState } from "react";
+import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { t } from "../../i18n.ts";
 import { Icon } from "../../icon.tsx";
@@ -25,7 +27,7 @@ import { Button } from "../../ui.tsx";
 
 export function PhotosExploreScreen() {
   const { server } = usePhotoSpace();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get("q") ?? "");
   const [city, setCity] = useState("");
   const [country, setCountry] = useState("");
   const [cameraModel, setCameraModel] = useState("");
@@ -39,6 +41,16 @@ export function PhotosExploreScreen() {
   const [mergeTargetId, setMergeTargetId] = useState("");
   const [lightbox, setLightbox] = useState<{ ids: string[]; idx: number } | null>(null);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
+
+  // Sync ?q= when navigated from QuickSearchModal (G-11)
+  useEffect(() => {
+    const sync = () => {
+      const q = new URLSearchParams(window.location.search).get("q");
+      if (q !== null) setQuery(q);
+    };
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
 
   const filters = usePhotoSearchFilters(server, true);
   const people = usePhotoPeople(server, false);
@@ -267,7 +279,12 @@ export function PhotosExploreScreen() {
           <h2 className="type-headline font-semibold">
             Results ({search.data?.total ?? searchAssets.length})
           </h2>
-          <PhotoSelectionBar server={server} selectedIds={Array.from(selected)} onClear={() => setSelected(new Set())} />
+          <PhotoSelectionBar
+            server={server}
+            selectedIds={Array.from(selected)}
+            tiles={searchTiles}
+            onClear={() => setSelected(new Set())}
+          />
           <JustifiedPhotoGrid
             tiles={searchTiles}
             selectedIds={selected}
@@ -469,14 +486,20 @@ export function PhotosExploreScreen() {
   );
 }
 
-/** Person Detail screen: shows every photo containing personId + closest merge candidates. */
+/** Person Detail screen: shows every photo containing personId + closest merge candidates + G-06 Reassign/Unmerge/Stats/Delete/Feature Photo. */
 export function PhotoPersonDetailScreen() {
   const { personId } = useParams({ strict: false }) as { personId: string };
   const { server } = usePhotoSpace();
+  const navigate = useNavigate();
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [reassignOpen, setReassignOpen] = useState(false);
+  const [reassignMode, setReassignMode] = useState<"detach" | "existing" | "new">("detach");
+  const [reassignTargetId, setReassignTargetId] = useState("");
+  const [reassignNewName, setReassignNewName] = useState("");
 
   const people = usePhotoPeople(server, true);
+  const stats = usePhotoPersonStats(server, personId);
   const closest = usePhotoClosestPeople(server, personId, 12);
   const actions = usePhotoActions(server);
   const person = people.data?.find((p) => p.id === personId);
@@ -484,6 +507,12 @@ export function PhotoPersonDetailScreen() {
 
   const assets = search.data?.assets ?? [];
   const tiles = useMemo(() => assets.map((a) => photoAssetToGridTile(server, a)), [assets, server]);
+  const selectedIds = Array.from(selected);
+  // P1-05: SearchPhotos returns summary assets without faces; fetch full detail
+  // for a single selected photo so "Set Feature Photo" resolves the exact faceId.
+  const singleSelectedId = selectedIds.length === 1 ? selectedIds[0] : undefined;
+  const singleSelectedDetail = usePhotoAssetDetail(server, singleSelectedId);
+  const singleSelectedFace = singleSelectedDetail.data?.asset?.faces.find((f) => f.personId === personId);
 
   const toggleSelect = useCallback((id: string) => {
     setSelected((prev) => {
@@ -526,12 +555,30 @@ export function PhotoPersonDetailScreen() {
           )}
           <div>
             <h1 className="type-title2 font-bold">{person?.name || "Unnamed"}</h1>
-            <p className="text-xs text-text-secondary">{assets.length} photos</p>
+            <p className="text-xs text-text-secondary">
+              {stats.data
+                ? `${stats.data.photoCount} photos · ${stats.data.videoCount} videos`
+                : `${assets.length} photos`}
+            </p>
           </div>
         </div>
-        <Link to="/photos/people/manage" className="rounded-xl bg-fill px-3 py-1.5 text-xs font-medium hover:bg-fill-secondary">
-          Manage People
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/photos/people/manage" className="rounded-xl bg-fill px-3 py-1.5 text-xs font-medium hover:bg-fill-secondary">
+            Manage People
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              if (!confirm(`Delete "${person?.name || "Unnamed"}"? Faces will become unassigned; photos are not deleted.`)) return;
+              actions.deletePerson.mutate(personId, {
+                onSuccess: () => void navigate({ to: "/photos/people" }),
+              });
+            }}
+            className="rounded-xl bg-danger/15 px-3 py-1.5 text-xs font-medium text-danger hover:bg-danger/25"
+          >
+            Delete Person
+          </button>
+        </div>
       </div>
 
       {/* Closest People Merge Suggestions */}
@@ -567,7 +614,123 @@ export function PhotoPersonDetailScreen() {
         </section>
       )}
 
-      <PhotoSelectionBar server={server} selectedIds={Array.from(selected)} onClear={() => setSelected(new Set())} />
+      <PhotoSelectionBar
+        server={server}
+        selectedIds={selectedIds}
+        tiles={tiles}
+        onClear={() => setSelected(new Set())}
+        extraAction={
+          <div className="flex items-center gap-1.5">
+            {singleSelectedFace && (
+              <button
+                type="button"
+                onClick={() =>
+                  actions.updatePerson.mutate(
+                    { personId, coverFaceId: singleSelectedFace.id },
+                    { onSuccess: () => setSelected(new Set()) },
+                  )
+                }
+                className="rounded-lg bg-fill px-2.5 py-1.5 text-xs font-medium hover:bg-fill-strong"
+              >
+                Set Feature Photo
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setReassignOpen(true)}
+              className="rounded-lg bg-amber-500/20 px-2.5 py-1.5 text-xs font-medium text-amber-300 hover:bg-amber-500/30"
+            >
+              Not this person ({selectedIds.length})
+            </button>
+          </div>
+        }
+      />
+
+      {reassignOpen && selectedIds.length > 0 && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+          onClick={() => setReassignOpen(false)}
+        >
+          <div
+            className="flex w-full max-w-md flex-col gap-3 rounded-2xl border border-border bg-surface-raised p-5 text-xs shadow-level3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="type-headline font-semibold">
+              Reassign / Unmerge {selectedIds.length} photo(s) from {person?.name || "Unnamed"}
+            </h2>
+            <div className="flex flex-col gap-2">
+              <label className="flex items-center gap-2">
+                <input type="radio" checked={reassignMode === "detach"} onChange={() => setReassignMode("detach")} />
+                <span>Detach faces (leave unassigned)</span>
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="radio" checked={reassignMode === "existing"} onChange={() => setReassignMode("existing")} />
+                <span>Move to another existing person</span>
+              </label>
+              {reassignMode === "existing" && (
+                <select
+                  value={reassignTargetId}
+                  onChange={(e) => setReassignTargetId(e.target.value)}
+                  className="rounded-xl border border-border bg-background px-3 py-1.5"
+                >
+                  <option value="">Choose person…</option>
+                  {(people.data ?? [])
+                    .filter((p) => p.id !== personId)
+                    .map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name || "Unnamed"} ({p.assetCount})
+                      </option>
+                    ))}
+                </select>
+              )}
+              <label className="flex items-center gap-2">
+                <input type="radio" checked={reassignMode === "new"} onChange={() => setReassignMode("new")} />
+                <span>Split into a new person</span>
+              </label>
+              {reassignMode === "new" && (
+                <input
+                  type="text"
+                  value={reassignNewName}
+                  onChange={(e) => setReassignNewName(e.target.value)}
+                  placeholder="New person name (optional)"
+                  className="rounded-xl border border-border bg-background px-3 py-1.5"
+                />
+              )}
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="secondary" onClick={() => setReassignOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                disabled={actions.reassignFaces.isPending || (reassignMode === "existing" && !reassignTargetId)}
+                onClick={() =>
+                  actions.reassignFaces.mutate(
+                    {
+                      sourcePersonId: personId,
+                      itemIds: selectedIds,
+                      detach: reassignMode === "detach",
+                      targetPersonId: reassignMode === "existing" ? reassignTargetId : undefined,
+                      newPersonName: reassignMode === "new" ? reassignNewName.trim() : undefined,
+                    },
+                    {
+                      onSuccess: () => {
+                        setReassignOpen(false);
+                        setReassignNewName("");
+                        setReassignTargetId("");
+                        setSelected(new Set());
+                      },
+                    },
+                  )
+                }
+              >
+                Apply
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <JustifiedPhotoGrid
         tiles={tiles}

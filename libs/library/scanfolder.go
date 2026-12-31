@@ -68,7 +68,10 @@ func (s *Scanner) ScanFolder(ctx context.Context, lib core.Library, dir string) 
 	}
 	defer st.Close()
 	rfs := newRootFS(ctx, st, base)
-	ignores := &IgnoreFiles{FS: core.StorageFS(ctx, st)}
+	ignores := &IgnoreFiles{
+		FS:         core.StorageFS(ctx, st),
+		ExtraRules: ParseExclusionPatterns(lib.EffectiveExclusionPatterns()),
+	}
 	t := task{dir: base, scope: Scope{Kind: lib.Kind, Root: base}}
 	for t.dir != dir {
 		subs, err := sc.folder(ctx, rfs, ignores, t)

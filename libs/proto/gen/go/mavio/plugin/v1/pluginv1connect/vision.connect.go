@@ -42,6 +42,9 @@ const (
 	// VisionProviderServiceClusterFacesProcedure is the procedure name of the VisionProviderService's
 	// ClusterFaces RPC.
 	VisionProviderServiceClusterFacesProcedure = "/mavio.plugin.v1.VisionProviderService/ClusterFaces"
+	// VisionProviderServiceConfigureVisionProcedure is the procedure name of the
+	// VisionProviderService's ConfigureVision RPC.
+	VisionProviderServiceConfigureVisionProcedure = "/mavio.plugin.v1.VisionProviderService/ConfigureVision"
 )
 
 var (
@@ -90,6 +93,13 @@ var (
 			Procedure:  VisionProviderServiceClusterFacesProcedure,
 		}
 	})
+	visionProviderServiceConfigureVisionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_mavio_plugin_v1_vision_proto.Services().ByName("VisionProviderService").Methods().ByName("ConfigureVision"),
+			Procedure:  VisionProviderServiceConfigureVisionProcedure,
+		}
+	})
 )
 
 // VisionProviderServiceClient is a client for the mavio.plugin.v1.VisionProviderService service.
@@ -109,6 +119,9 @@ type VisionProviderServiceClient interface {
 	UpsertVectors(context.Context, *v1.UpsertVectorsRequest) (*v1.UpsertVectorsResponse, error)
 	// ClusterFaces groups unclustered face embeddings using DBSCAN.
 	ClusterFaces(context.Context, *v1.ClusterFacesRequest) (*v1.ClusterFacesResponse, error)
+	// ConfigureVision hot-reloads model selection, thresholds, execution provider
+	// preference and idle model TTL unloading inside the vision plugin (G-13).
+	ConfigureVision(context.Context, *v1.ConfigureVisionRequest) (*v1.ConfigureVisionResponse, error)
 }
 
 // NewVisionProviderServiceClient constructs a client for the mavio.plugin.v1.VisionProviderService
@@ -135,6 +148,9 @@ type VisionProviderServiceHandler interface {
 	UpsertVectors(context.Context, *v1.UpsertVectorsRequest) (*v1.UpsertVectorsResponse, error)
 	// ClusterFaces groups unclustered face embeddings using DBSCAN.
 	ClusterFaces(context.Context, *v1.ClusterFacesRequest) (*v1.ClusterFacesResponse, error)
+	// ConfigureVision hot-reloads model selection, thresholds, execution provider
+	// preference and idle model TTL unloading inside the vision plugin (G-13).
+	ConfigureVision(context.Context, *v1.ConfigureVisionRequest) (*v1.ConfigureVisionResponse, error)
 }
 
 // RegisterVisionProviderServiceHandler registers svc as the mavio.plugin.v1.VisionProviderService
@@ -148,6 +164,7 @@ func RegisterVisionProviderServiceHandler(server *connect.Server, svc VisionProv
 		connect.Method{Spec: visionProviderServiceSearchSimilarVectorsSpec(), Handler: adapter.searchSimilarVectors},
 		connect.Method{Spec: visionProviderServiceUpsertVectorsSpec(), Handler: adapter.upsertVectors},
 		connect.Method{Spec: visionProviderServiceClusterFacesSpec(), Handler: adapter.clusterFaces},
+		connect.Method{Spec: visionProviderServiceConfigureVisionSpec(), Handler: adapter.configureVision},
 	)
 }
 
@@ -176,6 +193,10 @@ func (UnimplementedVisionProviderServiceHandler) UpsertVectors(context.Context, 
 
 func (UnimplementedVisionProviderServiceHandler) ClusterFaces(context.Context, *v1.ClusterFacesRequest) (*v1.ClusterFacesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.VisionProviderService.ClusterFaces is not implemented")
+}
+
+func (UnimplementedVisionProviderServiceHandler) ConfigureVision(context.Context, *v1.ConfigureVisionRequest) (*v1.ConfigureVisionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "mavio.plugin.v1.VisionProviderService.ConfigureVision is not implemented")
 }
 
 type visionProviderServiceClient struct {
@@ -225,6 +246,14 @@ func (c *visionProviderServiceClient) UpsertVectors(ctx context.Context, req *v1
 func (c *visionProviderServiceClient) ClusterFaces(ctx context.Context, req *v1.ClusterFacesRequest) (*v1.ClusterFacesResponse, error) {
 	var res v1.ClusterFacesResponse
 	if err := c.client.CallUnary(ctx, visionProviderServiceClusterFacesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *visionProviderServiceClient) ConfigureVision(ctx context.Context, req *v1.ConfigureVisionRequest) (*v1.ConfigureVisionResponse, error) {
+	var res v1.ConfigureVisionResponse
+	if err := c.client.CallUnary(ctx, visionProviderServiceConfigureVisionSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -298,6 +327,18 @@ func (h visionProviderServiceHandler) clusterFaces(ctx context.Context, _ connec
 		return err
 	}
 	res, err := h.svc.ClusterFaces(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h visionProviderServiceHandler) configureVision(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ConfigureVisionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ConfigureVision(ctx, &req)
 	if err != nil {
 		return err
 	}

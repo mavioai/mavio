@@ -645,7 +645,7 @@ func newSessionPool(ttl time.Duration, closeFn func(any)) *sessionPool {
 }
 
 func (p *sessionPool) SetTTL(ttl time.Duration) {
-	if ttl <= 0 {
+	if ttl < 0 {
 		ttl = 5 * time.Minute
 	}
 	p.mu.Lock()
@@ -706,8 +706,13 @@ func (p *sessionPool) makeRelease(ps *pooledSession) func() {
 }
 
 // EvictIdle closes and removes any unreferenced session unused for >= TTL.
+// A TTL of 0 disables automatic idle eviction (P1-03).
 func (p *sessionPool) EvictIdle() int {
 	p.mu.Lock()
+	if p.ttl <= 0 {
+		p.mu.Unlock()
+		return 0
+	}
 	now := p.now()
 	var toClose []any
 	for k, ps := range p.sessions {

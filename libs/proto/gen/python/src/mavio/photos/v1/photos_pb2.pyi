@@ -428,7 +428,7 @@ class GetTimeBucketResponse(_message.Message):
     def __init__(self, month: _Optional[int] = ..., item_ids: _Optional[_Iterable[str]] = ..., owner_ids: _Optional[_Iterable[str]] = ..., ratios: _Optional[_Iterable[float]] = ..., thumbhashes: _Optional[_Iterable[bytes]] = ..., local_taken_unix: _Optional[_Iterable[int]] = ..., local_offset_minutes: _Optional[_Iterable[int]] = ..., flags: _Optional[_Iterable[int]] = ..., duration_ms: _Optional[_Iterable[int]] = ..., stack_ids: _Optional[_Iterable[str]] = ..., stack_counts: _Optional[_Iterable[int]] = ..., live_photo_video_ids: _Optional[_Iterable[str]] = ..., cities: _Optional[_Iterable[str]] = ..., countries: _Optional[_Iterable[str]] = ..., thumb_urls: _Optional[_Iterable[str]] = ..., preview_urls: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class GetMapClustersRequest(_message.Message):
-    __slots__ = ("west", "south", "east", "north", "zoom", "with_partners", "favorite_only")
+    __slots__ = ("west", "south", "east", "north", "zoom", "with_partners", "favorite_only", "include_archived", "with_shared_albums", "taken_after", "taken_before")
     WEST_FIELD_NUMBER: _ClassVar[int]
     SOUTH_FIELD_NUMBER: _ClassVar[int]
     EAST_FIELD_NUMBER: _ClassVar[int]
@@ -436,6 +436,10 @@ class GetMapClustersRequest(_message.Message):
     ZOOM_FIELD_NUMBER: _ClassVar[int]
     WITH_PARTNERS_FIELD_NUMBER: _ClassVar[int]
     FAVORITE_ONLY_FIELD_NUMBER: _ClassVar[int]
+    INCLUDE_ARCHIVED_FIELD_NUMBER: _ClassVar[int]
+    WITH_SHARED_ALBUMS_FIELD_NUMBER: _ClassVar[int]
+    TAKEN_AFTER_FIELD_NUMBER: _ClassVar[int]
+    TAKEN_BEFORE_FIELD_NUMBER: _ClassVar[int]
     west: float
     south: float
     east: float
@@ -443,7 +447,11 @@ class GetMapClustersRequest(_message.Message):
     zoom: int
     with_partners: bool
     favorite_only: bool
-    def __init__(self, west: _Optional[float] = ..., south: _Optional[float] = ..., east: _Optional[float] = ..., north: _Optional[float] = ..., zoom: _Optional[int] = ..., with_partners: _Optional[bool] = ..., favorite_only: _Optional[bool] = ...) -> None: ...
+    include_archived: bool
+    with_shared_albums: bool
+    taken_after: _timestamp_pb2.Timestamp
+    taken_before: _timestamp_pb2.Timestamp
+    def __init__(self, west: _Optional[float] = ..., south: _Optional[float] = ..., east: _Optional[float] = ..., north: _Optional[float] = ..., zoom: _Optional[int] = ..., with_partners: _Optional[bool] = ..., favorite_only: _Optional[bool] = ..., include_archived: _Optional[bool] = ..., with_shared_albums: _Optional[bool] = ..., taken_after: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., taken_before: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
 
 class MapCluster(_message.Message):
     __slots__ = ("geohash", "latitude", "longitude", "count", "cover_item_id", "thumbhash", "cover_thumb_url", "city", "country")
@@ -548,7 +556,7 @@ class GetAssetDetailResponse(_message.Message):
     def __init__(self, asset: _Optional[_Union[PhotoAsset, _Mapping]] = ..., stack_members: _Optional[_Iterable[_Union[PhotoAsset, _Mapping]]] = ...) -> None: ...
 
 class UpdateAssetsRequest(_message.Message):
-    __slots__ = ("item_ids", "taken_at", "local_offset_minutes", "description", "rating", "latitude", "longitude", "set_coords", "visibility", "set_favorite", "favorite", "tags", "set_tags")
+    __slots__ = ("item_ids", "taken_at", "local_offset_minutes", "description", "rating", "latitude", "longitude", "set_coords", "visibility", "set_favorite", "favorite", "tags", "set_tags", "set_live_photo_video_id", "live_photo_video_id", "time_zone", "locked_token")
     ITEM_IDS_FIELD_NUMBER: _ClassVar[int]
     TAKEN_AT_FIELD_NUMBER: _ClassVar[int]
     LOCAL_OFFSET_MINUTES_FIELD_NUMBER: _ClassVar[int]
@@ -562,6 +570,10 @@ class UpdateAssetsRequest(_message.Message):
     FAVORITE_FIELD_NUMBER: _ClassVar[int]
     TAGS_FIELD_NUMBER: _ClassVar[int]
     SET_TAGS_FIELD_NUMBER: _ClassVar[int]
+    SET_LIVE_PHOTO_VIDEO_ID_FIELD_NUMBER: _ClassVar[int]
+    LIVE_PHOTO_VIDEO_ID_FIELD_NUMBER: _ClassVar[int]
+    TIME_ZONE_FIELD_NUMBER: _ClassVar[int]
+    LOCKED_TOKEN_FIELD_NUMBER: _ClassVar[int]
     item_ids: _containers.RepeatedScalarFieldContainer[str]
     taken_at: _timestamp_pb2.Timestamp
     local_offset_minutes: int
@@ -575,7 +587,11 @@ class UpdateAssetsRequest(_message.Message):
     favorite: bool
     tags: _containers.RepeatedScalarFieldContainer[str]
     set_tags: bool
-    def __init__(self, item_ids: _Optional[_Iterable[str]] = ..., taken_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., local_offset_minutes: _Optional[int] = ..., description: _Optional[str] = ..., rating: _Optional[int] = ..., latitude: _Optional[float] = ..., longitude: _Optional[float] = ..., set_coords: _Optional[bool] = ..., visibility: _Optional[_Union[PhotoVisibility, str]] = ..., set_favorite: _Optional[bool] = ..., favorite: _Optional[bool] = ..., tags: _Optional[_Iterable[str]] = ..., set_tags: _Optional[bool] = ...) -> None: ...
+    set_live_photo_video_id: bool
+    live_photo_video_id: str
+    time_zone: str
+    locked_token: str
+    def __init__(self, item_ids: _Optional[_Iterable[str]] = ..., taken_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., local_offset_minutes: _Optional[int] = ..., description: _Optional[str] = ..., rating: _Optional[int] = ..., latitude: _Optional[float] = ..., longitude: _Optional[float] = ..., set_coords: _Optional[bool] = ..., visibility: _Optional[_Union[PhotoVisibility, str]] = ..., set_favorite: _Optional[bool] = ..., favorite: _Optional[bool] = ..., tags: _Optional[_Iterable[str]] = ..., set_tags: _Optional[bool] = ..., set_live_photo_video_id: _Optional[bool] = ..., live_photo_video_id: _Optional[str] = ..., time_zone: _Optional[str] = ..., locked_token: _Optional[str] = ...) -> None: ...
 
 class UpdateAssetsResponse(_message.Message):
     __slots__ = ("updated",)
@@ -1528,7 +1544,7 @@ class AckSyncCursorsResponse(_message.Message):
     def __init__(self) -> None: ...
 
 class SearchPhotosRequest(_message.Message):
-    __slots__ = ("query", "library_ids", "media_type", "person_ids", "album_id", "make", "model", "lens_model", "country", "state", "city", "tag", "taken_after", "taken_before", "favorite_only", "has_location_only", "live_photo_only", "motion_photo_only", "hdr_only", "panorama_only", "min_rating", "with_partners", "order_asc", "limit", "offset", "order_by", "tag_id", "not_in_album", "without_location", "min_file_size", "offline_only", "geohash_prefix", "partner_user_id")
+    __slots__ = ("query", "library_ids", "media_type", "person_ids", "album_id", "make", "model", "lens_model", "country", "state", "city", "tag", "taken_after", "taken_before", "favorite_only", "has_location_only", "live_photo_only", "motion_photo_only", "hdr_only", "panorama_only", "min_rating", "with_partners", "order_asc", "limit", "offset", "order_by", "tag_id", "not_in_album", "without_location", "min_file_size", "offline_only", "geohash_prefix", "partner_user_id", "has_bbox", "west", "south", "east", "north", "include_archived", "with_shared_albums")
     QUERY_FIELD_NUMBER: _ClassVar[int]
     LIBRARY_IDS_FIELD_NUMBER: _ClassVar[int]
     MEDIA_TYPE_FIELD_NUMBER: _ClassVar[int]
@@ -1562,6 +1578,13 @@ class SearchPhotosRequest(_message.Message):
     OFFLINE_ONLY_FIELD_NUMBER: _ClassVar[int]
     GEOHASH_PREFIX_FIELD_NUMBER: _ClassVar[int]
     PARTNER_USER_ID_FIELD_NUMBER: _ClassVar[int]
+    HAS_BBOX_FIELD_NUMBER: _ClassVar[int]
+    WEST_FIELD_NUMBER: _ClassVar[int]
+    SOUTH_FIELD_NUMBER: _ClassVar[int]
+    EAST_FIELD_NUMBER: _ClassVar[int]
+    NORTH_FIELD_NUMBER: _ClassVar[int]
+    INCLUDE_ARCHIVED_FIELD_NUMBER: _ClassVar[int]
+    WITH_SHARED_ALBUMS_FIELD_NUMBER: _ClassVar[int]
     query: str
     library_ids: _containers.RepeatedScalarFieldContainer[str]
     media_type: PhotoMediaType
@@ -1595,7 +1618,14 @@ class SearchPhotosRequest(_message.Message):
     offline_only: bool
     geohash_prefix: str
     partner_user_id: str
-    def __init__(self, query: _Optional[str] = ..., library_ids: _Optional[_Iterable[str]] = ..., media_type: _Optional[_Union[PhotoMediaType, str]] = ..., person_ids: _Optional[_Iterable[str]] = ..., album_id: _Optional[str] = ..., make: _Optional[str] = ..., model: _Optional[str] = ..., lens_model: _Optional[str] = ..., country: _Optional[str] = ..., state: _Optional[str] = ..., city: _Optional[str] = ..., tag: _Optional[str] = ..., taken_after: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., taken_before: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., favorite_only: _Optional[bool] = ..., has_location_only: _Optional[bool] = ..., live_photo_only: _Optional[bool] = ..., motion_photo_only: _Optional[bool] = ..., hdr_only: _Optional[bool] = ..., panorama_only: _Optional[bool] = ..., min_rating: _Optional[int] = ..., with_partners: _Optional[bool] = ..., order_asc: _Optional[bool] = ..., limit: _Optional[int] = ..., offset: _Optional[int] = ..., order_by: _Optional[str] = ..., tag_id: _Optional[str] = ..., not_in_album: _Optional[bool] = ..., without_location: _Optional[bool] = ..., min_file_size: _Optional[int] = ..., offline_only: _Optional[bool] = ..., geohash_prefix: _Optional[str] = ..., partner_user_id: _Optional[str] = ...) -> None: ...
+    has_bbox: bool
+    west: float
+    south: float
+    east: float
+    north: float
+    include_archived: bool
+    with_shared_albums: bool
+    def __init__(self, query: _Optional[str] = ..., library_ids: _Optional[_Iterable[str]] = ..., media_type: _Optional[_Union[PhotoMediaType, str]] = ..., person_ids: _Optional[_Iterable[str]] = ..., album_id: _Optional[str] = ..., make: _Optional[str] = ..., model: _Optional[str] = ..., lens_model: _Optional[str] = ..., country: _Optional[str] = ..., state: _Optional[str] = ..., city: _Optional[str] = ..., tag: _Optional[str] = ..., taken_after: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., taken_before: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., favorite_only: _Optional[bool] = ..., has_location_only: _Optional[bool] = ..., live_photo_only: _Optional[bool] = ..., motion_photo_only: _Optional[bool] = ..., hdr_only: _Optional[bool] = ..., panorama_only: _Optional[bool] = ..., min_rating: _Optional[int] = ..., with_partners: _Optional[bool] = ..., order_asc: _Optional[bool] = ..., limit: _Optional[int] = ..., offset: _Optional[int] = ..., order_by: _Optional[str] = ..., tag_id: _Optional[str] = ..., not_in_album: _Optional[bool] = ..., without_location: _Optional[bool] = ..., min_file_size: _Optional[int] = ..., offline_only: _Optional[bool] = ..., geohash_prefix: _Optional[str] = ..., partner_user_id: _Optional[str] = ..., has_bbox: _Optional[bool] = ..., west: _Optional[float] = ..., south: _Optional[float] = ..., east: _Optional[float] = ..., north: _Optional[float] = ..., include_archived: _Optional[bool] = ..., with_shared_albums: _Optional[bool] = ...) -> None: ...
 
 class SearchPhotosResponse(_message.Message):
     __slots__ = ("assets", "total", "used_semantic")
@@ -2744,3 +2774,401 @@ class AdminUpdateUserPhotoQuotaResponse(_message.Message):
     SETTINGS_FIELD_NUMBER: _ClassVar[int]
     settings: PhotoUserSettings
     def __init__(self, settings: _Optional[_Union[PhotoUserSettings, _Mapping]] = ...) -> None: ...
+
+class RestoreAllTrashRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class RestoreAllTrashResponse(_message.Message):
+    __slots__ = ("restored",)
+    RESTORED_FIELD_NUMBER: _ClassVar[int]
+    restored: int
+    def __init__(self, restored: _Optional[int] = ...) -> None: ...
+
+class PhotoAssetFile(_message.Message):
+    __slots__ = ("kind", "filename", "size_bytes", "modified_at", "download_url")
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    FILENAME_FIELD_NUMBER: _ClassVar[int]
+    SIZE_BYTES_FIELD_NUMBER: _ClassVar[int]
+    MODIFIED_AT_FIELD_NUMBER: _ClassVar[int]
+    DOWNLOAD_URL_FIELD_NUMBER: _ClassVar[int]
+    kind: str
+    filename: str
+    size_bytes: int
+    modified_at: _timestamp_pb2.Timestamp
+    download_url: str
+    def __init__(self, kind: _Optional[str] = ..., filename: _Optional[str] = ..., size_bytes: _Optional[int] = ..., modified_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., download_url: _Optional[str] = ...) -> None: ...
+
+class ListAssetFilesRequest(_message.Message):
+    __slots__ = ("item_id", "locked_token")
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    LOCKED_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    item_id: str
+    locked_token: str
+    def __init__(self, item_id: _Optional[str] = ..., locked_token: _Optional[str] = ...) -> None: ...
+
+class ListAssetFilesResponse(_message.Message):
+    __slots__ = ("files",)
+    FILES_FIELD_NUMBER: _ClassVar[int]
+    files: _containers.RepeatedCompositeFieldContainer[PhotoAssetFile]
+    def __init__(self, files: _Optional[_Iterable[_Union[PhotoAssetFile, _Mapping]]] = ...) -> None: ...
+
+class DeleteAssetFileRequest(_message.Message):
+    __slots__ = ("item_id", "kind", "locked_token")
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    LOCKED_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    item_id: str
+    kind: str
+    locked_token: str
+    def __init__(self, item_id: _Optional[str] = ..., kind: _Optional[str] = ..., locked_token: _Optional[str] = ...) -> None: ...
+
+class DeleteAssetFileResponse(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class DeletePersonRequest(_message.Message):
+    __slots__ = ("person_id",)
+    PERSON_ID_FIELD_NUMBER: _ClassVar[int]
+    person_id: str
+    def __init__(self, person_id: _Optional[str] = ...) -> None: ...
+
+class DeletePersonResponse(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class DeletePeopleRequest(_message.Message):
+    __slots__ = ("person_ids",)
+    PERSON_IDS_FIELD_NUMBER: _ClassVar[int]
+    person_ids: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, person_ids: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class DeletePeopleResponse(_message.Message):
+    __slots__ = ("deleted",)
+    DELETED_FIELD_NUMBER: _ClassVar[int]
+    deleted: int
+    def __init__(self, deleted: _Optional[int] = ...) -> None: ...
+
+class BulkUpdatePeopleRequest(_message.Message):
+    __slots__ = ("person_ids", "set_hidden", "hidden", "set_favorite", "favorite")
+    PERSON_IDS_FIELD_NUMBER: _ClassVar[int]
+    SET_HIDDEN_FIELD_NUMBER: _ClassVar[int]
+    HIDDEN_FIELD_NUMBER: _ClassVar[int]
+    SET_FAVORITE_FIELD_NUMBER: _ClassVar[int]
+    FAVORITE_FIELD_NUMBER: _ClassVar[int]
+    person_ids: _containers.RepeatedScalarFieldContainer[str]
+    set_hidden: bool
+    hidden: bool
+    set_favorite: bool
+    favorite: bool
+    def __init__(self, person_ids: _Optional[_Iterable[str]] = ..., set_hidden: _Optional[bool] = ..., hidden: _Optional[bool] = ..., set_favorite: _Optional[bool] = ..., favorite: _Optional[bool] = ...) -> None: ...
+
+class BulkUpdatePeopleResponse(_message.Message):
+    __slots__ = ("updated",)
+    UPDATED_FIELD_NUMBER: _ClassVar[int]
+    updated: int
+    def __init__(self, updated: _Optional[int] = ...) -> None: ...
+
+class ReassignFacesRequest(_message.Message):
+    __slots__ = ("face_ids", "source_person_id", "item_ids", "target_person_id", "new_person_name", "detach")
+    FACE_IDS_FIELD_NUMBER: _ClassVar[int]
+    SOURCE_PERSON_ID_FIELD_NUMBER: _ClassVar[int]
+    ITEM_IDS_FIELD_NUMBER: _ClassVar[int]
+    TARGET_PERSON_ID_FIELD_NUMBER: _ClassVar[int]
+    NEW_PERSON_NAME_FIELD_NUMBER: _ClassVar[int]
+    DETACH_FIELD_NUMBER: _ClassVar[int]
+    face_ids: _containers.RepeatedScalarFieldContainer[str]
+    source_person_id: str
+    item_ids: _containers.RepeatedScalarFieldContainer[str]
+    target_person_id: str
+    new_person_name: str
+    detach: bool
+    def __init__(self, face_ids: _Optional[_Iterable[str]] = ..., source_person_id: _Optional[str] = ..., item_ids: _Optional[_Iterable[str]] = ..., target_person_id: _Optional[str] = ..., new_person_name: _Optional[str] = ..., detach: _Optional[bool] = ...) -> None: ...
+
+class ReassignFacesResponse(_message.Message):
+    __slots__ = ("reassigned", "person")
+    REASSIGNED_FIELD_NUMBER: _ClassVar[int]
+    PERSON_FIELD_NUMBER: _ClassVar[int]
+    reassigned: int
+    person: PhotoPerson
+    def __init__(self, reassigned: _Optional[int] = ..., person: _Optional[_Union[PhotoPerson, _Mapping]] = ...) -> None: ...
+
+class GetPersonStatsRequest(_message.Message):
+    __slots__ = ("person_id",)
+    PERSON_ID_FIELD_NUMBER: _ClassVar[int]
+    person_id: str
+    def __init__(self, person_id: _Optional[str] = ...) -> None: ...
+
+class GetPersonStatsResponse(_message.Message):
+    __slots__ = ("photo_count", "video_count", "total_count")
+    PHOTO_COUNT_FIELD_NUMBER: _ClassVar[int]
+    VIDEO_COUNT_FIELD_NUMBER: _ClassVar[int]
+    TOTAL_COUNT_FIELD_NUMBER: _ClassVar[int]
+    photo_count: int
+    video_count: int
+    total_count: int
+    def __init__(self, photo_count: _Optional[int] = ..., video_count: _Optional[int] = ..., total_count: _Optional[int] = ...) -> None: ...
+
+class BulkSharePeopleRequest(_message.Message):
+    __slots__ = ("person_ids", "user_ids", "revoke")
+    PERSON_IDS_FIELD_NUMBER: _ClassVar[int]
+    USER_IDS_FIELD_NUMBER: _ClassVar[int]
+    REVOKE_FIELD_NUMBER: _ClassVar[int]
+    person_ids: _containers.RepeatedScalarFieldContainer[str]
+    user_ids: _containers.RepeatedScalarFieldContainer[str]
+    revoke: bool
+    def __init__(self, person_ids: _Optional[_Iterable[str]] = ..., user_ids: _Optional[_Iterable[str]] = ..., revoke: _Optional[bool] = ...) -> None: ...
+
+class BulkSharePeopleResponse(_message.Message):
+    __slots__ = ("updated",)
+    UPDATED_FIELD_NUMBER: _ClassVar[int]
+    updated: int
+    def __init__(self, updated: _Optional[int] = ...) -> None: ...
+
+class GetSearchSuggestionsRequest(_message.Message):
+    __slots__ = ("field", "prefix", "limit", "with_partners")
+    FIELD_FIELD_NUMBER: _ClassVar[int]
+    PREFIX_FIELD_NUMBER: _ClassVar[int]
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    WITH_PARTNERS_FIELD_NUMBER: _ClassVar[int]
+    field: str
+    prefix: str
+    limit: int
+    with_partners: bool
+    def __init__(self, field: _Optional[str] = ..., prefix: _Optional[str] = ..., limit: _Optional[int] = ..., with_partners: _Optional[bool] = ...) -> None: ...
+
+class GetSearchSuggestionsResponse(_message.Message):
+    __slots__ = ("values",)
+    VALUES_FIELD_NUMBER: _ClassVar[int]
+    values: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, values: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class GetSearchStatsRequest(_message.Message):
+    __slots__ = ("filter",)
+    FILTER_FIELD_NUMBER: _ClassVar[int]
+    filter: SearchPhotosRequest
+    def __init__(self, filter: _Optional[_Union[SearchPhotosRequest, _Mapping]] = ...) -> None: ...
+
+class GetSearchStatsResponse(_message.Message):
+    __slots__ = ("total", "photo_count", "video_count")
+    TOTAL_FIELD_NUMBER: _ClassVar[int]
+    PHOTO_COUNT_FIELD_NUMBER: _ClassVar[int]
+    VIDEO_COUNT_FIELD_NUMBER: _ClassVar[int]
+    total: int
+    photo_count: int
+    video_count: int
+    def __init__(self, total: _Optional[int] = ..., photo_count: _Optional[int] = ..., video_count: _Optional[int] = ...) -> None: ...
+
+class DuplicateWorkflowRequest(_message.Message):
+    __slots__ = ("workflow_id",)
+    WORKFLOW_ID_FIELD_NUMBER: _ClassVar[int]
+    workflow_id: str
+    def __init__(self, workflow_id: _Optional[str] = ...) -> None: ...
+
+class DuplicateWorkflowResponse(_message.Message):
+    __slots__ = ("workflow",)
+    WORKFLOW_FIELD_NUMBER: _ClassVar[int]
+    workflow: PhotoWorkflow
+    def __init__(self, workflow: _Optional[_Union[PhotoWorkflow, _Mapping]] = ...) -> None: ...
+
+class PhotoWorkflowTemplate(_message.Message):
+    __slots__ = ("key", "name", "description", "trigger", "filters_json", "actions_json")
+    KEY_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
+    TRIGGER_FIELD_NUMBER: _ClassVar[int]
+    FILTERS_JSON_FIELD_NUMBER: _ClassVar[int]
+    ACTIONS_JSON_FIELD_NUMBER: _ClassVar[int]
+    key: str
+    name: str
+    description: str
+    trigger: str
+    filters_json: str
+    actions_json: str
+    def __init__(self, key: _Optional[str] = ..., name: _Optional[str] = ..., description: _Optional[str] = ..., trigger: _Optional[str] = ..., filters_json: _Optional[str] = ..., actions_json: _Optional[str] = ...) -> None: ...
+
+class ListWorkflowTemplatesRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class ListWorkflowTemplatesResponse(_message.Message):
+    __slots__ = ("templates",)
+    TEMPLATES_FIELD_NUMBER: _ClassVar[int]
+    templates: _containers.RepeatedCompositeFieldContainer[PhotoWorkflowTemplate]
+    def __init__(self, templates: _Optional[_Iterable[_Union[PhotoWorkflowTemplate, _Mapping]]] = ...) -> None: ...
+
+class PhotoSystemConfig(_message.Message):
+    __slots__ = ("thumbnail_size", "preview_size", "fullsize_size", "image_quality", "extract_raw_embed", "video_codec", "video_crf", "video_max_resolution", "video_hwaccel", "video_tone_mapping", "ml_clip_model", "ml_face_model", "ml_ocr_model", "ml_min_face_score", "ml_max_face_distance", "ml_default_min_faces", "ml_clip_min_score", "ml_ocr_max_resolution", "ml_model_ttl_seconds", "ml_prefer_hardware_ep", "trash_retention_days", "default_storage_template", "map_light_tile_url", "map_dark_tile_url")
+    THUMBNAIL_SIZE_FIELD_NUMBER: _ClassVar[int]
+    PREVIEW_SIZE_FIELD_NUMBER: _ClassVar[int]
+    FULLSIZE_SIZE_FIELD_NUMBER: _ClassVar[int]
+    IMAGE_QUALITY_FIELD_NUMBER: _ClassVar[int]
+    EXTRACT_RAW_EMBED_FIELD_NUMBER: _ClassVar[int]
+    VIDEO_CODEC_FIELD_NUMBER: _ClassVar[int]
+    VIDEO_CRF_FIELD_NUMBER: _ClassVar[int]
+    VIDEO_MAX_RESOLUTION_FIELD_NUMBER: _ClassVar[int]
+    VIDEO_HWACCEL_FIELD_NUMBER: _ClassVar[int]
+    VIDEO_TONE_MAPPING_FIELD_NUMBER: _ClassVar[int]
+    ML_CLIP_MODEL_FIELD_NUMBER: _ClassVar[int]
+    ML_FACE_MODEL_FIELD_NUMBER: _ClassVar[int]
+    ML_OCR_MODEL_FIELD_NUMBER: _ClassVar[int]
+    ML_MIN_FACE_SCORE_FIELD_NUMBER: _ClassVar[int]
+    ML_MAX_FACE_DISTANCE_FIELD_NUMBER: _ClassVar[int]
+    ML_DEFAULT_MIN_FACES_FIELD_NUMBER: _ClassVar[int]
+    ML_CLIP_MIN_SCORE_FIELD_NUMBER: _ClassVar[int]
+    ML_OCR_MAX_RESOLUTION_FIELD_NUMBER: _ClassVar[int]
+    ML_MODEL_TTL_SECONDS_FIELD_NUMBER: _ClassVar[int]
+    ML_PREFER_HARDWARE_EP_FIELD_NUMBER: _ClassVar[int]
+    TRASH_RETENTION_DAYS_FIELD_NUMBER: _ClassVar[int]
+    DEFAULT_STORAGE_TEMPLATE_FIELD_NUMBER: _ClassVar[int]
+    MAP_LIGHT_TILE_URL_FIELD_NUMBER: _ClassVar[int]
+    MAP_DARK_TILE_URL_FIELD_NUMBER: _ClassVar[int]
+    thumbnail_size: int
+    preview_size: int
+    fullsize_size: int
+    image_quality: int
+    extract_raw_embed: bool
+    video_codec: str
+    video_crf: int
+    video_max_resolution: int
+    video_hwaccel: bool
+    video_tone_mapping: str
+    ml_clip_model: str
+    ml_face_model: str
+    ml_ocr_model: str
+    ml_min_face_score: float
+    ml_max_face_distance: float
+    ml_default_min_faces: int
+    ml_clip_min_score: float
+    ml_ocr_max_resolution: int
+    ml_model_ttl_seconds: int
+    ml_prefer_hardware_ep: bool
+    trash_retention_days: int
+    default_storage_template: str
+    map_light_tile_url: str
+    map_dark_tile_url: str
+    def __init__(self, thumbnail_size: _Optional[int] = ..., preview_size: _Optional[int] = ..., fullsize_size: _Optional[int] = ..., image_quality: _Optional[int] = ..., extract_raw_embed: _Optional[bool] = ..., video_codec: _Optional[str] = ..., video_crf: _Optional[int] = ..., video_max_resolution: _Optional[int] = ..., video_hwaccel: _Optional[bool] = ..., video_tone_mapping: _Optional[str] = ..., ml_clip_model: _Optional[str] = ..., ml_face_model: _Optional[str] = ..., ml_ocr_model: _Optional[str] = ..., ml_min_face_score: _Optional[float] = ..., ml_max_face_distance: _Optional[float] = ..., ml_default_min_faces: _Optional[int] = ..., ml_clip_min_score: _Optional[float] = ..., ml_ocr_max_resolution: _Optional[int] = ..., ml_model_ttl_seconds: _Optional[int] = ..., ml_prefer_hardware_ep: _Optional[bool] = ..., trash_retention_days: _Optional[int] = ..., default_storage_template: _Optional[str] = ..., map_light_tile_url: _Optional[str] = ..., map_dark_tile_url: _Optional[str] = ...) -> None: ...
+
+class GetPhotoSystemConfigRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class GetPhotoSystemConfigResponse(_message.Message):
+    __slots__ = ("config",)
+    CONFIG_FIELD_NUMBER: _ClassVar[int]
+    config: PhotoSystemConfig
+    def __init__(self, config: _Optional[_Union[PhotoSystemConfig, _Mapping]] = ...) -> None: ...
+
+class UpdatePhotoSystemConfigRequest(_message.Message):
+    __slots__ = ("config",)
+    CONFIG_FIELD_NUMBER: _ClassVar[int]
+    config: PhotoSystemConfig
+    def __init__(self, config: _Optional[_Union[PhotoSystemConfig, _Mapping]] = ...) -> None: ...
+
+class UpdatePhotoSystemConfigResponse(_message.Message):
+    __slots__ = ("config",)
+    CONFIG_FIELD_NUMBER: _ClassVar[int]
+    config: PhotoSystemConfig
+    def __init__(self, config: _Optional[_Union[PhotoSystemConfig, _Mapping]] = ...) -> None: ...
+
+class PhotoFailedJob(_message.Message):
+    __slots__ = ("id", "queue", "item_id", "error_message", "failed_at")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    QUEUE_FIELD_NUMBER: _ClassVar[int]
+    ITEM_ID_FIELD_NUMBER: _ClassVar[int]
+    ERROR_MESSAGE_FIELD_NUMBER: _ClassVar[int]
+    FAILED_AT_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    queue: str
+    item_id: str
+    error_message: str
+    failed_at: _timestamp_pb2.Timestamp
+    def __init__(self, id: _Optional[str] = ..., queue: _Optional[str] = ..., item_id: _Optional[str] = ..., error_message: _Optional[str] = ..., failed_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class PhotoQueueStatus(_message.Message):
+    __slots__ = ("name", "waiting", "active", "completed", "failed", "paused", "concurrency", "recent_failures")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    WAITING_FIELD_NUMBER: _ClassVar[int]
+    ACTIVE_FIELD_NUMBER: _ClassVar[int]
+    COMPLETED_FIELD_NUMBER: _ClassVar[int]
+    FAILED_FIELD_NUMBER: _ClassVar[int]
+    PAUSED_FIELD_NUMBER: _ClassVar[int]
+    CONCURRENCY_FIELD_NUMBER: _ClassVar[int]
+    RECENT_FAILURES_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    waiting: int
+    active: int
+    completed: int
+    failed: int
+    paused: bool
+    concurrency: int
+    recent_failures: _containers.RepeatedCompositeFieldContainer[PhotoFailedJob]
+    def __init__(self, name: _Optional[str] = ..., waiting: _Optional[int] = ..., active: _Optional[int] = ..., completed: _Optional[int] = ..., failed: _Optional[int] = ..., paused: _Optional[bool] = ..., concurrency: _Optional[int] = ..., recent_failures: _Optional[_Iterable[_Union[PhotoFailedJob, _Mapping]]] = ...) -> None: ...
+
+class GetPhotoQueuesRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class GetPhotoQueuesResponse(_message.Message):
+    __slots__ = ("queues",)
+    QUEUES_FIELD_NUMBER: _ClassVar[int]
+    queues: _containers.RepeatedCompositeFieldContainer[PhotoQueueStatus]
+    def __init__(self, queues: _Optional[_Iterable[_Union[PhotoQueueStatus, _Mapping]]] = ...) -> None: ...
+
+class UpdatePhotoQueueRequest(_message.Message):
+    __slots__ = ("name", "set_paused", "paused", "concurrency")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    SET_PAUSED_FIELD_NUMBER: _ClassVar[int]
+    PAUSED_FIELD_NUMBER: _ClassVar[int]
+    CONCURRENCY_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    set_paused: bool
+    paused: bool
+    concurrency: int
+    def __init__(self, name: _Optional[str] = ..., set_paused: _Optional[bool] = ..., paused: _Optional[bool] = ..., concurrency: _Optional[int] = ...) -> None: ...
+
+class UpdatePhotoQueueResponse(_message.Message):
+    __slots__ = ("queue",)
+    QUEUE_FIELD_NUMBER: _ClassVar[int]
+    queue: PhotoQueueStatus
+    def __init__(self, queue: _Optional[_Union[PhotoQueueStatus, _Mapping]] = ...) -> None: ...
+
+class EmptyPhotoQueueRequest(_message.Message):
+    __slots__ = ("name",)
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    def __init__(self, name: _Optional[str] = ...) -> None: ...
+
+class EmptyPhotoQueueResponse(_message.Message):
+    __slots__ = ("cleared",)
+    CLEARED_FIELD_NUMBER: _ClassVar[int]
+    cleared: int
+    def __init__(self, cleared: _Optional[int] = ...) -> None: ...
+
+class ValidatePhotoLibraryPathsRequest(_message.Message):
+    __slots__ = ("paths", "exclusion_patterns")
+    PATHS_FIELD_NUMBER: _ClassVar[int]
+    EXCLUSION_PATTERNS_FIELD_NUMBER: _ClassVar[int]
+    paths: _containers.RepeatedScalarFieldContainer[str]
+    exclusion_patterns: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, paths: _Optional[_Iterable[str]] = ..., exclusion_patterns: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class PhotoLibraryPathValidation(_message.Message):
+    __slots__ = ("path", "valid", "message", "sample_files")
+    PATH_FIELD_NUMBER: _ClassVar[int]
+    VALID_FIELD_NUMBER: _ClassVar[int]
+    MESSAGE_FIELD_NUMBER: _ClassVar[int]
+    SAMPLE_FILES_FIELD_NUMBER: _ClassVar[int]
+    path: str
+    valid: bool
+    message: str
+    sample_files: int
+    def __init__(self, path: _Optional[str] = ..., valid: _Optional[bool] = ..., message: _Optional[str] = ..., sample_files: _Optional[int] = ...) -> None: ...
+
+class ValidatePhotoLibraryPathsResponse(_message.Message):
+    __slots__ = ("results", "invalid_patterns")
+    RESULTS_FIELD_NUMBER: _ClassVar[int]
+    INVALID_PATTERNS_FIELD_NUMBER: _ClassVar[int]
+    results: _containers.RepeatedCompositeFieldContainer[PhotoLibraryPathValidation]
+    invalid_patterns: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, results: _Optional[_Iterable[_Union[PhotoLibraryPathValidation, _Mapping]]] = ..., invalid_patterns: _Optional[_Iterable[str]] = ...) -> None: ...

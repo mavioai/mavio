@@ -33,16 +33,45 @@ import { Button } from "../../ui.tsx";
 
 export function PhotosAlbumsScreen() {
   const { server } = usePhotoSpace();
-  const [sharedOnly, setSharedOnly] = useState(false);
+  const [filterMode, setFilterMode] = useState<"all" | "owned" | "shared">("all");
+  const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
+  const [sortBy, setSortBy] = useState<"recent" | "name" | "count" | "oldest">("recent");
+  const [searchQuery, setSearchQuery] = useState("");
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [desc, setDesc] = useState("");
   const [autoHome, setAutoHome] = useState(false);
 
-  const albums = usePhotoAlbums(server, sharedOnly);
+  const currentUser = useCurrentUser(server).data;
+  const albums = usePhotoAlbums(server, filterMode === "shared");
   const stats = usePhotoAlbumStats(server);
   const actions = usePhotoActions(server);
   const navigate = useNavigate();
+
+  const visibleAlbums = useMemo(() => {
+    let list = [...(albums.data ?? [])];
+    if (filterMode === "owned" && currentUser) {
+      list = list.filter((al) => al.ownerId === currentUser.id);
+    }
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      list = list.filter(
+        (al) =>
+          al.name.toLowerCase().includes(q) ||
+          al.description.toLowerCase().includes(q) ||
+          al.ownerName.toLowerCase().includes(q),
+      );
+    }
+    list.sort((a, b) => {
+      if (sortBy === "name") return a.name.localeCompare(b.name);
+      if (sortBy === "count") return b.assetCount - a.assetCount;
+      const aSec = Number(a.updateTime?.seconds ?? a.createTime?.seconds ?? 0n);
+      const bSec = Number(b.updateTime?.seconds ?? b.createTime?.seconds ?? 0n);
+      if (sortBy === "oldest") return aSec - bSec;
+      return bSec - aSec;
+    });
+    return list;
+  }, [albums.data, currentUser, filterMode, searchQuery, sortBy]);
 
   if (!server) return null;
 
@@ -51,25 +80,64 @@ export function PhotosAlbumsScreen() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="mr-2 type-title2 font-bold">{t("photos.albums")}</h1>
-          <button
-            type="button"
-            onClick={() => setSharedOnly(false)}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-medium ${!sharedOnly ? "bg-accent text-white" : "bg-fill text-text-secondary"}`}
-          >
-            All {stats.data ? `(${stats.data.owned + stats.data.shared})` : ""}
-          </button>
-          <button
-            type="button"
-            onClick={() => setSharedOnly(true)}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-medium ${sharedOnly ? "bg-accent text-white" : "bg-fill text-text-secondary"}`}
-          >
-            Shared {stats.data ? `(${stats.data.shared})` : ""}
-          </button>
+          {(
+            [
+              ["all", `All${stats.data ? ` (${stats.data.owned + stats.data.shared})` : ""}`],
+              ["owned", `Owned${stats.data ? ` (${stats.data.owned})` : ""}`],
+              ["shared", `Shared${stats.data ? ` (${stats.data.shared})` : ""}`],
+            ] as const
+          ).map(([k, lbl]) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setFilterMode(k)}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-medium ${
+                filterMode === k ? "bg-accent text-white" : "bg-fill text-text-secondary"
+              }`}
+            >
+              {lbl}
+            </button>
+          ))}
         </div>
-        <Button onClick={() => setCreating((c) => !c)}>
-          <Icon name="add" size={16} />
-          <span>{t("photos.createAlbum")}</span>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search albums…"
+            className="w-44 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs outline-none focus:border-accent"
+          />
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+            className="rounded-xl border border-border bg-surface px-2.5 py-1.5 text-xs outline-none"
+          >
+            <option value="recent">Sort: Most Recent</option>
+            <option value="oldest">Sort: Oldest</option>
+            <option value="name">Sort: Name (A–Z)</option>
+            <option value="count">Sort: Most Items</option>
+          </select>
+          <div className="inline-flex overflow-hidden rounded-xl border border-border bg-surface text-xs">
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              className={`px-2.5 py-1.5 ${viewMode === "grid" ? "bg-accent text-white" : "text-text-secondary"}`}
+            >
+              Grid
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("table")}
+              className={`px-2.5 py-1.5 ${viewMode === "table" ? "bg-accent text-white" : "text-text-secondary"}`}
+            >
+              Table
+            </button>
+          </div>
+          <Button onClick={() => setCreating((c) => !c)}>
+            <Icon name="add" size={16} />
+            <span>{t("photos.createAlbum")}</span>
+          </Button>
+        </div>
       </header>
 
       {creating && (
@@ -120,42 +188,89 @@ export function PhotosAlbumsScreen() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {(albums.data ?? []).map((al) => (
-          <Link
-            key={al.id}
-            to="/photos/albums/$albumId"
-            params={{ albumId: al.id }}
-            className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface-raised transition hover:border-accent"
-          >
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-fill">
-              {al.coverThumbUrl ? (
-                <img
-                  src={photoMediaUrl(server, al.coverThumbUrl)}
-                  alt={al.name}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-text-tertiary">
-                  <Icon name="photos" size={32} />
-                </div>
-              )}
-              {al.autoHome && (
-                <span className="absolute top-2 right-2 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-medium text-white">
-                  Home
-                </span>
-              )}
-            </div>
-            <div className="p-3">
-              <div className="truncate type-callout font-semibold">{al.name}</div>
-              <div className="text-xs text-text-secondary">
-                {al.assetCount} items · {al.ownerName}
+      {viewMode === "table" ? (
+        <div className="overflow-x-auto rounded-2xl border border-border bg-surface-raised">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-border text-text-secondary">
+              <tr>
+                <th className="px-4 py-2.5">Album</th>
+                <th className="px-4 py-2.5">Owner</th>
+                <th className="px-4 py-2.5">Items</th>
+                <th className="px-4 py-2.5">Sharing</th>
+                <th className="px-4 py-2.5">Updated</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {visibleAlbums.map((al) => (
+                <tr key={al.id} className="hover:bg-fill/50">
+                  <td className="px-4 py-2.5">
+                    <Link
+                      to="/photos/albums/$albumId"
+                      params={{ albumId: al.id }}
+                      className="flex items-center gap-3 font-semibold hover:text-accent-text"
+                    >
+                      <div className="size-10 shrink-0 overflow-hidden rounded-lg bg-fill">
+                        {al.coverThumbUrl && (
+                          <img src={photoMediaUrl(server, al.coverThumbUrl)} alt="" className="h-full w-full object-cover" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="truncate">{al.name}</div>
+                        {al.description && <div className="truncate text-[11px] font-normal text-text-secondary">{al.description}</div>}
+                      </div>
+                    </Link>
+                  </td>
+                  <td className="px-4 py-2.5 text-text-secondary">{al.ownerName}</td>
+                  <td className="px-4 py-2.5 font-mono">{al.assetCount}</td>
+                  <td className="px-4 py-2.5">
+                    {al.autoHome ? "Home Shared" : al.members.length > 0 ? `${al.members.length} member(s)` : "Private"}
+                  </td>
+                  <td className="px-4 py-2.5 text-text-secondary">
+                    {al.updateTime ? new Date(Number(al.updateTime.seconds) * 1000).toLocaleDateString() : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {visibleAlbums.map((al) => (
+            <Link
+              key={al.id}
+              to="/photos/albums/$albumId"
+              params={{ albumId: al.id }}
+              className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface-raised transition hover:border-accent"
+            >
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-fill">
+                {al.coverThumbUrl ? (
+                  <img
+                    src={photoMediaUrl(server, al.coverThumbUrl)}
+                    alt={al.name}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-text-tertiary">
+                    <Icon name="photos" size={32} />
+                  </div>
+                )}
+                {al.autoHome && (
+                  <span className="absolute top-2 right-2 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-medium text-white">
+                    Home
+                  </span>
+                )}
               </div>
-            </div>
-          </Link>
-        ))}
-      </div>
+              <div className="p-3">
+                <div className="truncate type-callout font-semibold">{al.name}</div>
+                <div className="text-xs text-text-secondary">
+                  {al.assetCount} items · {al.ownerName}
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -175,6 +290,9 @@ function PhotoAlbumDetailBody({ server, albumId }: { server: ServerEntry; albumI
   const navigate = useNavigate();
 
   const [comment, setComment] = useState("");
+  const [editingMeta, setEditingMeta] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editDesc, setEditDesc] = useState("");
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [slideshow, setSlideshow] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -225,9 +343,76 @@ function PhotoAlbumDetailBody({ server, albumId }: { server: ServerEntry; albumI
     <div className="flex flex-1 flex-col gap-6 px-margin pt-4 pb-20">
       {album && (
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
-          <div>
-            <h1 className="type-title1 font-bold">{album.name}</h1>
-            {album.description && <p className="mt-1 type-body text-text-secondary">{album.description}</p>}
+          <div className="min-w-0 flex-1">
+            {editingMeta && isOwner ? (
+              <form
+                className="flex max-w-lg flex-col gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!editName.trim()) return;
+                  actions.updateAlbum.mutate(
+                    {
+                      albumId: album.id,
+                      name: editName.trim(),
+                      description: editDesc.trim(),
+                    },
+                    { onSuccess: () => setEditingMeta(false) },
+                  );
+                }}
+              >
+                <input
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="rounded-xl border border-border bg-surface px-3 py-1.5 type-title2 font-bold outline-none focus:border-accent"
+                  autoFocus
+                />
+                <input
+                  value={editDesc}
+                  onChange={(e) => setEditDesc(e.target.value)}
+                  placeholder="Add an album description…"
+                  className="rounded-xl border border-border bg-surface px-3 py-1.5 text-sm outline-none focus:border-accent"
+                />
+                <div className="flex gap-2">
+                  <Button type="submit" disabled={!editName.trim() || actions.updateAlbum.isPending}>
+                    Save
+                  </Button>
+                  <Button variant="secondary" onClick={() => setEditingMeta(false)}>
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1
+                    onClick={() => {
+                      if (!isOwner) return;
+                      setEditName(album.name);
+                      setEditDesc(album.description);
+                      setEditingMeta(true);
+                    }}
+                    className={`type-title1 font-bold ${isOwner ? "cursor-pointer hover:text-accent-text" : ""}`}
+                    title={isOwner ? "Click to edit title and description" : undefined}
+                  >
+                    {album.name}
+                  </h1>
+                  {isOwner && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditName(album.name);
+                        setEditDesc(album.description);
+                        setEditingMeta(true);
+                      }}
+                      className="rounded-lg bg-fill px-2 py-0.5 text-[11px] text-text-secondary hover:text-on-background"
+                    >
+                      Edit
+                    </button>
+                  )}
+                </div>
+                {album.description && <p className="mt-1 type-body text-text-secondary">{album.description}</p>}
+              </div>
+            )}
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-text-secondary">
               <span>{assets.length} items</span>
               <span>· Owner: {album.ownerName}</span>
@@ -386,6 +571,7 @@ function PhotoAlbumDetailBody({ server, albumId }: { server: ServerEntry; albumI
       <PhotoSelectionBar
         server={server}
         selectedIds={Array.from(selected)}
+        tiles={tiles}
         onClear={() => setSelected(new Set())}
         extraAction={
           canEdit ? (

@@ -5,9 +5,11 @@ import {
   PhotoMediaType,
   photoMediaUrl,
   type ServerEntry,
+  SharedLinkKind,
   usePhotoActions,
   usePhotoAlbums,
   usePhotoPartners,
+  usePhotoSearch,
   usePhotoSharedLinks,
   useUsers,
   verifyPublicSharedLink,
@@ -47,6 +49,14 @@ function PhotosSharingBody({ server }: { server: ServerEntry }) {
     allowUpload: boolean;
   } | null>(null);
   const [qrUrl, setQrUrl] = useState<{ url: string; title: string } | null>(null);
+  const [manageLinkId, setManageLinkId] = useState<string | null>(null);
+  const [assetPickerQuery, setAssetPickerQuery] = useState("");
+  const pickerAssets = usePhotoSearch(
+    server,
+    { query: assetPickerQuery.trim() || undefined, limit: 60 },
+    !!manageLinkId,
+  );
+  const activeManageLink = (links.data ?? []).find((l) => l.id === manageLinkId);
 
   return (
     <div className="flex flex-1 flex-col gap-8 px-margin pt-4 pb-20">
@@ -202,6 +212,11 @@ function PhotosSharingBody({ server }: { server: ServerEntry }) {
                     <Button variant="secondary" onClick={() => setQrUrl({ url, title: l.title || l.slug })}>
                       <span>QR</span>
                     </Button>
+                    {l.kind === SharedLinkKind.SELECTION && (
+                      <Button variant="secondary" onClick={() => setManageLinkId(l.id)}>
+                        <span>Photos ({l.itemIds.length})</span>
+                      </Button>
+                    )}
                     <Button
                       variant="secondary"
                       onClick={() =>
@@ -251,6 +266,120 @@ function PhotosSharingBody({ server }: { server: ServerEntry }) {
         title={qrUrl?.title}
         onClose={() => setQrUrl(null)}
       />
+
+      {/* G-07: Manage Selection Shared Link Assets Modal */}
+      {activeManageLink && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+          onClick={() => setManageLinkId(null)}
+        >
+          <div
+            className="flex max-h-[85vh] w-full max-w-3xl flex-col gap-4 overflow-hidden rounded-2xl border border-border bg-surface-raised p-5 text-xs shadow-level3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="type-headline font-semibold">
+                  Manage Shared Link Photos — {activeManageLink.title || activeManageLink.slug}
+                </h2>
+                <p className="text-text-secondary">
+                  {activeManageLink.itemIds.length} photo(s) currently in this selection link.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setManageLinkId(null)}
+                className="rounded-lg bg-fill p-1.5 hover:bg-fill-strong"
+              >
+                <Icon name="close" size={16} />
+              </button>
+            </div>
+
+            {activeManageLink.itemIds.length > 0 && (
+              <div>
+                <div className="mb-1.5 font-semibold">Currently Shared (click × to remove)</div>
+                <div className="flex flex-wrap gap-2">
+                  {activeManageLink.itemIds.map((itemId) => (
+                    <div
+                      key={itemId}
+                      className="flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1"
+                    >
+                      <span className="font-mono text-[11px]">{itemId.slice(0, 8)}…</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          actions.removeSharedLinkAssets.mutate({
+                            linkId: activeManageLink.id,
+                            itemIds: [itemId],
+                          })
+                        }
+                        className="text-danger hover:underline"
+                        title="Remove from link"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-1 flex-col gap-2 overflow-hidden">
+              <div className="flex items-center gap-2">
+                <input
+                  type="search"
+                  value={assetPickerQuery}
+                  onChange={(e) => setAssetPickerQuery(e.target.value)}
+                  placeholder="Search your library to add or remove photos…"
+                  className="flex-1 rounded-xl border border-border bg-background px-3 py-1.5 outline-none focus:border-accent"
+                />
+              </div>
+              <div className="grid flex-1 grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-5">
+                {(pickerAssets.data?.assets ?? []).map((a) => {
+                  const included = activeManageLink.itemIds.includes(a.itemId);
+                  return (
+                    <button
+                      key={a.itemId}
+                      type="button"
+                      onClick={() => {
+                        if (included) {
+                          actions.removeSharedLinkAssets.mutate({
+                            linkId: activeManageLink.id,
+                            itemIds: [a.itemId],
+                          });
+                        } else {
+                          actions.addSharedLinkAssets.mutate({
+                            linkId: activeManageLink.id,
+                            itemIds: [a.itemId],
+                          });
+                        }
+                      }}
+                      className={`group relative aspect-square overflow-hidden rounded-xl border ${
+                        included ? "border-accent ring-2 ring-accent" : "border-border"
+                      }`}
+                    >
+                      <img
+                        src={photoMediaUrl(server, a.thumbUrl)}
+                        alt={a.originalFileName}
+                        className="h-full w-full object-cover"
+                      />
+                      <span
+                        className={`absolute top-1.5 right-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                          included ? "bg-accent text-white" : "bg-black/60 text-white"
+                        }`}
+                      >
+                        {included ? "✓ Added" : "+ Add"}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

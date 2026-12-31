@@ -55,6 +55,8 @@ const (
 	FieldOwnerUserID = "owner_user_id"
 	// FieldStorageTemplate holds the string denoting the storage_template field in the database.
 	FieldStorageTemplate = "storage_template"
+	// FieldExclusionPatterns holds the string denoting the exclusion_patterns field in the database.
+	FieldExclusionPatterns = "exclusion_patterns"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
@@ -131,6 +133,7 @@ var Columns = []string{
 	FieldManagedUpload,
 	FieldOwnerUserID,
 	FieldStorageTemplate,
+	FieldExclusionPatterns,
 	FieldCreatedAt,
 	FieldUpdatedAt,
 }

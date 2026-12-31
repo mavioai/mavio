@@ -35,6 +35,9 @@ class VisionProviderService(Protocol):
     async def cluster_faces(self, request: mavio_dot_plugin_dot_v1_dot_vision__pb2.ClusterFacesRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_vision__pb2.ClusterFacesResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
+    async def configure_vision(self, request: mavio_dot_plugin_dot_v1_dot_vision__pb2.ConfigureVisionRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_vision__pb2.ConfigureVisionResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+
 
 class VisionProviderServiceASGIApplication(ConnectASGIApplication[VisionProviderService]):
     def __init__(self, service: VisionProviderService | AsyncGenerator[VisionProviderService], *, interceptors: Iterable[Interceptor]=(), read_max_bytes: int | None = None, compressions: Iterable[Compression] | None = None) -> None:
@@ -100,6 +103,16 @@ class VisionProviderServiceASGIApplication(ConnectASGIApplication[VisionProvider
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=svc.cluster_faces,
+                ),
+                "/mavio.plugin.v1.VisionProviderService/ConfigureVision": Endpoint.unary(
+                    method=MethodInfo(
+                        name="ConfigureVision",
+                        service_name="mavio.plugin.v1.VisionProviderService",
+                        input=mavio_dot_plugin_dot_v1_dot_vision__pb2.ConfigureVisionRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_vision__pb2.ConfigureVisionResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=svc.configure_vision,
                 ),
             },
             interceptors=interceptors,
@@ -240,6 +253,26 @@ class VisionProviderServiceClient(ConnectClient):
             timeout_ms=timeout_ms,
         )
 
+    async def configure_vision(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_vision__pb2.ConfigureVisionRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_plugin_dot_v1_dot_vision__pb2.ConfigureVisionResponse:
+        return await self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ConfigureVision",
+                service_name="mavio.plugin.v1.VisionProviderService",
+                input=mavio_dot_plugin_dot_v1_dot_vision__pb2.ConfigureVisionRequest,
+                output=mavio_dot_plugin_dot_v1_dot_vision__pb2.ConfigureVisionResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
 
 class VisionProviderServiceSync(Protocol):
     def get_vision_capabilities(self, request: mavio_dot_plugin_dot_v1_dot_vision__pb2.GetVisionCapabilitiesRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_vision__pb2.GetVisionCapabilitiesResponse:
@@ -253,6 +286,8 @@ class VisionProviderServiceSync(Protocol):
     def upsert_vectors(self, request: mavio_dot_plugin_dot_v1_dot_vision__pb2.UpsertVectorsRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_vision__pb2.UpsertVectorsResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
     def cluster_faces(self, request: mavio_dot_plugin_dot_v1_dot_vision__pb2.ClusterFacesRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_vision__pb2.ClusterFacesResponse:
+        raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
+    def configure_vision(self, request: mavio_dot_plugin_dot_v1_dot_vision__pb2.ConfigureVisionRequest, ctx: RequestContext) -> mavio_dot_plugin_dot_v1_dot_vision__pb2.ConfigureVisionResponse:
         raise ConnectError(Code.UNIMPLEMENTED, "Not implemented")
 
 
@@ -319,6 +354,16 @@ class VisionProviderServiceWSGIApplication(ConnectWSGIApplication):
                         idempotency_level=IdempotencyLevel.UNKNOWN,
                     ),
                     function=service.cluster_faces,
+                ),
+                "/mavio.plugin.v1.VisionProviderService/ConfigureVision": EndpointSync.unary(
+                    method=MethodInfo(
+                        name="ConfigureVision",
+                        service_name="mavio.plugin.v1.VisionProviderService",
+                        input=mavio_dot_plugin_dot_v1_dot_vision__pb2.ConfigureVisionRequest,
+                        output=mavio_dot_plugin_dot_v1_dot_vision__pb2.ConfigureVisionResponse,
+                        idempotency_level=IdempotencyLevel.UNKNOWN,
+                    ),
+                    function=service.configure_vision,
                 ),
             },
             interceptors=interceptors,
@@ -453,6 +498,26 @@ class VisionProviderServiceClientSync(ConnectClientSync):
                 service_name="mavio.plugin.v1.VisionProviderService",
                 input=mavio_dot_plugin_dot_v1_dot_vision__pb2.ClusterFacesRequest,
                 output=mavio_dot_plugin_dot_v1_dot_vision__pb2.ClusterFacesResponse,
+                idempotency_level=IdempotencyLevel.UNKNOWN,
+            ),
+            headers=headers,
+            timeout_ms=timeout_ms,
+        )
+
+    def configure_vision(
+        self,
+        request: mavio_dot_plugin_dot_v1_dot_vision__pb2.ConfigureVisionRequest,
+        *,
+        headers: Headers | Mapping[str, str] | None = None,
+        timeout_ms: int | None = None,
+    ) -> mavio_dot_plugin_dot_v1_dot_vision__pb2.ConfigureVisionResponse:
+        return self.execute_unary(
+            request=request,
+            method=MethodInfo(
+                name="ConfigureVision",
+                service_name="mavio.plugin.v1.VisionProviderService",
+                input=mavio_dot_plugin_dot_v1_dot_vision__pb2.ConfigureVisionRequest,
+                output=mavio_dot_plugin_dot_v1_dot_vision__pb2.ConfigureVisionResponse,
                 idempotency_level=IdempotencyLevel.UNKNOWN,
             ),
             headers=headers,

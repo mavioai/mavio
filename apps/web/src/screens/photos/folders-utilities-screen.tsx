@@ -19,6 +19,7 @@ import {
   usePhotoTimeBuckets,
   usePhotoWorkflowLogs,
   usePhotoWorkflows,
+  usePhotoWorkflowTemplates,
 } from "@mavio/client-ts";
 import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -257,19 +258,27 @@ export function PhotosUtilitiesScreen() {
     });
   }, []);
 
-  // Workflows creation state
+  // Workflows creation state (G-12: 6 triggers, multi-step action builder, templates & raw JSON)
   const [wfName, setWfName] = useState("");
+  const [wfDesc, setWfDesc] = useState("");
   const [wfTrigger, setWfTrigger] = useState("asset.upload");
-  const [wfAction, setWfAction] = useState("add_tag");
-  const [wfValue, setWfValue] = useState("");
+  const [wfSteps, setWfSteps] = useState<{ type: string; value: string }[]>([{ type: "add_tag", value: "" }]);
   const [wfCityFilter, setWfCityFilter] = useState("");
   const [wfCameraFilter, setWfCameraFilter] = useState("");
+  const [wfFilenameFilter, setWfFilenameFilter] = useState("");
+  const [wfMediaTypeFilter, setWfMediaTypeFilter] = useState("");
+  const [wfExtraFilters, setWfExtraFilters] = useState<Record<string, unknown>>({});
+  const [wfRawMode, setWfRawMode] = useState(false);
+  const [wfRawFilters, setWfRawFilters] = useState("{}");
+  const [wfRawActions, setWfRawActions] = useState('[{"type":"add_tag","value":""}]');
+  const [wfError, setWfError] = useState<string | null>(null);
   const [wfLogId, setWfLogId] = useState<string | undefined>(undefined);
 
   const duplicates = usePhotoDuplicates(server, tab === "duplicates");
   const largeAssets = usePhotoLargeAssets(server, { limit: 100 }, tab === "large");
   const missingGps = usePhotoSearch(server, { withoutLocation: true, limit: 150 }, tab === "geolocate");
   const workflows = usePhotoWorkflows(server, tab === "workflows");
+  const workflowTemplates = usePhotoWorkflowTemplates(server, tab === "workflows");
   const workflowLogs = usePhotoWorkflowLogs(server, tab === "workflows" ? wfLogId : undefined);
   const stats = usePhotoStorageStats(server, tab === "stats");
   const lockedBuckets = usePhotoTimeBuckets(
@@ -408,6 +417,10 @@ export function PhotosUtilitiesScreen() {
                     {g.assets.map((a, idx) => {
                       const isSuggested = a.itemId === g.suggestedKeepItemId;
                       const isKept = kept.has(a.itemId);
+                      const maxPixels = Math.max(...g.assets.map((x) => x.width * x.height), 1);
+                      const maxBytes = g.assets.reduce((acc, x) => (x.fileSize > acc ? x.fileSize : acc), 0n);
+                      const bestRes = a.width * a.height === maxPixels && g.assets.some((x) => x.width * x.height !== maxPixels);
+                      const bestSize = a.fileSize === maxBytes && g.assets.some((x) => x.fileSize !== maxBytes);
                       return (
                         <div
                           key={a.itemId}
@@ -442,14 +455,84 @@ export function PhotosUtilitiesScreen() {
                           </label>
                           <div className="p-2 text-[11px]">
                             <div className="truncate font-medium">{a.originalFileName}</div>
-                            <div className="text-text-secondary">
-                              {a.width}×{a.height} · {formatPhotoBytes(a.fileSize)}
+                            <div className="flex flex-wrap items-center gap-1 text-text-secondary">
+                              <span className={bestRes ? "font-semibold text-emerald-400" : ""}>
+                                {a.width}×{a.height}
+                              </span>
+                              <span>·</span>
+                              <span className={bestSize ? "font-semibold text-emerald-400" : ""}>
+                                {formatPhotoBytes(a.fileSize)}
+                              </span>
                             </div>
-                            {isSuggested && <span className="mt-1 inline-block font-semibold text-accent-text">Recommended</span>}
+                            <div className="truncate text-[10px] text-text-tertiary">
+                              {[a.exif?.model, a.exif?.city, a.takenAt ? new Date(Number(a.takenAt.seconds) * 1000).toLocaleDateString() : ""]
+                                .filter(Boolean)
+                                .join(" · ") || "No EXIF"}
+                            </div>
+                            <div className="mt-1 flex flex-wrap gap-1">
+                              {isSuggested && (
+                                <span className="rounded bg-accent/15 px-1.5 py-0.5 text-[10px] font-semibold text-accent-text">
+                                  Recommended
+                                </span>
+                              )}
+                              {bestRes && (
+                                <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-400">
+                                  Highest Res
+                                </span>
+                              )}
+                              {bestSize && (
+                                <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-400">
+                                  Largest File
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </div>
                       );
                     })}
+                  </div>
+                  {/* Side-by-side EXIF & metadata diff comparison table (G-15) */}
+                  <div className="overflow-x-auto rounded-xl border border-border bg-background text-[11px]">
+                    <table className="w-full text-left">
+                      <thead className="border-b border-border text-text-secondary">
+                        <tr>
+                          <th className="px-2.5 py-1.5">File</th>
+                          <th className="px-2.5 py-1.5">Resolution</th>
+                          <th className="px-2.5 py-1.5">Size</th>
+                          <th className="px-2.5 py-1.5">Camera / Lens</th>
+                          <th className="px-2.5 py-1.5">Taken</th>
+                          <th className="px-2.5 py-1.5">Location</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border">
+                        {g.assets.map((a) => {
+                          const ref = g.assets.find((x) => x.itemId === g.suggestedKeepItemId) ?? g.assets[0];
+                          const diffRes = ref && (a.width !== ref.width || a.height !== ref.height);
+                          const diffSize = ref && a.fileSize !== ref.fileSize;
+                          const diffCam = ref && (a.exif?.model ?? "") !== (ref.exif?.model ?? "");
+                          return (
+                            <tr key={a.itemId} className={kept.has(a.itemId) ? "bg-accent/5" : "opacity-70"}>
+                              <td className="max-w-44 truncate px-2.5 py-1 font-medium">{a.originalFileName}</td>
+                              <td className={`px-2.5 py-1 font-mono ${diffRes ? "text-amber-400" : ""}`}>
+                                {a.width}×{a.height} ({((a.width * a.height) / 1e6).toFixed(1)} MP)
+                              </td>
+                              <td className={`px-2.5 py-1 font-mono ${diffSize ? "text-amber-400" : ""}`}>
+                                {formatPhotoBytes(a.fileSize)}
+                              </td>
+                              <td className={`px-2.5 py-1 ${diffCam ? "text-amber-400" : "text-text-secondary"}`}>
+                                {[a.exif?.model, a.exif?.lensModel].filter(Boolean).join(" / ") || "—"}
+                              </td>
+                              <td className="px-2.5 py-1 text-text-secondary">
+                                {a.takenAt ? new Date(Number(a.takenAt.seconds) * 1000).toLocaleString() : "—"}
+                              </td>
+                              <td className="px-2.5 py-1 text-text-secondary">
+                                {[a.exif?.city, a.exif?.country].filter(Boolean).join(", ") || "—"}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               );
@@ -559,46 +642,169 @@ export function PhotosUtilitiesScreen() {
         </section>
       )}
 
-      {/* 4. Workflows Automation */}
+      {/* 4. Workflows Automation (G-12: Templates, 6 Triggers, Multi-Step Builder, Raw JSON & Duplicate) */}
       {tab === "workflows" && (
         <section className="flex flex-col gap-5">
+          {/* Curated Templates Strip */}
+          {(workflowTemplates.data?.length ?? 0) > 0 && (
+            <div className="flex flex-col gap-2 rounded-2xl border border-border bg-surface-raised p-4 text-xs">
+              <div className="font-semibold">Quick Start Templates</div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {workflowTemplates.data!.map((tpl) => (
+                  <button
+                    key={tpl.key}
+                    type="button"
+                    onClick={() => {
+                      setWfError(null);
+                      setWfName(tpl.name);
+                      setWfDesc(tpl.description);
+                      setWfTrigger(tpl.trigger || "asset.upload");
+                      setWfRawFilters(tpl.filtersJson || "{}");
+                      setWfRawActions(tpl.actionsJson || "[]");
+                      try {
+                        const parsedF = JSON.parse(tpl.filtersJson || "{}") as Record<string, unknown>;
+                        const { city, model, filenameContains, mediaType, ...rest } = parsedF;
+                        setWfCityFilter(typeof city === "string" ? city : "");
+                        setWfCameraFilter(typeof model === "string" ? model : "");
+                        setWfFilenameFilter(typeof filenameContains === "string" ? filenameContains : "");
+                        setWfMediaTypeFilter(typeof mediaType === "string" ? mediaType : "");
+                        setWfExtraFilters(rest);
+                        const parsedA = JSON.parse(tpl.actionsJson || "[]") as { type: string; value?: string }[];
+                        if (Array.isArray(parsedA) && parsedA.length > 0) {
+                          setWfSteps(parsedA.map((s) => ({ type: s.type || "add_tag", value: s.value ?? "" })));
+                        }
+                      } catch {
+                        setWfRawMode(true);
+                      }
+                    }}
+                    className="flex flex-col gap-1 rounded-xl border border-border bg-background p-3 text-left transition hover:border-accent"
+                  >
+                    <div className="font-semibold">{tpl.name}</div>
+                    <div className="text-[11px] text-text-secondary">{tpl.description}</div>
+                    <span className="mt-1 w-fit rounded bg-fill px-1.5 py-0.5 text-[10px] font-mono text-text-tertiary">
+                      {tpl.trigger}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <form
             className="flex flex-col gap-3 rounded-2xl border border-border bg-surface-raised p-4 text-xs"
             onSubmit={(e) => {
               e.preventDefault();
               if (!wfName.trim()) return;
-              const filters: Record<string, string> = {};
-              if (wfCityFilter.trim()) filters.city = wfCityFilter.trim();
-              if (wfCameraFilter.trim()) filters.model = wfCameraFilter.trim();
+              setWfError(null);
+              let filtersJson = wfRawFilters;
+              let actionsJson = wfRawActions;
+              if (wfRawMode) {
+                try {
+                  JSON.parse(filtersJson || "{}");
+                  JSON.parse(actionsJson || "[]");
+                } catch (err) {
+                  setWfError(`Invalid JSON: ${err instanceof Error ? err.message : String(err)}`);
+                  return;
+                }
+              } else {
+                // P1-04: Preserve all template/advanced filter keys in Visual Builder mode!
+                const filters: Record<string, unknown> = { ...wfExtraFilters };
+                if (wfCityFilter.trim()) filters.city = wfCityFilter.trim();
+                if (wfCameraFilter.trim()) filters.model = wfCameraFilter.trim();
+                if (wfFilenameFilter.trim()) filters.filenameContains = wfFilenameFilter.trim();
+                if (wfMediaTypeFilter.trim()) filters.mediaType = wfMediaTypeFilter.trim();
+                filtersJson = JSON.stringify(filters);
+                actionsJson = JSON.stringify(
+                  wfSteps
+                    .filter((s) => s.type)
+                    .map((s) => ({ type: s.type, value: s.value.trim() })),
+                );
+              }
               actions.createWorkflow.mutate(
                 {
                   name: wfName.trim(),
+                  description: wfDesc.trim(),
                   trigger: wfTrigger,
                   enabled: true,
-                  filtersJson: JSON.stringify(filters),
-                  actionsJson: JSON.stringify([{ type: wfAction, value: wfValue.trim() }]),
+                  filtersJson,
+                  actionsJson,
                 },
                 {
                   onSuccess: () => {
                     setWfName("");
-                    setWfValue("");
+                    setWfDesc("");
+                    setWfSteps([{ type: "add_tag", value: "" }]);
                     setWfCityFilter("");
                     setWfCameraFilter("");
+                    setWfFilenameFilter("");
+                    setWfMediaTypeFilter("");
+                    setWfExtraFilters({});
+                    setWfRawFilters("{}");
+                    setWfRawActions('[{"type":"add_tag","value":""}]');
                   },
                 },
               );
             }}
           >
-            <h2 className="type-headline font-semibold">Create Photo Workflow</h2>
-            <p className="text-text-secondary">
-              Automatically tag, favorite, archive, or add matching photos to albums on upload, scan, or manual run.
-            </p>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="type-headline font-semibold">Create Photo Workflow</h2>
+                <p className="text-text-secondary">
+                  Chain multiple actions on upload, scan, metadata edit, OCR extraction, tagging, or manual run.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setWfError(null);
+                  if (!wfRawMode) {
+                    const filters: Record<string, unknown> = { ...wfExtraFilters };
+                    if (wfCityFilter.trim()) filters.city = wfCityFilter.trim();
+                    if (wfCameraFilter.trim()) filters.model = wfCameraFilter.trim();
+                    if (wfFilenameFilter.trim()) filters.filenameContains = wfFilenameFilter.trim();
+                    if (wfMediaTypeFilter.trim()) filters.mediaType = wfMediaTypeFilter.trim();
+                    setWfRawFilters(JSON.stringify(filters, null, 2));
+                    setWfRawActions(JSON.stringify(wfSteps, null, 2));
+                    setWfRawMode(true);
+                  } else {
+                    // P1-04: Bidirectionally parse Raw JSON back into Visual Builder state.
+                    try {
+                      const parsedF = JSON.parse(wfRawFilters || "{}") as Record<string, unknown>;
+                      const { city, model, filenameContains, mediaType, ...rest } = parsedF;
+                      setWfCityFilter(typeof city === "string" ? city : "");
+                      setWfCameraFilter(typeof model === "string" ? model : "");
+                      setWfFilenameFilter(typeof filenameContains === "string" ? filenameContains : "");
+                      setWfMediaTypeFilter(typeof mediaType === "string" ? mediaType : "");
+                      setWfExtraFilters(rest);
+                      const parsedA = JSON.parse(wfRawActions || "[]") as { type: string; value?: string }[];
+                      if (Array.isArray(parsedA) && parsedA.length > 0) {
+                        setWfSteps(parsedA.map((s) => ({ type: s.type || "add_tag", value: s.value ?? "" })));
+                      }
+                      setWfRawMode(false);
+                    } catch (err) {
+                      setWfError(`Fix JSON before switching back: ${err instanceof Error ? err.message : String(err)}`);
+                    }
+                  }
+                }}
+                className="rounded-lg bg-fill px-2.5 py-1 text-[11px] font-medium hover:bg-fill-strong"
+              >
+                {wfRawMode ? "Visual Builder" : "Raw JSON"}
+              </button>
+            </div>
+            {wfError && <p className="text-danger">{wfError}</p>}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <input
                 type="text"
                 value={wfName}
                 onChange={(e) => setWfName(e.target.value)}
                 placeholder="Workflow name (e.g. Auto-tag Tokyo trips)"
+                className="rounded-xl border border-border bg-background px-3 py-2 outline-none focus:border-accent"
+              />
+              <input
+                type="text"
+                value={wfDesc}
+                onChange={(e) => setWfDesc(e.target.value)}
+                placeholder="Description (optional)"
                 className="rounded-xl border border-border bg-background px-3 py-2 outline-none focus:border-accent"
               />
               <select
@@ -608,40 +814,129 @@ export function PhotosUtilitiesScreen() {
               >
                 <option value="asset.upload">Trigger: On Upload</option>
                 <option value="asset.scan">Trigger: On Library Scan</option>
+                <option value="asset.metadata">Trigger: On Metadata Update</option>
+                <option value="asset.ocr">Trigger: On OCR Indexed</option>
+                <option value="asset.tagged">Trigger: On Asset Tagged</option>
                 <option value="manual">Trigger: Manual Only</option>
               </select>
-              <input
-                type="text"
-                value={wfCityFilter}
-                onChange={(e) => setWfCityFilter(e.target.value)}
-                placeholder="Filter: City contains (optional)"
-                className="rounded-xl border border-border bg-background px-3 py-2 outline-none"
-              />
-              <input
-                type="text"
-                value={wfCameraFilter}
-                onChange={(e) => setWfCameraFilter(e.target.value)}
-                placeholder="Filter: Camera model (optional)"
-                className="rounded-xl border border-border bg-background px-3 py-2 outline-none"
-              />
-              <select
-                value={wfAction}
-                onChange={(e) => setWfAction(e.target.value)}
-                className="rounded-xl border border-border bg-background px-3 py-2 outline-none"
-              >
-                <option value="add_tag">Action: Add Tag</option>
-                <option value="add_to_album">Action: Add to Album (ID)</option>
-                <option value="set_favorite">Action: Mark Favorite</option>
-                <option value="archive">Action: Archive</option>
-              </select>
-              <input
-                type="text"
-                value={wfValue}
-                onChange={(e) => setWfValue(e.target.value)}
-                placeholder="Tag value or Album ID"
-                className="rounded-xl border border-border bg-background px-3 py-2 outline-none"
-              />
             </div>
+
+            {wfRawMode ? (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <label className="flex flex-col gap-1">
+                  <span className="text-text-secondary">Filters JSON</span>
+                  <textarea
+                    rows={4}
+                    value={wfRawFilters}
+                    onChange={(e) => setWfRawFilters(e.target.value)}
+                    className="rounded-xl border border-border bg-background p-2 font-mono text-[11px] outline-none focus:border-accent"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="text-text-secondary">Actions JSON</span>
+                  <textarea
+                    rows={4}
+                    value={wfRawActions}
+                    onChange={(e) => setWfRawActions(e.target.value)}
+                    className="rounded-xl border border-border bg-background p-2 font-mono text-[11px] outline-none focus:border-accent"
+                  />
+                </label>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                  <input
+                    type="text"
+                    value={wfCityFilter}
+                    onChange={(e) => setWfCityFilter(e.target.value)}
+                    placeholder="Filter: City contains (optional)"
+                    className="rounded-xl border border-border bg-background px-3 py-2 outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={wfCameraFilter}
+                    onChange={(e) => setWfCameraFilter(e.target.value)}
+                    placeholder="Filter: Camera model (optional)"
+                    className="rounded-xl border border-border bg-background px-3 py-2 outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={wfFilenameFilter}
+                    onChange={(e) => setWfFilenameFilter(e.target.value)}
+                    placeholder="Filter: Filename contains (e.g. Screenshot)"
+                    className="rounded-xl border border-border bg-background px-3 py-2 outline-none"
+                  />
+                  <select
+                    value={wfMediaTypeFilter}
+                    onChange={(e) => setWfMediaTypeFilter(e.target.value)}
+                    className="rounded-xl border border-border bg-background px-3 py-2 outline-none"
+                  >
+                    <option value="">Filter: All Media Types</option>
+                    <option value="image">Photos Only</option>
+                    <option value="video">Home Videos Only</option>
+                  </select>
+                </div>
+                {Object.keys(wfExtraFilters).length > 0 && (
+                  <div className="flex items-center justify-between rounded-lg bg-background px-3 py-1.5 text-[11px] text-text-secondary">
+                    <span>Extra template filters preserved: {JSON.stringify(wfExtraFilters)}</span>
+                    <button
+                      type="button"
+                      onClick={() => setWfExtraFilters({})}
+                      className="text-danger hover:underline"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                )}
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-text-secondary">Action Steps ({wfSteps.length})</span>
+                    <button
+                      type="button"
+                      onClick={() => setWfSteps((s) => [...s, { type: "add_tag", value: "" }])}
+                      className="rounded-lg bg-fill px-2 py-0.5 text-[11px] hover:bg-fill-strong"
+                    >
+                      + Add Step
+                    </button>
+                  </div>
+                  {wfSteps.map((step, idx) => (
+                    <div key={idx} className="flex flex-wrap items-center gap-2">
+                      <span className="w-5 text-center font-mono text-text-tertiary">{idx + 1}.</span>
+                      <select
+                        value={step.type}
+                        onChange={(e) =>
+                          setWfSteps((prev) => prev.map((s, i) => (i === idx ? { ...s, type: e.target.value } : s)))
+                        }
+                        className="rounded-xl border border-border bg-background px-3 py-1.5 outline-none"
+                      >
+                        <option value="add_tag">Add Tag</option>
+                        <option value="add_to_album">Add to Album (ID)</option>
+                        <option value="set_favorite">Mark Favorite</option>
+                        <option value="archive">Archive</option>
+                      </select>
+                      <input
+                        type="text"
+                        value={step.value}
+                        onChange={(e) =>
+                          setWfSteps((prev) => prev.map((s, i) => (i === idx ? { ...s, value: e.target.value } : s)))
+                        }
+                        placeholder="Tag value or Album ID (optional for favorite/archive)"
+                        className="min-w-0 flex-1 rounded-xl border border-border bg-background px-3 py-1.5 outline-none"
+                      />
+                      {wfSteps.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setWfSteps((prev) => prev.filter((_, i) => i !== idx))}
+                          className="rounded-lg bg-danger/15 px-2 py-1 text-danger"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
             <div>
               <Button type="submit" disabled={!wfName.trim() || actions.createWorkflow.isPending}>
                 Save Workflow
@@ -664,6 +959,7 @@ export function PhotosUtilitiesScreen() {
                     <div className="font-semibold">{wf.name}</div>
                     <div className="text-text-secondary">
                       Trigger: {wf.trigger} · {wf.enabled ? "Enabled" : "Disabled"}
+                      {wf.description ? ` · ${wf.description}` : ""}
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -673,6 +969,13 @@ export function PhotosUtilitiesScreen() {
                       disabled={actions.runWorkflow.isPending}
                     >
                       Run Now
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() => actions.duplicateWorkflow.mutate(wf.id)}
+                      disabled={actions.duplicateWorkflow.isPending}
+                    >
+                      Duplicate
                     </Button>
                     <Button
                       variant="secondary"
@@ -840,14 +1143,13 @@ export function PhotosUtilitiesScreen() {
             </p>
             {(trashBuckets.data?.length ?? 0) > 0 && (
               <div className="flex gap-2">
-                {allTrashIds.length > 0 && (
-                  <Button
-                    variant="secondary"
-                    onClick={() => actions.restoreAssets.mutate(allTrashIds)}
-                  >
-                    {t("photos.restore")} All ({allTrashIds.length})
-                  </Button>
-                )}
+                <Button
+                  variant="secondary"
+                  disabled={actions.restoreAllTrash.isPending}
+                  onClick={() => actions.restoreAllTrash.mutate()}
+                >
+                  {t("photos.restore")} All{allTrashIds.length > 0 ? ` (${allTrashIds.length}+)` : ""}
+                </Button>
                 <Button
                   variant="secondary"
                   onClick={() => {

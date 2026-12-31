@@ -19,6 +19,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -56,17 +57,83 @@ func main() {
 }
 
 type config struct {
-	EnableFaces    *bool  `json:"enable_faces"`
-	FaceModel      string `json:"face_model"`
-	EnableSemantic *bool  `json:"enable_semantic"`
-	SemanticModel  string `json:"semantic_model"`
-	EnableOCR      *bool  `json:"enable_ocr"`
-	OCRModel       string `json:"ocr_model"`
-	ModelDir       string `json:"model_dir"`
-	HFMirror       string `json:"hf_mirror"`
-	IdleTTLSeconds int    `json:"idle_ttl_seconds"`
-	RemoteMLURL    string `json:"remote_ml_url"`
-	MaxConcurrency int    `json:"max_concurrency"`
+	EnableFaces      *bool   `json:"enable_faces"`
+	FaceModel        string  `json:"face_model"`
+	EnableSemantic   *bool   `json:"enable_semantic"`
+	SemanticModel    string  `json:"semantic_model"`
+	EnableOCR        *bool   `json:"enable_ocr"`
+	OCRModel         string  `json:"ocr_model"`
+	ModelDir         string  `json:"model_dir"`
+	HFMirror         string  `json:"hf_mirror"`
+	IdleTTLSeconds   int     `json:"idle_ttl_seconds"`
+	RemoteMLURL      string  `json:"remote_ml_url"`
+	MaxConcurrency   int     `json:"max_concurrency"`
+	MinFaceScore     float32 `json:"min_face_score"`
+	OCRMaxResolution int     `json:"ocr_max_resolution"`
+	PreferHardwareEP bool    `json:"prefer_hardware_ep"`
+}
+
+func normalizeModelAlias(kind, name string) string {
+	switch strings.ToLower(strings.TrimSpace(name)) {
+	case "siglip2-base", "vit-b-16-siglip2-256":
+		return "ViT-B-16-SigLIP2-256"
+	case "siglip2-so400m", "vit-so400m-16-siglip2-384":
+		return "ViT-SO400M-16-SigLIP2-384"
+	case "xlm-roberta-large", "xlm-roberta-large-vit-b-16plus":
+		return "XLM-Roberta-Large-Vit-B-16Plus"
+	case "nllb-clip", "nllb-clip-base-siglip":
+		return "nllb-clip-base-siglip"
+	case "buffalo_s":
+		return "buffalo_s"
+	case "buffalo_l":
+		return "buffalo_l"
+	case "antelopev2":
+		return "antelopev2"
+	case "pp-ocrv5-mobile", "pp-ocrv5_mobile":
+		return "PP-OCRv5_mobile"
+	case "pp-ocrv5-server", "pp-ocrv5_server":
+		return "PP-OCRv5_server"
+	default:
+		if _, ok := knownModels[name]; ok {
+			return name
+		}
+		switch kind {
+		case "faces":
+			return "buffalo_l"
+		case "ocr":
+			return "PP-OCRv5_mobile"
+		default:
+			return "ViT-B-16-SigLIP2-256"
+		}
+	}
+}
+
+func detectExecutionProvider(modelDir string, preferHW bool) string {
+	ortPath := findORTLibrary(modelDir)
+	if ortPath == "" {
+		return "none"
+	}
+	if preferHW {
+		dir := filepath.Dir(ortPath)
+		switch runtime.GOOS {
+		case "darwin":
+			if runtime.GOARCH == "arm64" {
+				return "coreml"
+			}
+		case "linux":
+			if _, err := os.Stat(filepath.Join(dir, "libonnxruntime_providers_cuda.so")); err == nil {
+				return "cuda"
+			}
+			if _, err := os.Stat(filepath.Join(dir, "libonnxruntime_providers_openvino.so")); err == nil {
+				return "openvino"
+			}
+		case "windows":
+			if _, err := os.Stat(filepath.Join(dir, "onnxruntime_providers_cuda.dll")); err == nil {
+				return "cuda"
+			}
+		}
+	}
+	return "onnxruntime-cpu"
 }
 
 func (c config) facesEnabled() bool    { return c.EnableFaces == nil || *c.EnableFaces }
@@ -213,7 +280,7 @@ func (p *plugin) GetVisionCapabilities(context.Context, *pluginv1.GetVisionCapab
 	if cfg.RemoteMLURL != "" {
 		ep = "remote-gpu"
 	} else if ortReady {
-		ep = "onnxruntime"
+		ep = detectExecutionProvider(cfg.ModelDir, cfg.PreferHardwareEP)
 	}
 	return pluginv1.GetVisionCapabilitiesResponse_builder{
 		FacesEnabled:      new(cfg.facesEnabled()),
@@ -226,6 +293,66 @@ func (p *plugin) GetVisionCapabilities(context.Context, *pluginv1.GetVisionCapab
 		ExecutionProvider: new(ep),
 		SemanticReady:     new(p.semanticModelReady(cfg, ortReady)),
 	}.Build(), nil
+}
+
+// ConfigureVision hot-updates model selection, detection thresholds, hardware
+// execution provider preference and idle session TTL (G-13).
+func (p *plugin) ConfigureVision(ctx context.Context, req *pluginv1.ConfigureVisionRequest) (*pluginv1.ConfigureVisionResponse, error) {
+	p.mu.Lock()
+	changedModels := false
+	semanticChanged := false
+	if m := strings.TrimSpace(req.GetClipModel()); m != "" {
+		norm := normalizeModelAlias("semantic", m)
+		if norm != p.cfg.SemanticModel {
+			p.cfg.SemanticModel = norm
+			changedModels = true
+			semanticChanged = true
+		}
+	}
+	if m := strings.TrimSpace(req.GetFaceModel()); m != "" {
+		norm := normalizeModelAlias("faces", m)
+		if norm != p.cfg.FaceModel {
+			p.cfg.FaceModel = norm
+			changedModels = true
+		}
+	}
+	if m := strings.TrimSpace(req.GetOcrModel()); m != "" {
+		norm := normalizeModelAlias("ocr", m)
+		if norm != p.cfg.OCRModel {
+			p.cfg.OCRModel = norm
+			changedModels = true
+		}
+	}
+	if req.GetMinFaceScore() > 0 && req.GetMinFaceScore() < 1 {
+		p.cfg.MinFaceScore = req.GetMinFaceScore()
+	}
+	if req.GetOcrMaxResolution() >= 320 && req.GetOcrMaxResolution() <= 4096 {
+		p.cfg.OCRMaxResolution = int(req.GetOcrMaxResolution())
+	}
+	if req.GetModelTtlSeconds() >= 0 {
+		p.cfg.IdleTTLSeconds = int(req.GetModelTtlSeconds())
+	}
+	changedEP := req.GetPreferHardwareEp() != p.cfg.PreferHardwareEP
+	p.cfg.PreferHardwareEP = req.GetPreferHardwareEp()
+	ttl := p.cfg.IdleTTLSeconds
+	modelDir := p.cfg.ModelDir
+	p.mu.Unlock()
+
+	if changedModels || changedEP {
+		p.pool.CloseAll()
+	}
+	if semanticChanged {
+		p.vectors.Clear()
+		if modelDir != "" {
+			_ = p.vectors.Save(filepath.Join(modelDir, "vectors.bin"))
+		}
+	}
+	p.pool.SetTTL(time.Duration(ttl) * time.Second)
+	caps, err := p.GetVisionCapabilities(ctx, &pluginv1.GetVisionCapabilitiesRequest{})
+	if err != nil {
+		return nil, err
+	}
+	return pluginv1.ConfigureVisionResponse_builder{Capabilities: caps}.Build(), nil
 }
 
 // AnalyzeImage runs local ONNX Runtime pipelines (SigLIP2/CLIP visual encoder,
@@ -451,7 +578,7 @@ func (p *plugin) computeImageEmbeddingLocal(cfg config, img image.Image) []float
 	}
 	visualPath := modelLocalPath(cfg.ModelDir, spec.Name, "visual.onnx")
 	sessAny, release, err := p.pool.Acquire("visual:"+visualPath, func() (any, error) {
-		return newORTSession(visualPath, true, cfg.ModelDir)
+		return newORTSession(visualPath, cfg.PreferHardwareEP, cfg.ModelDir)
 	})
 	if err != nil {
 		return nil
@@ -494,7 +621,7 @@ func (p *plugin) encodeTextLocal(cfg config, query, lang string) []float32 {
 
 	textPath := modelLocalPath(cfg.ModelDir, spec.Name, "textual.onnx")
 	sessAny, releaseSess, err := p.pool.Acquire("textual:"+textPath, func() (any, error) {
-		return newORTSession(textPath, true, cfg.ModelDir)
+		return newORTSession(textPath, cfg.PreferHardwareEP, cfg.ModelDir)
 	})
 	if err != nil {
 		return nil

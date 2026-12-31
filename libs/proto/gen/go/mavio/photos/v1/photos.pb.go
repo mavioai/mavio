@@ -4801,18 +4801,22 @@ func (b0 GetTimeBucketResponse_builder) Build() *GetTimeBucketResponse {
 }
 
 type GetMapClustersRequest struct {
-	state                   protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_West         float64                `protobuf:"fixed64,1,opt,name=west"`
-	xxx_hidden_South        float64                `protobuf:"fixed64,2,opt,name=south"`
-	xxx_hidden_East         float64                `protobuf:"fixed64,3,opt,name=east"`
-	xxx_hidden_North        float64                `protobuf:"fixed64,4,opt,name=north"`
-	xxx_hidden_Zoom         int32                  `protobuf:"varint,5,opt,name=zoom"`
-	xxx_hidden_WithPartners bool                   `protobuf:"varint,6,opt,name=with_partners,json=withPartners"`
-	xxx_hidden_FavoriteOnly bool                   `protobuf:"varint,7,opt,name=favorite_only,json=favoriteOnly"`
-	XXX_raceDetectHookData  protoimpl.RaceDetectHookData
-	XXX_presence            [1]uint32
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	state                       protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_West             float64                `protobuf:"fixed64,1,opt,name=west"`
+	xxx_hidden_South            float64                `protobuf:"fixed64,2,opt,name=south"`
+	xxx_hidden_East             float64                `protobuf:"fixed64,3,opt,name=east"`
+	xxx_hidden_North            float64                `protobuf:"fixed64,4,opt,name=north"`
+	xxx_hidden_Zoom             int32                  `protobuf:"varint,5,opt,name=zoom"`
+	xxx_hidden_WithPartners     bool                   `protobuf:"varint,6,opt,name=with_partners,json=withPartners"`
+	xxx_hidden_FavoriteOnly     bool                   `protobuf:"varint,7,opt,name=favorite_only,json=favoriteOnly"`
+	xxx_hidden_IncludeArchived  bool                   `protobuf:"varint,8,opt,name=include_archived,json=includeArchived"`
+	xxx_hidden_WithSharedAlbums bool                   `protobuf:"varint,9,opt,name=with_shared_albums,json=withSharedAlbums"`
+	xxx_hidden_TakenAfter       *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=taken_after,json=takenAfter"`
+	xxx_hidden_TakenBefore      *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=taken_before,json=takenBefore"`
+	XXX_raceDetectHookData      protoimpl.RaceDetectHookData
+	XXX_presence                [1]uint32
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *GetMapClustersRequest) Reset() {
@@ -4889,39 +4893,85 @@ func (x *GetMapClustersRequest) GetFavoriteOnly() bool {
 	return false
 }
 
+func (x *GetMapClustersRequest) GetIncludeArchived() bool {
+	if x != nil {
+		return x.xxx_hidden_IncludeArchived
+	}
+	return false
+}
+
+func (x *GetMapClustersRequest) GetWithSharedAlbums() bool {
+	if x != nil {
+		return x.xxx_hidden_WithSharedAlbums
+	}
+	return false
+}
+
+func (x *GetMapClustersRequest) GetTakenAfter() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_TakenAfter
+	}
+	return nil
+}
+
+func (x *GetMapClustersRequest) GetTakenBefore() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_TakenBefore
+	}
+	return nil
+}
+
 func (x *GetMapClustersRequest) SetWest(v float64) {
 	x.xxx_hidden_West = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 11)
 }
 
 func (x *GetMapClustersRequest) SetSouth(v float64) {
 	x.xxx_hidden_South = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 11)
 }
 
 func (x *GetMapClustersRequest) SetEast(v float64) {
 	x.xxx_hidden_East = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 11)
 }
 
 func (x *GetMapClustersRequest) SetNorth(v float64) {
 	x.xxx_hidden_North = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 11)
 }
 
 func (x *GetMapClustersRequest) SetZoom(v int32) {
 	x.xxx_hidden_Zoom = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 11)
 }
 
 func (x *GetMapClustersRequest) SetWithPartners(v bool) {
 	x.xxx_hidden_WithPartners = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 11)
 }
 
 func (x *GetMapClustersRequest) SetFavoriteOnly(v bool) {
 	x.xxx_hidden_FavoriteOnly = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 7)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 11)
+}
+
+func (x *GetMapClustersRequest) SetIncludeArchived(v bool) {
+	x.xxx_hidden_IncludeArchived = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 11)
+}
+
+func (x *GetMapClustersRequest) SetWithSharedAlbums(v bool) {
+	x.xxx_hidden_WithSharedAlbums = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 11)
+}
+
+func (x *GetMapClustersRequest) SetTakenAfter(v *timestamppb.Timestamp) {
+	x.xxx_hidden_TakenAfter = v
+}
+
+func (x *GetMapClustersRequest) SetTakenBefore(v *timestamppb.Timestamp) {
+	x.xxx_hidden_TakenBefore = v
 }
 
 func (x *GetMapClustersRequest) HasWest() bool {
@@ -4973,6 +5023,34 @@ func (x *GetMapClustersRequest) HasFavoriteOnly() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
 }
 
+func (x *GetMapClustersRequest) HasIncludeArchived() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
+func (x *GetMapClustersRequest) HasWithSharedAlbums() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+}
+
+func (x *GetMapClustersRequest) HasTakenAfter() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_TakenAfter != nil
+}
+
+func (x *GetMapClustersRequest) HasTakenBefore() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_TakenBefore != nil
+}
+
 func (x *GetMapClustersRequest) ClearWest() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_West = 0
@@ -5008,16 +5086,38 @@ func (x *GetMapClustersRequest) ClearFavoriteOnly() {
 	x.xxx_hidden_FavoriteOnly = false
 }
 
+func (x *GetMapClustersRequest) ClearIncludeArchived() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_IncludeArchived = false
+}
+
+func (x *GetMapClustersRequest) ClearWithSharedAlbums() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	x.xxx_hidden_WithSharedAlbums = false
+}
+
+func (x *GetMapClustersRequest) ClearTakenAfter() {
+	x.xxx_hidden_TakenAfter = nil
+}
+
+func (x *GetMapClustersRequest) ClearTakenBefore() {
+	x.xxx_hidden_TakenBefore = nil
+}
+
 type GetMapClustersRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	West         *float64
-	South        *float64
-	East         *float64
-	North        *float64
-	Zoom         *int32
-	WithPartners *bool
-	FavoriteOnly *bool
+	West             *float64
+	South            *float64
+	East             *float64
+	North            *float64
+	Zoom             *int32
+	WithPartners     *bool
+	FavoriteOnly     *bool
+	IncludeArchived  *bool
+	WithSharedAlbums *bool
+	TakenAfter       *timestamppb.Timestamp
+	TakenBefore      *timestamppb.Timestamp
 }
 
 func (b0 GetMapClustersRequest_builder) Build() *GetMapClustersRequest {
@@ -5025,33 +5125,43 @@ func (b0 GetMapClustersRequest_builder) Build() *GetMapClustersRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.West != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 11)
 		x.xxx_hidden_West = *b.West
 	}
 	if b.South != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 11)
 		x.xxx_hidden_South = *b.South
 	}
 	if b.East != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 11)
 		x.xxx_hidden_East = *b.East
 	}
 	if b.North != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 11)
 		x.xxx_hidden_North = *b.North
 	}
 	if b.Zoom != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 11)
 		x.xxx_hidden_Zoom = *b.Zoom
 	}
 	if b.WithPartners != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 11)
 		x.xxx_hidden_WithPartners = *b.WithPartners
 	}
 	if b.FavoriteOnly != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 7)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 11)
 		x.xxx_hidden_FavoriteOnly = *b.FavoriteOnly
 	}
+	if b.IncludeArchived != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 11)
+		x.xxx_hidden_IncludeArchived = *b.IncludeArchived
+	}
+	if b.WithSharedAlbums != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 11)
+		x.xxx_hidden_WithSharedAlbums = *b.WithSharedAlbums
+	}
+	x.xxx_hidden_TakenAfter = b.TakenAfter
+	x.xxx_hidden_TakenBefore = b.TakenBefore
 	return m0
 }
 
@@ -6378,24 +6488,28 @@ func (b0 GetAssetDetailResponse_builder) Build() *GetAssetDetailResponse {
 }
 
 type UpdateAssetsRequest struct {
-	state                         protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_ItemIds            []string               `protobuf:"bytes,1,rep,name=item_ids,json=itemIds"`
-	xxx_hidden_TakenAt            *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=taken_at,json=takenAt"`
-	xxx_hidden_LocalOffsetMinutes int32                  `protobuf:"varint,3,opt,name=local_offset_minutes,json=localOffsetMinutes"`
-	xxx_hidden_Description        *string                `protobuf:"bytes,4,opt,name=description"`
-	xxx_hidden_Rating             int32                  `protobuf:"varint,5,opt,name=rating"`
-	xxx_hidden_Latitude           float64                `protobuf:"fixed64,6,opt,name=latitude"`
-	xxx_hidden_Longitude          float64                `protobuf:"fixed64,7,opt,name=longitude"`
-	xxx_hidden_SetCoords          bool                   `protobuf:"varint,8,opt,name=set_coords,json=setCoords"`
-	xxx_hidden_Visibility         PhotoVisibility        `protobuf:"varint,9,opt,name=visibility,enum=mavio.photos.v1.PhotoVisibility"`
-	xxx_hidden_SetFavorite        bool                   `protobuf:"varint,10,opt,name=set_favorite,json=setFavorite"`
-	xxx_hidden_Favorite           bool                   `protobuf:"varint,11,opt,name=favorite"`
-	xxx_hidden_Tags               []string               `protobuf:"bytes,12,rep,name=tags"`
-	xxx_hidden_SetTags            bool                   `protobuf:"varint,13,opt,name=set_tags,json=setTags"`
-	XXX_raceDetectHookData        protoimpl.RaceDetectHookData
-	XXX_presence                  [1]uint32
-	unknownFields                 protoimpl.UnknownFields
-	sizeCache                     protoimpl.SizeCache
+	state                          protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ItemIds             []string               `protobuf:"bytes,1,rep,name=item_ids,json=itemIds"`
+	xxx_hidden_TakenAt             *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=taken_at,json=takenAt"`
+	xxx_hidden_LocalOffsetMinutes  int32                  `protobuf:"varint,3,opt,name=local_offset_minutes,json=localOffsetMinutes"`
+	xxx_hidden_Description         *string                `protobuf:"bytes,4,opt,name=description"`
+	xxx_hidden_Rating              int32                  `protobuf:"varint,5,opt,name=rating"`
+	xxx_hidden_Latitude            float64                `protobuf:"fixed64,6,opt,name=latitude"`
+	xxx_hidden_Longitude           float64                `protobuf:"fixed64,7,opt,name=longitude"`
+	xxx_hidden_SetCoords           bool                   `protobuf:"varint,8,opt,name=set_coords,json=setCoords"`
+	xxx_hidden_Visibility          PhotoVisibility        `protobuf:"varint,9,opt,name=visibility,enum=mavio.photos.v1.PhotoVisibility"`
+	xxx_hidden_SetFavorite         bool                   `protobuf:"varint,10,opt,name=set_favorite,json=setFavorite"`
+	xxx_hidden_Favorite            bool                   `protobuf:"varint,11,opt,name=favorite"`
+	xxx_hidden_Tags                []string               `protobuf:"bytes,12,rep,name=tags"`
+	xxx_hidden_SetTags             bool                   `protobuf:"varint,13,opt,name=set_tags,json=setTags"`
+	xxx_hidden_SetLivePhotoVideoId bool                   `protobuf:"varint,14,opt,name=set_live_photo_video_id,json=setLivePhotoVideoId"`
+	xxx_hidden_LivePhotoVideoId    *string                `protobuf:"bytes,15,opt,name=live_photo_video_id,json=livePhotoVideoId"`
+	xxx_hidden_TimeZone            *string                `protobuf:"bytes,16,opt,name=time_zone,json=timeZone"`
+	xxx_hidden_LockedToken         *string                `protobuf:"bytes,17,opt,name=locked_token,json=lockedToken"`
+	XXX_raceDetectHookData         protoimpl.RaceDetectHookData
+	XXX_presence                   [1]uint32
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
 }
 
 func (x *UpdateAssetsRequest) Reset() {
@@ -6519,6 +6633,43 @@ func (x *UpdateAssetsRequest) GetSetTags() bool {
 	return false
 }
 
+func (x *UpdateAssetsRequest) GetSetLivePhotoVideoId() bool {
+	if x != nil {
+		return x.xxx_hidden_SetLivePhotoVideoId
+	}
+	return false
+}
+
+func (x *UpdateAssetsRequest) GetLivePhotoVideoId() string {
+	if x != nil {
+		if x.xxx_hidden_LivePhotoVideoId != nil {
+			return *x.xxx_hidden_LivePhotoVideoId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UpdateAssetsRequest) GetTimeZone() string {
+	if x != nil {
+		if x.xxx_hidden_TimeZone != nil {
+			return *x.xxx_hidden_TimeZone
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UpdateAssetsRequest) GetLockedToken() string {
+	if x != nil {
+		if x.xxx_hidden_LockedToken != nil {
+			return *x.xxx_hidden_LockedToken
+		}
+		return ""
+	}
+	return ""
+}
+
 func (x *UpdateAssetsRequest) SetItemIds(v []string) {
 	x.xxx_hidden_ItemIds = v
 }
@@ -6529,47 +6680,47 @@ func (x *UpdateAssetsRequest) SetTakenAt(v *timestamppb.Timestamp) {
 
 func (x *UpdateAssetsRequest) SetLocalOffsetMinutes(v int32) {
 	x.xxx_hidden_LocalOffsetMinutes = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 17)
 }
 
 func (x *UpdateAssetsRequest) SetDescription(v string) {
 	x.xxx_hidden_Description = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 17)
 }
 
 func (x *UpdateAssetsRequest) SetRating(v int32) {
 	x.xxx_hidden_Rating = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 17)
 }
 
 func (x *UpdateAssetsRequest) SetLatitude(v float64) {
 	x.xxx_hidden_Latitude = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 17)
 }
 
 func (x *UpdateAssetsRequest) SetLongitude(v float64) {
 	x.xxx_hidden_Longitude = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 17)
 }
 
 func (x *UpdateAssetsRequest) SetSetCoords(v bool) {
 	x.xxx_hidden_SetCoords = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 17)
 }
 
 func (x *UpdateAssetsRequest) SetVisibility(v PhotoVisibility) {
 	x.xxx_hidden_Visibility = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 17)
 }
 
 func (x *UpdateAssetsRequest) SetSetFavorite(v bool) {
 	x.xxx_hidden_SetFavorite = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 17)
 }
 
 func (x *UpdateAssetsRequest) SetFavorite(v bool) {
 	x.xxx_hidden_Favorite = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 17)
 }
 
 func (x *UpdateAssetsRequest) SetTags(v []string) {
@@ -6578,7 +6729,27 @@ func (x *UpdateAssetsRequest) SetTags(v []string) {
 
 func (x *UpdateAssetsRequest) SetSetTags(v bool) {
 	x.xxx_hidden_SetTags = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 13)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 17)
+}
+
+func (x *UpdateAssetsRequest) SetSetLivePhotoVideoId(v bool) {
+	x.xxx_hidden_SetLivePhotoVideoId = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 17)
+}
+
+func (x *UpdateAssetsRequest) SetLivePhotoVideoId(v string) {
+	x.xxx_hidden_LivePhotoVideoId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 17)
+}
+
+func (x *UpdateAssetsRequest) SetTimeZone(v string) {
+	x.xxx_hidden_TimeZone = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 17)
+}
+
+func (x *UpdateAssetsRequest) SetLockedToken(v string) {
+	x.xxx_hidden_LockedToken = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 17)
 }
 
 func (x *UpdateAssetsRequest) HasTakenAt() bool {
@@ -6658,6 +6829,34 @@ func (x *UpdateAssetsRequest) HasSetTags() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 12)
 }
 
+func (x *UpdateAssetsRequest) HasSetLivePhotoVideoId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 13)
+}
+
+func (x *UpdateAssetsRequest) HasLivePhotoVideoId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 14)
+}
+
+func (x *UpdateAssetsRequest) HasTimeZone() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 15)
+}
+
+func (x *UpdateAssetsRequest) HasLockedToken() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 16)
+}
+
 func (x *UpdateAssetsRequest) ClearTakenAt() {
 	x.xxx_hidden_TakenAt = nil
 }
@@ -6712,22 +6911,46 @@ func (x *UpdateAssetsRequest) ClearSetTags() {
 	x.xxx_hidden_SetTags = false
 }
 
+func (x *UpdateAssetsRequest) ClearSetLivePhotoVideoId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 13)
+	x.xxx_hidden_SetLivePhotoVideoId = false
+}
+
+func (x *UpdateAssetsRequest) ClearLivePhotoVideoId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 14)
+	x.xxx_hidden_LivePhotoVideoId = nil
+}
+
+func (x *UpdateAssetsRequest) ClearTimeZone() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 15)
+	x.xxx_hidden_TimeZone = nil
+}
+
+func (x *UpdateAssetsRequest) ClearLockedToken() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 16)
+	x.xxx_hidden_LockedToken = nil
+}
+
 type UpdateAssetsRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	ItemIds            []string
-	TakenAt            *timestamppb.Timestamp
-	LocalOffsetMinutes *int32
-	Description        *string
-	Rating             *int32
-	Latitude           *float64
-	Longitude          *float64
-	SetCoords          *bool
-	Visibility         *PhotoVisibility
-	SetFavorite        *bool
-	Favorite           *bool
-	Tags               []string
-	SetTags            *bool
+	ItemIds             []string
+	TakenAt             *timestamppb.Timestamp
+	LocalOffsetMinutes  *int32
+	Description         *string
+	Rating              *int32
+	Latitude            *float64
+	Longitude           *float64
+	SetCoords           *bool
+	Visibility          *PhotoVisibility
+	SetFavorite         *bool
+	Favorite            *bool
+	Tags                []string
+	SetTags             *bool
+	SetLivePhotoVideoId *bool
+	LivePhotoVideoId    *string
+	TimeZone            *string
+	LockedToken         *string
 }
 
 func (b0 UpdateAssetsRequest_builder) Build() *UpdateAssetsRequest {
@@ -6737,45 +6960,61 @@ func (b0 UpdateAssetsRequest_builder) Build() *UpdateAssetsRequest {
 	x.xxx_hidden_ItemIds = b.ItemIds
 	x.xxx_hidden_TakenAt = b.TakenAt
 	if b.LocalOffsetMinutes != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 17)
 		x.xxx_hidden_LocalOffsetMinutes = *b.LocalOffsetMinutes
 	}
 	if b.Description != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 17)
 		x.xxx_hidden_Description = b.Description
 	}
 	if b.Rating != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 17)
 		x.xxx_hidden_Rating = *b.Rating
 	}
 	if b.Latitude != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 17)
 		x.xxx_hidden_Latitude = *b.Latitude
 	}
 	if b.Longitude != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 17)
 		x.xxx_hidden_Longitude = *b.Longitude
 	}
 	if b.SetCoords != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 17)
 		x.xxx_hidden_SetCoords = *b.SetCoords
 	}
 	if b.Visibility != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 17)
 		x.xxx_hidden_Visibility = *b.Visibility
 	}
 	if b.SetFavorite != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 17)
 		x.xxx_hidden_SetFavorite = *b.SetFavorite
 	}
 	if b.Favorite != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 17)
 		x.xxx_hidden_Favorite = *b.Favorite
 	}
 	x.xxx_hidden_Tags = b.Tags
 	if b.SetTags != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 13)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 17)
 		x.xxx_hidden_SetTags = *b.SetTags
+	}
+	if b.SetLivePhotoVideoId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 17)
+		x.xxx_hidden_SetLivePhotoVideoId = *b.SetLivePhotoVideoId
+	}
+	if b.LivePhotoVideoId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 17)
+		x.xxx_hidden_LivePhotoVideoId = b.LivePhotoVideoId
+	}
+	if b.TimeZone != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 17)
+		x.xxx_hidden_TimeZone = b.TimeZone
+	}
+	if b.LockedToken != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 17)
+		x.xxx_hidden_LockedToken = b.LockedToken
 	}
 	return m0
 }
@@ -18958,44 +19197,51 @@ func (b0 AckSyncCursorsResponse_builder) Build() *AckSyncCursorsResponse {
 }
 
 type SearchPhotosRequest struct {
-	state                      protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Query           *string                `protobuf:"bytes,1,opt,name=query"`
-	xxx_hidden_LibraryIds      []string               `protobuf:"bytes,2,rep,name=library_ids,json=libraryIds"`
-	xxx_hidden_MediaType       PhotoMediaType         `protobuf:"varint,3,opt,name=media_type,json=mediaType,enum=mavio.photos.v1.PhotoMediaType"`
-	xxx_hidden_PersonIds       []string               `protobuf:"bytes,4,rep,name=person_ids,json=personIds"`
-	xxx_hidden_AlbumId         *string                `protobuf:"bytes,5,opt,name=album_id,json=albumId"`
-	xxx_hidden_Make            *string                `protobuf:"bytes,6,opt,name=make"`
-	xxx_hidden_Model           *string                `protobuf:"bytes,7,opt,name=model"`
-	xxx_hidden_LensModel       *string                `protobuf:"bytes,8,opt,name=lens_model,json=lensModel"`
-	xxx_hidden_Country         *string                `protobuf:"bytes,9,opt,name=country"`
-	xxx_hidden_State           *string                `protobuf:"bytes,10,opt,name=state"`
-	xxx_hidden_City            *string                `protobuf:"bytes,11,opt,name=city"`
-	xxx_hidden_Tag             *string                `protobuf:"bytes,12,opt,name=tag"`
-	xxx_hidden_TakenAfter      *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=taken_after,json=takenAfter"`
-	xxx_hidden_TakenBefore     *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=taken_before,json=takenBefore"`
-	xxx_hidden_FavoriteOnly    bool                   `protobuf:"varint,15,opt,name=favorite_only,json=favoriteOnly"`
-	xxx_hidden_HasLocationOnly bool                   `protobuf:"varint,16,opt,name=has_location_only,json=hasLocationOnly"`
-	xxx_hidden_LivePhotoOnly   bool                   `protobuf:"varint,17,opt,name=live_photo_only,json=livePhotoOnly"`
-	xxx_hidden_MotionPhotoOnly bool                   `protobuf:"varint,18,opt,name=motion_photo_only,json=motionPhotoOnly"`
-	xxx_hidden_HdrOnly         bool                   `protobuf:"varint,19,opt,name=hdr_only,json=hdrOnly"`
-	xxx_hidden_PanoramaOnly    bool                   `protobuf:"varint,20,opt,name=panorama_only,json=panoramaOnly"`
-	xxx_hidden_MinRating       int32                  `protobuf:"varint,21,opt,name=min_rating,json=minRating"`
-	xxx_hidden_WithPartners    bool                   `protobuf:"varint,22,opt,name=with_partners,json=withPartners"`
-	xxx_hidden_OrderAsc        bool                   `protobuf:"varint,23,opt,name=order_asc,json=orderAsc"`
-	xxx_hidden_Limit           int32                  `protobuf:"varint,24,opt,name=limit"`
-	xxx_hidden_Offset          int32                  `protobuf:"varint,25,opt,name=offset"`
-	xxx_hidden_OrderBy         *string                `protobuf:"bytes,26,opt,name=order_by,json=orderBy"`
-	xxx_hidden_TagId           *string                `protobuf:"bytes,27,opt,name=tag_id,json=tagId"`
-	xxx_hidden_NotInAlbum      bool                   `protobuf:"varint,28,opt,name=not_in_album,json=notInAlbum"`
-	xxx_hidden_WithoutLocation bool                   `protobuf:"varint,29,opt,name=without_location,json=withoutLocation"`
-	xxx_hidden_MinFileSize     int64                  `protobuf:"varint,30,opt,name=min_file_size,json=minFileSize"`
-	xxx_hidden_OfflineOnly     bool                   `protobuf:"varint,31,opt,name=offline_only,json=offlineOnly"`
-	xxx_hidden_GeohashPrefix   *string                `protobuf:"bytes,32,opt,name=geohash_prefix,json=geohashPrefix"`
-	xxx_hidden_PartnerUserId   *string                `protobuf:"bytes,33,opt,name=partner_user_id,json=partnerUserId"`
-	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
-	XXX_presence               [2]uint32
-	unknownFields              protoimpl.UnknownFields
-	sizeCache                  protoimpl.SizeCache
+	state                       protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Query            *string                `protobuf:"bytes,1,opt,name=query"`
+	xxx_hidden_LibraryIds       []string               `protobuf:"bytes,2,rep,name=library_ids,json=libraryIds"`
+	xxx_hidden_MediaType        PhotoMediaType         `protobuf:"varint,3,opt,name=media_type,json=mediaType,enum=mavio.photos.v1.PhotoMediaType"`
+	xxx_hidden_PersonIds        []string               `protobuf:"bytes,4,rep,name=person_ids,json=personIds"`
+	xxx_hidden_AlbumId          *string                `protobuf:"bytes,5,opt,name=album_id,json=albumId"`
+	xxx_hidden_Make             *string                `protobuf:"bytes,6,opt,name=make"`
+	xxx_hidden_Model            *string                `protobuf:"bytes,7,opt,name=model"`
+	xxx_hidden_LensModel        *string                `protobuf:"bytes,8,opt,name=lens_model,json=lensModel"`
+	xxx_hidden_Country          *string                `protobuf:"bytes,9,opt,name=country"`
+	xxx_hidden_State            *string                `protobuf:"bytes,10,opt,name=state"`
+	xxx_hidden_City             *string                `protobuf:"bytes,11,opt,name=city"`
+	xxx_hidden_Tag              *string                `protobuf:"bytes,12,opt,name=tag"`
+	xxx_hidden_TakenAfter       *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=taken_after,json=takenAfter"`
+	xxx_hidden_TakenBefore      *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=taken_before,json=takenBefore"`
+	xxx_hidden_FavoriteOnly     bool                   `protobuf:"varint,15,opt,name=favorite_only,json=favoriteOnly"`
+	xxx_hidden_HasLocationOnly  bool                   `protobuf:"varint,16,opt,name=has_location_only,json=hasLocationOnly"`
+	xxx_hidden_LivePhotoOnly    bool                   `protobuf:"varint,17,opt,name=live_photo_only,json=livePhotoOnly"`
+	xxx_hidden_MotionPhotoOnly  bool                   `protobuf:"varint,18,opt,name=motion_photo_only,json=motionPhotoOnly"`
+	xxx_hidden_HdrOnly          bool                   `protobuf:"varint,19,opt,name=hdr_only,json=hdrOnly"`
+	xxx_hidden_PanoramaOnly     bool                   `protobuf:"varint,20,opt,name=panorama_only,json=panoramaOnly"`
+	xxx_hidden_MinRating        int32                  `protobuf:"varint,21,opt,name=min_rating,json=minRating"`
+	xxx_hidden_WithPartners     bool                   `protobuf:"varint,22,opt,name=with_partners,json=withPartners"`
+	xxx_hidden_OrderAsc         bool                   `protobuf:"varint,23,opt,name=order_asc,json=orderAsc"`
+	xxx_hidden_Limit            int32                  `protobuf:"varint,24,opt,name=limit"`
+	xxx_hidden_Offset           int32                  `protobuf:"varint,25,opt,name=offset"`
+	xxx_hidden_OrderBy          *string                `protobuf:"bytes,26,opt,name=order_by,json=orderBy"`
+	xxx_hidden_TagId            *string                `protobuf:"bytes,27,opt,name=tag_id,json=tagId"`
+	xxx_hidden_NotInAlbum       bool                   `protobuf:"varint,28,opt,name=not_in_album,json=notInAlbum"`
+	xxx_hidden_WithoutLocation  bool                   `protobuf:"varint,29,opt,name=without_location,json=withoutLocation"`
+	xxx_hidden_MinFileSize      int64                  `protobuf:"varint,30,opt,name=min_file_size,json=minFileSize"`
+	xxx_hidden_OfflineOnly      bool                   `protobuf:"varint,31,opt,name=offline_only,json=offlineOnly"`
+	xxx_hidden_GeohashPrefix    *string                `protobuf:"bytes,32,opt,name=geohash_prefix,json=geohashPrefix"`
+	xxx_hidden_PartnerUserId    *string                `protobuf:"bytes,33,opt,name=partner_user_id,json=partnerUserId"`
+	xxx_hidden_HasBbox          bool                   `protobuf:"varint,34,opt,name=has_bbox,json=hasBbox"`
+	xxx_hidden_West             float64                `protobuf:"fixed64,35,opt,name=west"`
+	xxx_hidden_South            float64                `protobuf:"fixed64,36,opt,name=south"`
+	xxx_hidden_East             float64                `protobuf:"fixed64,37,opt,name=east"`
+	xxx_hidden_North            float64                `protobuf:"fixed64,38,opt,name=north"`
+	xxx_hidden_IncludeArchived  bool                   `protobuf:"varint,39,opt,name=include_archived,json=includeArchived"`
+	xxx_hidden_WithSharedAlbums bool                   `protobuf:"varint,40,opt,name=with_shared_albums,json=withSharedAlbums"`
+	XXX_raceDetectHookData      protoimpl.RaceDetectHookData
+	XXX_presence                [2]uint32
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *SearchPhotosRequest) Reset() {
@@ -19295,9 +19541,58 @@ func (x *SearchPhotosRequest) GetPartnerUserId() string {
 	return ""
 }
 
+func (x *SearchPhotosRequest) GetHasBbox() bool {
+	if x != nil {
+		return x.xxx_hidden_HasBbox
+	}
+	return false
+}
+
+func (x *SearchPhotosRequest) GetWest() float64 {
+	if x != nil {
+		return x.xxx_hidden_West
+	}
+	return 0
+}
+
+func (x *SearchPhotosRequest) GetSouth() float64 {
+	if x != nil {
+		return x.xxx_hidden_South
+	}
+	return 0
+}
+
+func (x *SearchPhotosRequest) GetEast() float64 {
+	if x != nil {
+		return x.xxx_hidden_East
+	}
+	return 0
+}
+
+func (x *SearchPhotosRequest) GetNorth() float64 {
+	if x != nil {
+		return x.xxx_hidden_North
+	}
+	return 0
+}
+
+func (x *SearchPhotosRequest) GetIncludeArchived() bool {
+	if x != nil {
+		return x.xxx_hidden_IncludeArchived
+	}
+	return false
+}
+
+func (x *SearchPhotosRequest) GetWithSharedAlbums() bool {
+	if x != nil {
+		return x.xxx_hidden_WithSharedAlbums
+	}
+	return false
+}
+
 func (x *SearchPhotosRequest) SetQuery(v string) {
 	x.xxx_hidden_Query = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 40)
 }
 
 func (x *SearchPhotosRequest) SetLibraryIds(v []string) {
@@ -19306,7 +19601,7 @@ func (x *SearchPhotosRequest) SetLibraryIds(v []string) {
 
 func (x *SearchPhotosRequest) SetMediaType(v PhotoMediaType) {
 	x.xxx_hidden_MediaType = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 40)
 }
 
 func (x *SearchPhotosRequest) SetPersonIds(v []string) {
@@ -19315,42 +19610,42 @@ func (x *SearchPhotosRequest) SetPersonIds(v []string) {
 
 func (x *SearchPhotosRequest) SetAlbumId(v string) {
 	x.xxx_hidden_AlbumId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 40)
 }
 
 func (x *SearchPhotosRequest) SetMake(v string) {
 	x.xxx_hidden_Make = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 40)
 }
 
 func (x *SearchPhotosRequest) SetModel(v string) {
 	x.xxx_hidden_Model = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 40)
 }
 
 func (x *SearchPhotosRequest) SetLensModel(v string) {
 	x.xxx_hidden_LensModel = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 40)
 }
 
 func (x *SearchPhotosRequest) SetCountry(v string) {
 	x.xxx_hidden_Country = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 40)
 }
 
 func (x *SearchPhotosRequest) SetState(v string) {
 	x.xxx_hidden_State = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 40)
 }
 
 func (x *SearchPhotosRequest) SetCity(v string) {
 	x.xxx_hidden_City = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 40)
 }
 
 func (x *SearchPhotosRequest) SetTag(v string) {
 	x.xxx_hidden_Tag = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 40)
 }
 
 func (x *SearchPhotosRequest) SetTakenAfter(v *timestamppb.Timestamp) {
@@ -19363,97 +19658,132 @@ func (x *SearchPhotosRequest) SetTakenBefore(v *timestamppb.Timestamp) {
 
 func (x *SearchPhotosRequest) SetFavoriteOnly(v bool) {
 	x.xxx_hidden_FavoriteOnly = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 40)
 }
 
 func (x *SearchPhotosRequest) SetHasLocationOnly(v bool) {
 	x.xxx_hidden_HasLocationOnly = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 40)
 }
 
 func (x *SearchPhotosRequest) SetLivePhotoOnly(v bool) {
 	x.xxx_hidden_LivePhotoOnly = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 40)
 }
 
 func (x *SearchPhotosRequest) SetMotionPhotoOnly(v bool) {
 	x.xxx_hidden_MotionPhotoOnly = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 40)
 }
 
 func (x *SearchPhotosRequest) SetHdrOnly(v bool) {
 	x.xxx_hidden_HdrOnly = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 40)
 }
 
 func (x *SearchPhotosRequest) SetPanoramaOnly(v bool) {
 	x.xxx_hidden_PanoramaOnly = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 19, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 19, 40)
 }
 
 func (x *SearchPhotosRequest) SetMinRating(v int32) {
 	x.xxx_hidden_MinRating = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 20, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 20, 40)
 }
 
 func (x *SearchPhotosRequest) SetWithPartners(v bool) {
 	x.xxx_hidden_WithPartners = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 21, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 21, 40)
 }
 
 func (x *SearchPhotosRequest) SetOrderAsc(v bool) {
 	x.xxx_hidden_OrderAsc = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 22, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 22, 40)
 }
 
 func (x *SearchPhotosRequest) SetLimit(v int32) {
 	x.xxx_hidden_Limit = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 23, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 23, 40)
 }
 
 func (x *SearchPhotosRequest) SetOffset(v int32) {
 	x.xxx_hidden_Offset = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 24, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 24, 40)
 }
 
 func (x *SearchPhotosRequest) SetOrderBy(v string) {
 	x.xxx_hidden_OrderBy = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 25, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 25, 40)
 }
 
 func (x *SearchPhotosRequest) SetTagId(v string) {
 	x.xxx_hidden_TagId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 26, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 26, 40)
 }
 
 func (x *SearchPhotosRequest) SetNotInAlbum(v bool) {
 	x.xxx_hidden_NotInAlbum = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 27, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 27, 40)
 }
 
 func (x *SearchPhotosRequest) SetWithoutLocation(v bool) {
 	x.xxx_hidden_WithoutLocation = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 28, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 28, 40)
 }
 
 func (x *SearchPhotosRequest) SetMinFileSize(v int64) {
 	x.xxx_hidden_MinFileSize = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 29, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 29, 40)
 }
 
 func (x *SearchPhotosRequest) SetOfflineOnly(v bool) {
 	x.xxx_hidden_OfflineOnly = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 30, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 30, 40)
 }
 
 func (x *SearchPhotosRequest) SetGeohashPrefix(v string) {
 	x.xxx_hidden_GeohashPrefix = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 31, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 31, 40)
 }
 
 func (x *SearchPhotosRequest) SetPartnerUserId(v string) {
 	x.xxx_hidden_PartnerUserId = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 32, 33)
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 32, 40)
+}
+
+func (x *SearchPhotosRequest) SetHasBbox(v bool) {
+	x.xxx_hidden_HasBbox = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 33, 40)
+}
+
+func (x *SearchPhotosRequest) SetWest(v float64) {
+	x.xxx_hidden_West = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 34, 40)
+}
+
+func (x *SearchPhotosRequest) SetSouth(v float64) {
+	x.xxx_hidden_South = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 35, 40)
+}
+
+func (x *SearchPhotosRequest) SetEast(v float64) {
+	x.xxx_hidden_East = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 36, 40)
+}
+
+func (x *SearchPhotosRequest) SetNorth(v float64) {
+	x.xxx_hidden_North = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 37, 40)
+}
+
+func (x *SearchPhotosRequest) SetIncludeArchived(v bool) {
+	x.xxx_hidden_IncludeArchived = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 38, 40)
+}
+
+func (x *SearchPhotosRequest) SetWithSharedAlbums(v bool) {
+	x.xxx_hidden_WithSharedAlbums = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[1]), 39, 40)
 }
 
 func (x *SearchPhotosRequest) HasQuery() bool {
@@ -19673,6 +20003,55 @@ func (x *SearchPhotosRequest) HasPartnerUserId() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[1]), 32)
 }
 
+func (x *SearchPhotosRequest) HasHasBbox() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[1]), 33)
+}
+
+func (x *SearchPhotosRequest) HasWest() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[1]), 34)
+}
+
+func (x *SearchPhotosRequest) HasSouth() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[1]), 35)
+}
+
+func (x *SearchPhotosRequest) HasEast() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[1]), 36)
+}
+
+func (x *SearchPhotosRequest) HasNorth() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[1]), 37)
+}
+
+func (x *SearchPhotosRequest) HasIncludeArchived() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[1]), 38)
+}
+
+func (x *SearchPhotosRequest) HasWithSharedAlbums() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[1]), 39)
+}
+
 func (x *SearchPhotosRequest) ClearQuery() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
 	x.xxx_hidden_Query = nil
@@ -19826,42 +20205,84 @@ func (x *SearchPhotosRequest) ClearPartnerUserId() {
 	x.xxx_hidden_PartnerUserId = nil
 }
 
+func (x *SearchPhotosRequest) ClearHasBbox() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[1]), 33)
+	x.xxx_hidden_HasBbox = false
+}
+
+func (x *SearchPhotosRequest) ClearWest() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[1]), 34)
+	x.xxx_hidden_West = 0
+}
+
+func (x *SearchPhotosRequest) ClearSouth() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[1]), 35)
+	x.xxx_hidden_South = 0
+}
+
+func (x *SearchPhotosRequest) ClearEast() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[1]), 36)
+	x.xxx_hidden_East = 0
+}
+
+func (x *SearchPhotosRequest) ClearNorth() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[1]), 37)
+	x.xxx_hidden_North = 0
+}
+
+func (x *SearchPhotosRequest) ClearIncludeArchived() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[1]), 38)
+	x.xxx_hidden_IncludeArchived = false
+}
+
+func (x *SearchPhotosRequest) ClearWithSharedAlbums() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[1]), 39)
+	x.xxx_hidden_WithSharedAlbums = false
+}
+
 type SearchPhotosRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	Query           *string
-	LibraryIds      []string
-	MediaType       *PhotoMediaType
-	PersonIds       []string
-	AlbumId         *string
-	Make            *string
-	Model           *string
-	LensModel       *string
-	Country         *string
-	State           *string
-	City            *string
-	Tag             *string
-	TakenAfter      *timestamppb.Timestamp
-	TakenBefore     *timestamppb.Timestamp
-	FavoriteOnly    *bool
-	HasLocationOnly *bool
-	LivePhotoOnly   *bool
-	MotionPhotoOnly *bool
-	HdrOnly         *bool
-	PanoramaOnly    *bool
-	MinRating       *int32
-	WithPartners    *bool
-	OrderAsc        *bool
-	Limit           *int32
-	Offset          *int32
-	OrderBy         *string
-	TagId           *string
-	NotInAlbum      *bool
-	WithoutLocation *bool
-	MinFileSize     *int64
-	OfflineOnly     *bool
-	GeohashPrefix   *string
-	PartnerUserId   *string
+	Query            *string
+	LibraryIds       []string
+	MediaType        *PhotoMediaType
+	PersonIds        []string
+	AlbumId          *string
+	Make             *string
+	Model            *string
+	LensModel        *string
+	Country          *string
+	State            *string
+	City             *string
+	Tag              *string
+	TakenAfter       *timestamppb.Timestamp
+	TakenBefore      *timestamppb.Timestamp
+	FavoriteOnly     *bool
+	HasLocationOnly  *bool
+	LivePhotoOnly    *bool
+	MotionPhotoOnly  *bool
+	HdrOnly          *bool
+	PanoramaOnly     *bool
+	MinRating        *int32
+	WithPartners     *bool
+	OrderAsc         *bool
+	Limit            *int32
+	Offset           *int32
+	OrderBy          *string
+	TagId            *string
+	NotInAlbum       *bool
+	WithoutLocation  *bool
+	MinFileSize      *int64
+	OfflineOnly      *bool
+	GeohashPrefix    *string
+	PartnerUserId    *string
+	HasBbox          *bool
+	West             *float64
+	South            *float64
+	East             *float64
+	North            *float64
+	IncludeArchived  *bool
+	WithSharedAlbums *bool
 }
 
 func (b0 SearchPhotosRequest_builder) Build() *SearchPhotosRequest {
@@ -19869,124 +20290,152 @@ func (b0 SearchPhotosRequest_builder) Build() *SearchPhotosRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Query != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 40)
 		x.xxx_hidden_Query = b.Query
 	}
 	x.xxx_hidden_LibraryIds = b.LibraryIds
 	if b.MediaType != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 40)
 		x.xxx_hidden_MediaType = *b.MediaType
 	}
 	x.xxx_hidden_PersonIds = b.PersonIds
 	if b.AlbumId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 40)
 		x.xxx_hidden_AlbumId = b.AlbumId
 	}
 	if b.Make != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 40)
 		x.xxx_hidden_Make = b.Make
 	}
 	if b.Model != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 40)
 		x.xxx_hidden_Model = b.Model
 	}
 	if b.LensModel != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 40)
 		x.xxx_hidden_LensModel = b.LensModel
 	}
 	if b.Country != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 40)
 		x.xxx_hidden_Country = b.Country
 	}
 	if b.State != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 40)
 		x.xxx_hidden_State = b.State
 	}
 	if b.City != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 40)
 		x.xxx_hidden_City = b.City
 	}
 	if b.Tag != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 40)
 		x.xxx_hidden_Tag = b.Tag
 	}
 	x.xxx_hidden_TakenAfter = b.TakenAfter
 	x.xxx_hidden_TakenBefore = b.TakenBefore
 	if b.FavoriteOnly != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 40)
 		x.xxx_hidden_FavoriteOnly = *b.FavoriteOnly
 	}
 	if b.HasLocationOnly != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 40)
 		x.xxx_hidden_HasLocationOnly = *b.HasLocationOnly
 	}
 	if b.LivePhotoOnly != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 40)
 		x.xxx_hidden_LivePhotoOnly = *b.LivePhotoOnly
 	}
 	if b.MotionPhotoOnly != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 40)
 		x.xxx_hidden_MotionPhotoOnly = *b.MotionPhotoOnly
 	}
 	if b.HdrOnly != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 40)
 		x.xxx_hidden_HdrOnly = *b.HdrOnly
 	}
 	if b.PanoramaOnly != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 19, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 19, 40)
 		x.xxx_hidden_PanoramaOnly = *b.PanoramaOnly
 	}
 	if b.MinRating != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 20, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 20, 40)
 		x.xxx_hidden_MinRating = *b.MinRating
 	}
 	if b.WithPartners != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 21, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 21, 40)
 		x.xxx_hidden_WithPartners = *b.WithPartners
 	}
 	if b.OrderAsc != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 22, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 22, 40)
 		x.xxx_hidden_OrderAsc = *b.OrderAsc
 	}
 	if b.Limit != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 23, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 23, 40)
 		x.xxx_hidden_Limit = *b.Limit
 	}
 	if b.Offset != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 24, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 24, 40)
 		x.xxx_hidden_Offset = *b.Offset
 	}
 	if b.OrderBy != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 25, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 25, 40)
 		x.xxx_hidden_OrderBy = b.OrderBy
 	}
 	if b.TagId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 26, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 26, 40)
 		x.xxx_hidden_TagId = b.TagId
 	}
 	if b.NotInAlbum != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 27, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 27, 40)
 		x.xxx_hidden_NotInAlbum = *b.NotInAlbum
 	}
 	if b.WithoutLocation != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 28, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 28, 40)
 		x.xxx_hidden_WithoutLocation = *b.WithoutLocation
 	}
 	if b.MinFileSize != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 29, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 29, 40)
 		x.xxx_hidden_MinFileSize = *b.MinFileSize
 	}
 	if b.OfflineOnly != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 30, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 30, 40)
 		x.xxx_hidden_OfflineOnly = *b.OfflineOnly
 	}
 	if b.GeohashPrefix != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 31, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 31, 40)
 		x.xxx_hidden_GeohashPrefix = b.GeohashPrefix
 	}
 	if b.PartnerUserId != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 32, 33)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 32, 40)
 		x.xxx_hidden_PartnerUserId = b.PartnerUserId
+	}
+	if b.HasBbox != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 33, 40)
+		x.xxx_hidden_HasBbox = *b.HasBbox
+	}
+	if b.West != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 34, 40)
+		x.xxx_hidden_West = *b.West
+	}
+	if b.South != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 35, 40)
+		x.xxx_hidden_South = *b.South
+	}
+	if b.East != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 36, 40)
+		x.xxx_hidden_East = *b.East
+	}
+	if b.North != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 37, 40)
+		x.xxx_hidden_North = *b.North
+	}
+	if b.IncludeArchived != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 38, 40)
+		x.xxx_hidden_IncludeArchived = *b.IncludeArchived
+	}
+	if b.WithSharedAlbums != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[1]), 39, 40)
+		x.xxx_hidden_WithSharedAlbums = *b.WithSharedAlbums
 	}
 	return m0
 }
@@ -34707,6 +35156,5123 @@ func (b0 AdminUpdateUserPhotoQuotaResponse_builder) Build() *AdminUpdateUserPhot
 	return m0
 }
 
+type RestoreAllTrashRequest struct {
+	state         protoimpl.MessageState `protogen:"opaque.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RestoreAllTrashRequest) Reset() {
+	*x = RestoreAllTrashRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[265]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RestoreAllTrashRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RestoreAllTrashRequest) ProtoMessage() {}
+
+func (x *RestoreAllTrashRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[265]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+type RestoreAllTrashRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+}
+
+func (b0 RestoreAllTrashRequest_builder) Build() *RestoreAllTrashRequest {
+	m0 := &RestoreAllTrashRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	return m0
+}
+
+type RestoreAllTrashResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Restored    int32                  `protobuf:"varint,1,opt,name=restored"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *RestoreAllTrashResponse) Reset() {
+	*x = RestoreAllTrashResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[266]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RestoreAllTrashResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RestoreAllTrashResponse) ProtoMessage() {}
+
+func (x *RestoreAllTrashResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[266]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *RestoreAllTrashResponse) GetRestored() int32 {
+	if x != nil {
+		return x.xxx_hidden_Restored
+	}
+	return 0
+}
+
+func (x *RestoreAllTrashResponse) SetRestored(v int32) {
+	x.xxx_hidden_Restored = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *RestoreAllTrashResponse) HasRestored() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *RestoreAllTrashResponse) ClearRestored() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Restored = 0
+}
+
+type RestoreAllTrashResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Restored *int32
+}
+
+func (b0 RestoreAllTrashResponse_builder) Build() *RestoreAllTrashResponse {
+	m0 := &RestoreAllTrashResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Restored != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_Restored = *b.Restored
+	}
+	return m0
+}
+
+type PhotoAssetFile struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Kind        *string                `protobuf:"bytes,1,opt,name=kind"`
+	xxx_hidden_Filename    *string                `protobuf:"bytes,2,opt,name=filename"`
+	xxx_hidden_SizeBytes   int64                  `protobuf:"varint,3,opt,name=size_bytes,json=sizeBytes"`
+	xxx_hidden_ModifiedAt  *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=modified_at,json=modifiedAt"`
+	xxx_hidden_DownloadUrl *string                `protobuf:"bytes,5,opt,name=download_url,json=downloadUrl"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *PhotoAssetFile) Reset() {
+	*x = PhotoAssetFile{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[267]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PhotoAssetFile) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PhotoAssetFile) ProtoMessage() {}
+
+func (x *PhotoAssetFile) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[267]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *PhotoAssetFile) GetKind() string {
+	if x != nil {
+		if x.xxx_hidden_Kind != nil {
+			return *x.xxx_hidden_Kind
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoAssetFile) GetFilename() string {
+	if x != nil {
+		if x.xxx_hidden_Filename != nil {
+			return *x.xxx_hidden_Filename
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoAssetFile) GetSizeBytes() int64 {
+	if x != nil {
+		return x.xxx_hidden_SizeBytes
+	}
+	return 0
+}
+
+func (x *PhotoAssetFile) GetModifiedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_ModifiedAt
+	}
+	return nil
+}
+
+func (x *PhotoAssetFile) GetDownloadUrl() string {
+	if x != nil {
+		if x.xxx_hidden_DownloadUrl != nil {
+			return *x.xxx_hidden_DownloadUrl
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoAssetFile) SetKind(v string) {
+	x.xxx_hidden_Kind = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+}
+
+func (x *PhotoAssetFile) SetFilename(v string) {
+	x.xxx_hidden_Filename = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+}
+
+func (x *PhotoAssetFile) SetSizeBytes(v int64) {
+	x.xxx_hidden_SizeBytes = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+}
+
+func (x *PhotoAssetFile) SetModifiedAt(v *timestamppb.Timestamp) {
+	x.xxx_hidden_ModifiedAt = v
+}
+
+func (x *PhotoAssetFile) SetDownloadUrl(v string) {
+	x.xxx_hidden_DownloadUrl = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+}
+
+func (x *PhotoAssetFile) HasKind() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *PhotoAssetFile) HasFilename() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *PhotoAssetFile) HasSizeBytes() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *PhotoAssetFile) HasModifiedAt() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_ModifiedAt != nil
+}
+
+func (x *PhotoAssetFile) HasDownloadUrl() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *PhotoAssetFile) ClearKind() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Kind = nil
+}
+
+func (x *PhotoAssetFile) ClearFilename() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Filename = nil
+}
+
+func (x *PhotoAssetFile) ClearSizeBytes() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_SizeBytes = 0
+}
+
+func (x *PhotoAssetFile) ClearModifiedAt() {
+	x.xxx_hidden_ModifiedAt = nil
+}
+
+func (x *PhotoAssetFile) ClearDownloadUrl() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_DownloadUrl = nil
+}
+
+type PhotoAssetFile_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Kind        *string
+	Filename    *string
+	SizeBytes   *int64
+	ModifiedAt  *timestamppb.Timestamp
+	DownloadUrl *string
+}
+
+func (b0 PhotoAssetFile_builder) Build() *PhotoAssetFile {
+	m0 := &PhotoAssetFile{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Kind != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		x.xxx_hidden_Kind = b.Kind
+	}
+	if b.Filename != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		x.xxx_hidden_Filename = b.Filename
+	}
+	if b.SizeBytes != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		x.xxx_hidden_SizeBytes = *b.SizeBytes
+	}
+	x.xxx_hidden_ModifiedAt = b.ModifiedAt
+	if b.DownloadUrl != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_DownloadUrl = b.DownloadUrl
+	}
+	return m0
+}
+
+type ListAssetFilesRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ItemId      *string                `protobuf:"bytes,1,opt,name=item_id,json=itemId"`
+	xxx_hidden_LockedToken *string                `protobuf:"bytes,2,opt,name=locked_token,json=lockedToken"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ListAssetFilesRequest) Reset() {
+	*x = ListAssetFilesRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[268]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAssetFilesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAssetFilesRequest) ProtoMessage() {}
+
+func (x *ListAssetFilesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[268]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListAssetFilesRequest) GetItemId() string {
+	if x != nil {
+		if x.xxx_hidden_ItemId != nil {
+			return *x.xxx_hidden_ItemId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListAssetFilesRequest) GetLockedToken() string {
+	if x != nil {
+		if x.xxx_hidden_LockedToken != nil {
+			return *x.xxx_hidden_LockedToken
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ListAssetFilesRequest) SetItemId(v string) {
+	x.xxx_hidden_ItemId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *ListAssetFilesRequest) SetLockedToken(v string) {
+	x.xxx_hidden_LockedToken = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+}
+
+func (x *ListAssetFilesRequest) HasItemId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ListAssetFilesRequest) HasLockedToken() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ListAssetFilesRequest) ClearItemId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ItemId = nil
+}
+
+func (x *ListAssetFilesRequest) ClearLockedToken() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_LockedToken = nil
+}
+
+type ListAssetFilesRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ItemId      *string
+	LockedToken *string
+}
+
+func (b0 ListAssetFilesRequest_builder) Build() *ListAssetFilesRequest {
+	m0 := &ListAssetFilesRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ItemId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_ItemId = b.ItemId
+	}
+	if b.LockedToken != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		x.xxx_hidden_LockedToken = b.LockedToken
+	}
+	return m0
+}
+
+type ListAssetFilesResponse struct {
+	state            protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Files *[]*PhotoAssetFile     `protobuf:"bytes,1,rep,name=files"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *ListAssetFilesResponse) Reset() {
+	*x = ListAssetFilesResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[269]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAssetFilesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAssetFilesResponse) ProtoMessage() {}
+
+func (x *ListAssetFilesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[269]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListAssetFilesResponse) GetFiles() []*PhotoAssetFile {
+	if x != nil {
+		if x.xxx_hidden_Files != nil {
+			return *x.xxx_hidden_Files
+		}
+	}
+	return nil
+}
+
+func (x *ListAssetFilesResponse) SetFiles(v []*PhotoAssetFile) {
+	x.xxx_hidden_Files = &v
+}
+
+type ListAssetFilesResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Files []*PhotoAssetFile
+}
+
+func (b0 ListAssetFilesResponse_builder) Build() *ListAssetFilesResponse {
+	m0 := &ListAssetFilesResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Files = &b.Files
+	return m0
+}
+
+type DeleteAssetFileRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ItemId      *string                `protobuf:"bytes,1,opt,name=item_id,json=itemId"`
+	xxx_hidden_Kind        *string                `protobuf:"bytes,2,opt,name=kind"`
+	xxx_hidden_LockedToken *string                `protobuf:"bytes,3,opt,name=locked_token,json=lockedToken"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *DeleteAssetFileRequest) Reset() {
+	*x = DeleteAssetFileRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[270]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteAssetFileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteAssetFileRequest) ProtoMessage() {}
+
+func (x *DeleteAssetFileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[270]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DeleteAssetFileRequest) GetItemId() string {
+	if x != nil {
+		if x.xxx_hidden_ItemId != nil {
+			return *x.xxx_hidden_ItemId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *DeleteAssetFileRequest) GetKind() string {
+	if x != nil {
+		if x.xxx_hidden_Kind != nil {
+			return *x.xxx_hidden_Kind
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *DeleteAssetFileRequest) GetLockedToken() string {
+	if x != nil {
+		if x.xxx_hidden_LockedToken != nil {
+			return *x.xxx_hidden_LockedToken
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *DeleteAssetFileRequest) SetItemId(v string) {
+	x.xxx_hidden_ItemId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+}
+
+func (x *DeleteAssetFileRequest) SetKind(v string) {
+	x.xxx_hidden_Kind = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *DeleteAssetFileRequest) SetLockedToken(v string) {
+	x.xxx_hidden_LockedToken = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+}
+
+func (x *DeleteAssetFileRequest) HasItemId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *DeleteAssetFileRequest) HasKind() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *DeleteAssetFileRequest) HasLockedToken() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *DeleteAssetFileRequest) ClearItemId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ItemId = nil
+}
+
+func (x *DeleteAssetFileRequest) ClearKind() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Kind = nil
+}
+
+func (x *DeleteAssetFileRequest) ClearLockedToken() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_LockedToken = nil
+}
+
+type DeleteAssetFileRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ItemId      *string
+	Kind        *string
+	LockedToken *string
+}
+
+func (b0 DeleteAssetFileRequest_builder) Build() *DeleteAssetFileRequest {
+	m0 := &DeleteAssetFileRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ItemId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		x.xxx_hidden_ItemId = b.ItemId
+	}
+	if b.Kind != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		x.xxx_hidden_Kind = b.Kind
+	}
+	if b.LockedToken != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_LockedToken = b.LockedToken
+	}
+	return m0
+}
+
+type DeleteAssetFileResponse struct {
+	state         protoimpl.MessageState `protogen:"opaque.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteAssetFileResponse) Reset() {
+	*x = DeleteAssetFileResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[271]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteAssetFileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteAssetFileResponse) ProtoMessage() {}
+
+func (x *DeleteAssetFileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[271]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+type DeleteAssetFileResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+}
+
+func (b0 DeleteAssetFileResponse_builder) Build() *DeleteAssetFileResponse {
+	m0 := &DeleteAssetFileResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	return m0
+}
+
+type DeletePersonRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_PersonId    *string                `protobuf:"bytes,1,opt,name=person_id,json=personId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *DeletePersonRequest) Reset() {
+	*x = DeletePersonRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[272]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeletePersonRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeletePersonRequest) ProtoMessage() {}
+
+func (x *DeletePersonRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[272]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DeletePersonRequest) GetPersonId() string {
+	if x != nil {
+		if x.xxx_hidden_PersonId != nil {
+			return *x.xxx_hidden_PersonId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *DeletePersonRequest) SetPersonId(v string) {
+	x.xxx_hidden_PersonId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *DeletePersonRequest) HasPersonId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *DeletePersonRequest) ClearPersonId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_PersonId = nil
+}
+
+type DeletePersonRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	PersonId *string
+}
+
+func (b0 DeletePersonRequest_builder) Build() *DeletePersonRequest {
+	m0 := &DeletePersonRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.PersonId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_PersonId = b.PersonId
+	}
+	return m0
+}
+
+type DeletePersonResponse struct {
+	state         protoimpl.MessageState `protogen:"opaque.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeletePersonResponse) Reset() {
+	*x = DeletePersonResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[273]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeletePersonResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeletePersonResponse) ProtoMessage() {}
+
+func (x *DeletePersonResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[273]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+type DeletePersonResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+}
+
+func (b0 DeletePersonResponse_builder) Build() *DeletePersonResponse {
+	m0 := &DeletePersonResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	return m0
+}
+
+type DeletePeopleRequest struct {
+	state                protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_PersonIds []string               `protobuf:"bytes,1,rep,name=person_ids,json=personIds"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *DeletePeopleRequest) Reset() {
+	*x = DeletePeopleRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[274]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeletePeopleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeletePeopleRequest) ProtoMessage() {}
+
+func (x *DeletePeopleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[274]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DeletePeopleRequest) GetPersonIds() []string {
+	if x != nil {
+		return x.xxx_hidden_PersonIds
+	}
+	return nil
+}
+
+func (x *DeletePeopleRequest) SetPersonIds(v []string) {
+	x.xxx_hidden_PersonIds = v
+}
+
+type DeletePeopleRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	PersonIds []string
+}
+
+func (b0 DeletePeopleRequest_builder) Build() *DeletePeopleRequest {
+	m0 := &DeletePeopleRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_PersonIds = b.PersonIds
+	return m0
+}
+
+type DeletePeopleResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Deleted     int32                  `protobuf:"varint,1,opt,name=deleted"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *DeletePeopleResponse) Reset() {
+	*x = DeletePeopleResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[275]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeletePeopleResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeletePeopleResponse) ProtoMessage() {}
+
+func (x *DeletePeopleResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[275]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DeletePeopleResponse) GetDeleted() int32 {
+	if x != nil {
+		return x.xxx_hidden_Deleted
+	}
+	return 0
+}
+
+func (x *DeletePeopleResponse) SetDeleted(v int32) {
+	x.xxx_hidden_Deleted = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *DeletePeopleResponse) HasDeleted() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *DeletePeopleResponse) ClearDeleted() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Deleted = 0
+}
+
+type DeletePeopleResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Deleted *int32
+}
+
+func (b0 DeletePeopleResponse_builder) Build() *DeletePeopleResponse {
+	m0 := &DeletePeopleResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Deleted != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_Deleted = *b.Deleted
+	}
+	return m0
+}
+
+type BulkUpdatePeopleRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_PersonIds   []string               `protobuf:"bytes,1,rep,name=person_ids,json=personIds"`
+	xxx_hidden_SetHidden   bool                   `protobuf:"varint,2,opt,name=set_hidden,json=setHidden"`
+	xxx_hidden_Hidden      bool                   `protobuf:"varint,3,opt,name=hidden"`
+	xxx_hidden_SetFavorite bool                   `protobuf:"varint,4,opt,name=set_favorite,json=setFavorite"`
+	xxx_hidden_Favorite    bool                   `protobuf:"varint,5,opt,name=favorite"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *BulkUpdatePeopleRequest) Reset() {
+	*x = BulkUpdatePeopleRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[276]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BulkUpdatePeopleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BulkUpdatePeopleRequest) ProtoMessage() {}
+
+func (x *BulkUpdatePeopleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[276]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *BulkUpdatePeopleRequest) GetPersonIds() []string {
+	if x != nil {
+		return x.xxx_hidden_PersonIds
+	}
+	return nil
+}
+
+func (x *BulkUpdatePeopleRequest) GetSetHidden() bool {
+	if x != nil {
+		return x.xxx_hidden_SetHidden
+	}
+	return false
+}
+
+func (x *BulkUpdatePeopleRequest) GetHidden() bool {
+	if x != nil {
+		return x.xxx_hidden_Hidden
+	}
+	return false
+}
+
+func (x *BulkUpdatePeopleRequest) GetSetFavorite() bool {
+	if x != nil {
+		return x.xxx_hidden_SetFavorite
+	}
+	return false
+}
+
+func (x *BulkUpdatePeopleRequest) GetFavorite() bool {
+	if x != nil {
+		return x.xxx_hidden_Favorite
+	}
+	return false
+}
+
+func (x *BulkUpdatePeopleRequest) SetPersonIds(v []string) {
+	x.xxx_hidden_PersonIds = v
+}
+
+func (x *BulkUpdatePeopleRequest) SetSetHidden(v bool) {
+	x.xxx_hidden_SetHidden = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+}
+
+func (x *BulkUpdatePeopleRequest) SetHidden(v bool) {
+	x.xxx_hidden_Hidden = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+}
+
+func (x *BulkUpdatePeopleRequest) SetSetFavorite(v bool) {
+	x.xxx_hidden_SetFavorite = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *BulkUpdatePeopleRequest) SetFavorite(v bool) {
+	x.xxx_hidden_Favorite = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 5)
+}
+
+func (x *BulkUpdatePeopleRequest) HasSetHidden() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *BulkUpdatePeopleRequest) HasHidden() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *BulkUpdatePeopleRequest) HasSetFavorite() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *BulkUpdatePeopleRequest) HasFavorite() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *BulkUpdatePeopleRequest) ClearSetHidden() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_SetHidden = false
+}
+
+func (x *BulkUpdatePeopleRequest) ClearHidden() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Hidden = false
+}
+
+func (x *BulkUpdatePeopleRequest) ClearSetFavorite() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_SetFavorite = false
+}
+
+func (x *BulkUpdatePeopleRequest) ClearFavorite() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Favorite = false
+}
+
+type BulkUpdatePeopleRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	PersonIds   []string
+	SetHidden   *bool
+	Hidden      *bool
+	SetFavorite *bool
+	Favorite    *bool
+}
+
+func (b0 BulkUpdatePeopleRequest_builder) Build() *BulkUpdatePeopleRequest {
+	m0 := &BulkUpdatePeopleRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_PersonIds = b.PersonIds
+	if b.SetHidden != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		x.xxx_hidden_SetHidden = *b.SetHidden
+	}
+	if b.Hidden != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		x.xxx_hidden_Hidden = *b.Hidden
+	}
+	if b.SetFavorite != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		x.xxx_hidden_SetFavorite = *b.SetFavorite
+	}
+	if b.Favorite != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 5)
+		x.xxx_hidden_Favorite = *b.Favorite
+	}
+	return m0
+}
+
+type BulkUpdatePeopleResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Updated     int32                  `protobuf:"varint,1,opt,name=updated"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *BulkUpdatePeopleResponse) Reset() {
+	*x = BulkUpdatePeopleResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[277]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BulkUpdatePeopleResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BulkUpdatePeopleResponse) ProtoMessage() {}
+
+func (x *BulkUpdatePeopleResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[277]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *BulkUpdatePeopleResponse) GetUpdated() int32 {
+	if x != nil {
+		return x.xxx_hidden_Updated
+	}
+	return 0
+}
+
+func (x *BulkUpdatePeopleResponse) SetUpdated(v int32) {
+	x.xxx_hidden_Updated = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *BulkUpdatePeopleResponse) HasUpdated() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *BulkUpdatePeopleResponse) ClearUpdated() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Updated = 0
+}
+
+type BulkUpdatePeopleResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Updated *int32
+}
+
+func (b0 BulkUpdatePeopleResponse_builder) Build() *BulkUpdatePeopleResponse {
+	m0 := &BulkUpdatePeopleResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Updated != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_Updated = *b.Updated
+	}
+	return m0
+}
+
+type ReassignFacesRequest struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_FaceIds        []string               `protobuf:"bytes,1,rep,name=face_ids,json=faceIds"`
+	xxx_hidden_SourcePersonId *string                `protobuf:"bytes,2,opt,name=source_person_id,json=sourcePersonId"`
+	xxx_hidden_ItemIds        []string               `protobuf:"bytes,3,rep,name=item_ids,json=itemIds"`
+	xxx_hidden_TargetPersonId *string                `protobuf:"bytes,4,opt,name=target_person_id,json=targetPersonId"`
+	xxx_hidden_NewPersonName  *string                `protobuf:"bytes,5,opt,name=new_person_name,json=newPersonName"`
+	xxx_hidden_Detach         bool                   `protobuf:"varint,6,opt,name=detach"`
+	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
+	XXX_presence              [1]uint32
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *ReassignFacesRequest) Reset() {
+	*x = ReassignFacesRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[278]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReassignFacesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReassignFacesRequest) ProtoMessage() {}
+
+func (x *ReassignFacesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[278]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ReassignFacesRequest) GetFaceIds() []string {
+	if x != nil {
+		return x.xxx_hidden_FaceIds
+	}
+	return nil
+}
+
+func (x *ReassignFacesRequest) GetSourcePersonId() string {
+	if x != nil {
+		if x.xxx_hidden_SourcePersonId != nil {
+			return *x.xxx_hidden_SourcePersonId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ReassignFacesRequest) GetItemIds() []string {
+	if x != nil {
+		return x.xxx_hidden_ItemIds
+	}
+	return nil
+}
+
+func (x *ReassignFacesRequest) GetTargetPersonId() string {
+	if x != nil {
+		if x.xxx_hidden_TargetPersonId != nil {
+			return *x.xxx_hidden_TargetPersonId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ReassignFacesRequest) GetNewPersonName() string {
+	if x != nil {
+		if x.xxx_hidden_NewPersonName != nil {
+			return *x.xxx_hidden_NewPersonName
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *ReassignFacesRequest) GetDetach() bool {
+	if x != nil {
+		return x.xxx_hidden_Detach
+	}
+	return false
+}
+
+func (x *ReassignFacesRequest) SetFaceIds(v []string) {
+	x.xxx_hidden_FaceIds = v
+}
+
+func (x *ReassignFacesRequest) SetSourcePersonId(v string) {
+	x.xxx_hidden_SourcePersonId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
+}
+
+func (x *ReassignFacesRequest) SetItemIds(v []string) {
+	x.xxx_hidden_ItemIds = v
+}
+
+func (x *ReassignFacesRequest) SetTargetPersonId(v string) {
+	x.xxx_hidden_TargetPersonId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+}
+
+func (x *ReassignFacesRequest) SetNewPersonName(v string) {
+	x.xxx_hidden_NewPersonName = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+}
+
+func (x *ReassignFacesRequest) SetDetach(v bool) {
+	x.xxx_hidden_Detach = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
+}
+
+func (x *ReassignFacesRequest) HasSourcePersonId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *ReassignFacesRequest) HasTargetPersonId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *ReassignFacesRequest) HasNewPersonName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *ReassignFacesRequest) HasDetach() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *ReassignFacesRequest) ClearSourcePersonId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_SourcePersonId = nil
+}
+
+func (x *ReassignFacesRequest) ClearTargetPersonId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_TargetPersonId = nil
+}
+
+func (x *ReassignFacesRequest) ClearNewPersonName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_NewPersonName = nil
+}
+
+func (x *ReassignFacesRequest) ClearDetach() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_Detach = false
+}
+
+type ReassignFacesRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Either provide explicit face_ids OR (source_person_id + item_ids) to bulk
+	// unmerge faces of source_person_id on selected photos.
+	FaceIds        []string
+	SourcePersonId *string
+	ItemIds        []string
+	TargetPersonId *string
+	NewPersonName  *string
+	Detach         *bool
+}
+
+func (b0 ReassignFacesRequest_builder) Build() *ReassignFacesRequest {
+	m0 := &ReassignFacesRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_FaceIds = b.FaceIds
+	if b.SourcePersonId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
+		x.xxx_hidden_SourcePersonId = b.SourcePersonId
+	}
+	x.xxx_hidden_ItemIds = b.ItemIds
+	if b.TargetPersonId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
+		x.xxx_hidden_TargetPersonId = b.TargetPersonId
+	}
+	if b.NewPersonName != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		x.xxx_hidden_NewPersonName = b.NewPersonName
+	}
+	if b.Detach != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		x.xxx_hidden_Detach = *b.Detach
+	}
+	return m0
+}
+
+type ReassignFacesResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Reassigned  int32                  `protobuf:"varint,1,opt,name=reassigned"`
+	xxx_hidden_Person      *PhotoPerson           `protobuf:"bytes,2,opt,name=person"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *ReassignFacesResponse) Reset() {
+	*x = ReassignFacesResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[279]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReassignFacesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReassignFacesResponse) ProtoMessage() {}
+
+func (x *ReassignFacesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[279]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ReassignFacesResponse) GetReassigned() int32 {
+	if x != nil {
+		return x.xxx_hidden_Reassigned
+	}
+	return 0
+}
+
+func (x *ReassignFacesResponse) GetPerson() *PhotoPerson {
+	if x != nil {
+		return x.xxx_hidden_Person
+	}
+	return nil
+}
+
+func (x *ReassignFacesResponse) SetReassigned(v int32) {
+	x.xxx_hidden_Reassigned = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
+}
+
+func (x *ReassignFacesResponse) SetPerson(v *PhotoPerson) {
+	x.xxx_hidden_Person = v
+}
+
+func (x *ReassignFacesResponse) HasReassigned() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *ReassignFacesResponse) HasPerson() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Person != nil
+}
+
+func (x *ReassignFacesResponse) ClearReassigned() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Reassigned = 0
+}
+
+func (x *ReassignFacesResponse) ClearPerson() {
+	x.xxx_hidden_Person = nil
+}
+
+type ReassignFacesResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Reassigned *int32
+	Person     *PhotoPerson
+}
+
+func (b0 ReassignFacesResponse_builder) Build() *ReassignFacesResponse {
+	m0 := &ReassignFacesResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Reassigned != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
+		x.xxx_hidden_Reassigned = *b.Reassigned
+	}
+	x.xxx_hidden_Person = b.Person
+	return m0
+}
+
+type GetPersonStatsRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_PersonId    *string                `protobuf:"bytes,1,opt,name=person_id,json=personId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *GetPersonStatsRequest) Reset() {
+	*x = GetPersonStatsRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[280]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPersonStatsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPersonStatsRequest) ProtoMessage() {}
+
+func (x *GetPersonStatsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[280]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetPersonStatsRequest) GetPersonId() string {
+	if x != nil {
+		if x.xxx_hidden_PersonId != nil {
+			return *x.xxx_hidden_PersonId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetPersonStatsRequest) SetPersonId(v string) {
+	x.xxx_hidden_PersonId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *GetPersonStatsRequest) HasPersonId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GetPersonStatsRequest) ClearPersonId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_PersonId = nil
+}
+
+type GetPersonStatsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	PersonId *string
+}
+
+func (b0 GetPersonStatsRequest_builder) Build() *GetPersonStatsRequest {
+	m0 := &GetPersonStatsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.PersonId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_PersonId = b.PersonId
+	}
+	return m0
+}
+
+type GetPersonStatsResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_PhotoCount  int32                  `protobuf:"varint,1,opt,name=photo_count,json=photoCount"`
+	xxx_hidden_VideoCount  int32                  `protobuf:"varint,2,opt,name=video_count,json=videoCount"`
+	xxx_hidden_TotalCount  int32                  `protobuf:"varint,3,opt,name=total_count,json=totalCount"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *GetPersonStatsResponse) Reset() {
+	*x = GetPersonStatsResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[281]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPersonStatsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPersonStatsResponse) ProtoMessage() {}
+
+func (x *GetPersonStatsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[281]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetPersonStatsResponse) GetPhotoCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_PhotoCount
+	}
+	return 0
+}
+
+func (x *GetPersonStatsResponse) GetVideoCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_VideoCount
+	}
+	return 0
+}
+
+func (x *GetPersonStatsResponse) GetTotalCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_TotalCount
+	}
+	return 0
+}
+
+func (x *GetPersonStatsResponse) SetPhotoCount(v int32) {
+	x.xxx_hidden_PhotoCount = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+}
+
+func (x *GetPersonStatsResponse) SetVideoCount(v int32) {
+	x.xxx_hidden_VideoCount = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *GetPersonStatsResponse) SetTotalCount(v int32) {
+	x.xxx_hidden_TotalCount = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+}
+
+func (x *GetPersonStatsResponse) HasPhotoCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GetPersonStatsResponse) HasVideoCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *GetPersonStatsResponse) HasTotalCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *GetPersonStatsResponse) ClearPhotoCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_PhotoCount = 0
+}
+
+func (x *GetPersonStatsResponse) ClearVideoCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_VideoCount = 0
+}
+
+func (x *GetPersonStatsResponse) ClearTotalCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_TotalCount = 0
+}
+
+type GetPersonStatsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	PhotoCount *int32
+	VideoCount *int32
+	TotalCount *int32
+}
+
+func (b0 GetPersonStatsResponse_builder) Build() *GetPersonStatsResponse {
+	m0 := &GetPersonStatsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.PhotoCount != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		x.xxx_hidden_PhotoCount = *b.PhotoCount
+	}
+	if b.VideoCount != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		x.xxx_hidden_VideoCount = *b.VideoCount
+	}
+	if b.TotalCount != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_TotalCount = *b.TotalCount
+	}
+	return m0
+}
+
+type BulkSharePeopleRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_PersonIds   []string               `protobuf:"bytes,1,rep,name=person_ids,json=personIds"`
+	xxx_hidden_UserIds     []string               `protobuf:"bytes,2,rep,name=user_ids,json=userIds"`
+	xxx_hidden_Revoke      bool                   `protobuf:"varint,3,opt,name=revoke"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *BulkSharePeopleRequest) Reset() {
+	*x = BulkSharePeopleRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[282]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BulkSharePeopleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BulkSharePeopleRequest) ProtoMessage() {}
+
+func (x *BulkSharePeopleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[282]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *BulkSharePeopleRequest) GetPersonIds() []string {
+	if x != nil {
+		return x.xxx_hidden_PersonIds
+	}
+	return nil
+}
+
+func (x *BulkSharePeopleRequest) GetUserIds() []string {
+	if x != nil {
+		return x.xxx_hidden_UserIds
+	}
+	return nil
+}
+
+func (x *BulkSharePeopleRequest) GetRevoke() bool {
+	if x != nil {
+		return x.xxx_hidden_Revoke
+	}
+	return false
+}
+
+func (x *BulkSharePeopleRequest) SetPersonIds(v []string) {
+	x.xxx_hidden_PersonIds = v
+}
+
+func (x *BulkSharePeopleRequest) SetUserIds(v []string) {
+	x.xxx_hidden_UserIds = v
+}
+
+func (x *BulkSharePeopleRequest) SetRevoke(v bool) {
+	x.xxx_hidden_Revoke = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+}
+
+func (x *BulkSharePeopleRequest) HasRevoke() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *BulkSharePeopleRequest) ClearRevoke() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Revoke = false
+}
+
+type BulkSharePeopleRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	PersonIds []string
+	UserIds   []string
+	Revoke    *bool
+}
+
+func (b0 BulkSharePeopleRequest_builder) Build() *BulkSharePeopleRequest {
+	m0 := &BulkSharePeopleRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_PersonIds = b.PersonIds
+	x.xxx_hidden_UserIds = b.UserIds
+	if b.Revoke != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_Revoke = *b.Revoke
+	}
+	return m0
+}
+
+type BulkSharePeopleResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Updated     int32                  `protobuf:"varint,1,opt,name=updated"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *BulkSharePeopleResponse) Reset() {
+	*x = BulkSharePeopleResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[283]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BulkSharePeopleResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BulkSharePeopleResponse) ProtoMessage() {}
+
+func (x *BulkSharePeopleResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[283]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *BulkSharePeopleResponse) GetUpdated() int32 {
+	if x != nil {
+		return x.xxx_hidden_Updated
+	}
+	return 0
+}
+
+func (x *BulkSharePeopleResponse) SetUpdated(v int32) {
+	x.xxx_hidden_Updated = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *BulkSharePeopleResponse) HasUpdated() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *BulkSharePeopleResponse) ClearUpdated() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Updated = 0
+}
+
+type BulkSharePeopleResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Updated *int32
+}
+
+func (b0 BulkSharePeopleResponse_builder) Build() *BulkSharePeopleResponse {
+	m0 := &BulkSharePeopleResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Updated != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_Updated = *b.Updated
+	}
+	return m0
+}
+
+type GetSearchSuggestionsRequest struct {
+	state                   protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Field        *string                `protobuf:"bytes,1,opt,name=field"`
+	xxx_hidden_Prefix       *string                `protobuf:"bytes,2,opt,name=prefix"`
+	xxx_hidden_Limit        int32                  `protobuf:"varint,3,opt,name=limit"`
+	xxx_hidden_WithPartners bool                   `protobuf:"varint,4,opt,name=with_partners,json=withPartners"`
+	XXX_raceDetectHookData  protoimpl.RaceDetectHookData
+	XXX_presence            [1]uint32
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *GetSearchSuggestionsRequest) Reset() {
+	*x = GetSearchSuggestionsRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[284]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSearchSuggestionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSearchSuggestionsRequest) ProtoMessage() {}
+
+func (x *GetSearchSuggestionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[284]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetSearchSuggestionsRequest) GetField() string {
+	if x != nil {
+		if x.xxx_hidden_Field != nil {
+			return *x.xxx_hidden_Field
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetSearchSuggestionsRequest) GetPrefix() string {
+	if x != nil {
+		if x.xxx_hidden_Prefix != nil {
+			return *x.xxx_hidden_Prefix
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *GetSearchSuggestionsRequest) GetLimit() int32 {
+	if x != nil {
+		return x.xxx_hidden_Limit
+	}
+	return 0
+}
+
+func (x *GetSearchSuggestionsRequest) GetWithPartners() bool {
+	if x != nil {
+		return x.xxx_hidden_WithPartners
+	}
+	return false
+}
+
+func (x *GetSearchSuggestionsRequest) SetField(v string) {
+	x.xxx_hidden_Field = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+}
+
+func (x *GetSearchSuggestionsRequest) SetPrefix(v string) {
+	x.xxx_hidden_Prefix = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *GetSearchSuggestionsRequest) SetLimit(v int32) {
+	x.xxx_hidden_Limit = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *GetSearchSuggestionsRequest) SetWithPartners(v bool) {
+	x.xxx_hidden_WithPartners = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *GetSearchSuggestionsRequest) HasField() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GetSearchSuggestionsRequest) HasPrefix() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *GetSearchSuggestionsRequest) HasLimit() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *GetSearchSuggestionsRequest) HasWithPartners() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *GetSearchSuggestionsRequest) ClearField() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Field = nil
+}
+
+func (x *GetSearchSuggestionsRequest) ClearPrefix() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Prefix = nil
+}
+
+func (x *GetSearchSuggestionsRequest) ClearLimit() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Limit = 0
+}
+
+func (x *GetSearchSuggestionsRequest) ClearWithPartners() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_WithPartners = false
+}
+
+type GetSearchSuggestionsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// "country", "state", "city", "make", "model", "lens_model"
+	Field        *string
+	Prefix       *string
+	Limit        *int32
+	WithPartners *bool
+}
+
+func (b0 GetSearchSuggestionsRequest_builder) Build() *GetSearchSuggestionsRequest {
+	m0 := &GetSearchSuggestionsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Field != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		x.xxx_hidden_Field = b.Field
+	}
+	if b.Prefix != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		x.xxx_hidden_Prefix = b.Prefix
+	}
+	if b.Limit != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_Limit = *b.Limit
+	}
+	if b.WithPartners != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_WithPartners = *b.WithPartners
+	}
+	return m0
+}
+
+type GetSearchSuggestionsResponse struct {
+	state             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Values []string               `protobuf:"bytes,1,rep,name=values"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *GetSearchSuggestionsResponse) Reset() {
+	*x = GetSearchSuggestionsResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[285]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSearchSuggestionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSearchSuggestionsResponse) ProtoMessage() {}
+
+func (x *GetSearchSuggestionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[285]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetSearchSuggestionsResponse) GetValues() []string {
+	if x != nil {
+		return x.xxx_hidden_Values
+	}
+	return nil
+}
+
+func (x *GetSearchSuggestionsResponse) SetValues(v []string) {
+	x.xxx_hidden_Values = v
+}
+
+type GetSearchSuggestionsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Values []string
+}
+
+func (b0 GetSearchSuggestionsResponse_builder) Build() *GetSearchSuggestionsResponse {
+	m0 := &GetSearchSuggestionsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Values = b.Values
+	return m0
+}
+
+type GetSearchStatsRequest struct {
+	state             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Filter *SearchPhotosRequest   `protobuf:"bytes,1,opt,name=filter"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *GetSearchStatsRequest) Reset() {
+	*x = GetSearchStatsRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[286]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSearchStatsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSearchStatsRequest) ProtoMessage() {}
+
+func (x *GetSearchStatsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[286]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetSearchStatsRequest) GetFilter() *SearchPhotosRequest {
+	if x != nil {
+		return x.xxx_hidden_Filter
+	}
+	return nil
+}
+
+func (x *GetSearchStatsRequest) SetFilter(v *SearchPhotosRequest) {
+	x.xxx_hidden_Filter = v
+}
+
+func (x *GetSearchStatsRequest) HasFilter() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Filter != nil
+}
+
+func (x *GetSearchStatsRequest) ClearFilter() {
+	x.xxx_hidden_Filter = nil
+}
+
+type GetSearchStatsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Filter *SearchPhotosRequest
+}
+
+func (b0 GetSearchStatsRequest_builder) Build() *GetSearchStatsRequest {
+	m0 := &GetSearchStatsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Filter = b.Filter
+	return m0
+}
+
+type GetSearchStatsResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Total       int32                  `protobuf:"varint,1,opt,name=total"`
+	xxx_hidden_PhotoCount  int32                  `protobuf:"varint,2,opt,name=photo_count,json=photoCount"`
+	xxx_hidden_VideoCount  int32                  `protobuf:"varint,3,opt,name=video_count,json=videoCount"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *GetSearchStatsResponse) Reset() {
+	*x = GetSearchStatsResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[287]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSearchStatsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSearchStatsResponse) ProtoMessage() {}
+
+func (x *GetSearchStatsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[287]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetSearchStatsResponse) GetTotal() int32 {
+	if x != nil {
+		return x.xxx_hidden_Total
+	}
+	return 0
+}
+
+func (x *GetSearchStatsResponse) GetPhotoCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_PhotoCount
+	}
+	return 0
+}
+
+func (x *GetSearchStatsResponse) GetVideoCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_VideoCount
+	}
+	return 0
+}
+
+func (x *GetSearchStatsResponse) SetTotal(v int32) {
+	x.xxx_hidden_Total = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 3)
+}
+
+func (x *GetSearchStatsResponse) SetPhotoCount(v int32) {
+	x.xxx_hidden_PhotoCount = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 3)
+}
+
+func (x *GetSearchStatsResponse) SetVideoCount(v int32) {
+	x.xxx_hidden_VideoCount = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 3)
+}
+
+func (x *GetSearchStatsResponse) HasTotal() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *GetSearchStatsResponse) HasPhotoCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *GetSearchStatsResponse) HasVideoCount() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *GetSearchStatsResponse) ClearTotal() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Total = 0
+}
+
+func (x *GetSearchStatsResponse) ClearPhotoCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_PhotoCount = 0
+}
+
+func (x *GetSearchStatsResponse) ClearVideoCount() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_VideoCount = 0
+}
+
+type GetSearchStatsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Total      *int32
+	PhotoCount *int32
+	VideoCount *int32
+}
+
+func (b0 GetSearchStatsResponse_builder) Build() *GetSearchStatsResponse {
+	m0 := &GetSearchStatsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Total != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 3)
+		x.xxx_hidden_Total = *b.Total
+	}
+	if b.PhotoCount != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 3)
+		x.xxx_hidden_PhotoCount = *b.PhotoCount
+	}
+	if b.VideoCount != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 3)
+		x.xxx_hidden_VideoCount = *b.VideoCount
+	}
+	return m0
+}
+
+type DuplicateWorkflowRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_WorkflowId  *string                `protobuf:"bytes,1,opt,name=workflow_id,json=workflowId"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *DuplicateWorkflowRequest) Reset() {
+	*x = DuplicateWorkflowRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[288]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DuplicateWorkflowRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DuplicateWorkflowRequest) ProtoMessage() {}
+
+func (x *DuplicateWorkflowRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[288]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DuplicateWorkflowRequest) GetWorkflowId() string {
+	if x != nil {
+		if x.xxx_hidden_WorkflowId != nil {
+			return *x.xxx_hidden_WorkflowId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *DuplicateWorkflowRequest) SetWorkflowId(v string) {
+	x.xxx_hidden_WorkflowId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *DuplicateWorkflowRequest) HasWorkflowId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *DuplicateWorkflowRequest) ClearWorkflowId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_WorkflowId = nil
+}
+
+type DuplicateWorkflowRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	WorkflowId *string
+}
+
+func (b0 DuplicateWorkflowRequest_builder) Build() *DuplicateWorkflowRequest {
+	m0 := &DuplicateWorkflowRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.WorkflowId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_WorkflowId = b.WorkflowId
+	}
+	return m0
+}
+
+type DuplicateWorkflowResponse struct {
+	state               protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Workflow *PhotoWorkflow         `protobuf:"bytes,1,opt,name=workflow"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *DuplicateWorkflowResponse) Reset() {
+	*x = DuplicateWorkflowResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[289]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DuplicateWorkflowResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DuplicateWorkflowResponse) ProtoMessage() {}
+
+func (x *DuplicateWorkflowResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[289]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *DuplicateWorkflowResponse) GetWorkflow() *PhotoWorkflow {
+	if x != nil {
+		return x.xxx_hidden_Workflow
+	}
+	return nil
+}
+
+func (x *DuplicateWorkflowResponse) SetWorkflow(v *PhotoWorkflow) {
+	x.xxx_hidden_Workflow = v
+}
+
+func (x *DuplicateWorkflowResponse) HasWorkflow() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Workflow != nil
+}
+
+func (x *DuplicateWorkflowResponse) ClearWorkflow() {
+	x.xxx_hidden_Workflow = nil
+}
+
+type DuplicateWorkflowResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Workflow *PhotoWorkflow
+}
+
+func (b0 DuplicateWorkflowResponse_builder) Build() *DuplicateWorkflowResponse {
+	m0 := &DuplicateWorkflowResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Workflow = b.Workflow
+	return m0
+}
+
+type PhotoWorkflowTemplate struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Key         *string                `protobuf:"bytes,1,opt,name=key"`
+	xxx_hidden_Name        *string                `protobuf:"bytes,2,opt,name=name"`
+	xxx_hidden_Description *string                `protobuf:"bytes,3,opt,name=description"`
+	xxx_hidden_Trigger     *string                `protobuf:"bytes,4,opt,name=trigger"`
+	xxx_hidden_FiltersJson *string                `protobuf:"bytes,5,opt,name=filters_json,json=filtersJson"`
+	xxx_hidden_ActionsJson *string                `protobuf:"bytes,6,opt,name=actions_json,json=actionsJson"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *PhotoWorkflowTemplate) Reset() {
+	*x = PhotoWorkflowTemplate{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[290]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PhotoWorkflowTemplate) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PhotoWorkflowTemplate) ProtoMessage() {}
+
+func (x *PhotoWorkflowTemplate) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[290]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *PhotoWorkflowTemplate) GetKey() string {
+	if x != nil {
+		if x.xxx_hidden_Key != nil {
+			return *x.xxx_hidden_Key
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoWorkflowTemplate) GetName() string {
+	if x != nil {
+		if x.xxx_hidden_Name != nil {
+			return *x.xxx_hidden_Name
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoWorkflowTemplate) GetDescription() string {
+	if x != nil {
+		if x.xxx_hidden_Description != nil {
+			return *x.xxx_hidden_Description
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoWorkflowTemplate) GetTrigger() string {
+	if x != nil {
+		if x.xxx_hidden_Trigger != nil {
+			return *x.xxx_hidden_Trigger
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoWorkflowTemplate) GetFiltersJson() string {
+	if x != nil {
+		if x.xxx_hidden_FiltersJson != nil {
+			return *x.xxx_hidden_FiltersJson
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoWorkflowTemplate) GetActionsJson() string {
+	if x != nil {
+		if x.xxx_hidden_ActionsJson != nil {
+			return *x.xxx_hidden_ActionsJson
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoWorkflowTemplate) SetKey(v string) {
+	x.xxx_hidden_Key = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
+}
+
+func (x *PhotoWorkflowTemplate) SetName(v string) {
+	x.xxx_hidden_Name = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
+}
+
+func (x *PhotoWorkflowTemplate) SetDescription(v string) {
+	x.xxx_hidden_Description = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
+}
+
+func (x *PhotoWorkflowTemplate) SetTrigger(v string) {
+	x.xxx_hidden_Trigger = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+}
+
+func (x *PhotoWorkflowTemplate) SetFiltersJson(v string) {
+	x.xxx_hidden_FiltersJson = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+}
+
+func (x *PhotoWorkflowTemplate) SetActionsJson(v string) {
+	x.xxx_hidden_ActionsJson = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
+}
+
+func (x *PhotoWorkflowTemplate) HasKey() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *PhotoWorkflowTemplate) HasName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *PhotoWorkflowTemplate) HasDescription() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *PhotoWorkflowTemplate) HasTrigger() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *PhotoWorkflowTemplate) HasFiltersJson() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *PhotoWorkflowTemplate) HasActionsJson() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *PhotoWorkflowTemplate) ClearKey() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Key = nil
+}
+
+func (x *PhotoWorkflowTemplate) ClearName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Name = nil
+}
+
+func (x *PhotoWorkflowTemplate) ClearDescription() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Description = nil
+}
+
+func (x *PhotoWorkflowTemplate) ClearTrigger() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Trigger = nil
+}
+
+func (x *PhotoWorkflowTemplate) ClearFiltersJson() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_FiltersJson = nil
+}
+
+func (x *PhotoWorkflowTemplate) ClearActionsJson() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_ActionsJson = nil
+}
+
+type PhotoWorkflowTemplate_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Key         *string
+	Name        *string
+	Description *string
+	Trigger     *string
+	FiltersJson *string
+	ActionsJson *string
+}
+
+func (b0 PhotoWorkflowTemplate_builder) Build() *PhotoWorkflowTemplate {
+	m0 := &PhotoWorkflowTemplate{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Key != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
+		x.xxx_hidden_Key = b.Key
+	}
+	if b.Name != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
+		x.xxx_hidden_Name = b.Name
+	}
+	if b.Description != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
+		x.xxx_hidden_Description = b.Description
+	}
+	if b.Trigger != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
+		x.xxx_hidden_Trigger = b.Trigger
+	}
+	if b.FiltersJson != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		x.xxx_hidden_FiltersJson = b.FiltersJson
+	}
+	if b.ActionsJson != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		x.xxx_hidden_ActionsJson = b.ActionsJson
+	}
+	return m0
+}
+
+type ListWorkflowTemplatesRequest struct {
+	state         protoimpl.MessageState `protogen:"opaque.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListWorkflowTemplatesRequest) Reset() {
+	*x = ListWorkflowTemplatesRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[291]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListWorkflowTemplatesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListWorkflowTemplatesRequest) ProtoMessage() {}
+
+func (x *ListWorkflowTemplatesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[291]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+type ListWorkflowTemplatesRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+}
+
+func (b0 ListWorkflowTemplatesRequest_builder) Build() *ListWorkflowTemplatesRequest {
+	m0 := &ListWorkflowTemplatesRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	return m0
+}
+
+type ListWorkflowTemplatesResponse struct {
+	state                protoimpl.MessageState    `protogen:"opaque.v1"`
+	xxx_hidden_Templates *[]*PhotoWorkflowTemplate `protobuf:"bytes,1,rep,name=templates"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *ListWorkflowTemplatesResponse) Reset() {
+	*x = ListWorkflowTemplatesResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[292]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListWorkflowTemplatesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListWorkflowTemplatesResponse) ProtoMessage() {}
+
+func (x *ListWorkflowTemplatesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[292]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListWorkflowTemplatesResponse) GetTemplates() []*PhotoWorkflowTemplate {
+	if x != nil {
+		if x.xxx_hidden_Templates != nil {
+			return *x.xxx_hidden_Templates
+		}
+	}
+	return nil
+}
+
+func (x *ListWorkflowTemplatesResponse) SetTemplates(v []*PhotoWorkflowTemplate) {
+	x.xxx_hidden_Templates = &v
+}
+
+type ListWorkflowTemplatesResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Templates []*PhotoWorkflowTemplate
+}
+
+func (b0 ListWorkflowTemplatesResponse_builder) Build() *ListWorkflowTemplatesResponse {
+	m0 := &ListWorkflowTemplatesResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Templates = &b.Templates
+	return m0
+}
+
+type PhotoSystemConfig struct {
+	state                             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_ThumbnailSize          int32                  `protobuf:"varint,1,opt,name=thumbnail_size,json=thumbnailSize"`
+	xxx_hidden_PreviewSize            int32                  `protobuf:"varint,2,opt,name=preview_size,json=previewSize"`
+	xxx_hidden_FullsizeSize           int32                  `protobuf:"varint,3,opt,name=fullsize_size,json=fullsizeSize"`
+	xxx_hidden_ImageQuality           int32                  `protobuf:"varint,4,opt,name=image_quality,json=imageQuality"`
+	xxx_hidden_ExtractRawEmbed        bool                   `protobuf:"varint,5,opt,name=extract_raw_embed,json=extractRawEmbed"`
+	xxx_hidden_VideoCodec             *string                `protobuf:"bytes,6,opt,name=video_codec,json=videoCodec"`
+	xxx_hidden_VideoCrf               int32                  `protobuf:"varint,7,opt,name=video_crf,json=videoCrf"`
+	xxx_hidden_VideoMaxResolution     int32                  `protobuf:"varint,8,opt,name=video_max_resolution,json=videoMaxResolution"`
+	xxx_hidden_VideoHwaccel           bool                   `protobuf:"varint,9,opt,name=video_hwaccel,json=videoHwaccel"`
+	xxx_hidden_VideoToneMapping       *string                `protobuf:"bytes,10,opt,name=video_tone_mapping,json=videoToneMapping"`
+	xxx_hidden_MlClipModel            *string                `protobuf:"bytes,11,opt,name=ml_clip_model,json=mlClipModel"`
+	xxx_hidden_MlFaceModel            *string                `protobuf:"bytes,12,opt,name=ml_face_model,json=mlFaceModel"`
+	xxx_hidden_MlOcrModel             *string                `protobuf:"bytes,13,opt,name=ml_ocr_model,json=mlOcrModel"`
+	xxx_hidden_MlMinFaceScore         float32                `protobuf:"fixed32,14,opt,name=ml_min_face_score,json=mlMinFaceScore"`
+	xxx_hidden_MlMaxFaceDistance      float32                `protobuf:"fixed32,15,opt,name=ml_max_face_distance,json=mlMaxFaceDistance"`
+	xxx_hidden_MlDefaultMinFaces      int32                  `protobuf:"varint,16,opt,name=ml_default_min_faces,json=mlDefaultMinFaces"`
+	xxx_hidden_MlClipMinScore         float32                `protobuf:"fixed32,17,opt,name=ml_clip_min_score,json=mlClipMinScore"`
+	xxx_hidden_MlOcrMaxResolution     int32                  `protobuf:"varint,18,opt,name=ml_ocr_max_resolution,json=mlOcrMaxResolution"`
+	xxx_hidden_MlModelTtlSeconds      int32                  `protobuf:"varint,19,opt,name=ml_model_ttl_seconds,json=mlModelTtlSeconds"`
+	xxx_hidden_MlPreferHardwareEp     bool                   `protobuf:"varint,20,opt,name=ml_prefer_hardware_ep,json=mlPreferHardwareEp"`
+	xxx_hidden_TrashRetentionDays     int32                  `protobuf:"varint,21,opt,name=trash_retention_days,json=trashRetentionDays"`
+	xxx_hidden_DefaultStorageTemplate *string                `protobuf:"bytes,22,opt,name=default_storage_template,json=defaultStorageTemplate"`
+	xxx_hidden_MapLightTileUrl        *string                `protobuf:"bytes,23,opt,name=map_light_tile_url,json=mapLightTileUrl"`
+	xxx_hidden_MapDarkTileUrl         *string                `protobuf:"bytes,24,opt,name=map_dark_tile_url,json=mapDarkTileUrl"`
+	XXX_raceDetectHookData            protoimpl.RaceDetectHookData
+	XXX_presence                      [1]uint32
+	unknownFields                     protoimpl.UnknownFields
+	sizeCache                         protoimpl.SizeCache
+}
+
+func (x *PhotoSystemConfig) Reset() {
+	*x = PhotoSystemConfig{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[293]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PhotoSystemConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PhotoSystemConfig) ProtoMessage() {}
+
+func (x *PhotoSystemConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[293]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *PhotoSystemConfig) GetThumbnailSize() int32 {
+	if x != nil {
+		return x.xxx_hidden_ThumbnailSize
+	}
+	return 0
+}
+
+func (x *PhotoSystemConfig) GetPreviewSize() int32 {
+	if x != nil {
+		return x.xxx_hidden_PreviewSize
+	}
+	return 0
+}
+
+func (x *PhotoSystemConfig) GetFullsizeSize() int32 {
+	if x != nil {
+		return x.xxx_hidden_FullsizeSize
+	}
+	return 0
+}
+
+func (x *PhotoSystemConfig) GetImageQuality() int32 {
+	if x != nil {
+		return x.xxx_hidden_ImageQuality
+	}
+	return 0
+}
+
+func (x *PhotoSystemConfig) GetExtractRawEmbed() bool {
+	if x != nil {
+		return x.xxx_hidden_ExtractRawEmbed
+	}
+	return false
+}
+
+func (x *PhotoSystemConfig) GetVideoCodec() string {
+	if x != nil {
+		if x.xxx_hidden_VideoCodec != nil {
+			return *x.xxx_hidden_VideoCodec
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoSystemConfig) GetVideoCrf() int32 {
+	if x != nil {
+		return x.xxx_hidden_VideoCrf
+	}
+	return 0
+}
+
+func (x *PhotoSystemConfig) GetVideoMaxResolution() int32 {
+	if x != nil {
+		return x.xxx_hidden_VideoMaxResolution
+	}
+	return 0
+}
+
+func (x *PhotoSystemConfig) GetVideoHwaccel() bool {
+	if x != nil {
+		return x.xxx_hidden_VideoHwaccel
+	}
+	return false
+}
+
+func (x *PhotoSystemConfig) GetVideoToneMapping() string {
+	if x != nil {
+		if x.xxx_hidden_VideoToneMapping != nil {
+			return *x.xxx_hidden_VideoToneMapping
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoSystemConfig) GetMlClipModel() string {
+	if x != nil {
+		if x.xxx_hidden_MlClipModel != nil {
+			return *x.xxx_hidden_MlClipModel
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoSystemConfig) GetMlFaceModel() string {
+	if x != nil {
+		if x.xxx_hidden_MlFaceModel != nil {
+			return *x.xxx_hidden_MlFaceModel
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoSystemConfig) GetMlOcrModel() string {
+	if x != nil {
+		if x.xxx_hidden_MlOcrModel != nil {
+			return *x.xxx_hidden_MlOcrModel
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoSystemConfig) GetMlMinFaceScore() float32 {
+	if x != nil {
+		return x.xxx_hidden_MlMinFaceScore
+	}
+	return 0
+}
+
+func (x *PhotoSystemConfig) GetMlMaxFaceDistance() float32 {
+	if x != nil {
+		return x.xxx_hidden_MlMaxFaceDistance
+	}
+	return 0
+}
+
+func (x *PhotoSystemConfig) GetMlDefaultMinFaces() int32 {
+	if x != nil {
+		return x.xxx_hidden_MlDefaultMinFaces
+	}
+	return 0
+}
+
+func (x *PhotoSystemConfig) GetMlClipMinScore() float32 {
+	if x != nil {
+		return x.xxx_hidden_MlClipMinScore
+	}
+	return 0
+}
+
+func (x *PhotoSystemConfig) GetMlOcrMaxResolution() int32 {
+	if x != nil {
+		return x.xxx_hidden_MlOcrMaxResolution
+	}
+	return 0
+}
+
+func (x *PhotoSystemConfig) GetMlModelTtlSeconds() int32 {
+	if x != nil {
+		return x.xxx_hidden_MlModelTtlSeconds
+	}
+	return 0
+}
+
+func (x *PhotoSystemConfig) GetMlPreferHardwareEp() bool {
+	if x != nil {
+		return x.xxx_hidden_MlPreferHardwareEp
+	}
+	return false
+}
+
+func (x *PhotoSystemConfig) GetTrashRetentionDays() int32 {
+	if x != nil {
+		return x.xxx_hidden_TrashRetentionDays
+	}
+	return 0
+}
+
+func (x *PhotoSystemConfig) GetDefaultStorageTemplate() string {
+	if x != nil {
+		if x.xxx_hidden_DefaultStorageTemplate != nil {
+			return *x.xxx_hidden_DefaultStorageTemplate
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoSystemConfig) GetMapLightTileUrl() string {
+	if x != nil {
+		if x.xxx_hidden_MapLightTileUrl != nil {
+			return *x.xxx_hidden_MapLightTileUrl
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoSystemConfig) GetMapDarkTileUrl() string {
+	if x != nil {
+		if x.xxx_hidden_MapDarkTileUrl != nil {
+			return *x.xxx_hidden_MapDarkTileUrl
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoSystemConfig) SetThumbnailSize(v int32) {
+	x.xxx_hidden_ThumbnailSize = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 24)
+}
+
+func (x *PhotoSystemConfig) SetPreviewSize(v int32) {
+	x.xxx_hidden_PreviewSize = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 24)
+}
+
+func (x *PhotoSystemConfig) SetFullsizeSize(v int32) {
+	x.xxx_hidden_FullsizeSize = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 24)
+}
+
+func (x *PhotoSystemConfig) SetImageQuality(v int32) {
+	x.xxx_hidden_ImageQuality = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 24)
+}
+
+func (x *PhotoSystemConfig) SetExtractRawEmbed(v bool) {
+	x.xxx_hidden_ExtractRawEmbed = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 24)
+}
+
+func (x *PhotoSystemConfig) SetVideoCodec(v string) {
+	x.xxx_hidden_VideoCodec = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 24)
+}
+
+func (x *PhotoSystemConfig) SetVideoCrf(v int32) {
+	x.xxx_hidden_VideoCrf = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 24)
+}
+
+func (x *PhotoSystemConfig) SetVideoMaxResolution(v int32) {
+	x.xxx_hidden_VideoMaxResolution = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 24)
+}
+
+func (x *PhotoSystemConfig) SetVideoHwaccel(v bool) {
+	x.xxx_hidden_VideoHwaccel = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 24)
+}
+
+func (x *PhotoSystemConfig) SetVideoToneMapping(v string) {
+	x.xxx_hidden_VideoToneMapping = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 24)
+}
+
+func (x *PhotoSystemConfig) SetMlClipModel(v string) {
+	x.xxx_hidden_MlClipModel = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 24)
+}
+
+func (x *PhotoSystemConfig) SetMlFaceModel(v string) {
+	x.xxx_hidden_MlFaceModel = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 24)
+}
+
+func (x *PhotoSystemConfig) SetMlOcrModel(v string) {
+	x.xxx_hidden_MlOcrModel = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 24)
+}
+
+func (x *PhotoSystemConfig) SetMlMinFaceScore(v float32) {
+	x.xxx_hidden_MlMinFaceScore = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 24)
+}
+
+func (x *PhotoSystemConfig) SetMlMaxFaceDistance(v float32) {
+	x.xxx_hidden_MlMaxFaceDistance = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 14, 24)
+}
+
+func (x *PhotoSystemConfig) SetMlDefaultMinFaces(v int32) {
+	x.xxx_hidden_MlDefaultMinFaces = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 15, 24)
+}
+
+func (x *PhotoSystemConfig) SetMlClipMinScore(v float32) {
+	x.xxx_hidden_MlClipMinScore = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 16, 24)
+}
+
+func (x *PhotoSystemConfig) SetMlOcrMaxResolution(v int32) {
+	x.xxx_hidden_MlOcrMaxResolution = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 17, 24)
+}
+
+func (x *PhotoSystemConfig) SetMlModelTtlSeconds(v int32) {
+	x.xxx_hidden_MlModelTtlSeconds = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 18, 24)
+}
+
+func (x *PhotoSystemConfig) SetMlPreferHardwareEp(v bool) {
+	x.xxx_hidden_MlPreferHardwareEp = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 19, 24)
+}
+
+func (x *PhotoSystemConfig) SetTrashRetentionDays(v int32) {
+	x.xxx_hidden_TrashRetentionDays = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 20, 24)
+}
+
+func (x *PhotoSystemConfig) SetDefaultStorageTemplate(v string) {
+	x.xxx_hidden_DefaultStorageTemplate = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 21, 24)
+}
+
+func (x *PhotoSystemConfig) SetMapLightTileUrl(v string) {
+	x.xxx_hidden_MapLightTileUrl = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 22, 24)
+}
+
+func (x *PhotoSystemConfig) SetMapDarkTileUrl(v string) {
+	x.xxx_hidden_MapDarkTileUrl = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 23, 24)
+}
+
+func (x *PhotoSystemConfig) HasThumbnailSize() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *PhotoSystemConfig) HasPreviewSize() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *PhotoSystemConfig) HasFullsizeSize() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *PhotoSystemConfig) HasImageQuality() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *PhotoSystemConfig) HasExtractRawEmbed() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *PhotoSystemConfig) HasVideoCodec() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *PhotoSystemConfig) HasVideoCrf() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *PhotoSystemConfig) HasVideoMaxResolution() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
+func (x *PhotoSystemConfig) HasVideoHwaccel() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+}
+
+func (x *PhotoSystemConfig) HasVideoToneMapping() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
+}
+
+func (x *PhotoSystemConfig) HasMlClipModel() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
+}
+
+func (x *PhotoSystemConfig) HasMlFaceModel() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
+}
+
+func (x *PhotoSystemConfig) HasMlOcrModel() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 12)
+}
+
+func (x *PhotoSystemConfig) HasMlMinFaceScore() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 13)
+}
+
+func (x *PhotoSystemConfig) HasMlMaxFaceDistance() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 14)
+}
+
+func (x *PhotoSystemConfig) HasMlDefaultMinFaces() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 15)
+}
+
+func (x *PhotoSystemConfig) HasMlClipMinScore() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 16)
+}
+
+func (x *PhotoSystemConfig) HasMlOcrMaxResolution() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 17)
+}
+
+func (x *PhotoSystemConfig) HasMlModelTtlSeconds() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 18)
+}
+
+func (x *PhotoSystemConfig) HasMlPreferHardwareEp() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 19)
+}
+
+func (x *PhotoSystemConfig) HasTrashRetentionDays() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 20)
+}
+
+func (x *PhotoSystemConfig) HasDefaultStorageTemplate() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 21)
+}
+
+func (x *PhotoSystemConfig) HasMapLightTileUrl() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 22)
+}
+
+func (x *PhotoSystemConfig) HasMapDarkTileUrl() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 23)
+}
+
+func (x *PhotoSystemConfig) ClearThumbnailSize() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_ThumbnailSize = 0
+}
+
+func (x *PhotoSystemConfig) ClearPreviewSize() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_PreviewSize = 0
+}
+
+func (x *PhotoSystemConfig) ClearFullsizeSize() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_FullsizeSize = 0
+}
+
+func (x *PhotoSystemConfig) ClearImageQuality() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_ImageQuality = 0
+}
+
+func (x *PhotoSystemConfig) ClearExtractRawEmbed() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_ExtractRawEmbed = false
+}
+
+func (x *PhotoSystemConfig) ClearVideoCodec() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_VideoCodec = nil
+}
+
+func (x *PhotoSystemConfig) ClearVideoCrf() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_VideoCrf = 0
+}
+
+func (x *PhotoSystemConfig) ClearVideoMaxResolution() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_VideoMaxResolution = 0
+}
+
+func (x *PhotoSystemConfig) ClearVideoHwaccel() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	x.xxx_hidden_VideoHwaccel = false
+}
+
+func (x *PhotoSystemConfig) ClearVideoToneMapping() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
+	x.xxx_hidden_VideoToneMapping = nil
+}
+
+func (x *PhotoSystemConfig) ClearMlClipModel() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
+	x.xxx_hidden_MlClipModel = nil
+}
+
+func (x *PhotoSystemConfig) ClearMlFaceModel() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
+	x.xxx_hidden_MlFaceModel = nil
+}
+
+func (x *PhotoSystemConfig) ClearMlOcrModel() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 12)
+	x.xxx_hidden_MlOcrModel = nil
+}
+
+func (x *PhotoSystemConfig) ClearMlMinFaceScore() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 13)
+	x.xxx_hidden_MlMinFaceScore = 0
+}
+
+func (x *PhotoSystemConfig) ClearMlMaxFaceDistance() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 14)
+	x.xxx_hidden_MlMaxFaceDistance = 0
+}
+
+func (x *PhotoSystemConfig) ClearMlDefaultMinFaces() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 15)
+	x.xxx_hidden_MlDefaultMinFaces = 0
+}
+
+func (x *PhotoSystemConfig) ClearMlClipMinScore() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 16)
+	x.xxx_hidden_MlClipMinScore = 0
+}
+
+func (x *PhotoSystemConfig) ClearMlOcrMaxResolution() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 17)
+	x.xxx_hidden_MlOcrMaxResolution = 0
+}
+
+func (x *PhotoSystemConfig) ClearMlModelTtlSeconds() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 18)
+	x.xxx_hidden_MlModelTtlSeconds = 0
+}
+
+func (x *PhotoSystemConfig) ClearMlPreferHardwareEp() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 19)
+	x.xxx_hidden_MlPreferHardwareEp = false
+}
+
+func (x *PhotoSystemConfig) ClearTrashRetentionDays() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 20)
+	x.xxx_hidden_TrashRetentionDays = 0
+}
+
+func (x *PhotoSystemConfig) ClearDefaultStorageTemplate() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 21)
+	x.xxx_hidden_DefaultStorageTemplate = nil
+}
+
+func (x *PhotoSystemConfig) ClearMapLightTileUrl() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 22)
+	x.xxx_hidden_MapLightTileUrl = nil
+}
+
+func (x *PhotoSystemConfig) ClearMapDarkTileUrl() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 23)
+	x.xxx_hidden_MapDarkTileUrl = nil
+}
+
+type PhotoSystemConfig_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ThumbnailSize          *int32
+	PreviewSize            *int32
+	FullsizeSize           *int32
+	ImageQuality           *int32
+	ExtractRawEmbed        *bool
+	VideoCodec             *string
+	VideoCrf               *int32
+	VideoMaxResolution     *int32
+	VideoHwaccel           *bool
+	VideoToneMapping       *string
+	MlClipModel            *string
+	MlFaceModel            *string
+	MlOcrModel             *string
+	MlMinFaceScore         *float32
+	MlMaxFaceDistance      *float32
+	MlDefaultMinFaces      *int32
+	MlClipMinScore         *float32
+	MlOcrMaxResolution     *int32
+	MlModelTtlSeconds      *int32
+	MlPreferHardwareEp     *bool
+	TrashRetentionDays     *int32
+	DefaultStorageTemplate *string
+	MapLightTileUrl        *string
+	MapDarkTileUrl         *string
+}
+
+func (b0 PhotoSystemConfig_builder) Build() *PhotoSystemConfig {
+	m0 := &PhotoSystemConfig{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.ThumbnailSize != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 24)
+		x.xxx_hidden_ThumbnailSize = *b.ThumbnailSize
+	}
+	if b.PreviewSize != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 24)
+		x.xxx_hidden_PreviewSize = *b.PreviewSize
+	}
+	if b.FullsizeSize != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 24)
+		x.xxx_hidden_FullsizeSize = *b.FullsizeSize
+	}
+	if b.ImageQuality != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 24)
+		x.xxx_hidden_ImageQuality = *b.ImageQuality
+	}
+	if b.ExtractRawEmbed != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 24)
+		x.xxx_hidden_ExtractRawEmbed = *b.ExtractRawEmbed
+	}
+	if b.VideoCodec != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 24)
+		x.xxx_hidden_VideoCodec = b.VideoCodec
+	}
+	if b.VideoCrf != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 24)
+		x.xxx_hidden_VideoCrf = *b.VideoCrf
+	}
+	if b.VideoMaxResolution != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 24)
+		x.xxx_hidden_VideoMaxResolution = *b.VideoMaxResolution
+	}
+	if b.VideoHwaccel != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 24)
+		x.xxx_hidden_VideoHwaccel = *b.VideoHwaccel
+	}
+	if b.VideoToneMapping != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 24)
+		x.xxx_hidden_VideoToneMapping = b.VideoToneMapping
+	}
+	if b.MlClipModel != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 24)
+		x.xxx_hidden_MlClipModel = b.MlClipModel
+	}
+	if b.MlFaceModel != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 24)
+		x.xxx_hidden_MlFaceModel = b.MlFaceModel
+	}
+	if b.MlOcrModel != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 24)
+		x.xxx_hidden_MlOcrModel = b.MlOcrModel
+	}
+	if b.MlMinFaceScore != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 24)
+		x.xxx_hidden_MlMinFaceScore = *b.MlMinFaceScore
+	}
+	if b.MlMaxFaceDistance != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 14, 24)
+		x.xxx_hidden_MlMaxFaceDistance = *b.MlMaxFaceDistance
+	}
+	if b.MlDefaultMinFaces != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 15, 24)
+		x.xxx_hidden_MlDefaultMinFaces = *b.MlDefaultMinFaces
+	}
+	if b.MlClipMinScore != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 16, 24)
+		x.xxx_hidden_MlClipMinScore = *b.MlClipMinScore
+	}
+	if b.MlOcrMaxResolution != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 17, 24)
+		x.xxx_hidden_MlOcrMaxResolution = *b.MlOcrMaxResolution
+	}
+	if b.MlModelTtlSeconds != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 18, 24)
+		x.xxx_hidden_MlModelTtlSeconds = *b.MlModelTtlSeconds
+	}
+	if b.MlPreferHardwareEp != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 19, 24)
+		x.xxx_hidden_MlPreferHardwareEp = *b.MlPreferHardwareEp
+	}
+	if b.TrashRetentionDays != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 20, 24)
+		x.xxx_hidden_TrashRetentionDays = *b.TrashRetentionDays
+	}
+	if b.DefaultStorageTemplate != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 21, 24)
+		x.xxx_hidden_DefaultStorageTemplate = b.DefaultStorageTemplate
+	}
+	if b.MapLightTileUrl != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 22, 24)
+		x.xxx_hidden_MapLightTileUrl = b.MapLightTileUrl
+	}
+	if b.MapDarkTileUrl != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 23, 24)
+		x.xxx_hidden_MapDarkTileUrl = b.MapDarkTileUrl
+	}
+	return m0
+}
+
+type GetPhotoSystemConfigRequest struct {
+	state         protoimpl.MessageState `protogen:"opaque.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPhotoSystemConfigRequest) Reset() {
+	*x = GetPhotoSystemConfigRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[294]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPhotoSystemConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPhotoSystemConfigRequest) ProtoMessage() {}
+
+func (x *GetPhotoSystemConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[294]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+type GetPhotoSystemConfigRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+}
+
+func (b0 GetPhotoSystemConfigRequest_builder) Build() *GetPhotoSystemConfigRequest {
+	m0 := &GetPhotoSystemConfigRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	return m0
+}
+
+type GetPhotoSystemConfigResponse struct {
+	state             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Config *PhotoSystemConfig     `protobuf:"bytes,1,opt,name=config"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *GetPhotoSystemConfigResponse) Reset() {
+	*x = GetPhotoSystemConfigResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[295]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPhotoSystemConfigResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPhotoSystemConfigResponse) ProtoMessage() {}
+
+func (x *GetPhotoSystemConfigResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[295]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetPhotoSystemConfigResponse) GetConfig() *PhotoSystemConfig {
+	if x != nil {
+		return x.xxx_hidden_Config
+	}
+	return nil
+}
+
+func (x *GetPhotoSystemConfigResponse) SetConfig(v *PhotoSystemConfig) {
+	x.xxx_hidden_Config = v
+}
+
+func (x *GetPhotoSystemConfigResponse) HasConfig() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Config != nil
+}
+
+func (x *GetPhotoSystemConfigResponse) ClearConfig() {
+	x.xxx_hidden_Config = nil
+}
+
+type GetPhotoSystemConfigResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Config *PhotoSystemConfig
+}
+
+func (b0 GetPhotoSystemConfigResponse_builder) Build() *GetPhotoSystemConfigResponse {
+	m0 := &GetPhotoSystemConfigResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Config = b.Config
+	return m0
+}
+
+type UpdatePhotoSystemConfigRequest struct {
+	state             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Config *PhotoSystemConfig     `protobuf:"bytes,1,opt,name=config"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *UpdatePhotoSystemConfigRequest) Reset() {
+	*x = UpdatePhotoSystemConfigRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[296]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePhotoSystemConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePhotoSystemConfigRequest) ProtoMessage() {}
+
+func (x *UpdatePhotoSystemConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[296]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdatePhotoSystemConfigRequest) GetConfig() *PhotoSystemConfig {
+	if x != nil {
+		return x.xxx_hidden_Config
+	}
+	return nil
+}
+
+func (x *UpdatePhotoSystemConfigRequest) SetConfig(v *PhotoSystemConfig) {
+	x.xxx_hidden_Config = v
+}
+
+func (x *UpdatePhotoSystemConfigRequest) HasConfig() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Config != nil
+}
+
+func (x *UpdatePhotoSystemConfigRequest) ClearConfig() {
+	x.xxx_hidden_Config = nil
+}
+
+type UpdatePhotoSystemConfigRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Config *PhotoSystemConfig
+}
+
+func (b0 UpdatePhotoSystemConfigRequest_builder) Build() *UpdatePhotoSystemConfigRequest {
+	m0 := &UpdatePhotoSystemConfigRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Config = b.Config
+	return m0
+}
+
+type UpdatePhotoSystemConfigResponse struct {
+	state             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Config *PhotoSystemConfig     `protobuf:"bytes,1,opt,name=config"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *UpdatePhotoSystemConfigResponse) Reset() {
+	*x = UpdatePhotoSystemConfigResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[297]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePhotoSystemConfigResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePhotoSystemConfigResponse) ProtoMessage() {}
+
+func (x *UpdatePhotoSystemConfigResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[297]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdatePhotoSystemConfigResponse) GetConfig() *PhotoSystemConfig {
+	if x != nil {
+		return x.xxx_hidden_Config
+	}
+	return nil
+}
+
+func (x *UpdatePhotoSystemConfigResponse) SetConfig(v *PhotoSystemConfig) {
+	x.xxx_hidden_Config = v
+}
+
+func (x *UpdatePhotoSystemConfigResponse) HasConfig() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Config != nil
+}
+
+func (x *UpdatePhotoSystemConfigResponse) ClearConfig() {
+	x.xxx_hidden_Config = nil
+}
+
+type UpdatePhotoSystemConfigResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Config *PhotoSystemConfig
+}
+
+func (b0 UpdatePhotoSystemConfigResponse_builder) Build() *UpdatePhotoSystemConfigResponse {
+	m0 := &UpdatePhotoSystemConfigResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Config = b.Config
+	return m0
+}
+
+type PhotoFailedJob struct {
+	state                   protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id           *string                `protobuf:"bytes,1,opt,name=id"`
+	xxx_hidden_Queue        *string                `protobuf:"bytes,2,opt,name=queue"`
+	xxx_hidden_ItemId       *string                `protobuf:"bytes,3,opt,name=item_id,json=itemId"`
+	xxx_hidden_ErrorMessage *string                `protobuf:"bytes,4,opt,name=error_message,json=errorMessage"`
+	xxx_hidden_FailedAt     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=failed_at,json=failedAt"`
+	XXX_raceDetectHookData  protoimpl.RaceDetectHookData
+	XXX_presence            [1]uint32
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *PhotoFailedJob) Reset() {
+	*x = PhotoFailedJob{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[298]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PhotoFailedJob) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PhotoFailedJob) ProtoMessage() {}
+
+func (x *PhotoFailedJob) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[298]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *PhotoFailedJob) GetId() string {
+	if x != nil {
+		if x.xxx_hidden_Id != nil {
+			return *x.xxx_hidden_Id
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoFailedJob) GetQueue() string {
+	if x != nil {
+		if x.xxx_hidden_Queue != nil {
+			return *x.xxx_hidden_Queue
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoFailedJob) GetItemId() string {
+	if x != nil {
+		if x.xxx_hidden_ItemId != nil {
+			return *x.xxx_hidden_ItemId
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoFailedJob) GetErrorMessage() string {
+	if x != nil {
+		if x.xxx_hidden_ErrorMessage != nil {
+			return *x.xxx_hidden_ErrorMessage
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoFailedJob) GetFailedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_FailedAt
+	}
+	return nil
+}
+
+func (x *PhotoFailedJob) SetId(v string) {
+	x.xxx_hidden_Id = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+}
+
+func (x *PhotoFailedJob) SetQueue(v string) {
+	x.xxx_hidden_Queue = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 5)
+}
+
+func (x *PhotoFailedJob) SetItemId(v string) {
+	x.xxx_hidden_ItemId = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 5)
+}
+
+func (x *PhotoFailedJob) SetErrorMessage(v string) {
+	x.xxx_hidden_ErrorMessage = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+}
+
+func (x *PhotoFailedJob) SetFailedAt(v *timestamppb.Timestamp) {
+	x.xxx_hidden_FailedAt = v
+}
+
+func (x *PhotoFailedJob) HasId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *PhotoFailedJob) HasQueue() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *PhotoFailedJob) HasItemId() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *PhotoFailedJob) HasErrorMessage() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *PhotoFailedJob) HasFailedAt() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_FailedAt != nil
+}
+
+func (x *PhotoFailedJob) ClearId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Id = nil
+}
+
+func (x *PhotoFailedJob) ClearQueue() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Queue = nil
+}
+
+func (x *PhotoFailedJob) ClearItemId() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_ItemId = nil
+}
+
+func (x *PhotoFailedJob) ClearErrorMessage() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_ErrorMessage = nil
+}
+
+func (x *PhotoFailedJob) ClearFailedAt() {
+	x.xxx_hidden_FailedAt = nil
+}
+
+type PhotoFailedJob_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Id           *string
+	Queue        *string
+	ItemId       *string
+	ErrorMessage *string
+	FailedAt     *timestamppb.Timestamp
+}
+
+func (b0 PhotoFailedJob_builder) Build() *PhotoFailedJob {
+	m0 := &PhotoFailedJob{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Id != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		x.xxx_hidden_Id = b.Id
+	}
+	if b.Queue != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 5)
+		x.xxx_hidden_Queue = b.Queue
+	}
+	if b.ItemId != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 5)
+		x.xxx_hidden_ItemId = b.ItemId
+	}
+	if b.ErrorMessage != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		x.xxx_hidden_ErrorMessage = b.ErrorMessage
+	}
+	x.xxx_hidden_FailedAt = b.FailedAt
+	return m0
+}
+
+type PhotoQueueStatus struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Name           *string                `protobuf:"bytes,1,opt,name=name"`
+	xxx_hidden_Waiting        int32                  `protobuf:"varint,2,opt,name=waiting"`
+	xxx_hidden_Active         int32                  `protobuf:"varint,3,opt,name=active"`
+	xxx_hidden_Completed      int32                  `protobuf:"varint,4,opt,name=completed"`
+	xxx_hidden_Failed         int32                  `protobuf:"varint,5,opt,name=failed"`
+	xxx_hidden_Paused         bool                   `protobuf:"varint,6,opt,name=paused"`
+	xxx_hidden_Concurrency    int32                  `protobuf:"varint,7,opt,name=concurrency"`
+	xxx_hidden_RecentFailures *[]*PhotoFailedJob     `protobuf:"bytes,8,rep,name=recent_failures,json=recentFailures"`
+	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
+	XXX_presence              [1]uint32
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *PhotoQueueStatus) Reset() {
+	*x = PhotoQueueStatus{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[299]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PhotoQueueStatus) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PhotoQueueStatus) ProtoMessage() {}
+
+func (x *PhotoQueueStatus) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[299]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *PhotoQueueStatus) GetName() string {
+	if x != nil {
+		if x.xxx_hidden_Name != nil {
+			return *x.xxx_hidden_Name
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoQueueStatus) GetWaiting() int32 {
+	if x != nil {
+		return x.xxx_hidden_Waiting
+	}
+	return 0
+}
+
+func (x *PhotoQueueStatus) GetActive() int32 {
+	if x != nil {
+		return x.xxx_hidden_Active
+	}
+	return 0
+}
+
+func (x *PhotoQueueStatus) GetCompleted() int32 {
+	if x != nil {
+		return x.xxx_hidden_Completed
+	}
+	return 0
+}
+
+func (x *PhotoQueueStatus) GetFailed() int32 {
+	if x != nil {
+		return x.xxx_hidden_Failed
+	}
+	return 0
+}
+
+func (x *PhotoQueueStatus) GetPaused() bool {
+	if x != nil {
+		return x.xxx_hidden_Paused
+	}
+	return false
+}
+
+func (x *PhotoQueueStatus) GetConcurrency() int32 {
+	if x != nil {
+		return x.xxx_hidden_Concurrency
+	}
+	return 0
+}
+
+func (x *PhotoQueueStatus) GetRecentFailures() []*PhotoFailedJob {
+	if x != nil {
+		if x.xxx_hidden_RecentFailures != nil {
+			return *x.xxx_hidden_RecentFailures
+		}
+	}
+	return nil
+}
+
+func (x *PhotoQueueStatus) SetName(v string) {
+	x.xxx_hidden_Name = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 8)
+}
+
+func (x *PhotoQueueStatus) SetWaiting(v int32) {
+	x.xxx_hidden_Waiting = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 8)
+}
+
+func (x *PhotoQueueStatus) SetActive(v int32) {
+	x.xxx_hidden_Active = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 8)
+}
+
+func (x *PhotoQueueStatus) SetCompleted(v int32) {
+	x.xxx_hidden_Completed = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 8)
+}
+
+func (x *PhotoQueueStatus) SetFailed(v int32) {
+	x.xxx_hidden_Failed = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
+}
+
+func (x *PhotoQueueStatus) SetPaused(v bool) {
+	x.xxx_hidden_Paused = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
+}
+
+func (x *PhotoQueueStatus) SetConcurrency(v int32) {
+	x.xxx_hidden_Concurrency = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 8)
+}
+
+func (x *PhotoQueueStatus) SetRecentFailures(v []*PhotoFailedJob) {
+	x.xxx_hidden_RecentFailures = &v
+}
+
+func (x *PhotoQueueStatus) HasName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *PhotoQueueStatus) HasWaiting() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *PhotoQueueStatus) HasActive() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *PhotoQueueStatus) HasCompleted() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *PhotoQueueStatus) HasFailed() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+}
+
+func (x *PhotoQueueStatus) HasPaused() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
+func (x *PhotoQueueStatus) HasConcurrency() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *PhotoQueueStatus) ClearName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Name = nil
+}
+
+func (x *PhotoQueueStatus) ClearWaiting() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Waiting = 0
+}
+
+func (x *PhotoQueueStatus) ClearActive() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Active = 0
+}
+
+func (x *PhotoQueueStatus) ClearCompleted() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Completed = 0
+}
+
+func (x *PhotoQueueStatus) ClearFailed() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	x.xxx_hidden_Failed = 0
+}
+
+func (x *PhotoQueueStatus) ClearPaused() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_Paused = false
+}
+
+func (x *PhotoQueueStatus) ClearConcurrency() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_Concurrency = 0
+}
+
+type PhotoQueueStatus_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Name           *string
+	Waiting        *int32
+	Active         *int32
+	Completed      *int32
+	Failed         *int32
+	Paused         *bool
+	Concurrency    *int32
+	RecentFailures []*PhotoFailedJob
+}
+
+func (b0 PhotoQueueStatus_builder) Build() *PhotoQueueStatus {
+	m0 := &PhotoQueueStatus{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Name != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 8)
+		x.xxx_hidden_Name = b.Name
+	}
+	if b.Waiting != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 8)
+		x.xxx_hidden_Waiting = *b.Waiting
+	}
+	if b.Active != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 8)
+		x.xxx_hidden_Active = *b.Active
+	}
+	if b.Completed != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 8)
+		x.xxx_hidden_Completed = *b.Completed
+	}
+	if b.Failed != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
+		x.xxx_hidden_Failed = *b.Failed
+	}
+	if b.Paused != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
+		x.xxx_hidden_Paused = *b.Paused
+	}
+	if b.Concurrency != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
+		x.xxx_hidden_Concurrency = *b.Concurrency
+	}
+	x.xxx_hidden_RecentFailures = &b.RecentFailures
+	return m0
+}
+
+type GetPhotoQueuesRequest struct {
+	state         protoimpl.MessageState `protogen:"opaque.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPhotoQueuesRequest) Reset() {
+	*x = GetPhotoQueuesRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[300]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPhotoQueuesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPhotoQueuesRequest) ProtoMessage() {}
+
+func (x *GetPhotoQueuesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[300]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+type GetPhotoQueuesRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+}
+
+func (b0 GetPhotoQueuesRequest_builder) Build() *GetPhotoQueuesRequest {
+	m0 := &GetPhotoQueuesRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	return m0
+}
+
+type GetPhotoQueuesResponse struct {
+	state             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Queues *[]*PhotoQueueStatus   `protobuf:"bytes,1,rep,name=queues"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *GetPhotoQueuesResponse) Reset() {
+	*x = GetPhotoQueuesResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[301]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPhotoQueuesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPhotoQueuesResponse) ProtoMessage() {}
+
+func (x *GetPhotoQueuesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[301]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GetPhotoQueuesResponse) GetQueues() []*PhotoQueueStatus {
+	if x != nil {
+		if x.xxx_hidden_Queues != nil {
+			return *x.xxx_hidden_Queues
+		}
+	}
+	return nil
+}
+
+func (x *GetPhotoQueuesResponse) SetQueues(v []*PhotoQueueStatus) {
+	x.xxx_hidden_Queues = &v
+}
+
+type GetPhotoQueuesResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Queues []*PhotoQueueStatus
+}
+
+func (b0 GetPhotoQueuesResponse_builder) Build() *GetPhotoQueuesResponse {
+	m0 := &GetPhotoQueuesResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Queues = &b.Queues
+	return m0
+}
+
+type UpdatePhotoQueueRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Name        *string                `protobuf:"bytes,1,opt,name=name"`
+	xxx_hidden_SetPaused   bool                   `protobuf:"varint,2,opt,name=set_paused,json=setPaused"`
+	xxx_hidden_Paused      bool                   `protobuf:"varint,3,opt,name=paused"`
+	xxx_hidden_Concurrency int32                  `protobuf:"varint,4,opt,name=concurrency"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *UpdatePhotoQueueRequest) Reset() {
+	*x = UpdatePhotoQueueRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[302]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePhotoQueueRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePhotoQueueRequest) ProtoMessage() {}
+
+func (x *UpdatePhotoQueueRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[302]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdatePhotoQueueRequest) GetName() string {
+	if x != nil {
+		if x.xxx_hidden_Name != nil {
+			return *x.xxx_hidden_Name
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *UpdatePhotoQueueRequest) GetSetPaused() bool {
+	if x != nil {
+		return x.xxx_hidden_SetPaused
+	}
+	return false
+}
+
+func (x *UpdatePhotoQueueRequest) GetPaused() bool {
+	if x != nil {
+		return x.xxx_hidden_Paused
+	}
+	return false
+}
+
+func (x *UpdatePhotoQueueRequest) GetConcurrency() int32 {
+	if x != nil {
+		return x.xxx_hidden_Concurrency
+	}
+	return 0
+}
+
+func (x *UpdatePhotoQueueRequest) SetName(v string) {
+	x.xxx_hidden_Name = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+}
+
+func (x *UpdatePhotoQueueRequest) SetSetPaused(v bool) {
+	x.xxx_hidden_SetPaused = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *UpdatePhotoQueueRequest) SetPaused(v bool) {
+	x.xxx_hidden_Paused = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *UpdatePhotoQueueRequest) SetConcurrency(v int32) {
+	x.xxx_hidden_Concurrency = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *UpdatePhotoQueueRequest) HasName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *UpdatePhotoQueueRequest) HasSetPaused() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *UpdatePhotoQueueRequest) HasPaused() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *UpdatePhotoQueueRequest) HasConcurrency() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *UpdatePhotoQueueRequest) ClearName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Name = nil
+}
+
+func (x *UpdatePhotoQueueRequest) ClearSetPaused() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_SetPaused = false
+}
+
+func (x *UpdatePhotoQueueRequest) ClearPaused() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Paused = false
+}
+
+func (x *UpdatePhotoQueueRequest) ClearConcurrency() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Concurrency = 0
+}
+
+type UpdatePhotoQueueRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Name        *string
+	SetPaused   *bool
+	Paused      *bool
+	Concurrency *int32
+}
+
+func (b0 UpdatePhotoQueueRequest_builder) Build() *UpdatePhotoQueueRequest {
+	m0 := &UpdatePhotoQueueRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Name != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		x.xxx_hidden_Name = b.Name
+	}
+	if b.SetPaused != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		x.xxx_hidden_SetPaused = *b.SetPaused
+	}
+	if b.Paused != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_Paused = *b.Paused
+	}
+	if b.Concurrency != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_Concurrency = *b.Concurrency
+	}
+	return m0
+}
+
+type UpdatePhotoQueueResponse struct {
+	state            protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Queue *PhotoQueueStatus      `protobuf:"bytes,1,opt,name=queue"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *UpdatePhotoQueueResponse) Reset() {
+	*x = UpdatePhotoQueueResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[303]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePhotoQueueResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePhotoQueueResponse) ProtoMessage() {}
+
+func (x *UpdatePhotoQueueResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[303]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *UpdatePhotoQueueResponse) GetQueue() *PhotoQueueStatus {
+	if x != nil {
+		return x.xxx_hidden_Queue
+	}
+	return nil
+}
+
+func (x *UpdatePhotoQueueResponse) SetQueue(v *PhotoQueueStatus) {
+	x.xxx_hidden_Queue = v
+}
+
+func (x *UpdatePhotoQueueResponse) HasQueue() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Queue != nil
+}
+
+func (x *UpdatePhotoQueueResponse) ClearQueue() {
+	x.xxx_hidden_Queue = nil
+}
+
+type UpdatePhotoQueueResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Queue *PhotoQueueStatus
+}
+
+func (b0 UpdatePhotoQueueResponse_builder) Build() *UpdatePhotoQueueResponse {
+	m0 := &UpdatePhotoQueueResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Queue = b.Queue
+	return m0
+}
+
+type EmptyPhotoQueueRequest struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Name        *string                `protobuf:"bytes,1,opt,name=name"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *EmptyPhotoQueueRequest) Reset() {
+	*x = EmptyPhotoQueueRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[304]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EmptyPhotoQueueRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EmptyPhotoQueueRequest) ProtoMessage() {}
+
+func (x *EmptyPhotoQueueRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[304]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *EmptyPhotoQueueRequest) GetName() string {
+	if x != nil {
+		if x.xxx_hidden_Name != nil {
+			return *x.xxx_hidden_Name
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *EmptyPhotoQueueRequest) SetName(v string) {
+	x.xxx_hidden_Name = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *EmptyPhotoQueueRequest) HasName() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *EmptyPhotoQueueRequest) ClearName() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Name = nil
+}
+
+type EmptyPhotoQueueRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Name *string
+}
+
+func (b0 EmptyPhotoQueueRequest_builder) Build() *EmptyPhotoQueueRequest {
+	m0 := &EmptyPhotoQueueRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Name != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_Name = b.Name
+	}
+	return m0
+}
+
+type EmptyPhotoQueueResponse struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Cleared     int32                  `protobuf:"varint,1,opt,name=cleared"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *EmptyPhotoQueueResponse) Reset() {
+	*x = EmptyPhotoQueueResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[305]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EmptyPhotoQueueResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EmptyPhotoQueueResponse) ProtoMessage() {}
+
+func (x *EmptyPhotoQueueResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[305]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *EmptyPhotoQueueResponse) GetCleared() int32 {
+	if x != nil {
+		return x.xxx_hidden_Cleared
+	}
+	return 0
+}
+
+func (x *EmptyPhotoQueueResponse) SetCleared(v int32) {
+	x.xxx_hidden_Cleared = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 1)
+}
+
+func (x *EmptyPhotoQueueResponse) HasCleared() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *EmptyPhotoQueueResponse) ClearCleared() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Cleared = 0
+}
+
+type EmptyPhotoQueueResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Cleared *int32
+}
+
+func (b0 EmptyPhotoQueueResponse_builder) Build() *EmptyPhotoQueueResponse {
+	m0 := &EmptyPhotoQueueResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Cleared != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 1)
+		x.xxx_hidden_Cleared = *b.Cleared
+	}
+	return m0
+}
+
+type ValidatePhotoLibraryPathsRequest struct {
+	state                        protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Paths             []string               `protobuf:"bytes,1,rep,name=paths"`
+	xxx_hidden_ExclusionPatterns []string               `protobuf:"bytes,2,rep,name=exclusion_patterns,json=exclusionPatterns"`
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
+}
+
+func (x *ValidatePhotoLibraryPathsRequest) Reset() {
+	*x = ValidatePhotoLibraryPathsRequest{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[306]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ValidatePhotoLibraryPathsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ValidatePhotoLibraryPathsRequest) ProtoMessage() {}
+
+func (x *ValidatePhotoLibraryPathsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[306]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ValidatePhotoLibraryPathsRequest) GetPaths() []string {
+	if x != nil {
+		return x.xxx_hidden_Paths
+	}
+	return nil
+}
+
+func (x *ValidatePhotoLibraryPathsRequest) GetExclusionPatterns() []string {
+	if x != nil {
+		return x.xxx_hidden_ExclusionPatterns
+	}
+	return nil
+}
+
+func (x *ValidatePhotoLibraryPathsRequest) SetPaths(v []string) {
+	x.xxx_hidden_Paths = v
+}
+
+func (x *ValidatePhotoLibraryPathsRequest) SetExclusionPatterns(v []string) {
+	x.xxx_hidden_ExclusionPatterns = v
+}
+
+type ValidatePhotoLibraryPathsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Paths             []string
+	ExclusionPatterns []string
+}
+
+func (b0 ValidatePhotoLibraryPathsRequest_builder) Build() *ValidatePhotoLibraryPathsRequest {
+	m0 := &ValidatePhotoLibraryPathsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Paths = b.Paths
+	x.xxx_hidden_ExclusionPatterns = b.ExclusionPatterns
+	return m0
+}
+
+type PhotoLibraryPathValidation struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Path        *string                `protobuf:"bytes,1,opt,name=path"`
+	xxx_hidden_Valid       bool                   `protobuf:"varint,2,opt,name=valid"`
+	xxx_hidden_Message     *string                `protobuf:"bytes,3,opt,name=message"`
+	xxx_hidden_SampleFiles int32                  `protobuf:"varint,4,opt,name=sample_files,json=sampleFiles"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *PhotoLibraryPathValidation) Reset() {
+	*x = PhotoLibraryPathValidation{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[307]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PhotoLibraryPathValidation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PhotoLibraryPathValidation) ProtoMessage() {}
+
+func (x *PhotoLibraryPathValidation) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[307]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *PhotoLibraryPathValidation) GetPath() string {
+	if x != nil {
+		if x.xxx_hidden_Path != nil {
+			return *x.xxx_hidden_Path
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoLibraryPathValidation) GetValid() bool {
+	if x != nil {
+		return x.xxx_hidden_Valid
+	}
+	return false
+}
+
+func (x *PhotoLibraryPathValidation) GetMessage() string {
+	if x != nil {
+		if x.xxx_hidden_Message != nil {
+			return *x.xxx_hidden_Message
+		}
+		return ""
+	}
+	return ""
+}
+
+func (x *PhotoLibraryPathValidation) GetSampleFiles() int32 {
+	if x != nil {
+		return x.xxx_hidden_SampleFiles
+	}
+	return 0
+}
+
+func (x *PhotoLibraryPathValidation) SetPath(v string) {
+	x.xxx_hidden_Path = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 4)
+}
+
+func (x *PhotoLibraryPathValidation) SetValid(v bool) {
+	x.xxx_hidden_Valid = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *PhotoLibraryPathValidation) SetMessage(v string) {
+	x.xxx_hidden_Message = &v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *PhotoLibraryPathValidation) SetSampleFiles(v int32) {
+	x.xxx_hidden_SampleFiles = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *PhotoLibraryPathValidation) HasPath() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
+}
+
+func (x *PhotoLibraryPathValidation) HasValid() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
+}
+
+func (x *PhotoLibraryPathValidation) HasMessage() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *PhotoLibraryPathValidation) HasSampleFiles() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *PhotoLibraryPathValidation) ClearPath() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
+	x.xxx_hidden_Path = nil
+}
+
+func (x *PhotoLibraryPathValidation) ClearValid() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
+	x.xxx_hidden_Valid = false
+}
+
+func (x *PhotoLibraryPathValidation) ClearMessage() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Message = nil
+}
+
+func (x *PhotoLibraryPathValidation) ClearSampleFiles() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_SampleFiles = 0
+}
+
+type PhotoLibraryPathValidation_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Path        *string
+	Valid       *bool
+	Message     *string
+	SampleFiles *int32
+}
+
+func (b0 PhotoLibraryPathValidation_builder) Build() *PhotoLibraryPathValidation {
+	m0 := &PhotoLibraryPathValidation{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Path != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 4)
+		x.xxx_hidden_Path = b.Path
+	}
+	if b.Valid != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
+		x.xxx_hidden_Valid = *b.Valid
+	}
+	if b.Message != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_Message = b.Message
+	}
+	if b.SampleFiles != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_SampleFiles = *b.SampleFiles
+	}
+	return m0
+}
+
+type ValidatePhotoLibraryPathsResponse struct {
+	state                      protoimpl.MessageState         `protogen:"opaque.v1"`
+	xxx_hidden_Results         *[]*PhotoLibraryPathValidation `protobuf:"bytes,1,rep,name=results"`
+	xxx_hidden_InvalidPatterns []string                       `protobuf:"bytes,2,rep,name=invalid_patterns,json=invalidPatterns"`
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *ValidatePhotoLibraryPathsResponse) Reset() {
+	*x = ValidatePhotoLibraryPathsResponse{}
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[308]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ValidatePhotoLibraryPathsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ValidatePhotoLibraryPathsResponse) ProtoMessage() {}
+
+func (x *ValidatePhotoLibraryPathsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mavio_photos_v1_photos_proto_msgTypes[308]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ValidatePhotoLibraryPathsResponse) GetResults() []*PhotoLibraryPathValidation {
+	if x != nil {
+		if x.xxx_hidden_Results != nil {
+			return *x.xxx_hidden_Results
+		}
+	}
+	return nil
+}
+
+func (x *ValidatePhotoLibraryPathsResponse) GetInvalidPatterns() []string {
+	if x != nil {
+		return x.xxx_hidden_InvalidPatterns
+	}
+	return nil
+}
+
+func (x *ValidatePhotoLibraryPathsResponse) SetResults(v []*PhotoLibraryPathValidation) {
+	x.xxx_hidden_Results = &v
+}
+
+func (x *ValidatePhotoLibraryPathsResponse) SetInvalidPatterns(v []string) {
+	x.xxx_hidden_InvalidPatterns = v
+}
+
+type ValidatePhotoLibraryPathsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Results         []*PhotoLibraryPathValidation
+	InvalidPatterns []string
+}
+
+func (b0 ValidatePhotoLibraryPathsResponse_builder) Build() *ValidatePhotoLibraryPathsResponse {
+	m0 := &ValidatePhotoLibraryPathsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Results = &b.Results
+	x.xxx_hidden_InvalidPatterns = b.InvalidPatterns
+	return m0
+}
+
 var File_mavio_photos_v1_photos_proto protoreflect.FileDescriptor
 
 const file_mavio_photos_v1_photos_proto_rawDesc = "" +
@@ -34898,7 +40464,7 @@ const file_mavio_photos_v1_photos_proto_rawDesc = "" +
 	"\tcountries\x18\x0e \x03(\tR\tcountries\x12\x1d\n" +
 	"\n" +
 	"thumb_urls\x18\x0f \x03(\tR\tthumbUrls\x12!\n" +
-	"\fpreview_urls\x18\x10 \x03(\tR\vpreviewUrls\"\xc9\x01\n" +
+	"\fpreview_urls\x18\x10 \x03(\tR\vpreviewUrls\"\x9e\x03\n" +
 	"\x15GetMapClustersRequest\x12\x12\n" +
 	"\x04west\x18\x01 \x01(\x01R\x04west\x12\x14\n" +
 	"\x05south\x18\x02 \x01(\x01R\x05south\x12\x12\n" +
@@ -34906,7 +40472,13 @@ const file_mavio_photos_v1_photos_proto_rawDesc = "" +
 	"\x05north\x18\x04 \x01(\x01R\x05north\x12\x12\n" +
 	"\x04zoom\x18\x05 \x01(\x05R\x04zoom\x12#\n" +
 	"\rwith_partners\x18\x06 \x01(\bR\fwithPartners\x12#\n" +
-	"\rfavorite_only\x18\a \x01(\bR\ffavoriteOnly\"\x8e\x02\n" +
+	"\rfavorite_only\x18\a \x01(\bR\ffavoriteOnly\x12)\n" +
+	"\x10include_archived\x18\b \x01(\bR\x0fincludeArchived\x12,\n" +
+	"\x12with_shared_albums\x18\t \x01(\bR\x10withSharedAlbums\x12;\n" +
+	"\vtaken_after\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"takenAfter\x12=\n" +
+	"\ftaken_before\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\vtakenBefore\"\x8e\x02\n" +
 	"\n" +
 	"MapCluster\x12\x18\n" +
 	"\ageohash\x18\x01 \x01(\tR\ageohash\x12\x1a\n" +
@@ -34949,7 +40521,7 @@ const file_mavio_photos_v1_photos_proto_rawDesc = "" +
 	"\flocked_token\x18\x02 \x01(\tR\vlockedToken\"\x8d\x01\n" +
 	"\x16GetAssetDetailResponse\x121\n" +
 	"\x05asset\x18\x01 \x01(\v2\x1b.mavio.photos.v1.PhotoAssetR\x05asset\x12@\n" +
-	"\rstack_members\x18\x02 \x03(\v2\x1b.mavio.photos.v1.PhotoAssetR\fstackMembers\"\xe6\x03\n" +
+	"\rstack_members\x18\x02 \x03(\v2\x1b.mavio.photos.v1.PhotoAssetR\fstackMembers\"\x8b\x05\n" +
 	"\x13UpdateAssetsRequest\x12#\n" +
 	"\bitem_ids\x18\x01 \x03(\tB\b\xbaH\x05\x92\x01\x02\b\x01R\aitemIds\x125\n" +
 	"\btaken_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\atakenAt\x120\n" +
@@ -34967,7 +40539,11 @@ const file_mavio_photos_v1_photos_proto_rawDesc = "" +
 	" \x01(\bR\vsetFavorite\x12\x1a\n" +
 	"\bfavorite\x18\v \x01(\bR\bfavorite\x12\x12\n" +
 	"\x04tags\x18\f \x03(\tR\x04tags\x12\x19\n" +
-	"\bset_tags\x18\r \x01(\bR\asetTags\"0\n" +
+	"\bset_tags\x18\r \x01(\bR\asetTags\x124\n" +
+	"\x17set_live_photo_video_id\x18\x0e \x01(\bR\x13setLivePhotoVideoId\x12-\n" +
+	"\x13live_photo_video_id\x18\x0f \x01(\tR\x10livePhotoVideoId\x12\x1b\n" +
+	"\ttime_zone\x18\x10 \x01(\tR\btimeZone\x12!\n" +
+	"\flocked_token\x18\x11 \x01(\tR\vlockedToken\"0\n" +
 	"\x14UpdateAssetsResponse\x12\x18\n" +
 	"\aupdated\x18\x01 \x01(\x05R\aupdated\"n\n" +
 	"\x14SetAssetEditsRequest\x12$\n" +
@@ -35380,7 +40956,8 @@ const file_mavio_photos_v1_photos_proto_rawDesc = "" +
 	"\acursors\x18\x01 \x03(\v2\x1b.mavio.photos.v1.SyncCursorR\acursors\"X\n" +
 	"\x15AckSyncCursorsRequest\x12?\n" +
 	"\acursors\x18\x01 \x03(\v2\x1b.mavio.photos.v1.SyncCursorB\b\xbaH\x05\x92\x01\x02\b\x01R\acursors\"\x18\n" +
-	"\x16AckSyncCursorsResponse\"\xea\b\n" +
+	"\x16AckSyncCursorsResponse\"\xb2\n" +
+	"\n" +
 	"\x13SearchPhotosRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x1f\n" +
 	"\vlibrary_ids\x18\x02 \x03(\tR\n" +
@@ -35422,7 +40999,14 @@ const file_mavio_photos_v1_photos_proto_rawDesc = "" +
 	"\rmin_file_size\x18\x1e \x01(\x03R\vminFileSize\x12!\n" +
 	"\foffline_only\x18\x1f \x01(\bR\vofflineOnly\x12%\n" +
 	"\x0egeohash_prefix\x18  \x01(\tR\rgeohashPrefix\x12&\n" +
-	"\x0fpartner_user_id\x18! \x01(\tR\rpartnerUserId\"\x86\x01\n" +
+	"\x0fpartner_user_id\x18! \x01(\tR\rpartnerUserId\x12\x19\n" +
+	"\bhas_bbox\x18\" \x01(\bR\ahasBbox\x12\x12\n" +
+	"\x04west\x18# \x01(\x01R\x04west\x12\x14\n" +
+	"\x05south\x18$ \x01(\x01R\x05south\x12\x12\n" +
+	"\x04east\x18% \x01(\x01R\x04east\x12\x14\n" +
+	"\x05north\x18& \x01(\x01R\x05north\x12)\n" +
+	"\x10include_archived\x18' \x01(\bR\x0fincludeArchived\x12,\n" +
+	"\x12with_shared_albums\x18( \x01(\bR\x10withSharedAlbums\"\x86\x01\n" +
 	"\x14SearchPhotosResponse\x123\n" +
 	"\x06assets\x18\x01 \x03(\v2\x1b.mavio.photos.v1.PhotoAssetR\x06assets\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\x12#\n" +
@@ -35900,7 +41484,180 @@ const file_mavio_photos_v1_photos_proto_rawDesc = "" +
 	"quotaBytes\x12#\n" +
 	"\rstorage_label\x18\x03 \x01(\tR\fstorageLabel\"c\n" +
 	"!AdminUpdateUserPhotoQuotaResponse\x12>\n" +
-	"\bsettings\x18\x01 \x01(\v2\".mavio.photos.v1.PhotoUserSettingsR\bsettings*j\n" +
+	"\bsettings\x18\x01 \x01(\v2\".mavio.photos.v1.PhotoUserSettingsR\bsettings\"\x18\n" +
+	"\x16RestoreAllTrashRequest\"5\n" +
+	"\x17RestoreAllTrashResponse\x12\x1a\n" +
+	"\brestored\x18\x01 \x01(\x05R\brestored\"\xbf\x01\n" +
+	"\x0ePhotoAssetFile\x12\x12\n" +
+	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1a\n" +
+	"\bfilename\x18\x02 \x01(\tR\bfilename\x12\x1d\n" +
+	"\n" +
+	"size_bytes\x18\x03 \x01(\x03R\tsizeBytes\x12;\n" +
+	"\vmodified_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"modifiedAt\x12!\n" +
+	"\fdownload_url\x18\x05 \x01(\tR\vdownloadUrl\"`\n" +
+	"\x15ListAssetFilesRequest\x12$\n" +
+	"\aitem_id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x06itemId\x12!\n" +
+	"\flocked_token\x18\x02 \x01(\tR\vlockedToken\"O\n" +
+	"\x16ListAssetFilesResponse\x125\n" +
+	"\x05files\x18\x01 \x03(\v2\x1f.mavio.photos.v1.PhotoAssetFileR\x05files\"}\n" +
+	"\x16DeleteAssetFileRequest\x12$\n" +
+	"\aitem_id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\x06itemId\x12\x1a\n" +
+	"\x04kind\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04kind\x12!\n" +
+	"\flocked_token\x18\x03 \x01(\tR\vlockedToken\"\x19\n" +
+	"\x17DeleteAssetFileResponse\"?\n" +
+	"\x13DeletePersonRequest\x12(\n" +
+	"\tperson_id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\bpersonId\"\x16\n" +
+	"\x14DeletePersonResponse\">\n" +
+	"\x13DeletePeopleRequest\x12'\n" +
+	"\n" +
+	"person_ids\x18\x01 \x03(\tB\b\xbaH\x05\x92\x01\x02\b\x01R\tpersonIds\"0\n" +
+	"\x14DeletePeopleResponse\x12\x18\n" +
+	"\adeleted\x18\x01 \x01(\x05R\adeleted\"\xb8\x01\n" +
+	"\x17BulkUpdatePeopleRequest\x12'\n" +
+	"\n" +
+	"person_ids\x18\x01 \x03(\tB\b\xbaH\x05\x92\x01\x02\b\x01R\tpersonIds\x12\x1d\n" +
+	"\n" +
+	"set_hidden\x18\x02 \x01(\bR\tsetHidden\x12\x16\n" +
+	"\x06hidden\x18\x03 \x01(\bR\x06hidden\x12!\n" +
+	"\fset_favorite\x18\x04 \x01(\bR\vsetFavorite\x12\x1a\n" +
+	"\bfavorite\x18\x05 \x01(\bR\bfavorite\"4\n" +
+	"\x18BulkUpdatePeopleResponse\x12\x18\n" +
+	"\aupdated\x18\x01 \x01(\x05R\aupdated\"\xe0\x01\n" +
+	"\x14ReassignFacesRequest\x12\x19\n" +
+	"\bface_ids\x18\x01 \x03(\tR\afaceIds\x12(\n" +
+	"\x10source_person_id\x18\x02 \x01(\tR\x0esourcePersonId\x12\x19\n" +
+	"\bitem_ids\x18\x03 \x03(\tR\aitemIds\x12(\n" +
+	"\x10target_person_id\x18\x04 \x01(\tR\x0etargetPersonId\x12&\n" +
+	"\x0fnew_person_name\x18\x05 \x01(\tR\rnewPersonName\x12\x16\n" +
+	"\x06detach\x18\x06 \x01(\bR\x06detach\"m\n" +
+	"\x15ReassignFacesResponse\x12\x1e\n" +
+	"\n" +
+	"reassigned\x18\x01 \x01(\x05R\n" +
+	"reassigned\x124\n" +
+	"\x06person\x18\x02 \x01(\v2\x1c.mavio.photos.v1.PhotoPersonR\x06person\"A\n" +
+	"\x15GetPersonStatsRequest\x12(\n" +
+	"\tperson_id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\bpersonId\"{\n" +
+	"\x16GetPersonStatsResponse\x12\x1f\n" +
+	"\vphoto_count\x18\x01 \x01(\x05R\n" +
+	"photoCount\x12\x1f\n" +
+	"\vvideo_count\x18\x02 \x01(\x05R\n" +
+	"videoCount\x12\x1f\n" +
+	"\vtotal_count\x18\x03 \x01(\x05R\n" +
+	"totalCount\"~\n" +
+	"\x16BulkSharePeopleRequest\x12'\n" +
+	"\n" +
+	"person_ids\x18\x01 \x03(\tB\b\xbaH\x05\x92\x01\x02\b\x01R\tpersonIds\x12#\n" +
+	"\buser_ids\x18\x02 \x03(\tB\b\xbaH\x05\x92\x01\x02\b\x01R\auserIds\x12\x16\n" +
+	"\x06revoke\x18\x03 \x01(\bR\x06revoke\"3\n" +
+	"\x17BulkSharePeopleResponse\x12\x18\n" +
+	"\aupdated\x18\x01 \x01(\x05R\aupdated\"\x8e\x01\n" +
+	"\x1bGetSearchSuggestionsRequest\x12\x1c\n" +
+	"\x05field\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x05field\x12\x16\n" +
+	"\x06prefix\x18\x02 \x01(\tR\x06prefix\x12\x14\n" +
+	"\x05limit\x18\x03 \x01(\x05R\x05limit\x12#\n" +
+	"\rwith_partners\x18\x04 \x01(\bR\fwithPartners\"6\n" +
+	"\x1cGetSearchSuggestionsResponse\x12\x16\n" +
+	"\x06values\x18\x01 \x03(\tR\x06values\"U\n" +
+	"\x15GetSearchStatsRequest\x12<\n" +
+	"\x06filter\x18\x01 \x01(\v2$.mavio.photos.v1.SearchPhotosRequestR\x06filter\"p\n" +
+	"\x16GetSearchStatsResponse\x12\x14\n" +
+	"\x05total\x18\x01 \x01(\x05R\x05total\x12\x1f\n" +
+	"\vphoto_count\x18\x02 \x01(\x05R\n" +
+	"photoCount\x12\x1f\n" +
+	"\vvideo_count\x18\x03 \x01(\x05R\n" +
+	"videoCount\"H\n" +
+	"\x18DuplicateWorkflowRequest\x12,\n" +
+	"\vworkflow_id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\n" +
+	"workflowId\"W\n" +
+	"\x19DuplicateWorkflowResponse\x12:\n" +
+	"\bworkflow\x18\x01 \x01(\v2\x1e.mavio.photos.v1.PhotoWorkflowR\bworkflow\"\xbf\x01\n" +
+	"\x15PhotoWorkflowTemplate\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x18\n" +
+	"\atrigger\x18\x04 \x01(\tR\atrigger\x12!\n" +
+	"\ffilters_json\x18\x05 \x01(\tR\vfiltersJson\x12!\n" +
+	"\factions_json\x18\x06 \x01(\tR\vactionsJson\"\x1e\n" +
+	"\x1cListWorkflowTemplatesRequest\"e\n" +
+	"\x1dListWorkflowTemplatesResponse\x12D\n" +
+	"\ttemplates\x18\x01 \x03(\v2&.mavio.photos.v1.PhotoWorkflowTemplateR\ttemplates\"\x93\b\n" +
+	"\x11PhotoSystemConfig\x12%\n" +
+	"\x0ethumbnail_size\x18\x01 \x01(\x05R\rthumbnailSize\x12!\n" +
+	"\fpreview_size\x18\x02 \x01(\x05R\vpreviewSize\x12#\n" +
+	"\rfullsize_size\x18\x03 \x01(\x05R\ffullsizeSize\x12#\n" +
+	"\rimage_quality\x18\x04 \x01(\x05R\fimageQuality\x12*\n" +
+	"\x11extract_raw_embed\x18\x05 \x01(\bR\x0fextractRawEmbed\x12\x1f\n" +
+	"\vvideo_codec\x18\x06 \x01(\tR\n" +
+	"videoCodec\x12\x1b\n" +
+	"\tvideo_crf\x18\a \x01(\x05R\bvideoCrf\x120\n" +
+	"\x14video_max_resolution\x18\b \x01(\x05R\x12videoMaxResolution\x12#\n" +
+	"\rvideo_hwaccel\x18\t \x01(\bR\fvideoHwaccel\x12,\n" +
+	"\x12video_tone_mapping\x18\n" +
+	" \x01(\tR\x10videoToneMapping\x12\"\n" +
+	"\rml_clip_model\x18\v \x01(\tR\vmlClipModel\x12\"\n" +
+	"\rml_face_model\x18\f \x01(\tR\vmlFaceModel\x12 \n" +
+	"\fml_ocr_model\x18\r \x01(\tR\n" +
+	"mlOcrModel\x12)\n" +
+	"\x11ml_min_face_score\x18\x0e \x01(\x02R\x0emlMinFaceScore\x12/\n" +
+	"\x14ml_max_face_distance\x18\x0f \x01(\x02R\x11mlMaxFaceDistance\x12/\n" +
+	"\x14ml_default_min_faces\x18\x10 \x01(\x05R\x11mlDefaultMinFaces\x12)\n" +
+	"\x11ml_clip_min_score\x18\x11 \x01(\x02R\x0emlClipMinScore\x121\n" +
+	"\x15ml_ocr_max_resolution\x18\x12 \x01(\x05R\x12mlOcrMaxResolution\x12/\n" +
+	"\x14ml_model_ttl_seconds\x18\x13 \x01(\x05R\x11mlModelTtlSeconds\x121\n" +
+	"\x15ml_prefer_hardware_ep\x18\x14 \x01(\bR\x12mlPreferHardwareEp\x120\n" +
+	"\x14trash_retention_days\x18\x15 \x01(\x05R\x12trashRetentionDays\x128\n" +
+	"\x18default_storage_template\x18\x16 \x01(\tR\x16defaultStorageTemplate\x12+\n" +
+	"\x12map_light_tile_url\x18\x17 \x01(\tR\x0fmapLightTileUrl\x12)\n" +
+	"\x11map_dark_tile_url\x18\x18 \x01(\tR\x0emapDarkTileUrl\"\x1d\n" +
+	"\x1bGetPhotoSystemConfigRequest\"Z\n" +
+	"\x1cGetPhotoSystemConfigResponse\x12:\n" +
+	"\x06config\x18\x01 \x01(\v2\".mavio.photos.v1.PhotoSystemConfigR\x06config\"d\n" +
+	"\x1eUpdatePhotoSystemConfigRequest\x12B\n" +
+	"\x06config\x18\x01 \x01(\v2\".mavio.photos.v1.PhotoSystemConfigB\x06\xbaH\x03\xc8\x01\x01R\x06config\"]\n" +
+	"\x1fUpdatePhotoSystemConfigResponse\x12:\n" +
+	"\x06config\x18\x01 \x01(\v2\".mavio.photos.v1.PhotoSystemConfigR\x06config\"\xad\x01\n" +
+	"\x0ePhotoFailedJob\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05queue\x18\x02 \x01(\tR\x05queue\x12\x17\n" +
+	"\aitem_id\x18\x03 \x01(\tR\x06itemId\x12#\n" +
+	"\rerror_message\x18\x04 \x01(\tR\ferrorMessage\x127\n" +
+	"\tfailed_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\bfailedAt\"\x92\x02\n" +
+	"\x10PhotoQueueStatus\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
+	"\awaiting\x18\x02 \x01(\x05R\awaiting\x12\x16\n" +
+	"\x06active\x18\x03 \x01(\x05R\x06active\x12\x1c\n" +
+	"\tcompleted\x18\x04 \x01(\x05R\tcompleted\x12\x16\n" +
+	"\x06failed\x18\x05 \x01(\x05R\x06failed\x12\x16\n" +
+	"\x06paused\x18\x06 \x01(\bR\x06paused\x12 \n" +
+	"\vconcurrency\x18\a \x01(\x05R\vconcurrency\x12H\n" +
+	"\x0frecent_failures\x18\b \x03(\v2\x1f.mavio.photos.v1.PhotoFailedJobR\x0erecentFailures\"\x17\n" +
+	"\x15GetPhotoQueuesRequest\"S\n" +
+	"\x16GetPhotoQueuesResponse\x129\n" +
+	"\x06queues\x18\x01 \x03(\v2!.mavio.photos.v1.PhotoQueueStatusR\x06queues\"\x8e\x01\n" +
+	"\x17UpdatePhotoQueueRequest\x12\x1a\n" +
+	"\x04name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\x12\x1d\n" +
+	"\n" +
+	"set_paused\x18\x02 \x01(\bR\tsetPaused\x12\x16\n" +
+	"\x06paused\x18\x03 \x01(\bR\x06paused\x12 \n" +
+	"\vconcurrency\x18\x04 \x01(\x05R\vconcurrency\"S\n" +
+	"\x18UpdatePhotoQueueResponse\x127\n" +
+	"\x05queue\x18\x01 \x01(\v2!.mavio.photos.v1.PhotoQueueStatusR\x05queue\"4\n" +
+	"\x16EmptyPhotoQueueRequest\x12\x1a\n" +
+	"\x04name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04name\"3\n" +
+	"\x17EmptyPhotoQueueResponse\x12\x18\n" +
+	"\acleared\x18\x01 \x01(\x05R\acleared\"g\n" +
+	" ValidatePhotoLibraryPathsRequest\x12\x14\n" +
+	"\x05paths\x18\x01 \x03(\tR\x05paths\x12-\n" +
+	"\x12exclusion_patterns\x18\x02 \x03(\tR\x11exclusionPatterns\"\x83\x01\n" +
+	"\x1aPhotoLibraryPathValidation\x12\x12\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x12\x14\n" +
+	"\x05valid\x18\x02 \x01(\bR\x05valid\x12\x18\n" +
+	"\amessage\x18\x03 \x01(\tR\amessage\x12!\n" +
+	"\fsample_files\x18\x04 \x01(\x05R\vsampleFiles\"\x95\x01\n" +
+	"!ValidatePhotoLibraryPathsResponse\x12E\n" +
+	"\aresults\x18\x01 \x03(\v2+.mavio.photos.v1.PhotoLibraryPathValidationR\aresults\x12)\n" +
+	"\x10invalid_patterns\x18\x02 \x03(\tR\x0finvalidPatterns*j\n" +
 	"\x0ePhotoMediaType\x12 \n" +
 	"\x1cPHOTO_MEDIA_TYPE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16PHOTO_MEDIA_TYPE_IMAGE\x10\x01\x12\x1a\n" +
@@ -35956,7 +41713,7 @@ const file_mavio_photos_v1_photos_proto_rawDesc = "" +
 	"\fCreateMemory\x12$.mavio.photos.v1.CreateMemoryRequest\x1a%.mavio.photos.v1.CreateMemoryResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/v1/photos/memories\x12}\n" +
 	"\fDeleteMemory\x12$.mavio.photos.v1.DeleteMemoryRequest\x1a%.mavio.photos.v1.DeleteMemoryResponse\" \x82\xd3\xe4\x93\x02\x1a*\x18/v1/photos/memories/{id}\x12\x99\x01\n" +
 	"\x12UpdateMemoryAssets\x12*.mavio.photos.v1.UpdateMemoryAssetsRequest\x1a+.mavio.photos.v1.UpdateMemoryAssetsResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\x1a\x1f/v1/photos/memories/{id}/assets\x12\x95\x01\n" +
-	"\x12GetCalendarHeatmap\x12*.mavio.photos.v1.GetCalendarHeatmapRequest\x1a+.mavio.photos.v1.GetCalendarHeatmapResponse\"&\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/photos/timeline/heatmap\x90\x02\x012\xb7\"\n" +
+	"\x12GetCalendarHeatmap\x12*.mavio.photos.v1.GetCalendarHeatmapRequest\x1a+.mavio.photos.v1.GetCalendarHeatmapResponse\"&\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/photos/timeline/heatmap\x90\x02\x012\xf2%\n" +
 	"\x11PhotoAssetService\x12\x89\x01\n" +
 	"\x0eGetAssetDetail\x12&.mavio.photos.v1.GetAssetDetailRequest\x1a'.mavio.photos.v1.GetAssetDetailResponse\"&\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/photos/assets/{item_id}\x90\x02\x01\x12y\n" +
 	"\fUpdateAssets\x12$.mavio.photos.v1.UpdateAssetsRequest\x1a%.mavio.photos.v1.UpdateAssetsResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*2\x11/v1/photos/assets\x12\x8c\x01\n" +
@@ -35965,7 +41722,10 @@ const file_mavio_photos_v1_photos_proto_rawDesc = "" +
 	"\rRestoreAssets\x12%.mavio.photos.v1.RestoreAssetsRequest\x1a&.mavio.photos.v1.RestoreAssetsResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/photos/assets:restore\x12\xa1\x01\n" +
 	"\x17DeleteAssetsPermanently\x12/.mavio.photos.v1.DeleteAssetsPermanentlyRequest\x1a0.mavio.photos.v1.DeleteAssetsPermanentlyResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/photos/assets:delete\x12x\n" +
 	"\n" +
-	"EmptyTrash\x12\".mavio.photos.v1.EmptyTrashRequest\x1a#.mavio.photos.v1.EmptyTrashResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v1/photos/trash:empty\x12\x92\x01\n" +
+	"EmptyTrash\x12\".mavio.photos.v1.EmptyTrashRequest\x1a#.mavio.photos.v1.EmptyTrashResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v1/photos/trash:empty\x12\x8d\x01\n" +
+	"\x0fRestoreAllTrash\x12'.mavio.photos.v1.RestoreAllTrashRequest\x1a(.mavio.photos.v1.RestoreAllTrashResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/photos/trash:restore-all\x12\x8f\x01\n" +
+	"\x0eListAssetFiles\x12&.mavio.photos.v1.ListAssetFilesRequest\x1a'.mavio.photos.v1.ListAssetFilesResponse\",\x82\xd3\xe4\x93\x02#\x12!/v1/photos/assets/{item_id}/files\x90\x02\x01\x12\x96\x01\n" +
+	"\x0fDeleteAssetFile\x12'.mavio.photos.v1.DeleteAssetFileRequest\x1a(.mavio.photos.v1.DeleteAssetFileResponse\"0\x82\xd3\xe4\x93\x02**(/v1/photos/assets/{item_id}/files/{kind}\x12\x92\x01\n" +
 	"\x12UnlockLockedFolder\x12*.mavio.photos.v1.UnlockLockedFolderRequest\x1a+.mavio.photos.v1.UnlockLockedFolderResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/photos/locked:unlock\x12\x88\x01\n" +
 	"\x0fCheckAssetsBulk\x12'.mavio.photos.v1.CheckAssetsBulkRequest\x1a(.mavio.photos.v1.CheckAssetsBulkResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/photos/assets:check\x12\x9f\x01\n" +
 	"\x14VerifyBackedUpAssets\x12,.mavio.photos.v1.VerifyBackedUpAssetsRequest\x1a-.mavio.photos.v1.VerifyBackedUpAssetsResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/photos/assets:verify-backup\x12x\n" +
@@ -36010,7 +41770,7 @@ const file_mavio_photos_v1_photos_proto_rawDesc = "" +
 	"\x11AddAssetsToAlbums\x12).mavio.photos.v1.AddAssetsToAlbumsRequest\x1a*.mavio.photos.v1.AddAssetsToAlbumsResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/photos/albums:add-assets\x12\xa6\x01\n" +
 	"\x13GetAlbumMapClusters\x12+.mavio.photos.v1.GetAlbumMapClustersRequest\x1a,.mavio.photos.v1.GetAlbumMapClustersResponse\"4\x82\xd3\xe4\x93\x02+\x12)/v1/photos/albums/{album_id}/map/clusters\x90\x02\x01\x12\x82\x01\n" +
 	"\rGetAlbumStats\x12%.mavio.photos.v1.GetAlbumStatsRequest\x1a&.mavio.photos.v1.GetAlbumStatsResponse\"\"\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/photos/albums:stats\x90\x02\x01\x12\xad\x01\n" +
-	"\x15GetAlbumContributions\x12-.mavio.photos.v1.GetAlbumContributionsRequest\x1a..mavio.photos.v1.GetAlbumContributionsResponse\"5\x82\xd3\xe4\x93\x02,\x12*/v1/photos/albums/{album_id}/contributions\x90\x02\x012\xe4\x0f\n" +
+	"\x15GetAlbumContributions\x12-.mavio.photos.v1.GetAlbumContributionsRequest\x1a..mavio.photos.v1.GetAlbumContributionsResponse\"5\x82\xd3\xe4\x93\x02,\x12*/v1/photos/albums/{album_id}/contributions\x90\x02\x012\xa9\x16\n" +
 	"\x12PhotoPersonService\x12s\n" +
 	"\n" +
 	"ListPeople\x12\".mavio.photos.v1.ListPeopleRequest\x1a#.mavio.photos.v1.ListPeopleResponse\"\x1c\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/photos/people\x90\x02\x01\x12|\n" +
@@ -36027,7 +41787,13 @@ const file_mavio_photos_v1_photos_proto_rawDesc = "" +
 	"\x11ListClusterGroups\x12).mavio.photos.v1.ListClusterGroupsRequest\x1a*.mavio.photos.v1.ListClusterGroupsResponse\"$\x82\xd3\xe4\x93\x02\x1b\x12\x19/v1/photos/cluster-groups\x90\x02\x01\x12\x93\x01\n" +
 	"\x12CreateClusterGroup\x12*.mavio.photos.v1.CreateClusterGroupRequest\x1a+.mavio.photos.v1.CreateClusterGroupResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/photos/cluster-groups\x12\x9d\x01\n" +
 	"\x10JoinClusterGroup\x12(.mavio.photos.v1.JoinClusterGroupRequest\x1a).mavio.photos.v1.JoinClusterGroupResponse\"4\x82\xd3\xe4\x93\x02.:\x01*\")/v1/photos/cluster-groups/{group_id}:join\x12\xa3\x01\n" +
-	"\x11LeaveClusterGroup\x12).mavio.photos.v1.LeaveClusterGroupRequest\x1a*.mavio.photos.v1.LeaveClusterGroupResponse\"7\x82\xd3\xe4\x93\x021*//v1/photos/cluster-groups/{group_id}/members/me2\xe5\f\n" +
+	"\x11LeaveClusterGroup\x12).mavio.photos.v1.LeaveClusterGroupRequest\x1a*.mavio.photos.v1.LeaveClusterGroupResponse\"7\x82\xd3\xe4\x93\x021*//v1/photos/cluster-groups/{group_id}/members/me\x12\x82\x01\n" +
+	"\fDeletePerson\x12$.mavio.photos.v1.DeletePersonRequest\x1a%.mavio.photos.v1.DeletePersonResponse\"%\x82\xd3\xe4\x93\x02\x1f*\x1d/v1/photos/people/{person_id}\x12\x85\x01\n" +
+	"\fDeletePeople\x12$.mavio.photos.v1.DeletePeopleRequest\x1a%.mavio.photos.v1.DeletePeopleResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/v1/photos/people:bulk-delete\x12\x85\x01\n" +
+	"\x10BulkUpdatePeople\x12(.mavio.photos.v1.BulkUpdatePeopleRequest\x1a).mavio.photos.v1.BulkUpdatePeopleResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*2\x11/v1/photos/people\x12\x89\x01\n" +
+	"\rReassignFaces\x12%.mavio.photos.v1.ReassignFacesRequest\x1a&.mavio.photos.v1.ReassignFacesResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/v1/photos/faces:bulk-reassign\x12\x91\x01\n" +
+	"\x0eGetPersonStats\x12&.mavio.photos.v1.GetPersonStatsRequest\x1a'.mavio.photos.v1.GetPersonStatsResponse\".\x82\xd3\xe4\x93\x02%\x12#/v1/photos/people/{person_id}/stats\x90\x02\x01\x12\x8d\x01\n" +
+	"\x0fBulkSharePeople\x12'.mavio.photos.v1.BulkSharePeopleRequest\x1a(.mavio.photos.v1.BulkSharePeopleResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/photos/people:bulk-share2\xe5\f\n" +
 	"\x11PhotoShareService\x12{\n" +
 	"\fListPartners\x12$.mavio.photos.v1.ListPartnersRequest\x1a%.mavio.photos.v1.ListPartnersResponse\"\x1e\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/photos/partners\x90\x02\x01\x12u\n" +
 	"\n" +
@@ -36044,7 +41810,8 @@ const file_mavio_photos_v1_photos_proto_rawDesc = "" +
 	"\x10PhotoSyncService\x12Z\n" +
 	"\vStreamDelta\x12#.mavio.photos.v1.StreamDeltaRequest\x1a$.mavio.photos.v1.StreamDeltaResponse0\x01\x12\x85\x01\n" +
 	"\x0eGetSyncCursors\x12&.mavio.photos.v1.GetSyncCursorsRequest\x1a'.mavio.photos.v1.GetSyncCursorsResponse\"\"\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/photos/sync/cursors\x90\x02\x01\x12\x89\x01\n" +
-	"\x0eAckSyncCursors\x12&.mavio.photos.v1.AckSyncCursorsRequest\x1a'.mavio.photos.v1.AckSyncCursorsResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/v1/photos/sync/cursors:ack2\xcd\b\n" +
+	"\x0eAckSyncCursors\x12&.mavio.photos.v1.AckSyncCursorsRequest\x1a'.mavio.photos.v1.AckSyncCursorsResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/v1/photos/sync/cursors:ack2\xf5\n" +
+	"\n" +
 	"\x12PhotoSearchService\x12y\n" +
 	"\fSearchPhotos\x12$.mavio.photos.v1.SearchPhotosRequest\x1a%.mavio.photos.v1.SearchPhotosResponse\"\x1c\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/photos/search\x90\x02\x01\x12\x87\x01\n" +
 	"\rSearchSimilar\x12%.mavio.photos.v1.SearchSimilarRequest\x1a&.mavio.photos.v1.SearchSimilarResponse\"'\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/photos/search/similar\x90\x02\x01\x12\x8d\x01\n" +
@@ -36054,22 +41821,25 @@ const file_mavio_photos_v1_photos_proto_rawDesc = "" +
 	"\x0fListLargeAssets\x12'.mavio.photos.v1.ListLargeAssetsRequest\x1a(.mavio.photos.v1.ListLargeAssetsResponse\"\"\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/photos/search/large\x90\x02\x01\x12s\n" +
 	"\n" +
 	"ListPlaces\x12\".mavio.photos.v1.ListPlacesRequest\x1a#.mavio.photos.v1.ListPlacesResponse\"\x1c\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/photos/places\x90\x02\x01\x12\x8c\x01\n" +
-	"\x0eReverseGeocode\x12&.mavio.photos.v1.ReverseGeocodeRequest\x1a'.mavio.photos.v1.ReverseGeocodeResponse\")\x82\xd3\xe4\x93\x02 \x12\x1e/v1/photos/map/reverse-geocode\x90\x02\x012\xeb\x05\n" +
+	"\x0eReverseGeocode\x12&.mavio.photos.v1.ReverseGeocodeRequest\x1a'.mavio.photos.v1.ReverseGeocodeResponse\")\x82\xd3\xe4\x93\x02 \x12\x1e/v1/photos/map/reverse-geocode\x90\x02\x01\x12\x9d\x01\n" +
+	"\x14GetSearchSuggestions\x12,.mavio.photos.v1.GetSearchSuggestionsRequest\x1a-.mavio.photos.v1.GetSearchSuggestionsResponse\"(\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/photos/search/suggestions\x90\x02\x01\x12\x85\x01\n" +
+	"\x0eGetSearchStats\x12&.mavio.photos.v1.GetSearchStatsRequest\x1a'.mavio.photos.v1.GetSearchStatsResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/photos/search/stats2\xeb\x05\n" +
 	"\x0fPhotoTagService\x12k\n" +
 	"\bListTags\x12 .mavio.photos.v1.ListTagsRequest\x1a!.mavio.photos.v1.ListTagsResponse\"\x1a\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/photos/tags\x90\x02\x01\x12n\n" +
 	"\tCreateTag\x12!.mavio.photos.v1.CreateTagRequest\x1a\".mavio.photos.v1.CreateTagResponse\"\x1a\x82\xd3\xe4\x93\x02\x14:\x01*\"\x0f/v1/photos/tags\x12w\n" +
 	"\tUpdateTag\x12!.mavio.photos.v1.UpdateTagRequest\x1a\".mavio.photos.v1.UpdateTagResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*2\x18/v1/photos/tags/{tag_id}\x12t\n" +
 	"\tDeleteTag\x12!.mavio.photos.v1.DeleteTagRequest\x1a\".mavio.photos.v1.DeleteTagResponse\" \x82\xd3\xe4\x93\x02\x1a*\x18/v1/photos/tags/{tag_id}\x12~\n" +
 	"\tTagAssets\x12!.mavio.photos.v1.TagAssetsRequest\x1a\".mavio.photos.v1.TagAssetsResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/photos/tags/{tag_id}/assets\x12\x8b\x01\n" +
-	"\vUntagAssets\x12#.mavio.photos.v1.UntagAssetsRequest\x1a$.mavio.photos.v1.UntagAssetsResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/v1/photos/tags/{tag_id}/assets:remove2\xeb\x06\n" +
+	"\vUntagAssets\x12#.mavio.photos.v1.UntagAssetsRequest\x1a$.mavio.photos.v1.UntagAssetsResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/v1/photos/tags/{tag_id}/assets:remove2\xb5\t\n" +
 	"\x14PhotoWorkflowService\x12\x7f\n" +
 	"\rListWorkflows\x12%.mavio.photos.v1.ListWorkflowsRequest\x1a&.mavio.photos.v1.ListWorkflowsResponse\"\x1f\x82\xd3\xe4\x93\x02\x16\x12\x14/v1/photos/workflows\x90\x02\x01\x12\x82\x01\n" +
 	"\x0eCreateWorkflow\x12&.mavio.photos.v1.CreateWorkflowRequest\x1a'.mavio.photos.v1.CreateWorkflowResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/photos/workflows\x12\x90\x01\n" +
 	"\x0eUpdateWorkflow\x12&.mavio.photos.v1.UpdateWorkflowRequest\x1a'.mavio.photos.v1.UpdateWorkflowResponse\"-\x82\xd3\xe4\x93\x02':\x01*2\"/v1/photos/workflows/{workflow_id}\x12\x8d\x01\n" +
 	"\x0eDeleteWorkflow\x12&.mavio.photos.v1.DeleteWorkflowRequest\x1a'.mavio.photos.v1.DeleteWorkflowResponse\"*\x82\xd3\xe4\x93\x02$*\"/v1/photos/workflows/{workflow_id}\x12\x8b\x01\n" +
 	"\vRunWorkflow\x12#.mavio.photos.v1.RunWorkflowRequest\x1a$.mavio.photos.v1.RunWorkflowResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/v1/photos/workflows/{workflow_id}:run\x12\x9b\x01\n" +
-	"\x10ListWorkflowLogs\x12(.mavio.photos.v1.ListWorkflowLogsRequest\x1a).mavio.photos.v1.ListWorkflowLogsResponse\"2\x82\xd3\xe4\x93\x02)\x12'/v1/photos/workflows/{workflow_id}/logs\x90\x02\x012\xb6\n" +
-	"\n" +
+	"\x10ListWorkflowLogs\x12(.mavio.photos.v1.ListWorkflowLogsRequest\x1a).mavio.photos.v1.ListWorkflowLogsResponse\"2\x82\xd3\xe4\x93\x02)\x12'/v1/photos/workflows/{workflow_id}/logs\x90\x02\x01\x12\xa3\x01\n" +
+	"\x11DuplicateWorkflow\x12).mavio.photos.v1.DuplicateWorkflowRequest\x1a*.mavio.photos.v1.DuplicateWorkflowResponse\"7\x82\xd3\xe4\x93\x021:\x01*\",/v1/photos/workflows/{workflow_id}:duplicate\x12\xa1\x01\n" +
+	"\x15ListWorkflowTemplates\x12-.mavio.photos.v1.ListWorkflowTemplatesRequest\x1a..mavio.photos.v1.ListWorkflowTemplatesResponse\")\x82\xd3\xe4\x93\x02 \x12\x1e/v1/photos/workflows/templates\x90\x02\x012\xdb\x11\n" +
 	"\x11PhotoAdminService\x12\xaf\x01\n" +
 	"\x16PreviewStorageTemplate\x12..mavio.photos.v1.PreviewStorageTemplateRequest\x1a/.mavio.photos.v1.PreviewStorageTemplateResponse\"4\x82\xd3\xe4\x93\x02.:\x01*\")/v1/photos/admin/storage-template:preview\x12\xbe\x01\n" +
 	"\x1bRunStorageTemplateMigration\x123.mavio.photos.v1.RunStorageTemplateMigrationRequest\x1a4.mavio.photos.v1.RunStorageTemplateMigrationResponse\"4\x82\xd3\xe4\x93\x02.:\x01*\")/v1/photos/admin/storage-template:migrate\x12\x89\x01\n" +
@@ -36078,11 +41848,17 @@ const file_mavio_photos_v1_photos_proto_rawDesc = "" +
 	"\x11RunIntegrityCheck\x12).mavio.photos.v1.RunIntegrityCheckRequest\x1a*.mavio.photos.v1.RunIntegrityCheckResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/v1/photos/admin/integrity:run\x12\x9a\x01\n" +
 	"\x14ListIntegrityReports\x12,.mavio.photos.v1.ListIntegrityReportsRequest\x1a-.mavio.photos.v1.ListIntegrityReportsResponse\"%\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/photos/admin/integrity\x90\x02\x01\x12\xb4\x01\n" +
 	"\x16ResolveIntegrityReport\x12..mavio.photos.v1.ResolveIntegrityReportRequest\x1a/.mavio.photos.v1.ResolveIntegrityReportResponse\"9\x82\xd3\xe4\x93\x023:\x01*\"./v1/photos/admin/integrity/{report_id}:resolve\x12\xb5\x01\n" +
-	"\x19AdminUpdateUserPhotoQuota\x121.mavio.photos.v1.AdminUpdateUserPhotoQuotaRequest\x1a2.mavio.photos.v1.AdminUpdateUserPhotoQuotaResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\x1a&/v1/photos/admin/users/{user_id}/quotaB\xc5\x01\n" +
+	"\x19AdminUpdateUserPhotoQuota\x121.mavio.photos.v1.AdminUpdateUserPhotoQuotaRequest\x1a2.mavio.photos.v1.AdminUpdateUserPhotoQuotaResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\x1a&/v1/photos/admin/users/{user_id}/quota\x12\x97\x01\n" +
+	"\x14GetPhotoSystemConfig\x12,.mavio.photos.v1.GetPhotoSystemConfigRequest\x1a-.mavio.photos.v1.GetPhotoSystemConfigResponse\"\"\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/photos/admin/config\x90\x02\x01\x12\xa0\x01\n" +
+	"\x17UpdatePhotoSystemConfig\x12/.mavio.photos.v1.UpdatePhotoSystemConfigRequest\x1a0.mavio.photos.v1.UpdatePhotoSystemConfigResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\x1a\x17/v1/photos/admin/config\x12\x85\x01\n" +
+	"\x0eGetPhotoQueues\x12&.mavio.photos.v1.GetPhotoQueuesRequest\x1a'.mavio.photos.v1.GetPhotoQueuesResponse\"\"\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/photos/admin/queues\x90\x02\x01\x12\x92\x01\n" +
+	"\x10UpdatePhotoQueue\x12(.mavio.photos.v1.UpdatePhotoQueueRequest\x1a).mavio.photos.v1.UpdatePhotoQueueResponse\")\x82\xd3\xe4\x93\x02#:\x01*2\x1e/v1/photos/admin/queues/{name}\x12\x93\x01\n" +
+	"\x0fEmptyPhotoQueue\x12'.mavio.photos.v1.EmptyPhotoQueueRequest\x1a(.mavio.photos.v1.EmptyPhotoQueueResponse\"-\x82\xd3\xe4\x93\x02'*%/v1/photos/admin/queues/{name}/failed\x12\xb2\x01\n" +
+	"\x19ValidatePhotoLibraryPaths\x121.mavio.photos.v1.ValidatePhotoLibraryPathsRequest\x1a2.mavio.photos.v1.ValidatePhotoLibraryPathsResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/photos/admin/libraries:validateB\xc5\x01\n" +
 	"\x13com.mavio.photos.v1B\vPhotosProtoP\x01ZCgithub.com/mavioai/mavio/libs/proto/gen/go/mavio/photos/v1;photosv1\xa2\x02\x03MPX\xaa\x02\x0fMavio.Photos.V1\xca\x02\x0fMavio\\Photos\\V1\xe2\x02\x1bMavio\\Photos\\V1\\GPBMetadata\xea\x02\x11Mavio::Photos::V1b\beditionsp\xe8\a"
 
 var file_mavio_photos_v1_photos_proto_enumTypes = make([]protoimpl.EnumInfo, 9)
-var file_mavio_photos_v1_photos_proto_msgTypes = make([]protoimpl.MessageInfo, 265)
+var file_mavio_photos_v1_photos_proto_msgTypes = make([]protoimpl.MessageInfo, 309)
 var file_mavio_photos_v1_photos_proto_goTypes = []any{
 	(PhotoMediaType)(0),                         // 0: mavio.photos.v1.PhotoMediaType
 	(PhotoVisibility)(0),                        // 1: mavio.photos.v1.PhotoVisibility
@@ -36358,13 +42134,57 @@ var file_mavio_photos_v1_photos_proto_goTypes = []any{
 	(*ResolveIntegrityReportResponse)(nil),      // 271: mavio.photos.v1.ResolveIntegrityReportResponse
 	(*AdminUpdateUserPhotoQuotaRequest)(nil),    // 272: mavio.photos.v1.AdminUpdateUserPhotoQuotaRequest
 	(*AdminUpdateUserPhotoQuotaResponse)(nil),   // 273: mavio.photos.v1.AdminUpdateUserPhotoQuotaResponse
-	(*timestamppb.Timestamp)(nil),               // 274: google.protobuf.Timestamp
+	(*RestoreAllTrashRequest)(nil),              // 274: mavio.photos.v1.RestoreAllTrashRequest
+	(*RestoreAllTrashResponse)(nil),             // 275: mavio.photos.v1.RestoreAllTrashResponse
+	(*PhotoAssetFile)(nil),                      // 276: mavio.photos.v1.PhotoAssetFile
+	(*ListAssetFilesRequest)(nil),               // 277: mavio.photos.v1.ListAssetFilesRequest
+	(*ListAssetFilesResponse)(nil),              // 278: mavio.photos.v1.ListAssetFilesResponse
+	(*DeleteAssetFileRequest)(nil),              // 279: mavio.photos.v1.DeleteAssetFileRequest
+	(*DeleteAssetFileResponse)(nil),             // 280: mavio.photos.v1.DeleteAssetFileResponse
+	(*DeletePersonRequest)(nil),                 // 281: mavio.photos.v1.DeletePersonRequest
+	(*DeletePersonResponse)(nil),                // 282: mavio.photos.v1.DeletePersonResponse
+	(*DeletePeopleRequest)(nil),                 // 283: mavio.photos.v1.DeletePeopleRequest
+	(*DeletePeopleResponse)(nil),                // 284: mavio.photos.v1.DeletePeopleResponse
+	(*BulkUpdatePeopleRequest)(nil),             // 285: mavio.photos.v1.BulkUpdatePeopleRequest
+	(*BulkUpdatePeopleResponse)(nil),            // 286: mavio.photos.v1.BulkUpdatePeopleResponse
+	(*ReassignFacesRequest)(nil),                // 287: mavio.photos.v1.ReassignFacesRequest
+	(*ReassignFacesResponse)(nil),               // 288: mavio.photos.v1.ReassignFacesResponse
+	(*GetPersonStatsRequest)(nil),               // 289: mavio.photos.v1.GetPersonStatsRequest
+	(*GetPersonStatsResponse)(nil),              // 290: mavio.photos.v1.GetPersonStatsResponse
+	(*BulkSharePeopleRequest)(nil),              // 291: mavio.photos.v1.BulkSharePeopleRequest
+	(*BulkSharePeopleResponse)(nil),             // 292: mavio.photos.v1.BulkSharePeopleResponse
+	(*GetSearchSuggestionsRequest)(nil),         // 293: mavio.photos.v1.GetSearchSuggestionsRequest
+	(*GetSearchSuggestionsResponse)(nil),        // 294: mavio.photos.v1.GetSearchSuggestionsResponse
+	(*GetSearchStatsRequest)(nil),               // 295: mavio.photos.v1.GetSearchStatsRequest
+	(*GetSearchStatsResponse)(nil),              // 296: mavio.photos.v1.GetSearchStatsResponse
+	(*DuplicateWorkflowRequest)(nil),            // 297: mavio.photos.v1.DuplicateWorkflowRequest
+	(*DuplicateWorkflowResponse)(nil),           // 298: mavio.photos.v1.DuplicateWorkflowResponse
+	(*PhotoWorkflowTemplate)(nil),               // 299: mavio.photos.v1.PhotoWorkflowTemplate
+	(*ListWorkflowTemplatesRequest)(nil),        // 300: mavio.photos.v1.ListWorkflowTemplatesRequest
+	(*ListWorkflowTemplatesResponse)(nil),       // 301: mavio.photos.v1.ListWorkflowTemplatesResponse
+	(*PhotoSystemConfig)(nil),                   // 302: mavio.photos.v1.PhotoSystemConfig
+	(*GetPhotoSystemConfigRequest)(nil),         // 303: mavio.photos.v1.GetPhotoSystemConfigRequest
+	(*GetPhotoSystemConfigResponse)(nil),        // 304: mavio.photos.v1.GetPhotoSystemConfigResponse
+	(*UpdatePhotoSystemConfigRequest)(nil),      // 305: mavio.photos.v1.UpdatePhotoSystemConfigRequest
+	(*UpdatePhotoSystemConfigResponse)(nil),     // 306: mavio.photos.v1.UpdatePhotoSystemConfigResponse
+	(*PhotoFailedJob)(nil),                      // 307: mavio.photos.v1.PhotoFailedJob
+	(*PhotoQueueStatus)(nil),                    // 308: mavio.photos.v1.PhotoQueueStatus
+	(*GetPhotoQueuesRequest)(nil),               // 309: mavio.photos.v1.GetPhotoQueuesRequest
+	(*GetPhotoQueuesResponse)(nil),              // 310: mavio.photos.v1.GetPhotoQueuesResponse
+	(*UpdatePhotoQueueRequest)(nil),             // 311: mavio.photos.v1.UpdatePhotoQueueRequest
+	(*UpdatePhotoQueueResponse)(nil),            // 312: mavio.photos.v1.UpdatePhotoQueueResponse
+	(*EmptyPhotoQueueRequest)(nil),              // 313: mavio.photos.v1.EmptyPhotoQueueRequest
+	(*EmptyPhotoQueueResponse)(nil),             // 314: mavio.photos.v1.EmptyPhotoQueueResponse
+	(*ValidatePhotoLibraryPathsRequest)(nil),    // 315: mavio.photos.v1.ValidatePhotoLibraryPathsRequest
+	(*PhotoLibraryPathValidation)(nil),          // 316: mavio.photos.v1.PhotoLibraryPathValidation
+	(*ValidatePhotoLibraryPathsResponse)(nil),   // 317: mavio.photos.v1.ValidatePhotoLibraryPathsResponse
+	(*timestamppb.Timestamp)(nil),               // 318: google.protobuf.Timestamp
 }
 var file_mavio_photos_v1_photos_proto_depIdxs = []int32{
 	2,   // 0: mavio.photos.v1.AssetEdit.action:type_name -> mavio.photos.v1.PhotoEditAction
 	3,   // 1: mavio.photos.v1.AssetEdit.axis:type_name -> mavio.photos.v1.PhotoMirrorAxis
 	0,   // 2: mavio.photos.v1.PhotoAsset.media_type:type_name -> mavio.photos.v1.PhotoMediaType
-	274, // 3: mavio.photos.v1.PhotoAsset.taken_at:type_name -> google.protobuf.Timestamp
+	318, // 3: mavio.photos.v1.PhotoAsset.taken_at:type_name -> google.protobuf.Timestamp
 	1,   // 4: mavio.photos.v1.PhotoAsset.visibility:type_name -> mavio.photos.v1.PhotoVisibility
 	9,   // 5: mavio.photos.v1.PhotoAsset.exif:type_name -> mavio.photos.v1.AssetExif
 	10,  // 6: mavio.photos.v1.PhotoAsset.edits:type_name -> mavio.photos.v1.AssetEdit
@@ -36376,366 +42196,420 @@ var file_mavio_photos_v1_photos_proto_depIdxs = []int32{
 	14,  // 12: mavio.photos.v1.GetTimeBucketsResponse.buckets:type_name -> mavio.photos.v1.TimeBucketSummary
 	0,   // 13: mavio.photos.v1.GetTimeBucketRequest.media_type:type_name -> mavio.photos.v1.PhotoMediaType
 	1,   // 14: mavio.photos.v1.GetTimeBucketRequest.visibility:type_name -> mavio.photos.v1.PhotoVisibility
-	20,  // 15: mavio.photos.v1.GetMapClustersResponse.clusters:type_name -> mavio.photos.v1.MapCluster
-	7,   // 16: mavio.photos.v1.PhotoMemory.kind:type_name -> mavio.photos.v1.PhotoMemoryKind
-	274, // 17: mavio.photos.v1.PhotoMemory.memory_date:type_name -> google.protobuf.Timestamp
-	13,  // 18: mavio.photos.v1.PhotoMemory.assets:type_name -> mavio.photos.v1.PhotoAsset
-	22,  // 19: mavio.photos.v1.ListMemoriesResponse.memories:type_name -> mavio.photos.v1.PhotoMemory
-	22,  // 20: mavio.photos.v1.UpdateMemoryResponse.memory:type_name -> mavio.photos.v1.PhotoMemory
-	13,  // 21: mavio.photos.v1.GetAssetDetailResponse.asset:type_name -> mavio.photos.v1.PhotoAsset
-	13,  // 22: mavio.photos.v1.GetAssetDetailResponse.stack_members:type_name -> mavio.photos.v1.PhotoAsset
-	274, // 23: mavio.photos.v1.UpdateAssetsRequest.taken_at:type_name -> google.protobuf.Timestamp
-	1,   // 24: mavio.photos.v1.UpdateAssetsRequest.visibility:type_name -> mavio.photos.v1.PhotoVisibility
-	10,  // 25: mavio.photos.v1.SetAssetEditsRequest.edits:type_name -> mavio.photos.v1.AssetEdit
-	13,  // 26: mavio.photos.v1.SetAssetEditsResponse.asset:type_name -> mavio.photos.v1.PhotoAsset
-	274, // 27: mavio.photos.v1.UnlockLockedFolderResponse.expires_at:type_name -> google.protobuf.Timestamp
-	45,  // 28: mavio.photos.v1.CheckAssetsBulkRequest.entries:type_name -> mavio.photos.v1.CheckAssetEntry
-	47,  // 29: mavio.photos.v1.CheckAssetsBulkResponse.results:type_name -> mavio.photos.v1.CheckAssetResult
-	49,  // 30: mavio.photos.v1.VerifyBackedUpAssetsRequest.entries:type_name -> mavio.photos.v1.VerifyBackupEntry
-	13,  // 31: mavio.photos.v1.GetStackResponse.assets:type_name -> mavio.photos.v1.PhotoAsset
-	13,  // 32: mavio.photos.v1.DuplicateGroup.assets:type_name -> mavio.photos.v1.PhotoAsset
-	60,  // 33: mavio.photos.v1.ListDuplicatesResponse.groups:type_name -> mavio.photos.v1.DuplicateGroup
-	63,  // 34: mavio.photos.v1.ResolveDuplicatesRequest.resolutions:type_name -> mavio.photos.v1.DuplicateResolution
-	5,   // 35: mavio.photos.v1.PhotoAlbumMember.role:type_name -> mavio.photos.v1.PhotoAlbumRole
-	4,   // 36: mavio.photos.v1.PhotoAlbum.sort_order:type_name -> mavio.photos.v1.PhotoAlbumSort
-	274, // 37: mavio.photos.v1.PhotoAlbum.start_date:type_name -> google.protobuf.Timestamp
-	274, // 38: mavio.photos.v1.PhotoAlbum.end_date:type_name -> google.protobuf.Timestamp
-	68,  // 39: mavio.photos.v1.PhotoAlbum.members:type_name -> mavio.photos.v1.PhotoAlbumMember
-	274, // 40: mavio.photos.v1.PhotoAlbum.create_time:type_name -> google.protobuf.Timestamp
-	274, // 41: mavio.photos.v1.PhotoAlbum.update_time:type_name -> google.protobuf.Timestamp
-	69,  // 42: mavio.photos.v1.ListAlbumsResponse.albums:type_name -> mavio.photos.v1.PhotoAlbum
-	69,  // 43: mavio.photos.v1.GetAlbumResponse.album:type_name -> mavio.photos.v1.PhotoAlbum
-	13,  // 44: mavio.photos.v1.GetAlbumResponse.assets:type_name -> mavio.photos.v1.PhotoAsset
-	69,  // 45: mavio.photos.v1.CreateAlbumResponse.album:type_name -> mavio.photos.v1.PhotoAlbum
-	4,   // 46: mavio.photos.v1.UpdateAlbumRequest.sort_order:type_name -> mavio.photos.v1.PhotoAlbumSort
-	69,  // 47: mavio.photos.v1.UpdateAlbumResponse.album:type_name -> mavio.photos.v1.PhotoAlbum
-	5,   // 48: mavio.photos.v1.AlbumMemberInput.role:type_name -> mavio.photos.v1.PhotoAlbumRole
-	86,  // 49: mavio.photos.v1.UpdateAlbumMembersRequest.members:type_name -> mavio.photos.v1.AlbumMemberInput
-	68,  // 50: mavio.photos.v1.UpdateAlbumMembersResponse.members:type_name -> mavio.photos.v1.PhotoAlbumMember
-	6,   // 51: mavio.photos.v1.PhotoActivity.kind:type_name -> mavio.photos.v1.PhotoActivityKind
-	274, // 52: mavio.photos.v1.PhotoActivity.create_time:type_name -> google.protobuf.Timestamp
-	89,  // 53: mavio.photos.v1.ListAlbumActivitiesResponse.activities:type_name -> mavio.photos.v1.PhotoActivity
-	6,   // 54: mavio.photos.v1.AddAlbumActivityRequest.kind:type_name -> mavio.photos.v1.PhotoActivityKind
-	89,  // 55: mavio.photos.v1.AddAlbumActivityResponse.activity:type_name -> mavio.photos.v1.PhotoActivity
-	274, // 56: mavio.photos.v1.PhotoPerson.birth_date:type_name -> google.protobuf.Timestamp
-	96,  // 57: mavio.photos.v1.ListPeopleResponse.people:type_name -> mavio.photos.v1.PhotoPerson
-	96,  // 58: mavio.photos.v1.GetPersonResponse.person:type_name -> mavio.photos.v1.PhotoPerson
-	274, // 59: mavio.photos.v1.UpdatePersonRequest.birth_date:type_name -> google.protobuf.Timestamp
-	96,  // 60: mavio.photos.v1.UpdatePersonResponse.person:type_name -> mavio.photos.v1.PhotoPerson
-	96,  // 61: mavio.photos.v1.MergePeopleResponse.person:type_name -> mavio.photos.v1.PhotoPerson
-	96,  // 62: mavio.photos.v1.ReassignFaceResponse.person:type_name -> mavio.photos.v1.PhotoPerson
-	11,  // 63: mavio.photos.v1.CreateManualFaceResponse.face:type_name -> mavio.photos.v1.PhotoFace
-	111, // 64: mavio.photos.v1.ListPartnersResponse.partners:type_name -> mavio.photos.v1.PhotoPartner
-	111, // 65: mavio.photos.v1.AddPartnerResponse.partner:type_name -> mavio.photos.v1.PhotoPartner
-	111, // 66: mavio.photos.v1.UpdatePartnerResponse.partner:type_name -> mavio.photos.v1.PhotoPartner
-	8,   // 67: mavio.photos.v1.SharedLink.kind:type_name -> mavio.photos.v1.SharedLinkKind
-	274, // 68: mavio.photos.v1.SharedLink.expires_at:type_name -> google.protobuf.Timestamp
-	274, // 69: mavio.photos.v1.SharedLink.create_time:type_name -> google.protobuf.Timestamp
-	120, // 70: mavio.photos.v1.ListSharedLinksResponse.links:type_name -> mavio.photos.v1.SharedLink
-	8,   // 71: mavio.photos.v1.CreateSharedLinkRequest.kind:type_name -> mavio.photos.v1.SharedLinkKind
-	274, // 72: mavio.photos.v1.CreateSharedLinkRequest.expires_at:type_name -> google.protobuf.Timestamp
-	120, // 73: mavio.photos.v1.CreateSharedLinkResponse.link:type_name -> mavio.photos.v1.SharedLink
-	274, // 74: mavio.photos.v1.UpdateSharedLinkRequest.expires_at:type_name -> google.protobuf.Timestamp
-	120, // 75: mavio.photos.v1.UpdateSharedLinkResponse.link:type_name -> mavio.photos.v1.SharedLink
-	120, // 76: mavio.photos.v1.VerifySharedLinkResponse.link:type_name -> mavio.photos.v1.SharedLink
-	13,  // 77: mavio.photos.v1.VerifySharedLinkResponse.assets:type_name -> mavio.photos.v1.PhotoAsset
-	131, // 78: mavio.photos.v1.StreamDeltaRequest.cursors:type_name -> mavio.photos.v1.SyncCursor
-	13,  // 79: mavio.photos.v1.StreamDeltaResponse.asset:type_name -> mavio.photos.v1.PhotoAsset
-	69,  // 80: mavio.photos.v1.StreamDeltaResponse.album:type_name -> mavio.photos.v1.PhotoAlbum
-	96,  // 81: mavio.photos.v1.StreamDeltaResponse.person:type_name -> mavio.photos.v1.PhotoPerson
-	22,  // 82: mavio.photos.v1.StreamDeltaResponse.memory:type_name -> mavio.photos.v1.PhotoMemory
-	9,   // 83: mavio.photos.v1.StreamDeltaResponse.exif:type_name -> mavio.photos.v1.AssetExif
-	10,  // 84: mavio.photos.v1.StreamDeltaResponse.edit:type_name -> mavio.photos.v1.AssetEdit
-	175, // 85: mavio.photos.v1.StreamDeltaResponse.stack:type_name -> mavio.photos.v1.PhotoStackInfo
-	176, // 86: mavio.photos.v1.StreamDeltaResponse.album_asset:type_name -> mavio.photos.v1.PhotoAlbumAssetDelta
-	68,  // 87: mavio.photos.v1.StreamDeltaResponse.album_member:type_name -> mavio.photos.v1.PhotoAlbumMember
-	111, // 88: mavio.photos.v1.StreamDeltaResponse.partner:type_name -> mavio.photos.v1.PhotoPartner
-	11,  // 89: mavio.photos.v1.StreamDeltaResponse.face:type_name -> mavio.photos.v1.PhotoFace
-	12,  // 90: mavio.photos.v1.StreamDeltaResponse.ocr:type_name -> mavio.photos.v1.AssetOcr
-	147, // 91: mavio.photos.v1.StreamDeltaResponse.tag:type_name -> mavio.photos.v1.PhotoTag
-	188, // 92: mavio.photos.v1.StreamDeltaResponse.metadata:type_name -> mavio.photos.v1.PhotoAssetMetadataEntry
-	131, // 93: mavio.photos.v1.GetSyncCursorsResponse.cursors:type_name -> mavio.photos.v1.SyncCursor
-	131, // 94: mavio.photos.v1.AckSyncCursorsRequest.cursors:type_name -> mavio.photos.v1.SyncCursor
-	0,   // 95: mavio.photos.v1.SearchPhotosRequest.media_type:type_name -> mavio.photos.v1.PhotoMediaType
-	274, // 96: mavio.photos.v1.SearchPhotosRequest.taken_after:type_name -> google.protobuf.Timestamp
-	274, // 97: mavio.photos.v1.SearchPhotosRequest.taken_before:type_name -> google.protobuf.Timestamp
-	13,  // 98: mavio.photos.v1.SearchPhotosResponse.assets:type_name -> mavio.photos.v1.PhotoAsset
-	13,  // 99: mavio.photos.v1.SearchSimilarResponse.assets:type_name -> mavio.photos.v1.PhotoAsset
-	144, // 100: mavio.photos.v1.ListPhotoFoldersResponse.folders:type_name -> mavio.photos.v1.PhotoFolder
-	13,  // 101: mavio.photos.v1.ListPhotoFoldersResponse.assets:type_name -> mavio.photos.v1.PhotoAsset
-	274, // 102: mavio.photos.v1.PhotoTag.create_time:type_name -> google.protobuf.Timestamp
-	147, // 103: mavio.photos.v1.ListTagsResponse.tags:type_name -> mavio.photos.v1.PhotoTag
-	147, // 104: mavio.photos.v1.CreateTagResponse.tag:type_name -> mavio.photos.v1.PhotoTag
-	147, // 105: mavio.photos.v1.UpdateTagResponse.tag:type_name -> mavio.photos.v1.PhotoTag
-	7,   // 106: mavio.photos.v1.CreateMemoryRequest.kind:type_name -> mavio.photos.v1.PhotoMemoryKind
-	274, // 107: mavio.photos.v1.CreateMemoryRequest.memory_date:type_name -> google.protobuf.Timestamp
-	22,  // 108: mavio.photos.v1.CreateMemoryResponse.memory:type_name -> mavio.photos.v1.PhotoMemory
-	22,  // 109: mavio.photos.v1.UpdateMemoryAssetsResponse.memory:type_name -> mavio.photos.v1.PhotoMemory
-	274, // 110: mavio.photos.v1.GetCalendarHeatmapRequest.after:type_name -> google.protobuf.Timestamp
-	274, // 111: mavio.photos.v1.GetCalendarHeatmapRequest.before:type_name -> google.protobuf.Timestamp
-	166, // 112: mavio.photos.v1.GetCalendarHeatmapResponse.days:type_name -> mavio.photos.v1.CalendarHeatmapDay
-	175, // 113: mavio.photos.v1.ListStacksResponse.stacks:type_name -> mavio.photos.v1.PhotoStackInfo
-	185, // 114: mavio.photos.v1.GetDownloadInfoResponse.archives:type_name -> mavio.photos.v1.DownloadArchivePart
-	188, // 115: mavio.photos.v1.ListAssetMetadataResponse.entries:type_name -> mavio.photos.v1.PhotoAssetMetadataEntry
-	188, // 116: mavio.photos.v1.SetAssetMetadataResponse.entry:type_name -> mavio.photos.v1.PhotoAssetMetadataEntry
-	195, // 117: mavio.photos.v1.GetPhotoUserSettingsResponse.settings:type_name -> mavio.photos.v1.PhotoUserSettings
-	195, // 118: mavio.photos.v1.UpdatePhotoUserSettingsResponse.settings:type_name -> mavio.photos.v1.PhotoUserSettings
-	20,  // 119: mavio.photos.v1.GetAlbumMapClustersResponse.clusters:type_name -> mavio.photos.v1.MapCluster
-	210, // 120: mavio.photos.v1.GetAlbumContributionsResponse.contributions:type_name -> mavio.photos.v1.AlbumContribution
-	96,  // 121: mavio.photos.v1.ListClosestPeopleResponse.people:type_name -> mavio.photos.v1.PhotoPerson
-	219, // 122: mavio.photos.v1.PhotoClusterGroup.members:type_name -> mavio.photos.v1.PhotoClusterGroupMember
-	220, // 123: mavio.photos.v1.ListClusterGroupsResponse.groups:type_name -> mavio.photos.v1.PhotoClusterGroup
-	220, // 124: mavio.photos.v1.CreateClusterGroupResponse.group:type_name -> mavio.photos.v1.PhotoClusterGroup
-	120, // 125: mavio.photos.v1.AddSharedLinkAssetsResponse.link:type_name -> mavio.photos.v1.SharedLink
-	120, // 126: mavio.photos.v1.RemoveSharedLinkAssetsResponse.link:type_name -> mavio.photos.v1.SharedLink
-	13,  // 127: mavio.photos.v1.GetRandomPhotosResponse.assets:type_name -> mavio.photos.v1.PhotoAsset
-	0,   // 128: mavio.photos.v1.ListLargeAssetsRequest.media_type:type_name -> mavio.photos.v1.PhotoMediaType
-	13,  // 129: mavio.photos.v1.ListLargeAssetsResponse.assets:type_name -> mavio.photos.v1.PhotoAsset
-	237, // 130: mavio.photos.v1.ListPlacesResponse.places:type_name -> mavio.photos.v1.PhotoPlace
-	274, // 131: mavio.photos.v1.PhotoWorkflow.create_time:type_name -> google.protobuf.Timestamp
-	274, // 132: mavio.photos.v1.PhotoWorkflow.update_time:type_name -> google.protobuf.Timestamp
-	274, // 133: mavio.photos.v1.PhotoWorkflowLog.create_time:type_name -> google.protobuf.Timestamp
-	242, // 134: mavio.photos.v1.ListWorkflowsResponse.workflows:type_name -> mavio.photos.v1.PhotoWorkflow
-	242, // 135: mavio.photos.v1.CreateWorkflowResponse.workflow:type_name -> mavio.photos.v1.PhotoWorkflow
-	242, // 136: mavio.photos.v1.UpdateWorkflowResponse.workflow:type_name -> mavio.photos.v1.PhotoWorkflow
-	243, // 137: mavio.photos.v1.ListWorkflowLogsResponse.logs:type_name -> mavio.photos.v1.PhotoWorkflowLog
-	260, // 138: mavio.photos.v1.GetPhotoJobStatsResponse.queues:type_name -> mavio.photos.v1.PhotoJobQueueStat
-	274, // 139: mavio.photos.v1.PhotoIntegrityReport.create_time:type_name -> google.protobuf.Timestamp
-	265, // 140: mavio.photos.v1.ListIntegrityReportsResponse.reports:type_name -> mavio.photos.v1.PhotoIntegrityReport
-	195, // 141: mavio.photos.v1.AdminUpdateUserPhotoQuotaResponse.settings:type_name -> mavio.photos.v1.PhotoUserSettings
-	15,  // 142: mavio.photos.v1.TimelineService.GetTimeBuckets:input_type -> mavio.photos.v1.GetTimeBucketsRequest
-	17,  // 143: mavio.photos.v1.TimelineService.GetTimeBucket:input_type -> mavio.photos.v1.GetTimeBucketRequest
-	19,  // 144: mavio.photos.v1.TimelineService.GetMapClusters:input_type -> mavio.photos.v1.GetMapClustersRequest
-	23,  // 145: mavio.photos.v1.TimelineService.ListMemories:input_type -> mavio.photos.v1.ListMemoriesRequest
-	25,  // 146: mavio.photos.v1.TimelineService.UpdateMemory:input_type -> mavio.photos.v1.UpdateMemoryRequest
-	27,  // 147: mavio.photos.v1.TimelineService.GenerateMemories:input_type -> mavio.photos.v1.GenerateMemoriesRequest
-	160, // 148: mavio.photos.v1.TimelineService.CreateMemory:input_type -> mavio.photos.v1.CreateMemoryRequest
-	162, // 149: mavio.photos.v1.TimelineService.DeleteMemory:input_type -> mavio.photos.v1.DeleteMemoryRequest
-	164, // 150: mavio.photos.v1.TimelineService.UpdateMemoryAssets:input_type -> mavio.photos.v1.UpdateMemoryAssetsRequest
-	167, // 151: mavio.photos.v1.TimelineService.GetCalendarHeatmap:input_type -> mavio.photos.v1.GetCalendarHeatmapRequest
-	29,  // 152: mavio.photos.v1.PhotoAssetService.GetAssetDetail:input_type -> mavio.photos.v1.GetAssetDetailRequest
-	31,  // 153: mavio.photos.v1.PhotoAssetService.UpdateAssets:input_type -> mavio.photos.v1.UpdateAssetsRequest
-	33,  // 154: mavio.photos.v1.PhotoAssetService.SetAssetEdits:input_type -> mavio.photos.v1.SetAssetEditsRequest
-	35,  // 155: mavio.photos.v1.PhotoAssetService.TrashAssets:input_type -> mavio.photos.v1.TrashAssetsRequest
-	37,  // 156: mavio.photos.v1.PhotoAssetService.RestoreAssets:input_type -> mavio.photos.v1.RestoreAssetsRequest
-	39,  // 157: mavio.photos.v1.PhotoAssetService.DeleteAssetsPermanently:input_type -> mavio.photos.v1.DeleteAssetsPermanentlyRequest
-	41,  // 158: mavio.photos.v1.PhotoAssetService.EmptyTrash:input_type -> mavio.photos.v1.EmptyTrashRequest
-	43,  // 159: mavio.photos.v1.PhotoAssetService.UnlockLockedFolder:input_type -> mavio.photos.v1.UnlockLockedFolderRequest
-	46,  // 160: mavio.photos.v1.PhotoAssetService.CheckAssetsBulk:input_type -> mavio.photos.v1.CheckAssetsBulkRequest
-	50,  // 161: mavio.photos.v1.PhotoAssetService.VerifyBackedUpAssets:input_type -> mavio.photos.v1.VerifyBackedUpAssetsRequest
-	52,  // 162: mavio.photos.v1.PhotoAssetService.GetStack:input_type -> mavio.photos.v1.GetStackRequest
-	54,  // 163: mavio.photos.v1.PhotoAssetService.CreateStack:input_type -> mavio.photos.v1.CreateStackRequest
-	56,  // 164: mavio.photos.v1.PhotoAssetService.UpdateStack:input_type -> mavio.photos.v1.UpdateStackRequest
-	58,  // 165: mavio.photos.v1.PhotoAssetService.Unstack:input_type -> mavio.photos.v1.UnstackRequest
-	61,  // 166: mavio.photos.v1.PhotoAssetService.ListDuplicates:input_type -> mavio.photos.v1.ListDuplicatesRequest
-	64,  // 167: mavio.photos.v1.PhotoAssetService.ResolveDuplicates:input_type -> mavio.photos.v1.ResolveDuplicatesRequest
-	66,  // 168: mavio.photos.v1.PhotoAssetService.GetStorageStats:input_type -> mavio.photos.v1.GetStorageStatsRequest
-	169, // 169: mavio.photos.v1.PhotoAssetService.ShiftAssetsTakenAt:input_type -> mavio.photos.v1.ShiftAssetsTakenAtRequest
-	171, // 170: mavio.photos.v1.PhotoAssetService.CopyAssetMeta:input_type -> mavio.photos.v1.CopyAssetMetaRequest
-	173, // 171: mavio.photos.v1.PhotoAssetService.RunAssetJobs:input_type -> mavio.photos.v1.RunAssetJobsRequest
-	177, // 172: mavio.photos.v1.PhotoAssetService.ListStacks:input_type -> mavio.photos.v1.ListStacksRequest
-	179, // 173: mavio.photos.v1.PhotoAssetService.RemoveStackAsset:input_type -> mavio.photos.v1.RemoveStackAssetRequest
-	181, // 174: mavio.photos.v1.PhotoAssetService.BulkUnstack:input_type -> mavio.photos.v1.BulkUnstackRequest
-	183, // 175: mavio.photos.v1.PhotoAssetService.DismissDuplicateGroup:input_type -> mavio.photos.v1.DismissDuplicateGroupRequest
-	186, // 176: mavio.photos.v1.PhotoAssetService.GetDownloadInfo:input_type -> mavio.photos.v1.GetDownloadInfoRequest
-	189, // 177: mavio.photos.v1.PhotoAssetService.ListAssetMetadata:input_type -> mavio.photos.v1.ListAssetMetadataRequest
-	191, // 178: mavio.photos.v1.PhotoAssetService.SetAssetMetadata:input_type -> mavio.photos.v1.SetAssetMetadataRequest
-	193, // 179: mavio.photos.v1.PhotoAssetService.DeleteAssetMetadata:input_type -> mavio.photos.v1.DeleteAssetMetadataRequest
-	196, // 180: mavio.photos.v1.PhotoAssetService.GetPhotoUserSettings:input_type -> mavio.photos.v1.GetPhotoUserSettingsRequest
-	198, // 181: mavio.photos.v1.PhotoAssetService.UpdatePhotoUserSettings:input_type -> mavio.photos.v1.UpdatePhotoUserSettingsRequest
-	200, // 182: mavio.photos.v1.PhotoAssetService.SetLockedFolderPin:input_type -> mavio.photos.v1.SetLockedFolderPinRequest
-	70,  // 183: mavio.photos.v1.PhotoAlbumService.ListAlbums:input_type -> mavio.photos.v1.ListAlbumsRequest
-	72,  // 184: mavio.photos.v1.PhotoAlbumService.GetAlbum:input_type -> mavio.photos.v1.GetAlbumRequest
-	74,  // 185: mavio.photos.v1.PhotoAlbumService.CreateAlbum:input_type -> mavio.photos.v1.CreateAlbumRequest
-	76,  // 186: mavio.photos.v1.PhotoAlbumService.UpdateAlbum:input_type -> mavio.photos.v1.UpdateAlbumRequest
-	78,  // 187: mavio.photos.v1.PhotoAlbumService.DeleteAlbum:input_type -> mavio.photos.v1.DeleteAlbumRequest
-	80,  // 188: mavio.photos.v1.PhotoAlbumService.AddAlbumAssets:input_type -> mavio.photos.v1.AddAlbumAssetsRequest
-	82,  // 189: mavio.photos.v1.PhotoAlbumService.RemoveAlbumAssets:input_type -> mavio.photos.v1.RemoveAlbumAssetsRequest
-	84,  // 190: mavio.photos.v1.PhotoAlbumService.ReorderAlbumAssets:input_type -> mavio.photos.v1.ReorderAlbumAssetsRequest
-	87,  // 191: mavio.photos.v1.PhotoAlbumService.UpdateAlbumMembers:input_type -> mavio.photos.v1.UpdateAlbumMembersRequest
-	90,  // 192: mavio.photos.v1.PhotoAlbumService.ListAlbumActivities:input_type -> mavio.photos.v1.ListAlbumActivitiesRequest
-	92,  // 193: mavio.photos.v1.PhotoAlbumService.AddAlbumActivity:input_type -> mavio.photos.v1.AddAlbumActivityRequest
-	94,  // 194: mavio.photos.v1.PhotoAlbumService.DeleteAlbumActivity:input_type -> mavio.photos.v1.DeleteAlbumActivityRequest
-	202, // 195: mavio.photos.v1.PhotoAlbumService.LeaveAlbum:input_type -> mavio.photos.v1.LeaveAlbumRequest
-	204, // 196: mavio.photos.v1.PhotoAlbumService.AddAssetsToAlbums:input_type -> mavio.photos.v1.AddAssetsToAlbumsRequest
-	206, // 197: mavio.photos.v1.PhotoAlbumService.GetAlbumMapClusters:input_type -> mavio.photos.v1.GetAlbumMapClustersRequest
-	208, // 198: mavio.photos.v1.PhotoAlbumService.GetAlbumStats:input_type -> mavio.photos.v1.GetAlbumStatsRequest
-	211, // 199: mavio.photos.v1.PhotoAlbumService.GetAlbumContributions:input_type -> mavio.photos.v1.GetAlbumContributionsRequest
-	97,  // 200: mavio.photos.v1.PhotoPersonService.ListPeople:input_type -> mavio.photos.v1.ListPeopleRequest
-	99,  // 201: mavio.photos.v1.PhotoPersonService.GetPerson:input_type -> mavio.photos.v1.GetPersonRequest
-	101, // 202: mavio.photos.v1.PhotoPersonService.UpdatePerson:input_type -> mavio.photos.v1.UpdatePersonRequest
-	103, // 203: mavio.photos.v1.PhotoPersonService.MergePeople:input_type -> mavio.photos.v1.MergePeopleRequest
-	105, // 204: mavio.photos.v1.PhotoPersonService.ReassignFace:input_type -> mavio.photos.v1.ReassignFaceRequest
-	107, // 205: mavio.photos.v1.PhotoPersonService.CreateManualFace:input_type -> mavio.photos.v1.CreateManualFaceRequest
-	109, // 206: mavio.photos.v1.PhotoPersonService.DeleteFace:input_type -> mavio.photos.v1.DeleteFaceRequest
-	213, // 207: mavio.photos.v1.PhotoPersonService.ListClosestPeople:input_type -> mavio.photos.v1.ListClosestPeopleRequest
-	215, // 208: mavio.photos.v1.PhotoPersonService.SharePerson:input_type -> mavio.photos.v1.SharePersonRequest
-	217, // 209: mavio.photos.v1.PhotoPersonService.UnsharePerson:input_type -> mavio.photos.v1.UnsharePersonRequest
-	221, // 210: mavio.photos.v1.PhotoPersonService.ListClusterGroups:input_type -> mavio.photos.v1.ListClusterGroupsRequest
-	223, // 211: mavio.photos.v1.PhotoPersonService.CreateClusterGroup:input_type -> mavio.photos.v1.CreateClusterGroupRequest
-	225, // 212: mavio.photos.v1.PhotoPersonService.JoinClusterGroup:input_type -> mavio.photos.v1.JoinClusterGroupRequest
-	227, // 213: mavio.photos.v1.PhotoPersonService.LeaveClusterGroup:input_type -> mavio.photos.v1.LeaveClusterGroupRequest
-	112, // 214: mavio.photos.v1.PhotoShareService.ListPartners:input_type -> mavio.photos.v1.ListPartnersRequest
-	114, // 215: mavio.photos.v1.PhotoShareService.AddPartner:input_type -> mavio.photos.v1.AddPartnerRequest
-	116, // 216: mavio.photos.v1.PhotoShareService.UpdatePartner:input_type -> mavio.photos.v1.UpdatePartnerRequest
-	118, // 217: mavio.photos.v1.PhotoShareService.RemovePartner:input_type -> mavio.photos.v1.RemovePartnerRequest
-	121, // 218: mavio.photos.v1.PhotoShareService.ListSharedLinks:input_type -> mavio.photos.v1.ListSharedLinksRequest
-	123, // 219: mavio.photos.v1.PhotoShareService.CreateSharedLink:input_type -> mavio.photos.v1.CreateSharedLinkRequest
-	125, // 220: mavio.photos.v1.PhotoShareService.UpdateSharedLink:input_type -> mavio.photos.v1.UpdateSharedLinkRequest
-	127, // 221: mavio.photos.v1.PhotoShareService.DeleteSharedLink:input_type -> mavio.photos.v1.DeleteSharedLinkRequest
-	129, // 222: mavio.photos.v1.PhotoShareService.VerifySharedLink:input_type -> mavio.photos.v1.VerifySharedLinkRequest
-	229, // 223: mavio.photos.v1.PhotoShareService.AddSharedLinkAssets:input_type -> mavio.photos.v1.AddSharedLinkAssetsRequest
-	231, // 224: mavio.photos.v1.PhotoShareService.RemoveSharedLinkAssets:input_type -> mavio.photos.v1.RemoveSharedLinkAssetsRequest
-	132, // 225: mavio.photos.v1.PhotoSyncService.StreamDelta:input_type -> mavio.photos.v1.StreamDeltaRequest
-	134, // 226: mavio.photos.v1.PhotoSyncService.GetSyncCursors:input_type -> mavio.photos.v1.GetSyncCursorsRequest
-	136, // 227: mavio.photos.v1.PhotoSyncService.AckSyncCursors:input_type -> mavio.photos.v1.AckSyncCursorsRequest
-	138, // 228: mavio.photos.v1.PhotoSearchService.SearchPhotos:input_type -> mavio.photos.v1.SearchPhotosRequest
-	140, // 229: mavio.photos.v1.PhotoSearchService.SearchSimilar:input_type -> mavio.photos.v1.SearchSimilarRequest
-	142, // 230: mavio.photos.v1.PhotoSearchService.GetSearchFilters:input_type -> mavio.photos.v1.GetSearchFiltersRequest
-	145, // 231: mavio.photos.v1.PhotoSearchService.ListPhotoFolders:input_type -> mavio.photos.v1.ListPhotoFoldersRequest
-	233, // 232: mavio.photos.v1.PhotoSearchService.GetRandomPhotos:input_type -> mavio.photos.v1.GetRandomPhotosRequest
-	235, // 233: mavio.photos.v1.PhotoSearchService.ListLargeAssets:input_type -> mavio.photos.v1.ListLargeAssetsRequest
-	238, // 234: mavio.photos.v1.PhotoSearchService.ListPlaces:input_type -> mavio.photos.v1.ListPlacesRequest
-	240, // 235: mavio.photos.v1.PhotoSearchService.ReverseGeocode:input_type -> mavio.photos.v1.ReverseGeocodeRequest
-	148, // 236: mavio.photos.v1.PhotoTagService.ListTags:input_type -> mavio.photos.v1.ListTagsRequest
-	150, // 237: mavio.photos.v1.PhotoTagService.CreateTag:input_type -> mavio.photos.v1.CreateTagRequest
-	152, // 238: mavio.photos.v1.PhotoTagService.UpdateTag:input_type -> mavio.photos.v1.UpdateTagRequest
-	154, // 239: mavio.photos.v1.PhotoTagService.DeleteTag:input_type -> mavio.photos.v1.DeleteTagRequest
-	156, // 240: mavio.photos.v1.PhotoTagService.TagAssets:input_type -> mavio.photos.v1.TagAssetsRequest
-	158, // 241: mavio.photos.v1.PhotoTagService.UntagAssets:input_type -> mavio.photos.v1.UntagAssetsRequest
-	244, // 242: mavio.photos.v1.PhotoWorkflowService.ListWorkflows:input_type -> mavio.photos.v1.ListWorkflowsRequest
-	246, // 243: mavio.photos.v1.PhotoWorkflowService.CreateWorkflow:input_type -> mavio.photos.v1.CreateWorkflowRequest
-	248, // 244: mavio.photos.v1.PhotoWorkflowService.UpdateWorkflow:input_type -> mavio.photos.v1.UpdateWorkflowRequest
-	250, // 245: mavio.photos.v1.PhotoWorkflowService.DeleteWorkflow:input_type -> mavio.photos.v1.DeleteWorkflowRequest
-	252, // 246: mavio.photos.v1.PhotoWorkflowService.RunWorkflow:input_type -> mavio.photos.v1.RunWorkflowRequest
-	254, // 247: mavio.photos.v1.PhotoWorkflowService.ListWorkflowLogs:input_type -> mavio.photos.v1.ListWorkflowLogsRequest
-	256, // 248: mavio.photos.v1.PhotoAdminService.PreviewStorageTemplate:input_type -> mavio.photos.v1.PreviewStorageTemplateRequest
-	258, // 249: mavio.photos.v1.PhotoAdminService.RunStorageTemplateMigration:input_type -> mavio.photos.v1.RunStorageTemplateMigrationRequest
-	261, // 250: mavio.photos.v1.PhotoAdminService.GetPhotoJobStats:input_type -> mavio.photos.v1.GetPhotoJobStatsRequest
-	263, // 251: mavio.photos.v1.PhotoAdminService.RunPhotoJob:input_type -> mavio.photos.v1.RunPhotoJobRequest
-	266, // 252: mavio.photos.v1.PhotoAdminService.RunIntegrityCheck:input_type -> mavio.photos.v1.RunIntegrityCheckRequest
-	268, // 253: mavio.photos.v1.PhotoAdminService.ListIntegrityReports:input_type -> mavio.photos.v1.ListIntegrityReportsRequest
-	270, // 254: mavio.photos.v1.PhotoAdminService.ResolveIntegrityReport:input_type -> mavio.photos.v1.ResolveIntegrityReportRequest
-	272, // 255: mavio.photos.v1.PhotoAdminService.AdminUpdateUserPhotoQuota:input_type -> mavio.photos.v1.AdminUpdateUserPhotoQuotaRequest
-	16,  // 256: mavio.photos.v1.TimelineService.GetTimeBuckets:output_type -> mavio.photos.v1.GetTimeBucketsResponse
-	18,  // 257: mavio.photos.v1.TimelineService.GetTimeBucket:output_type -> mavio.photos.v1.GetTimeBucketResponse
-	21,  // 258: mavio.photos.v1.TimelineService.GetMapClusters:output_type -> mavio.photos.v1.GetMapClustersResponse
-	24,  // 259: mavio.photos.v1.TimelineService.ListMemories:output_type -> mavio.photos.v1.ListMemoriesResponse
-	26,  // 260: mavio.photos.v1.TimelineService.UpdateMemory:output_type -> mavio.photos.v1.UpdateMemoryResponse
-	28,  // 261: mavio.photos.v1.TimelineService.GenerateMemories:output_type -> mavio.photos.v1.GenerateMemoriesResponse
-	161, // 262: mavio.photos.v1.TimelineService.CreateMemory:output_type -> mavio.photos.v1.CreateMemoryResponse
-	163, // 263: mavio.photos.v1.TimelineService.DeleteMemory:output_type -> mavio.photos.v1.DeleteMemoryResponse
-	165, // 264: mavio.photos.v1.TimelineService.UpdateMemoryAssets:output_type -> mavio.photos.v1.UpdateMemoryAssetsResponse
-	168, // 265: mavio.photos.v1.TimelineService.GetCalendarHeatmap:output_type -> mavio.photos.v1.GetCalendarHeatmapResponse
-	30,  // 266: mavio.photos.v1.PhotoAssetService.GetAssetDetail:output_type -> mavio.photos.v1.GetAssetDetailResponse
-	32,  // 267: mavio.photos.v1.PhotoAssetService.UpdateAssets:output_type -> mavio.photos.v1.UpdateAssetsResponse
-	34,  // 268: mavio.photos.v1.PhotoAssetService.SetAssetEdits:output_type -> mavio.photos.v1.SetAssetEditsResponse
-	36,  // 269: mavio.photos.v1.PhotoAssetService.TrashAssets:output_type -> mavio.photos.v1.TrashAssetsResponse
-	38,  // 270: mavio.photos.v1.PhotoAssetService.RestoreAssets:output_type -> mavio.photos.v1.RestoreAssetsResponse
-	40,  // 271: mavio.photos.v1.PhotoAssetService.DeleteAssetsPermanently:output_type -> mavio.photos.v1.DeleteAssetsPermanentlyResponse
-	42,  // 272: mavio.photos.v1.PhotoAssetService.EmptyTrash:output_type -> mavio.photos.v1.EmptyTrashResponse
-	44,  // 273: mavio.photos.v1.PhotoAssetService.UnlockLockedFolder:output_type -> mavio.photos.v1.UnlockLockedFolderResponse
-	48,  // 274: mavio.photos.v1.PhotoAssetService.CheckAssetsBulk:output_type -> mavio.photos.v1.CheckAssetsBulkResponse
-	51,  // 275: mavio.photos.v1.PhotoAssetService.VerifyBackedUpAssets:output_type -> mavio.photos.v1.VerifyBackedUpAssetsResponse
-	53,  // 276: mavio.photos.v1.PhotoAssetService.GetStack:output_type -> mavio.photos.v1.GetStackResponse
-	55,  // 277: mavio.photos.v1.PhotoAssetService.CreateStack:output_type -> mavio.photos.v1.CreateStackResponse
-	57,  // 278: mavio.photos.v1.PhotoAssetService.UpdateStack:output_type -> mavio.photos.v1.UpdateStackResponse
-	59,  // 279: mavio.photos.v1.PhotoAssetService.Unstack:output_type -> mavio.photos.v1.UnstackResponse
-	62,  // 280: mavio.photos.v1.PhotoAssetService.ListDuplicates:output_type -> mavio.photos.v1.ListDuplicatesResponse
-	65,  // 281: mavio.photos.v1.PhotoAssetService.ResolveDuplicates:output_type -> mavio.photos.v1.ResolveDuplicatesResponse
-	67,  // 282: mavio.photos.v1.PhotoAssetService.GetStorageStats:output_type -> mavio.photos.v1.GetStorageStatsResponse
-	170, // 283: mavio.photos.v1.PhotoAssetService.ShiftAssetsTakenAt:output_type -> mavio.photos.v1.ShiftAssetsTakenAtResponse
-	172, // 284: mavio.photos.v1.PhotoAssetService.CopyAssetMeta:output_type -> mavio.photos.v1.CopyAssetMetaResponse
-	174, // 285: mavio.photos.v1.PhotoAssetService.RunAssetJobs:output_type -> mavio.photos.v1.RunAssetJobsResponse
-	178, // 286: mavio.photos.v1.PhotoAssetService.ListStacks:output_type -> mavio.photos.v1.ListStacksResponse
-	180, // 287: mavio.photos.v1.PhotoAssetService.RemoveStackAsset:output_type -> mavio.photos.v1.RemoveStackAssetResponse
-	182, // 288: mavio.photos.v1.PhotoAssetService.BulkUnstack:output_type -> mavio.photos.v1.BulkUnstackResponse
-	184, // 289: mavio.photos.v1.PhotoAssetService.DismissDuplicateGroup:output_type -> mavio.photos.v1.DismissDuplicateGroupResponse
-	187, // 290: mavio.photos.v1.PhotoAssetService.GetDownloadInfo:output_type -> mavio.photos.v1.GetDownloadInfoResponse
-	190, // 291: mavio.photos.v1.PhotoAssetService.ListAssetMetadata:output_type -> mavio.photos.v1.ListAssetMetadataResponse
-	192, // 292: mavio.photos.v1.PhotoAssetService.SetAssetMetadata:output_type -> mavio.photos.v1.SetAssetMetadataResponse
-	194, // 293: mavio.photos.v1.PhotoAssetService.DeleteAssetMetadata:output_type -> mavio.photos.v1.DeleteAssetMetadataResponse
-	197, // 294: mavio.photos.v1.PhotoAssetService.GetPhotoUserSettings:output_type -> mavio.photos.v1.GetPhotoUserSettingsResponse
-	199, // 295: mavio.photos.v1.PhotoAssetService.UpdatePhotoUserSettings:output_type -> mavio.photos.v1.UpdatePhotoUserSettingsResponse
-	201, // 296: mavio.photos.v1.PhotoAssetService.SetLockedFolderPin:output_type -> mavio.photos.v1.SetLockedFolderPinResponse
-	71,  // 297: mavio.photos.v1.PhotoAlbumService.ListAlbums:output_type -> mavio.photos.v1.ListAlbumsResponse
-	73,  // 298: mavio.photos.v1.PhotoAlbumService.GetAlbum:output_type -> mavio.photos.v1.GetAlbumResponse
-	75,  // 299: mavio.photos.v1.PhotoAlbumService.CreateAlbum:output_type -> mavio.photos.v1.CreateAlbumResponse
-	77,  // 300: mavio.photos.v1.PhotoAlbumService.UpdateAlbum:output_type -> mavio.photos.v1.UpdateAlbumResponse
-	79,  // 301: mavio.photos.v1.PhotoAlbumService.DeleteAlbum:output_type -> mavio.photos.v1.DeleteAlbumResponse
-	81,  // 302: mavio.photos.v1.PhotoAlbumService.AddAlbumAssets:output_type -> mavio.photos.v1.AddAlbumAssetsResponse
-	83,  // 303: mavio.photos.v1.PhotoAlbumService.RemoveAlbumAssets:output_type -> mavio.photos.v1.RemoveAlbumAssetsResponse
-	85,  // 304: mavio.photos.v1.PhotoAlbumService.ReorderAlbumAssets:output_type -> mavio.photos.v1.ReorderAlbumAssetsResponse
-	88,  // 305: mavio.photos.v1.PhotoAlbumService.UpdateAlbumMembers:output_type -> mavio.photos.v1.UpdateAlbumMembersResponse
-	91,  // 306: mavio.photos.v1.PhotoAlbumService.ListAlbumActivities:output_type -> mavio.photos.v1.ListAlbumActivitiesResponse
-	93,  // 307: mavio.photos.v1.PhotoAlbumService.AddAlbumActivity:output_type -> mavio.photos.v1.AddAlbumActivityResponse
-	95,  // 308: mavio.photos.v1.PhotoAlbumService.DeleteAlbumActivity:output_type -> mavio.photos.v1.DeleteAlbumActivityResponse
-	203, // 309: mavio.photos.v1.PhotoAlbumService.LeaveAlbum:output_type -> mavio.photos.v1.LeaveAlbumResponse
-	205, // 310: mavio.photos.v1.PhotoAlbumService.AddAssetsToAlbums:output_type -> mavio.photos.v1.AddAssetsToAlbumsResponse
-	207, // 311: mavio.photos.v1.PhotoAlbumService.GetAlbumMapClusters:output_type -> mavio.photos.v1.GetAlbumMapClustersResponse
-	209, // 312: mavio.photos.v1.PhotoAlbumService.GetAlbumStats:output_type -> mavio.photos.v1.GetAlbumStatsResponse
-	212, // 313: mavio.photos.v1.PhotoAlbumService.GetAlbumContributions:output_type -> mavio.photos.v1.GetAlbumContributionsResponse
-	98,  // 314: mavio.photos.v1.PhotoPersonService.ListPeople:output_type -> mavio.photos.v1.ListPeopleResponse
-	100, // 315: mavio.photos.v1.PhotoPersonService.GetPerson:output_type -> mavio.photos.v1.GetPersonResponse
-	102, // 316: mavio.photos.v1.PhotoPersonService.UpdatePerson:output_type -> mavio.photos.v1.UpdatePersonResponse
-	104, // 317: mavio.photos.v1.PhotoPersonService.MergePeople:output_type -> mavio.photos.v1.MergePeopleResponse
-	106, // 318: mavio.photos.v1.PhotoPersonService.ReassignFace:output_type -> mavio.photos.v1.ReassignFaceResponse
-	108, // 319: mavio.photos.v1.PhotoPersonService.CreateManualFace:output_type -> mavio.photos.v1.CreateManualFaceResponse
-	110, // 320: mavio.photos.v1.PhotoPersonService.DeleteFace:output_type -> mavio.photos.v1.DeleteFaceResponse
-	214, // 321: mavio.photos.v1.PhotoPersonService.ListClosestPeople:output_type -> mavio.photos.v1.ListClosestPeopleResponse
-	216, // 322: mavio.photos.v1.PhotoPersonService.SharePerson:output_type -> mavio.photos.v1.SharePersonResponse
-	218, // 323: mavio.photos.v1.PhotoPersonService.UnsharePerson:output_type -> mavio.photos.v1.UnsharePersonResponse
-	222, // 324: mavio.photos.v1.PhotoPersonService.ListClusterGroups:output_type -> mavio.photos.v1.ListClusterGroupsResponse
-	224, // 325: mavio.photos.v1.PhotoPersonService.CreateClusterGroup:output_type -> mavio.photos.v1.CreateClusterGroupResponse
-	226, // 326: mavio.photos.v1.PhotoPersonService.JoinClusterGroup:output_type -> mavio.photos.v1.JoinClusterGroupResponse
-	228, // 327: mavio.photos.v1.PhotoPersonService.LeaveClusterGroup:output_type -> mavio.photos.v1.LeaveClusterGroupResponse
-	113, // 328: mavio.photos.v1.PhotoShareService.ListPartners:output_type -> mavio.photos.v1.ListPartnersResponse
-	115, // 329: mavio.photos.v1.PhotoShareService.AddPartner:output_type -> mavio.photos.v1.AddPartnerResponse
-	117, // 330: mavio.photos.v1.PhotoShareService.UpdatePartner:output_type -> mavio.photos.v1.UpdatePartnerResponse
-	119, // 331: mavio.photos.v1.PhotoShareService.RemovePartner:output_type -> mavio.photos.v1.RemovePartnerResponse
-	122, // 332: mavio.photos.v1.PhotoShareService.ListSharedLinks:output_type -> mavio.photos.v1.ListSharedLinksResponse
-	124, // 333: mavio.photos.v1.PhotoShareService.CreateSharedLink:output_type -> mavio.photos.v1.CreateSharedLinkResponse
-	126, // 334: mavio.photos.v1.PhotoShareService.UpdateSharedLink:output_type -> mavio.photos.v1.UpdateSharedLinkResponse
-	128, // 335: mavio.photos.v1.PhotoShareService.DeleteSharedLink:output_type -> mavio.photos.v1.DeleteSharedLinkResponse
-	130, // 336: mavio.photos.v1.PhotoShareService.VerifySharedLink:output_type -> mavio.photos.v1.VerifySharedLinkResponse
-	230, // 337: mavio.photos.v1.PhotoShareService.AddSharedLinkAssets:output_type -> mavio.photos.v1.AddSharedLinkAssetsResponse
-	232, // 338: mavio.photos.v1.PhotoShareService.RemoveSharedLinkAssets:output_type -> mavio.photos.v1.RemoveSharedLinkAssetsResponse
-	133, // 339: mavio.photos.v1.PhotoSyncService.StreamDelta:output_type -> mavio.photos.v1.StreamDeltaResponse
-	135, // 340: mavio.photos.v1.PhotoSyncService.GetSyncCursors:output_type -> mavio.photos.v1.GetSyncCursorsResponse
-	137, // 341: mavio.photos.v1.PhotoSyncService.AckSyncCursors:output_type -> mavio.photos.v1.AckSyncCursorsResponse
-	139, // 342: mavio.photos.v1.PhotoSearchService.SearchPhotos:output_type -> mavio.photos.v1.SearchPhotosResponse
-	141, // 343: mavio.photos.v1.PhotoSearchService.SearchSimilar:output_type -> mavio.photos.v1.SearchSimilarResponse
-	143, // 344: mavio.photos.v1.PhotoSearchService.GetSearchFilters:output_type -> mavio.photos.v1.GetSearchFiltersResponse
-	146, // 345: mavio.photos.v1.PhotoSearchService.ListPhotoFolders:output_type -> mavio.photos.v1.ListPhotoFoldersResponse
-	234, // 346: mavio.photos.v1.PhotoSearchService.GetRandomPhotos:output_type -> mavio.photos.v1.GetRandomPhotosResponse
-	236, // 347: mavio.photos.v1.PhotoSearchService.ListLargeAssets:output_type -> mavio.photos.v1.ListLargeAssetsResponse
-	239, // 348: mavio.photos.v1.PhotoSearchService.ListPlaces:output_type -> mavio.photos.v1.ListPlacesResponse
-	241, // 349: mavio.photos.v1.PhotoSearchService.ReverseGeocode:output_type -> mavio.photos.v1.ReverseGeocodeResponse
-	149, // 350: mavio.photos.v1.PhotoTagService.ListTags:output_type -> mavio.photos.v1.ListTagsResponse
-	151, // 351: mavio.photos.v1.PhotoTagService.CreateTag:output_type -> mavio.photos.v1.CreateTagResponse
-	153, // 352: mavio.photos.v1.PhotoTagService.UpdateTag:output_type -> mavio.photos.v1.UpdateTagResponse
-	155, // 353: mavio.photos.v1.PhotoTagService.DeleteTag:output_type -> mavio.photos.v1.DeleteTagResponse
-	157, // 354: mavio.photos.v1.PhotoTagService.TagAssets:output_type -> mavio.photos.v1.TagAssetsResponse
-	159, // 355: mavio.photos.v1.PhotoTagService.UntagAssets:output_type -> mavio.photos.v1.UntagAssetsResponse
-	245, // 356: mavio.photos.v1.PhotoWorkflowService.ListWorkflows:output_type -> mavio.photos.v1.ListWorkflowsResponse
-	247, // 357: mavio.photos.v1.PhotoWorkflowService.CreateWorkflow:output_type -> mavio.photos.v1.CreateWorkflowResponse
-	249, // 358: mavio.photos.v1.PhotoWorkflowService.UpdateWorkflow:output_type -> mavio.photos.v1.UpdateWorkflowResponse
-	251, // 359: mavio.photos.v1.PhotoWorkflowService.DeleteWorkflow:output_type -> mavio.photos.v1.DeleteWorkflowResponse
-	253, // 360: mavio.photos.v1.PhotoWorkflowService.RunWorkflow:output_type -> mavio.photos.v1.RunWorkflowResponse
-	255, // 361: mavio.photos.v1.PhotoWorkflowService.ListWorkflowLogs:output_type -> mavio.photos.v1.ListWorkflowLogsResponse
-	257, // 362: mavio.photos.v1.PhotoAdminService.PreviewStorageTemplate:output_type -> mavio.photos.v1.PreviewStorageTemplateResponse
-	259, // 363: mavio.photos.v1.PhotoAdminService.RunStorageTemplateMigration:output_type -> mavio.photos.v1.RunStorageTemplateMigrationResponse
-	262, // 364: mavio.photos.v1.PhotoAdminService.GetPhotoJobStats:output_type -> mavio.photos.v1.GetPhotoJobStatsResponse
-	264, // 365: mavio.photos.v1.PhotoAdminService.RunPhotoJob:output_type -> mavio.photos.v1.RunPhotoJobResponse
-	267, // 366: mavio.photos.v1.PhotoAdminService.RunIntegrityCheck:output_type -> mavio.photos.v1.RunIntegrityCheckResponse
-	269, // 367: mavio.photos.v1.PhotoAdminService.ListIntegrityReports:output_type -> mavio.photos.v1.ListIntegrityReportsResponse
-	271, // 368: mavio.photos.v1.PhotoAdminService.ResolveIntegrityReport:output_type -> mavio.photos.v1.ResolveIntegrityReportResponse
-	273, // 369: mavio.photos.v1.PhotoAdminService.AdminUpdateUserPhotoQuota:output_type -> mavio.photos.v1.AdminUpdateUserPhotoQuotaResponse
-	256, // [256:370] is the sub-list for method output_type
-	142, // [142:256] is the sub-list for method input_type
-	142, // [142:142] is the sub-list for extension type_name
-	142, // [142:142] is the sub-list for extension extendee
-	0,   // [0:142] is the sub-list for field type_name
+	318, // 15: mavio.photos.v1.GetMapClustersRequest.taken_after:type_name -> google.protobuf.Timestamp
+	318, // 16: mavio.photos.v1.GetMapClustersRequest.taken_before:type_name -> google.protobuf.Timestamp
+	20,  // 17: mavio.photos.v1.GetMapClustersResponse.clusters:type_name -> mavio.photos.v1.MapCluster
+	7,   // 18: mavio.photos.v1.PhotoMemory.kind:type_name -> mavio.photos.v1.PhotoMemoryKind
+	318, // 19: mavio.photos.v1.PhotoMemory.memory_date:type_name -> google.protobuf.Timestamp
+	13,  // 20: mavio.photos.v1.PhotoMemory.assets:type_name -> mavio.photos.v1.PhotoAsset
+	22,  // 21: mavio.photos.v1.ListMemoriesResponse.memories:type_name -> mavio.photos.v1.PhotoMemory
+	22,  // 22: mavio.photos.v1.UpdateMemoryResponse.memory:type_name -> mavio.photos.v1.PhotoMemory
+	13,  // 23: mavio.photos.v1.GetAssetDetailResponse.asset:type_name -> mavio.photos.v1.PhotoAsset
+	13,  // 24: mavio.photos.v1.GetAssetDetailResponse.stack_members:type_name -> mavio.photos.v1.PhotoAsset
+	318, // 25: mavio.photos.v1.UpdateAssetsRequest.taken_at:type_name -> google.protobuf.Timestamp
+	1,   // 26: mavio.photos.v1.UpdateAssetsRequest.visibility:type_name -> mavio.photos.v1.PhotoVisibility
+	10,  // 27: mavio.photos.v1.SetAssetEditsRequest.edits:type_name -> mavio.photos.v1.AssetEdit
+	13,  // 28: mavio.photos.v1.SetAssetEditsResponse.asset:type_name -> mavio.photos.v1.PhotoAsset
+	318, // 29: mavio.photos.v1.UnlockLockedFolderResponse.expires_at:type_name -> google.protobuf.Timestamp
+	45,  // 30: mavio.photos.v1.CheckAssetsBulkRequest.entries:type_name -> mavio.photos.v1.CheckAssetEntry
+	47,  // 31: mavio.photos.v1.CheckAssetsBulkResponse.results:type_name -> mavio.photos.v1.CheckAssetResult
+	49,  // 32: mavio.photos.v1.VerifyBackedUpAssetsRequest.entries:type_name -> mavio.photos.v1.VerifyBackupEntry
+	13,  // 33: mavio.photos.v1.GetStackResponse.assets:type_name -> mavio.photos.v1.PhotoAsset
+	13,  // 34: mavio.photos.v1.DuplicateGroup.assets:type_name -> mavio.photos.v1.PhotoAsset
+	60,  // 35: mavio.photos.v1.ListDuplicatesResponse.groups:type_name -> mavio.photos.v1.DuplicateGroup
+	63,  // 36: mavio.photos.v1.ResolveDuplicatesRequest.resolutions:type_name -> mavio.photos.v1.DuplicateResolution
+	5,   // 37: mavio.photos.v1.PhotoAlbumMember.role:type_name -> mavio.photos.v1.PhotoAlbumRole
+	4,   // 38: mavio.photos.v1.PhotoAlbum.sort_order:type_name -> mavio.photos.v1.PhotoAlbumSort
+	318, // 39: mavio.photos.v1.PhotoAlbum.start_date:type_name -> google.protobuf.Timestamp
+	318, // 40: mavio.photos.v1.PhotoAlbum.end_date:type_name -> google.protobuf.Timestamp
+	68,  // 41: mavio.photos.v1.PhotoAlbum.members:type_name -> mavio.photos.v1.PhotoAlbumMember
+	318, // 42: mavio.photos.v1.PhotoAlbum.create_time:type_name -> google.protobuf.Timestamp
+	318, // 43: mavio.photos.v1.PhotoAlbum.update_time:type_name -> google.protobuf.Timestamp
+	69,  // 44: mavio.photos.v1.ListAlbumsResponse.albums:type_name -> mavio.photos.v1.PhotoAlbum
+	69,  // 45: mavio.photos.v1.GetAlbumResponse.album:type_name -> mavio.photos.v1.PhotoAlbum
+	13,  // 46: mavio.photos.v1.GetAlbumResponse.assets:type_name -> mavio.photos.v1.PhotoAsset
+	69,  // 47: mavio.photos.v1.CreateAlbumResponse.album:type_name -> mavio.photos.v1.PhotoAlbum
+	4,   // 48: mavio.photos.v1.UpdateAlbumRequest.sort_order:type_name -> mavio.photos.v1.PhotoAlbumSort
+	69,  // 49: mavio.photos.v1.UpdateAlbumResponse.album:type_name -> mavio.photos.v1.PhotoAlbum
+	5,   // 50: mavio.photos.v1.AlbumMemberInput.role:type_name -> mavio.photos.v1.PhotoAlbumRole
+	86,  // 51: mavio.photos.v1.UpdateAlbumMembersRequest.members:type_name -> mavio.photos.v1.AlbumMemberInput
+	68,  // 52: mavio.photos.v1.UpdateAlbumMembersResponse.members:type_name -> mavio.photos.v1.PhotoAlbumMember
+	6,   // 53: mavio.photos.v1.PhotoActivity.kind:type_name -> mavio.photos.v1.PhotoActivityKind
+	318, // 54: mavio.photos.v1.PhotoActivity.create_time:type_name -> google.protobuf.Timestamp
+	89,  // 55: mavio.photos.v1.ListAlbumActivitiesResponse.activities:type_name -> mavio.photos.v1.PhotoActivity
+	6,   // 56: mavio.photos.v1.AddAlbumActivityRequest.kind:type_name -> mavio.photos.v1.PhotoActivityKind
+	89,  // 57: mavio.photos.v1.AddAlbumActivityResponse.activity:type_name -> mavio.photos.v1.PhotoActivity
+	318, // 58: mavio.photos.v1.PhotoPerson.birth_date:type_name -> google.protobuf.Timestamp
+	96,  // 59: mavio.photos.v1.ListPeopleResponse.people:type_name -> mavio.photos.v1.PhotoPerson
+	96,  // 60: mavio.photos.v1.GetPersonResponse.person:type_name -> mavio.photos.v1.PhotoPerson
+	318, // 61: mavio.photos.v1.UpdatePersonRequest.birth_date:type_name -> google.protobuf.Timestamp
+	96,  // 62: mavio.photos.v1.UpdatePersonResponse.person:type_name -> mavio.photos.v1.PhotoPerson
+	96,  // 63: mavio.photos.v1.MergePeopleResponse.person:type_name -> mavio.photos.v1.PhotoPerson
+	96,  // 64: mavio.photos.v1.ReassignFaceResponse.person:type_name -> mavio.photos.v1.PhotoPerson
+	11,  // 65: mavio.photos.v1.CreateManualFaceResponse.face:type_name -> mavio.photos.v1.PhotoFace
+	111, // 66: mavio.photos.v1.ListPartnersResponse.partners:type_name -> mavio.photos.v1.PhotoPartner
+	111, // 67: mavio.photos.v1.AddPartnerResponse.partner:type_name -> mavio.photos.v1.PhotoPartner
+	111, // 68: mavio.photos.v1.UpdatePartnerResponse.partner:type_name -> mavio.photos.v1.PhotoPartner
+	8,   // 69: mavio.photos.v1.SharedLink.kind:type_name -> mavio.photos.v1.SharedLinkKind
+	318, // 70: mavio.photos.v1.SharedLink.expires_at:type_name -> google.protobuf.Timestamp
+	318, // 71: mavio.photos.v1.SharedLink.create_time:type_name -> google.protobuf.Timestamp
+	120, // 72: mavio.photos.v1.ListSharedLinksResponse.links:type_name -> mavio.photos.v1.SharedLink
+	8,   // 73: mavio.photos.v1.CreateSharedLinkRequest.kind:type_name -> mavio.photos.v1.SharedLinkKind
+	318, // 74: mavio.photos.v1.CreateSharedLinkRequest.expires_at:type_name -> google.protobuf.Timestamp
+	120, // 75: mavio.photos.v1.CreateSharedLinkResponse.link:type_name -> mavio.photos.v1.SharedLink
+	318, // 76: mavio.photos.v1.UpdateSharedLinkRequest.expires_at:type_name -> google.protobuf.Timestamp
+	120, // 77: mavio.photos.v1.UpdateSharedLinkResponse.link:type_name -> mavio.photos.v1.SharedLink
+	120, // 78: mavio.photos.v1.VerifySharedLinkResponse.link:type_name -> mavio.photos.v1.SharedLink
+	13,  // 79: mavio.photos.v1.VerifySharedLinkResponse.assets:type_name -> mavio.photos.v1.PhotoAsset
+	131, // 80: mavio.photos.v1.StreamDeltaRequest.cursors:type_name -> mavio.photos.v1.SyncCursor
+	13,  // 81: mavio.photos.v1.StreamDeltaResponse.asset:type_name -> mavio.photos.v1.PhotoAsset
+	69,  // 82: mavio.photos.v1.StreamDeltaResponse.album:type_name -> mavio.photos.v1.PhotoAlbum
+	96,  // 83: mavio.photos.v1.StreamDeltaResponse.person:type_name -> mavio.photos.v1.PhotoPerson
+	22,  // 84: mavio.photos.v1.StreamDeltaResponse.memory:type_name -> mavio.photos.v1.PhotoMemory
+	9,   // 85: mavio.photos.v1.StreamDeltaResponse.exif:type_name -> mavio.photos.v1.AssetExif
+	10,  // 86: mavio.photos.v1.StreamDeltaResponse.edit:type_name -> mavio.photos.v1.AssetEdit
+	175, // 87: mavio.photos.v1.StreamDeltaResponse.stack:type_name -> mavio.photos.v1.PhotoStackInfo
+	176, // 88: mavio.photos.v1.StreamDeltaResponse.album_asset:type_name -> mavio.photos.v1.PhotoAlbumAssetDelta
+	68,  // 89: mavio.photos.v1.StreamDeltaResponse.album_member:type_name -> mavio.photos.v1.PhotoAlbumMember
+	111, // 90: mavio.photos.v1.StreamDeltaResponse.partner:type_name -> mavio.photos.v1.PhotoPartner
+	11,  // 91: mavio.photos.v1.StreamDeltaResponse.face:type_name -> mavio.photos.v1.PhotoFace
+	12,  // 92: mavio.photos.v1.StreamDeltaResponse.ocr:type_name -> mavio.photos.v1.AssetOcr
+	147, // 93: mavio.photos.v1.StreamDeltaResponse.tag:type_name -> mavio.photos.v1.PhotoTag
+	188, // 94: mavio.photos.v1.StreamDeltaResponse.metadata:type_name -> mavio.photos.v1.PhotoAssetMetadataEntry
+	131, // 95: mavio.photos.v1.GetSyncCursorsResponse.cursors:type_name -> mavio.photos.v1.SyncCursor
+	131, // 96: mavio.photos.v1.AckSyncCursorsRequest.cursors:type_name -> mavio.photos.v1.SyncCursor
+	0,   // 97: mavio.photos.v1.SearchPhotosRequest.media_type:type_name -> mavio.photos.v1.PhotoMediaType
+	318, // 98: mavio.photos.v1.SearchPhotosRequest.taken_after:type_name -> google.protobuf.Timestamp
+	318, // 99: mavio.photos.v1.SearchPhotosRequest.taken_before:type_name -> google.protobuf.Timestamp
+	13,  // 100: mavio.photos.v1.SearchPhotosResponse.assets:type_name -> mavio.photos.v1.PhotoAsset
+	13,  // 101: mavio.photos.v1.SearchSimilarResponse.assets:type_name -> mavio.photos.v1.PhotoAsset
+	144, // 102: mavio.photos.v1.ListPhotoFoldersResponse.folders:type_name -> mavio.photos.v1.PhotoFolder
+	13,  // 103: mavio.photos.v1.ListPhotoFoldersResponse.assets:type_name -> mavio.photos.v1.PhotoAsset
+	318, // 104: mavio.photos.v1.PhotoTag.create_time:type_name -> google.protobuf.Timestamp
+	147, // 105: mavio.photos.v1.ListTagsResponse.tags:type_name -> mavio.photos.v1.PhotoTag
+	147, // 106: mavio.photos.v1.CreateTagResponse.tag:type_name -> mavio.photos.v1.PhotoTag
+	147, // 107: mavio.photos.v1.UpdateTagResponse.tag:type_name -> mavio.photos.v1.PhotoTag
+	7,   // 108: mavio.photos.v1.CreateMemoryRequest.kind:type_name -> mavio.photos.v1.PhotoMemoryKind
+	318, // 109: mavio.photos.v1.CreateMemoryRequest.memory_date:type_name -> google.protobuf.Timestamp
+	22,  // 110: mavio.photos.v1.CreateMemoryResponse.memory:type_name -> mavio.photos.v1.PhotoMemory
+	22,  // 111: mavio.photos.v1.UpdateMemoryAssetsResponse.memory:type_name -> mavio.photos.v1.PhotoMemory
+	318, // 112: mavio.photos.v1.GetCalendarHeatmapRequest.after:type_name -> google.protobuf.Timestamp
+	318, // 113: mavio.photos.v1.GetCalendarHeatmapRequest.before:type_name -> google.protobuf.Timestamp
+	166, // 114: mavio.photos.v1.GetCalendarHeatmapResponse.days:type_name -> mavio.photos.v1.CalendarHeatmapDay
+	175, // 115: mavio.photos.v1.ListStacksResponse.stacks:type_name -> mavio.photos.v1.PhotoStackInfo
+	185, // 116: mavio.photos.v1.GetDownloadInfoResponse.archives:type_name -> mavio.photos.v1.DownloadArchivePart
+	188, // 117: mavio.photos.v1.ListAssetMetadataResponse.entries:type_name -> mavio.photos.v1.PhotoAssetMetadataEntry
+	188, // 118: mavio.photos.v1.SetAssetMetadataResponse.entry:type_name -> mavio.photos.v1.PhotoAssetMetadataEntry
+	195, // 119: mavio.photos.v1.GetPhotoUserSettingsResponse.settings:type_name -> mavio.photos.v1.PhotoUserSettings
+	195, // 120: mavio.photos.v1.UpdatePhotoUserSettingsResponse.settings:type_name -> mavio.photos.v1.PhotoUserSettings
+	20,  // 121: mavio.photos.v1.GetAlbumMapClustersResponse.clusters:type_name -> mavio.photos.v1.MapCluster
+	210, // 122: mavio.photos.v1.GetAlbumContributionsResponse.contributions:type_name -> mavio.photos.v1.AlbumContribution
+	96,  // 123: mavio.photos.v1.ListClosestPeopleResponse.people:type_name -> mavio.photos.v1.PhotoPerson
+	219, // 124: mavio.photos.v1.PhotoClusterGroup.members:type_name -> mavio.photos.v1.PhotoClusterGroupMember
+	220, // 125: mavio.photos.v1.ListClusterGroupsResponse.groups:type_name -> mavio.photos.v1.PhotoClusterGroup
+	220, // 126: mavio.photos.v1.CreateClusterGroupResponse.group:type_name -> mavio.photos.v1.PhotoClusterGroup
+	120, // 127: mavio.photos.v1.AddSharedLinkAssetsResponse.link:type_name -> mavio.photos.v1.SharedLink
+	120, // 128: mavio.photos.v1.RemoveSharedLinkAssetsResponse.link:type_name -> mavio.photos.v1.SharedLink
+	13,  // 129: mavio.photos.v1.GetRandomPhotosResponse.assets:type_name -> mavio.photos.v1.PhotoAsset
+	0,   // 130: mavio.photos.v1.ListLargeAssetsRequest.media_type:type_name -> mavio.photos.v1.PhotoMediaType
+	13,  // 131: mavio.photos.v1.ListLargeAssetsResponse.assets:type_name -> mavio.photos.v1.PhotoAsset
+	237, // 132: mavio.photos.v1.ListPlacesResponse.places:type_name -> mavio.photos.v1.PhotoPlace
+	318, // 133: mavio.photos.v1.PhotoWorkflow.create_time:type_name -> google.protobuf.Timestamp
+	318, // 134: mavio.photos.v1.PhotoWorkflow.update_time:type_name -> google.protobuf.Timestamp
+	318, // 135: mavio.photos.v1.PhotoWorkflowLog.create_time:type_name -> google.protobuf.Timestamp
+	242, // 136: mavio.photos.v1.ListWorkflowsResponse.workflows:type_name -> mavio.photos.v1.PhotoWorkflow
+	242, // 137: mavio.photos.v1.CreateWorkflowResponse.workflow:type_name -> mavio.photos.v1.PhotoWorkflow
+	242, // 138: mavio.photos.v1.UpdateWorkflowResponse.workflow:type_name -> mavio.photos.v1.PhotoWorkflow
+	243, // 139: mavio.photos.v1.ListWorkflowLogsResponse.logs:type_name -> mavio.photos.v1.PhotoWorkflowLog
+	260, // 140: mavio.photos.v1.GetPhotoJobStatsResponse.queues:type_name -> mavio.photos.v1.PhotoJobQueueStat
+	318, // 141: mavio.photos.v1.PhotoIntegrityReport.create_time:type_name -> google.protobuf.Timestamp
+	265, // 142: mavio.photos.v1.ListIntegrityReportsResponse.reports:type_name -> mavio.photos.v1.PhotoIntegrityReport
+	195, // 143: mavio.photos.v1.AdminUpdateUserPhotoQuotaResponse.settings:type_name -> mavio.photos.v1.PhotoUserSettings
+	318, // 144: mavio.photos.v1.PhotoAssetFile.modified_at:type_name -> google.protobuf.Timestamp
+	276, // 145: mavio.photos.v1.ListAssetFilesResponse.files:type_name -> mavio.photos.v1.PhotoAssetFile
+	96,  // 146: mavio.photos.v1.ReassignFacesResponse.person:type_name -> mavio.photos.v1.PhotoPerson
+	138, // 147: mavio.photos.v1.GetSearchStatsRequest.filter:type_name -> mavio.photos.v1.SearchPhotosRequest
+	242, // 148: mavio.photos.v1.DuplicateWorkflowResponse.workflow:type_name -> mavio.photos.v1.PhotoWorkflow
+	299, // 149: mavio.photos.v1.ListWorkflowTemplatesResponse.templates:type_name -> mavio.photos.v1.PhotoWorkflowTemplate
+	302, // 150: mavio.photos.v1.GetPhotoSystemConfigResponse.config:type_name -> mavio.photos.v1.PhotoSystemConfig
+	302, // 151: mavio.photos.v1.UpdatePhotoSystemConfigRequest.config:type_name -> mavio.photos.v1.PhotoSystemConfig
+	302, // 152: mavio.photos.v1.UpdatePhotoSystemConfigResponse.config:type_name -> mavio.photos.v1.PhotoSystemConfig
+	318, // 153: mavio.photos.v1.PhotoFailedJob.failed_at:type_name -> google.protobuf.Timestamp
+	307, // 154: mavio.photos.v1.PhotoQueueStatus.recent_failures:type_name -> mavio.photos.v1.PhotoFailedJob
+	308, // 155: mavio.photos.v1.GetPhotoQueuesResponse.queues:type_name -> mavio.photos.v1.PhotoQueueStatus
+	308, // 156: mavio.photos.v1.UpdatePhotoQueueResponse.queue:type_name -> mavio.photos.v1.PhotoQueueStatus
+	316, // 157: mavio.photos.v1.ValidatePhotoLibraryPathsResponse.results:type_name -> mavio.photos.v1.PhotoLibraryPathValidation
+	15,  // 158: mavio.photos.v1.TimelineService.GetTimeBuckets:input_type -> mavio.photos.v1.GetTimeBucketsRequest
+	17,  // 159: mavio.photos.v1.TimelineService.GetTimeBucket:input_type -> mavio.photos.v1.GetTimeBucketRequest
+	19,  // 160: mavio.photos.v1.TimelineService.GetMapClusters:input_type -> mavio.photos.v1.GetMapClustersRequest
+	23,  // 161: mavio.photos.v1.TimelineService.ListMemories:input_type -> mavio.photos.v1.ListMemoriesRequest
+	25,  // 162: mavio.photos.v1.TimelineService.UpdateMemory:input_type -> mavio.photos.v1.UpdateMemoryRequest
+	27,  // 163: mavio.photos.v1.TimelineService.GenerateMemories:input_type -> mavio.photos.v1.GenerateMemoriesRequest
+	160, // 164: mavio.photos.v1.TimelineService.CreateMemory:input_type -> mavio.photos.v1.CreateMemoryRequest
+	162, // 165: mavio.photos.v1.TimelineService.DeleteMemory:input_type -> mavio.photos.v1.DeleteMemoryRequest
+	164, // 166: mavio.photos.v1.TimelineService.UpdateMemoryAssets:input_type -> mavio.photos.v1.UpdateMemoryAssetsRequest
+	167, // 167: mavio.photos.v1.TimelineService.GetCalendarHeatmap:input_type -> mavio.photos.v1.GetCalendarHeatmapRequest
+	29,  // 168: mavio.photos.v1.PhotoAssetService.GetAssetDetail:input_type -> mavio.photos.v1.GetAssetDetailRequest
+	31,  // 169: mavio.photos.v1.PhotoAssetService.UpdateAssets:input_type -> mavio.photos.v1.UpdateAssetsRequest
+	33,  // 170: mavio.photos.v1.PhotoAssetService.SetAssetEdits:input_type -> mavio.photos.v1.SetAssetEditsRequest
+	35,  // 171: mavio.photos.v1.PhotoAssetService.TrashAssets:input_type -> mavio.photos.v1.TrashAssetsRequest
+	37,  // 172: mavio.photos.v1.PhotoAssetService.RestoreAssets:input_type -> mavio.photos.v1.RestoreAssetsRequest
+	39,  // 173: mavio.photos.v1.PhotoAssetService.DeleteAssetsPermanently:input_type -> mavio.photos.v1.DeleteAssetsPermanentlyRequest
+	41,  // 174: mavio.photos.v1.PhotoAssetService.EmptyTrash:input_type -> mavio.photos.v1.EmptyTrashRequest
+	274, // 175: mavio.photos.v1.PhotoAssetService.RestoreAllTrash:input_type -> mavio.photos.v1.RestoreAllTrashRequest
+	277, // 176: mavio.photos.v1.PhotoAssetService.ListAssetFiles:input_type -> mavio.photos.v1.ListAssetFilesRequest
+	279, // 177: mavio.photos.v1.PhotoAssetService.DeleteAssetFile:input_type -> mavio.photos.v1.DeleteAssetFileRequest
+	43,  // 178: mavio.photos.v1.PhotoAssetService.UnlockLockedFolder:input_type -> mavio.photos.v1.UnlockLockedFolderRequest
+	46,  // 179: mavio.photos.v1.PhotoAssetService.CheckAssetsBulk:input_type -> mavio.photos.v1.CheckAssetsBulkRequest
+	50,  // 180: mavio.photos.v1.PhotoAssetService.VerifyBackedUpAssets:input_type -> mavio.photos.v1.VerifyBackedUpAssetsRequest
+	52,  // 181: mavio.photos.v1.PhotoAssetService.GetStack:input_type -> mavio.photos.v1.GetStackRequest
+	54,  // 182: mavio.photos.v1.PhotoAssetService.CreateStack:input_type -> mavio.photos.v1.CreateStackRequest
+	56,  // 183: mavio.photos.v1.PhotoAssetService.UpdateStack:input_type -> mavio.photos.v1.UpdateStackRequest
+	58,  // 184: mavio.photos.v1.PhotoAssetService.Unstack:input_type -> mavio.photos.v1.UnstackRequest
+	61,  // 185: mavio.photos.v1.PhotoAssetService.ListDuplicates:input_type -> mavio.photos.v1.ListDuplicatesRequest
+	64,  // 186: mavio.photos.v1.PhotoAssetService.ResolveDuplicates:input_type -> mavio.photos.v1.ResolveDuplicatesRequest
+	66,  // 187: mavio.photos.v1.PhotoAssetService.GetStorageStats:input_type -> mavio.photos.v1.GetStorageStatsRequest
+	169, // 188: mavio.photos.v1.PhotoAssetService.ShiftAssetsTakenAt:input_type -> mavio.photos.v1.ShiftAssetsTakenAtRequest
+	171, // 189: mavio.photos.v1.PhotoAssetService.CopyAssetMeta:input_type -> mavio.photos.v1.CopyAssetMetaRequest
+	173, // 190: mavio.photos.v1.PhotoAssetService.RunAssetJobs:input_type -> mavio.photos.v1.RunAssetJobsRequest
+	177, // 191: mavio.photos.v1.PhotoAssetService.ListStacks:input_type -> mavio.photos.v1.ListStacksRequest
+	179, // 192: mavio.photos.v1.PhotoAssetService.RemoveStackAsset:input_type -> mavio.photos.v1.RemoveStackAssetRequest
+	181, // 193: mavio.photos.v1.PhotoAssetService.BulkUnstack:input_type -> mavio.photos.v1.BulkUnstackRequest
+	183, // 194: mavio.photos.v1.PhotoAssetService.DismissDuplicateGroup:input_type -> mavio.photos.v1.DismissDuplicateGroupRequest
+	186, // 195: mavio.photos.v1.PhotoAssetService.GetDownloadInfo:input_type -> mavio.photos.v1.GetDownloadInfoRequest
+	189, // 196: mavio.photos.v1.PhotoAssetService.ListAssetMetadata:input_type -> mavio.photos.v1.ListAssetMetadataRequest
+	191, // 197: mavio.photos.v1.PhotoAssetService.SetAssetMetadata:input_type -> mavio.photos.v1.SetAssetMetadataRequest
+	193, // 198: mavio.photos.v1.PhotoAssetService.DeleteAssetMetadata:input_type -> mavio.photos.v1.DeleteAssetMetadataRequest
+	196, // 199: mavio.photos.v1.PhotoAssetService.GetPhotoUserSettings:input_type -> mavio.photos.v1.GetPhotoUserSettingsRequest
+	198, // 200: mavio.photos.v1.PhotoAssetService.UpdatePhotoUserSettings:input_type -> mavio.photos.v1.UpdatePhotoUserSettingsRequest
+	200, // 201: mavio.photos.v1.PhotoAssetService.SetLockedFolderPin:input_type -> mavio.photos.v1.SetLockedFolderPinRequest
+	70,  // 202: mavio.photos.v1.PhotoAlbumService.ListAlbums:input_type -> mavio.photos.v1.ListAlbumsRequest
+	72,  // 203: mavio.photos.v1.PhotoAlbumService.GetAlbum:input_type -> mavio.photos.v1.GetAlbumRequest
+	74,  // 204: mavio.photos.v1.PhotoAlbumService.CreateAlbum:input_type -> mavio.photos.v1.CreateAlbumRequest
+	76,  // 205: mavio.photos.v1.PhotoAlbumService.UpdateAlbum:input_type -> mavio.photos.v1.UpdateAlbumRequest
+	78,  // 206: mavio.photos.v1.PhotoAlbumService.DeleteAlbum:input_type -> mavio.photos.v1.DeleteAlbumRequest
+	80,  // 207: mavio.photos.v1.PhotoAlbumService.AddAlbumAssets:input_type -> mavio.photos.v1.AddAlbumAssetsRequest
+	82,  // 208: mavio.photos.v1.PhotoAlbumService.RemoveAlbumAssets:input_type -> mavio.photos.v1.RemoveAlbumAssetsRequest
+	84,  // 209: mavio.photos.v1.PhotoAlbumService.ReorderAlbumAssets:input_type -> mavio.photos.v1.ReorderAlbumAssetsRequest
+	87,  // 210: mavio.photos.v1.PhotoAlbumService.UpdateAlbumMembers:input_type -> mavio.photos.v1.UpdateAlbumMembersRequest
+	90,  // 211: mavio.photos.v1.PhotoAlbumService.ListAlbumActivities:input_type -> mavio.photos.v1.ListAlbumActivitiesRequest
+	92,  // 212: mavio.photos.v1.PhotoAlbumService.AddAlbumActivity:input_type -> mavio.photos.v1.AddAlbumActivityRequest
+	94,  // 213: mavio.photos.v1.PhotoAlbumService.DeleteAlbumActivity:input_type -> mavio.photos.v1.DeleteAlbumActivityRequest
+	202, // 214: mavio.photos.v1.PhotoAlbumService.LeaveAlbum:input_type -> mavio.photos.v1.LeaveAlbumRequest
+	204, // 215: mavio.photos.v1.PhotoAlbumService.AddAssetsToAlbums:input_type -> mavio.photos.v1.AddAssetsToAlbumsRequest
+	206, // 216: mavio.photos.v1.PhotoAlbumService.GetAlbumMapClusters:input_type -> mavio.photos.v1.GetAlbumMapClustersRequest
+	208, // 217: mavio.photos.v1.PhotoAlbumService.GetAlbumStats:input_type -> mavio.photos.v1.GetAlbumStatsRequest
+	211, // 218: mavio.photos.v1.PhotoAlbumService.GetAlbumContributions:input_type -> mavio.photos.v1.GetAlbumContributionsRequest
+	97,  // 219: mavio.photos.v1.PhotoPersonService.ListPeople:input_type -> mavio.photos.v1.ListPeopleRequest
+	99,  // 220: mavio.photos.v1.PhotoPersonService.GetPerson:input_type -> mavio.photos.v1.GetPersonRequest
+	101, // 221: mavio.photos.v1.PhotoPersonService.UpdatePerson:input_type -> mavio.photos.v1.UpdatePersonRequest
+	103, // 222: mavio.photos.v1.PhotoPersonService.MergePeople:input_type -> mavio.photos.v1.MergePeopleRequest
+	105, // 223: mavio.photos.v1.PhotoPersonService.ReassignFace:input_type -> mavio.photos.v1.ReassignFaceRequest
+	107, // 224: mavio.photos.v1.PhotoPersonService.CreateManualFace:input_type -> mavio.photos.v1.CreateManualFaceRequest
+	109, // 225: mavio.photos.v1.PhotoPersonService.DeleteFace:input_type -> mavio.photos.v1.DeleteFaceRequest
+	213, // 226: mavio.photos.v1.PhotoPersonService.ListClosestPeople:input_type -> mavio.photos.v1.ListClosestPeopleRequest
+	215, // 227: mavio.photos.v1.PhotoPersonService.SharePerson:input_type -> mavio.photos.v1.SharePersonRequest
+	217, // 228: mavio.photos.v1.PhotoPersonService.UnsharePerson:input_type -> mavio.photos.v1.UnsharePersonRequest
+	221, // 229: mavio.photos.v1.PhotoPersonService.ListClusterGroups:input_type -> mavio.photos.v1.ListClusterGroupsRequest
+	223, // 230: mavio.photos.v1.PhotoPersonService.CreateClusterGroup:input_type -> mavio.photos.v1.CreateClusterGroupRequest
+	225, // 231: mavio.photos.v1.PhotoPersonService.JoinClusterGroup:input_type -> mavio.photos.v1.JoinClusterGroupRequest
+	227, // 232: mavio.photos.v1.PhotoPersonService.LeaveClusterGroup:input_type -> mavio.photos.v1.LeaveClusterGroupRequest
+	281, // 233: mavio.photos.v1.PhotoPersonService.DeletePerson:input_type -> mavio.photos.v1.DeletePersonRequest
+	283, // 234: mavio.photos.v1.PhotoPersonService.DeletePeople:input_type -> mavio.photos.v1.DeletePeopleRequest
+	285, // 235: mavio.photos.v1.PhotoPersonService.BulkUpdatePeople:input_type -> mavio.photos.v1.BulkUpdatePeopleRequest
+	287, // 236: mavio.photos.v1.PhotoPersonService.ReassignFaces:input_type -> mavio.photos.v1.ReassignFacesRequest
+	289, // 237: mavio.photos.v1.PhotoPersonService.GetPersonStats:input_type -> mavio.photos.v1.GetPersonStatsRequest
+	291, // 238: mavio.photos.v1.PhotoPersonService.BulkSharePeople:input_type -> mavio.photos.v1.BulkSharePeopleRequest
+	112, // 239: mavio.photos.v1.PhotoShareService.ListPartners:input_type -> mavio.photos.v1.ListPartnersRequest
+	114, // 240: mavio.photos.v1.PhotoShareService.AddPartner:input_type -> mavio.photos.v1.AddPartnerRequest
+	116, // 241: mavio.photos.v1.PhotoShareService.UpdatePartner:input_type -> mavio.photos.v1.UpdatePartnerRequest
+	118, // 242: mavio.photos.v1.PhotoShareService.RemovePartner:input_type -> mavio.photos.v1.RemovePartnerRequest
+	121, // 243: mavio.photos.v1.PhotoShareService.ListSharedLinks:input_type -> mavio.photos.v1.ListSharedLinksRequest
+	123, // 244: mavio.photos.v1.PhotoShareService.CreateSharedLink:input_type -> mavio.photos.v1.CreateSharedLinkRequest
+	125, // 245: mavio.photos.v1.PhotoShareService.UpdateSharedLink:input_type -> mavio.photos.v1.UpdateSharedLinkRequest
+	127, // 246: mavio.photos.v1.PhotoShareService.DeleteSharedLink:input_type -> mavio.photos.v1.DeleteSharedLinkRequest
+	129, // 247: mavio.photos.v1.PhotoShareService.VerifySharedLink:input_type -> mavio.photos.v1.VerifySharedLinkRequest
+	229, // 248: mavio.photos.v1.PhotoShareService.AddSharedLinkAssets:input_type -> mavio.photos.v1.AddSharedLinkAssetsRequest
+	231, // 249: mavio.photos.v1.PhotoShareService.RemoveSharedLinkAssets:input_type -> mavio.photos.v1.RemoveSharedLinkAssetsRequest
+	132, // 250: mavio.photos.v1.PhotoSyncService.StreamDelta:input_type -> mavio.photos.v1.StreamDeltaRequest
+	134, // 251: mavio.photos.v1.PhotoSyncService.GetSyncCursors:input_type -> mavio.photos.v1.GetSyncCursorsRequest
+	136, // 252: mavio.photos.v1.PhotoSyncService.AckSyncCursors:input_type -> mavio.photos.v1.AckSyncCursorsRequest
+	138, // 253: mavio.photos.v1.PhotoSearchService.SearchPhotos:input_type -> mavio.photos.v1.SearchPhotosRequest
+	140, // 254: mavio.photos.v1.PhotoSearchService.SearchSimilar:input_type -> mavio.photos.v1.SearchSimilarRequest
+	142, // 255: mavio.photos.v1.PhotoSearchService.GetSearchFilters:input_type -> mavio.photos.v1.GetSearchFiltersRequest
+	145, // 256: mavio.photos.v1.PhotoSearchService.ListPhotoFolders:input_type -> mavio.photos.v1.ListPhotoFoldersRequest
+	233, // 257: mavio.photos.v1.PhotoSearchService.GetRandomPhotos:input_type -> mavio.photos.v1.GetRandomPhotosRequest
+	235, // 258: mavio.photos.v1.PhotoSearchService.ListLargeAssets:input_type -> mavio.photos.v1.ListLargeAssetsRequest
+	238, // 259: mavio.photos.v1.PhotoSearchService.ListPlaces:input_type -> mavio.photos.v1.ListPlacesRequest
+	240, // 260: mavio.photos.v1.PhotoSearchService.ReverseGeocode:input_type -> mavio.photos.v1.ReverseGeocodeRequest
+	293, // 261: mavio.photos.v1.PhotoSearchService.GetSearchSuggestions:input_type -> mavio.photos.v1.GetSearchSuggestionsRequest
+	295, // 262: mavio.photos.v1.PhotoSearchService.GetSearchStats:input_type -> mavio.photos.v1.GetSearchStatsRequest
+	148, // 263: mavio.photos.v1.PhotoTagService.ListTags:input_type -> mavio.photos.v1.ListTagsRequest
+	150, // 264: mavio.photos.v1.PhotoTagService.CreateTag:input_type -> mavio.photos.v1.CreateTagRequest
+	152, // 265: mavio.photos.v1.PhotoTagService.UpdateTag:input_type -> mavio.photos.v1.UpdateTagRequest
+	154, // 266: mavio.photos.v1.PhotoTagService.DeleteTag:input_type -> mavio.photos.v1.DeleteTagRequest
+	156, // 267: mavio.photos.v1.PhotoTagService.TagAssets:input_type -> mavio.photos.v1.TagAssetsRequest
+	158, // 268: mavio.photos.v1.PhotoTagService.UntagAssets:input_type -> mavio.photos.v1.UntagAssetsRequest
+	244, // 269: mavio.photos.v1.PhotoWorkflowService.ListWorkflows:input_type -> mavio.photos.v1.ListWorkflowsRequest
+	246, // 270: mavio.photos.v1.PhotoWorkflowService.CreateWorkflow:input_type -> mavio.photos.v1.CreateWorkflowRequest
+	248, // 271: mavio.photos.v1.PhotoWorkflowService.UpdateWorkflow:input_type -> mavio.photos.v1.UpdateWorkflowRequest
+	250, // 272: mavio.photos.v1.PhotoWorkflowService.DeleteWorkflow:input_type -> mavio.photos.v1.DeleteWorkflowRequest
+	252, // 273: mavio.photos.v1.PhotoWorkflowService.RunWorkflow:input_type -> mavio.photos.v1.RunWorkflowRequest
+	254, // 274: mavio.photos.v1.PhotoWorkflowService.ListWorkflowLogs:input_type -> mavio.photos.v1.ListWorkflowLogsRequest
+	297, // 275: mavio.photos.v1.PhotoWorkflowService.DuplicateWorkflow:input_type -> mavio.photos.v1.DuplicateWorkflowRequest
+	300, // 276: mavio.photos.v1.PhotoWorkflowService.ListWorkflowTemplates:input_type -> mavio.photos.v1.ListWorkflowTemplatesRequest
+	256, // 277: mavio.photos.v1.PhotoAdminService.PreviewStorageTemplate:input_type -> mavio.photos.v1.PreviewStorageTemplateRequest
+	258, // 278: mavio.photos.v1.PhotoAdminService.RunStorageTemplateMigration:input_type -> mavio.photos.v1.RunStorageTemplateMigrationRequest
+	261, // 279: mavio.photos.v1.PhotoAdminService.GetPhotoJobStats:input_type -> mavio.photos.v1.GetPhotoJobStatsRequest
+	263, // 280: mavio.photos.v1.PhotoAdminService.RunPhotoJob:input_type -> mavio.photos.v1.RunPhotoJobRequest
+	266, // 281: mavio.photos.v1.PhotoAdminService.RunIntegrityCheck:input_type -> mavio.photos.v1.RunIntegrityCheckRequest
+	268, // 282: mavio.photos.v1.PhotoAdminService.ListIntegrityReports:input_type -> mavio.photos.v1.ListIntegrityReportsRequest
+	270, // 283: mavio.photos.v1.PhotoAdminService.ResolveIntegrityReport:input_type -> mavio.photos.v1.ResolveIntegrityReportRequest
+	272, // 284: mavio.photos.v1.PhotoAdminService.AdminUpdateUserPhotoQuota:input_type -> mavio.photos.v1.AdminUpdateUserPhotoQuotaRequest
+	303, // 285: mavio.photos.v1.PhotoAdminService.GetPhotoSystemConfig:input_type -> mavio.photos.v1.GetPhotoSystemConfigRequest
+	305, // 286: mavio.photos.v1.PhotoAdminService.UpdatePhotoSystemConfig:input_type -> mavio.photos.v1.UpdatePhotoSystemConfigRequest
+	309, // 287: mavio.photos.v1.PhotoAdminService.GetPhotoQueues:input_type -> mavio.photos.v1.GetPhotoQueuesRequest
+	311, // 288: mavio.photos.v1.PhotoAdminService.UpdatePhotoQueue:input_type -> mavio.photos.v1.UpdatePhotoQueueRequest
+	313, // 289: mavio.photos.v1.PhotoAdminService.EmptyPhotoQueue:input_type -> mavio.photos.v1.EmptyPhotoQueueRequest
+	315, // 290: mavio.photos.v1.PhotoAdminService.ValidatePhotoLibraryPaths:input_type -> mavio.photos.v1.ValidatePhotoLibraryPathsRequest
+	16,  // 291: mavio.photos.v1.TimelineService.GetTimeBuckets:output_type -> mavio.photos.v1.GetTimeBucketsResponse
+	18,  // 292: mavio.photos.v1.TimelineService.GetTimeBucket:output_type -> mavio.photos.v1.GetTimeBucketResponse
+	21,  // 293: mavio.photos.v1.TimelineService.GetMapClusters:output_type -> mavio.photos.v1.GetMapClustersResponse
+	24,  // 294: mavio.photos.v1.TimelineService.ListMemories:output_type -> mavio.photos.v1.ListMemoriesResponse
+	26,  // 295: mavio.photos.v1.TimelineService.UpdateMemory:output_type -> mavio.photos.v1.UpdateMemoryResponse
+	28,  // 296: mavio.photos.v1.TimelineService.GenerateMemories:output_type -> mavio.photos.v1.GenerateMemoriesResponse
+	161, // 297: mavio.photos.v1.TimelineService.CreateMemory:output_type -> mavio.photos.v1.CreateMemoryResponse
+	163, // 298: mavio.photos.v1.TimelineService.DeleteMemory:output_type -> mavio.photos.v1.DeleteMemoryResponse
+	165, // 299: mavio.photos.v1.TimelineService.UpdateMemoryAssets:output_type -> mavio.photos.v1.UpdateMemoryAssetsResponse
+	168, // 300: mavio.photos.v1.TimelineService.GetCalendarHeatmap:output_type -> mavio.photos.v1.GetCalendarHeatmapResponse
+	30,  // 301: mavio.photos.v1.PhotoAssetService.GetAssetDetail:output_type -> mavio.photos.v1.GetAssetDetailResponse
+	32,  // 302: mavio.photos.v1.PhotoAssetService.UpdateAssets:output_type -> mavio.photos.v1.UpdateAssetsResponse
+	34,  // 303: mavio.photos.v1.PhotoAssetService.SetAssetEdits:output_type -> mavio.photos.v1.SetAssetEditsResponse
+	36,  // 304: mavio.photos.v1.PhotoAssetService.TrashAssets:output_type -> mavio.photos.v1.TrashAssetsResponse
+	38,  // 305: mavio.photos.v1.PhotoAssetService.RestoreAssets:output_type -> mavio.photos.v1.RestoreAssetsResponse
+	40,  // 306: mavio.photos.v1.PhotoAssetService.DeleteAssetsPermanently:output_type -> mavio.photos.v1.DeleteAssetsPermanentlyResponse
+	42,  // 307: mavio.photos.v1.PhotoAssetService.EmptyTrash:output_type -> mavio.photos.v1.EmptyTrashResponse
+	275, // 308: mavio.photos.v1.PhotoAssetService.RestoreAllTrash:output_type -> mavio.photos.v1.RestoreAllTrashResponse
+	278, // 309: mavio.photos.v1.PhotoAssetService.ListAssetFiles:output_type -> mavio.photos.v1.ListAssetFilesResponse
+	280, // 310: mavio.photos.v1.PhotoAssetService.DeleteAssetFile:output_type -> mavio.photos.v1.DeleteAssetFileResponse
+	44,  // 311: mavio.photos.v1.PhotoAssetService.UnlockLockedFolder:output_type -> mavio.photos.v1.UnlockLockedFolderResponse
+	48,  // 312: mavio.photos.v1.PhotoAssetService.CheckAssetsBulk:output_type -> mavio.photos.v1.CheckAssetsBulkResponse
+	51,  // 313: mavio.photos.v1.PhotoAssetService.VerifyBackedUpAssets:output_type -> mavio.photos.v1.VerifyBackedUpAssetsResponse
+	53,  // 314: mavio.photos.v1.PhotoAssetService.GetStack:output_type -> mavio.photos.v1.GetStackResponse
+	55,  // 315: mavio.photos.v1.PhotoAssetService.CreateStack:output_type -> mavio.photos.v1.CreateStackResponse
+	57,  // 316: mavio.photos.v1.PhotoAssetService.UpdateStack:output_type -> mavio.photos.v1.UpdateStackResponse
+	59,  // 317: mavio.photos.v1.PhotoAssetService.Unstack:output_type -> mavio.photos.v1.UnstackResponse
+	62,  // 318: mavio.photos.v1.PhotoAssetService.ListDuplicates:output_type -> mavio.photos.v1.ListDuplicatesResponse
+	65,  // 319: mavio.photos.v1.PhotoAssetService.ResolveDuplicates:output_type -> mavio.photos.v1.ResolveDuplicatesResponse
+	67,  // 320: mavio.photos.v1.PhotoAssetService.GetStorageStats:output_type -> mavio.photos.v1.GetStorageStatsResponse
+	170, // 321: mavio.photos.v1.PhotoAssetService.ShiftAssetsTakenAt:output_type -> mavio.photos.v1.ShiftAssetsTakenAtResponse
+	172, // 322: mavio.photos.v1.PhotoAssetService.CopyAssetMeta:output_type -> mavio.photos.v1.CopyAssetMetaResponse
+	174, // 323: mavio.photos.v1.PhotoAssetService.RunAssetJobs:output_type -> mavio.photos.v1.RunAssetJobsResponse
+	178, // 324: mavio.photos.v1.PhotoAssetService.ListStacks:output_type -> mavio.photos.v1.ListStacksResponse
+	180, // 325: mavio.photos.v1.PhotoAssetService.RemoveStackAsset:output_type -> mavio.photos.v1.RemoveStackAssetResponse
+	182, // 326: mavio.photos.v1.PhotoAssetService.BulkUnstack:output_type -> mavio.photos.v1.BulkUnstackResponse
+	184, // 327: mavio.photos.v1.PhotoAssetService.DismissDuplicateGroup:output_type -> mavio.photos.v1.DismissDuplicateGroupResponse
+	187, // 328: mavio.photos.v1.PhotoAssetService.GetDownloadInfo:output_type -> mavio.photos.v1.GetDownloadInfoResponse
+	190, // 329: mavio.photos.v1.PhotoAssetService.ListAssetMetadata:output_type -> mavio.photos.v1.ListAssetMetadataResponse
+	192, // 330: mavio.photos.v1.PhotoAssetService.SetAssetMetadata:output_type -> mavio.photos.v1.SetAssetMetadataResponse
+	194, // 331: mavio.photos.v1.PhotoAssetService.DeleteAssetMetadata:output_type -> mavio.photos.v1.DeleteAssetMetadataResponse
+	197, // 332: mavio.photos.v1.PhotoAssetService.GetPhotoUserSettings:output_type -> mavio.photos.v1.GetPhotoUserSettingsResponse
+	199, // 333: mavio.photos.v1.PhotoAssetService.UpdatePhotoUserSettings:output_type -> mavio.photos.v1.UpdatePhotoUserSettingsResponse
+	201, // 334: mavio.photos.v1.PhotoAssetService.SetLockedFolderPin:output_type -> mavio.photos.v1.SetLockedFolderPinResponse
+	71,  // 335: mavio.photos.v1.PhotoAlbumService.ListAlbums:output_type -> mavio.photos.v1.ListAlbumsResponse
+	73,  // 336: mavio.photos.v1.PhotoAlbumService.GetAlbum:output_type -> mavio.photos.v1.GetAlbumResponse
+	75,  // 337: mavio.photos.v1.PhotoAlbumService.CreateAlbum:output_type -> mavio.photos.v1.CreateAlbumResponse
+	77,  // 338: mavio.photos.v1.PhotoAlbumService.UpdateAlbum:output_type -> mavio.photos.v1.UpdateAlbumResponse
+	79,  // 339: mavio.photos.v1.PhotoAlbumService.DeleteAlbum:output_type -> mavio.photos.v1.DeleteAlbumResponse
+	81,  // 340: mavio.photos.v1.PhotoAlbumService.AddAlbumAssets:output_type -> mavio.photos.v1.AddAlbumAssetsResponse
+	83,  // 341: mavio.photos.v1.PhotoAlbumService.RemoveAlbumAssets:output_type -> mavio.photos.v1.RemoveAlbumAssetsResponse
+	85,  // 342: mavio.photos.v1.PhotoAlbumService.ReorderAlbumAssets:output_type -> mavio.photos.v1.ReorderAlbumAssetsResponse
+	88,  // 343: mavio.photos.v1.PhotoAlbumService.UpdateAlbumMembers:output_type -> mavio.photos.v1.UpdateAlbumMembersResponse
+	91,  // 344: mavio.photos.v1.PhotoAlbumService.ListAlbumActivities:output_type -> mavio.photos.v1.ListAlbumActivitiesResponse
+	93,  // 345: mavio.photos.v1.PhotoAlbumService.AddAlbumActivity:output_type -> mavio.photos.v1.AddAlbumActivityResponse
+	95,  // 346: mavio.photos.v1.PhotoAlbumService.DeleteAlbumActivity:output_type -> mavio.photos.v1.DeleteAlbumActivityResponse
+	203, // 347: mavio.photos.v1.PhotoAlbumService.LeaveAlbum:output_type -> mavio.photos.v1.LeaveAlbumResponse
+	205, // 348: mavio.photos.v1.PhotoAlbumService.AddAssetsToAlbums:output_type -> mavio.photos.v1.AddAssetsToAlbumsResponse
+	207, // 349: mavio.photos.v1.PhotoAlbumService.GetAlbumMapClusters:output_type -> mavio.photos.v1.GetAlbumMapClustersResponse
+	209, // 350: mavio.photos.v1.PhotoAlbumService.GetAlbumStats:output_type -> mavio.photos.v1.GetAlbumStatsResponse
+	212, // 351: mavio.photos.v1.PhotoAlbumService.GetAlbumContributions:output_type -> mavio.photos.v1.GetAlbumContributionsResponse
+	98,  // 352: mavio.photos.v1.PhotoPersonService.ListPeople:output_type -> mavio.photos.v1.ListPeopleResponse
+	100, // 353: mavio.photos.v1.PhotoPersonService.GetPerson:output_type -> mavio.photos.v1.GetPersonResponse
+	102, // 354: mavio.photos.v1.PhotoPersonService.UpdatePerson:output_type -> mavio.photos.v1.UpdatePersonResponse
+	104, // 355: mavio.photos.v1.PhotoPersonService.MergePeople:output_type -> mavio.photos.v1.MergePeopleResponse
+	106, // 356: mavio.photos.v1.PhotoPersonService.ReassignFace:output_type -> mavio.photos.v1.ReassignFaceResponse
+	108, // 357: mavio.photos.v1.PhotoPersonService.CreateManualFace:output_type -> mavio.photos.v1.CreateManualFaceResponse
+	110, // 358: mavio.photos.v1.PhotoPersonService.DeleteFace:output_type -> mavio.photos.v1.DeleteFaceResponse
+	214, // 359: mavio.photos.v1.PhotoPersonService.ListClosestPeople:output_type -> mavio.photos.v1.ListClosestPeopleResponse
+	216, // 360: mavio.photos.v1.PhotoPersonService.SharePerson:output_type -> mavio.photos.v1.SharePersonResponse
+	218, // 361: mavio.photos.v1.PhotoPersonService.UnsharePerson:output_type -> mavio.photos.v1.UnsharePersonResponse
+	222, // 362: mavio.photos.v1.PhotoPersonService.ListClusterGroups:output_type -> mavio.photos.v1.ListClusterGroupsResponse
+	224, // 363: mavio.photos.v1.PhotoPersonService.CreateClusterGroup:output_type -> mavio.photos.v1.CreateClusterGroupResponse
+	226, // 364: mavio.photos.v1.PhotoPersonService.JoinClusterGroup:output_type -> mavio.photos.v1.JoinClusterGroupResponse
+	228, // 365: mavio.photos.v1.PhotoPersonService.LeaveClusterGroup:output_type -> mavio.photos.v1.LeaveClusterGroupResponse
+	282, // 366: mavio.photos.v1.PhotoPersonService.DeletePerson:output_type -> mavio.photos.v1.DeletePersonResponse
+	284, // 367: mavio.photos.v1.PhotoPersonService.DeletePeople:output_type -> mavio.photos.v1.DeletePeopleResponse
+	286, // 368: mavio.photos.v1.PhotoPersonService.BulkUpdatePeople:output_type -> mavio.photos.v1.BulkUpdatePeopleResponse
+	288, // 369: mavio.photos.v1.PhotoPersonService.ReassignFaces:output_type -> mavio.photos.v1.ReassignFacesResponse
+	290, // 370: mavio.photos.v1.PhotoPersonService.GetPersonStats:output_type -> mavio.photos.v1.GetPersonStatsResponse
+	292, // 371: mavio.photos.v1.PhotoPersonService.BulkSharePeople:output_type -> mavio.photos.v1.BulkSharePeopleResponse
+	113, // 372: mavio.photos.v1.PhotoShareService.ListPartners:output_type -> mavio.photos.v1.ListPartnersResponse
+	115, // 373: mavio.photos.v1.PhotoShareService.AddPartner:output_type -> mavio.photos.v1.AddPartnerResponse
+	117, // 374: mavio.photos.v1.PhotoShareService.UpdatePartner:output_type -> mavio.photos.v1.UpdatePartnerResponse
+	119, // 375: mavio.photos.v1.PhotoShareService.RemovePartner:output_type -> mavio.photos.v1.RemovePartnerResponse
+	122, // 376: mavio.photos.v1.PhotoShareService.ListSharedLinks:output_type -> mavio.photos.v1.ListSharedLinksResponse
+	124, // 377: mavio.photos.v1.PhotoShareService.CreateSharedLink:output_type -> mavio.photos.v1.CreateSharedLinkResponse
+	126, // 378: mavio.photos.v1.PhotoShareService.UpdateSharedLink:output_type -> mavio.photos.v1.UpdateSharedLinkResponse
+	128, // 379: mavio.photos.v1.PhotoShareService.DeleteSharedLink:output_type -> mavio.photos.v1.DeleteSharedLinkResponse
+	130, // 380: mavio.photos.v1.PhotoShareService.VerifySharedLink:output_type -> mavio.photos.v1.VerifySharedLinkResponse
+	230, // 381: mavio.photos.v1.PhotoShareService.AddSharedLinkAssets:output_type -> mavio.photos.v1.AddSharedLinkAssetsResponse
+	232, // 382: mavio.photos.v1.PhotoShareService.RemoveSharedLinkAssets:output_type -> mavio.photos.v1.RemoveSharedLinkAssetsResponse
+	133, // 383: mavio.photos.v1.PhotoSyncService.StreamDelta:output_type -> mavio.photos.v1.StreamDeltaResponse
+	135, // 384: mavio.photos.v1.PhotoSyncService.GetSyncCursors:output_type -> mavio.photos.v1.GetSyncCursorsResponse
+	137, // 385: mavio.photos.v1.PhotoSyncService.AckSyncCursors:output_type -> mavio.photos.v1.AckSyncCursorsResponse
+	139, // 386: mavio.photos.v1.PhotoSearchService.SearchPhotos:output_type -> mavio.photos.v1.SearchPhotosResponse
+	141, // 387: mavio.photos.v1.PhotoSearchService.SearchSimilar:output_type -> mavio.photos.v1.SearchSimilarResponse
+	143, // 388: mavio.photos.v1.PhotoSearchService.GetSearchFilters:output_type -> mavio.photos.v1.GetSearchFiltersResponse
+	146, // 389: mavio.photos.v1.PhotoSearchService.ListPhotoFolders:output_type -> mavio.photos.v1.ListPhotoFoldersResponse
+	234, // 390: mavio.photos.v1.PhotoSearchService.GetRandomPhotos:output_type -> mavio.photos.v1.GetRandomPhotosResponse
+	236, // 391: mavio.photos.v1.PhotoSearchService.ListLargeAssets:output_type -> mavio.photos.v1.ListLargeAssetsResponse
+	239, // 392: mavio.photos.v1.PhotoSearchService.ListPlaces:output_type -> mavio.photos.v1.ListPlacesResponse
+	241, // 393: mavio.photos.v1.PhotoSearchService.ReverseGeocode:output_type -> mavio.photos.v1.ReverseGeocodeResponse
+	294, // 394: mavio.photos.v1.PhotoSearchService.GetSearchSuggestions:output_type -> mavio.photos.v1.GetSearchSuggestionsResponse
+	296, // 395: mavio.photos.v1.PhotoSearchService.GetSearchStats:output_type -> mavio.photos.v1.GetSearchStatsResponse
+	149, // 396: mavio.photos.v1.PhotoTagService.ListTags:output_type -> mavio.photos.v1.ListTagsResponse
+	151, // 397: mavio.photos.v1.PhotoTagService.CreateTag:output_type -> mavio.photos.v1.CreateTagResponse
+	153, // 398: mavio.photos.v1.PhotoTagService.UpdateTag:output_type -> mavio.photos.v1.UpdateTagResponse
+	155, // 399: mavio.photos.v1.PhotoTagService.DeleteTag:output_type -> mavio.photos.v1.DeleteTagResponse
+	157, // 400: mavio.photos.v1.PhotoTagService.TagAssets:output_type -> mavio.photos.v1.TagAssetsResponse
+	159, // 401: mavio.photos.v1.PhotoTagService.UntagAssets:output_type -> mavio.photos.v1.UntagAssetsResponse
+	245, // 402: mavio.photos.v1.PhotoWorkflowService.ListWorkflows:output_type -> mavio.photos.v1.ListWorkflowsResponse
+	247, // 403: mavio.photos.v1.PhotoWorkflowService.CreateWorkflow:output_type -> mavio.photos.v1.CreateWorkflowResponse
+	249, // 404: mavio.photos.v1.PhotoWorkflowService.UpdateWorkflow:output_type -> mavio.photos.v1.UpdateWorkflowResponse
+	251, // 405: mavio.photos.v1.PhotoWorkflowService.DeleteWorkflow:output_type -> mavio.photos.v1.DeleteWorkflowResponse
+	253, // 406: mavio.photos.v1.PhotoWorkflowService.RunWorkflow:output_type -> mavio.photos.v1.RunWorkflowResponse
+	255, // 407: mavio.photos.v1.PhotoWorkflowService.ListWorkflowLogs:output_type -> mavio.photos.v1.ListWorkflowLogsResponse
+	298, // 408: mavio.photos.v1.PhotoWorkflowService.DuplicateWorkflow:output_type -> mavio.photos.v1.DuplicateWorkflowResponse
+	301, // 409: mavio.photos.v1.PhotoWorkflowService.ListWorkflowTemplates:output_type -> mavio.photos.v1.ListWorkflowTemplatesResponse
+	257, // 410: mavio.photos.v1.PhotoAdminService.PreviewStorageTemplate:output_type -> mavio.photos.v1.PreviewStorageTemplateResponse
+	259, // 411: mavio.photos.v1.PhotoAdminService.RunStorageTemplateMigration:output_type -> mavio.photos.v1.RunStorageTemplateMigrationResponse
+	262, // 412: mavio.photos.v1.PhotoAdminService.GetPhotoJobStats:output_type -> mavio.photos.v1.GetPhotoJobStatsResponse
+	264, // 413: mavio.photos.v1.PhotoAdminService.RunPhotoJob:output_type -> mavio.photos.v1.RunPhotoJobResponse
+	267, // 414: mavio.photos.v1.PhotoAdminService.RunIntegrityCheck:output_type -> mavio.photos.v1.RunIntegrityCheckResponse
+	269, // 415: mavio.photos.v1.PhotoAdminService.ListIntegrityReports:output_type -> mavio.photos.v1.ListIntegrityReportsResponse
+	271, // 416: mavio.photos.v1.PhotoAdminService.ResolveIntegrityReport:output_type -> mavio.photos.v1.ResolveIntegrityReportResponse
+	273, // 417: mavio.photos.v1.PhotoAdminService.AdminUpdateUserPhotoQuota:output_type -> mavio.photos.v1.AdminUpdateUserPhotoQuotaResponse
+	304, // 418: mavio.photos.v1.PhotoAdminService.GetPhotoSystemConfig:output_type -> mavio.photos.v1.GetPhotoSystemConfigResponse
+	306, // 419: mavio.photos.v1.PhotoAdminService.UpdatePhotoSystemConfig:output_type -> mavio.photos.v1.UpdatePhotoSystemConfigResponse
+	310, // 420: mavio.photos.v1.PhotoAdminService.GetPhotoQueues:output_type -> mavio.photos.v1.GetPhotoQueuesResponse
+	312, // 421: mavio.photos.v1.PhotoAdminService.UpdatePhotoQueue:output_type -> mavio.photos.v1.UpdatePhotoQueueResponse
+	314, // 422: mavio.photos.v1.PhotoAdminService.EmptyPhotoQueue:output_type -> mavio.photos.v1.EmptyPhotoQueueResponse
+	317, // 423: mavio.photos.v1.PhotoAdminService.ValidatePhotoLibraryPaths:output_type -> mavio.photos.v1.ValidatePhotoLibraryPathsResponse
+	291, // [291:424] is the sub-list for method output_type
+	158, // [158:291] is the sub-list for method input_type
+	158, // [158:158] is the sub-list for extension type_name
+	158, // [158:158] is the sub-list for extension extendee
+	0,   // [0:158] is the sub-list for field type_name
 }
 
 func init() { file_mavio_photos_v1_photos_proto_init() }
@@ -36749,7 +42623,7 @@ func file_mavio_photos_v1_photos_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mavio_photos_v1_photos_proto_rawDesc), len(file_mavio_photos_v1_photos_proto_rawDesc)),
 			NumEnums:      9,
-			NumMessages:   265,
+			NumMessages:   309,
 			NumExtensions: 0,
 			NumServices:   10,
 		},

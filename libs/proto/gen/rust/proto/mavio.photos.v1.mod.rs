@@ -1081,3 +1081,179 @@ pub use self::__buffa::view::AdminUpdateUserPhotoQuotaRequestOwnedView;
 pub use self::__buffa::view::AdminUpdateUserPhotoQuotaResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::AdminUpdateUserPhotoQuotaResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::RestoreAllTrashRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::RestoreAllTrashRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::RestoreAllTrashResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::RestoreAllTrashResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::PhotoAssetFileView;
+#[doc(inline)]
+pub use self::__buffa::view::PhotoAssetFileOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListAssetFilesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListAssetFilesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListAssetFilesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListAssetFilesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteAssetFileRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteAssetFileRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteAssetFileResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::DeleteAssetFileResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeletePersonRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::DeletePersonRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeletePersonResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::DeletePersonResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeletePeopleRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::DeletePeopleRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DeletePeopleResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::DeletePeopleResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::BulkUpdatePeopleRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::BulkUpdatePeopleRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::BulkUpdatePeopleResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::BulkUpdatePeopleResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ReassignFacesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ReassignFacesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ReassignFacesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ReassignFacesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetPersonStatsRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetPersonStatsRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetPersonStatsResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetPersonStatsResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::BulkSharePeopleRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::BulkSharePeopleRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::BulkSharePeopleResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::BulkSharePeopleResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetSearchSuggestionsRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetSearchSuggestionsRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetSearchSuggestionsResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetSearchSuggestionsResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetSearchStatsRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetSearchStatsRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetSearchStatsResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetSearchStatsResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DuplicateWorkflowRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::DuplicateWorkflowRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::DuplicateWorkflowResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::DuplicateWorkflowResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::PhotoWorkflowTemplateView;
+#[doc(inline)]
+pub use self::__buffa::view::PhotoWorkflowTemplateOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListWorkflowTemplatesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ListWorkflowTemplatesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ListWorkflowTemplatesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ListWorkflowTemplatesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::PhotoSystemConfigView;
+#[doc(inline)]
+pub use self::__buffa::view::PhotoSystemConfigOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetPhotoSystemConfigRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetPhotoSystemConfigRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetPhotoSystemConfigResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetPhotoSystemConfigResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdatePhotoSystemConfigRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdatePhotoSystemConfigRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdatePhotoSystemConfigResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdatePhotoSystemConfigResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::PhotoFailedJobView;
+#[doc(inline)]
+pub use self::__buffa::view::PhotoFailedJobOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::PhotoQueueStatusView;
+#[doc(inline)]
+pub use self::__buffa::view::PhotoQueueStatusOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetPhotoQueuesRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::GetPhotoQueuesRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::GetPhotoQueuesResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::GetPhotoQueuesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdatePhotoQueueRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdatePhotoQueueRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdatePhotoQueueResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::UpdatePhotoQueueResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::EmptyPhotoQueueRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::EmptyPhotoQueueRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::EmptyPhotoQueueResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::EmptyPhotoQueueResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ValidatePhotoLibraryPathsRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ValidatePhotoLibraryPathsRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::PhotoLibraryPathValidationView;
+#[doc(inline)]
+pub use self::__buffa::view::PhotoLibraryPathValidationOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ValidatePhotoLibraryPathsResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ValidatePhotoLibraryPathsResponseOwnedView;

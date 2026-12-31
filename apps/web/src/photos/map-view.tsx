@@ -14,12 +14,14 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Icon } from "../icon.tsx";
-import { JustifiedPhotoGrid, photoAssetToGridTile } from "./justified-grid.tsx";
+import { JustifiedPhotoGrid, photoAssetToGridTile, PhotoSelectionBar } from "./justified-grid.tsx";
+import { DEFAULT_MAP_SETTINGS, MapSettingsModal, type PhotoMapSettings } from "./modals.tsx";
+import { usePhotoSpace } from "./photo-context.tsx";
 
-function mapStyle(dark: boolean): maplibregl.StyleSpecification {
+function mapStyle(dark: boolean, customLight?: string, customDark?: string): maplibregl.StyleSpecification {
   const tileUrl = dark
-    ? "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png"
-    : "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png";
+    ? customDark || "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png"
+    : customLight || "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png";
   return {
     version: 8,
     sources: {
@@ -74,33 +76,54 @@ export function PhotoMapView({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
 
-  const [dark, setDark] = useState(isDarkTheme);
-  const [favoriteOnly, setFavoriteOnly] = useState(false);
-  const [withPartners, setWithPartners] = useState(true);
+  const { systemConfig } = usePhotoSpace();
+  const [settings, setSettings] = useState<PhotoMapSettings>(() => ({
+    ...DEFAULT_MAP_SETTINGS,
+    darkMode: isDarkTheme(),
+    showTimelinePanel: !albumId,
+  }));
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const [bounds, setBounds] = useState({ west: -180, south: -85, east: 180, north: 85, zoom: Math.round(initialZoom) });
   const [selectedPin, setSelectedPin] = useState<{ geohash: string; city: string; country: string; lat: number; lon: number } | null>(null);
 
   const albumClustersQuery = usePhotoAlbumMapClusters(server, albumId, bounds.zoom);
   const clustersQuery = usePhotoMapClusters(
     server,
-    { ...bounds, favoriteOnly, withPartners },
+    {
+      ...bounds,
+      favoriteOnly: settings.favoriteOnly,
+      withPartners: settings.withPartners,
+      includeArchived: settings.includeArchived,
+      withSharedAlbums: settings.withSharedAlbums,
+      takenAfter: settings.takenAfter ? new Date(settings.takenAfter) : undefined,
+      takenBefore: settings.takenBefore ? new Date(settings.takenBefore + "T23:59:59Z") : undefined,
+    },
     !albumClusters && !albumId,
   );
   const clusters = albumClusters ?? (albumId ? albumClustersQuery.data : clustersQuery.data) ?? [];
 
-  // P1-06: Query by exact geohashPrefix (+ albumId when viewing an album map) so
-  // offshore/wilderness pins never return global photos and sub-city pins stay exact.
+  // P1-06 & G-04: Query either clicked geohash cluster OR live viewport BBox for MapTimelinePanel.
   const pinPhotos = usePhotoSearch(
     server,
     {
       geohashPrefix: selectedPin?.geohash || undefined,
       albumId: albumId || undefined,
       hasLocationOnly: true,
-      favoriteOnly: albumId ? undefined : favoriteOnly,
-      withPartners: albumId ? false : withPartners,
+      hasBbox: !selectedPin,
+      west: !selectedPin ? bounds.west : undefined,
+      south: !selectedPin ? bounds.south : undefined,
+      east: !selectedPin ? bounds.east : undefined,
+      north: !selectedPin ? bounds.north : undefined,
+      favoriteOnly: albumId ? undefined : settings.favoriteOnly,
+      withPartners: albumId ? false : settings.withPartners,
+      includeArchived: albumId ? undefined : settings.includeArchived,
+      withSharedAlbums: albumId ? undefined : settings.withSharedAlbums,
+      takenAfter: !albumId && settings.takenAfter ? new Date(settings.takenAfter) : undefined,
+      takenBefore: !albumId && settings.takenBefore ? new Date(settings.takenBefore + "T23:59:59Z") : undefined,
       limit: 120,
     },
-    !!selectedPin,
+    !!selectedPin || settings.showTimelinePanel,
   );
 
   // Initialize MapLibre instance.
@@ -109,7 +132,7 @@ export function PhotoMapView({
     if (!el) return;
     const map = new maplibregl.Map({
       container: el,
-      style: mapStyle(dark),
+      style: mapStyle(settings.darkMode, systemConfig?.mapLightTileUrl, systemConfig?.mapDarkTileUrl),
       center: initialCenter ?? [15, 25],
       zoom: initialZoom,
       attributionControl: { compact: true },
@@ -137,7 +160,7 @@ export function PhotoMapView({
       mapRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dark]);
+  }, [settings.darkMode, systemConfig?.mapLightTileUrl, systemConfig?.mapDarkTileUrl]);
 
   // Render photo thumbnail cluster pins whenever clusters update.
   useEffect(() => {
@@ -199,49 +222,59 @@ export function PhotoMapView({
         </span>
         <button
           type="button"
-          onClick={() => setFavoriteOnly((v) => !v)}
-          className={`rounded-lg px-2 py-1 text-xs font-medium ${favoriteOnly ? "bg-accent text-white" : "bg-fill text-text-secondary hover:text-on-background"}`}
+          onClick={() => setSettings((s) => ({ ...s, favoriteOnly: !s.favoriteOnly }))}
+          className={`rounded-lg px-2 py-1 text-xs font-medium ${settings.favoriteOnly ? "bg-accent text-white" : "bg-fill text-text-secondary hover:text-on-background"}`}
         >
           Favorites
         </button>
         <button
           type="button"
-          onClick={() => setWithPartners((v) => !v)}
-          className={`rounded-lg px-2 py-1 text-xs font-medium ${withPartners ? "bg-accent text-white" : "bg-fill text-text-secondary hover:text-on-background"}`}
+          onClick={() => setSettings((s) => ({ ...s, showTimelinePanel: !s.showTimelinePanel }))}
+          className={`rounded-lg px-2 py-1 text-xs font-medium ${settings.showTimelinePanel ? "bg-accent text-white" : "bg-fill text-text-secondary hover:text-on-background"}`}
         >
-          Partners
+          In View
         </button>
         <button
           type="button"
-          onClick={() => setDark((v) => !v)}
+          onClick={() => setSettingsOpen(true)}
           className="rounded-lg bg-fill px-2 py-1 text-xs font-medium text-text-secondary hover:text-on-background"
         >
-          {dark ? "Light map" : "Dark map"}
+          Settings
         </button>
         <button
           type="button"
-          onClick={() => mapRef.current?.flyTo({ center: [15, 25], zoom: 2.2 })}
+          onClick={() => {
+            setSelectedPin(null);
+            mapRef.current?.flyTo({ center: [15, 25], zoom: 2.2 });
+          }}
           className="rounded-lg bg-fill px-2 py-1 text-xs font-medium text-text-secondary hover:text-on-background"
         >
           Reset
         </button>
       </div>
 
-      {/* Split-screen cluster photo drawer */}
-      {selectedPin && (
+      {/* Split-screen Cluster or Live Viewport Timeline Side Panel (G-04) */}
+      {(selectedPin || settings.showTimelinePanel) && (
         <aside className="absolute top-3 right-3 bottom-3 z-20 flex w-96 max-w-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-2xl border border-border bg-surface-raised/95 shadow-level3 backdrop-blur-xl">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <div>
               <div className="type-callout font-semibold">
-                {[selectedPin.city, selectedPin.country].filter(Boolean).join(", ") || "Location"}
+                {selectedPin
+                  ? [selectedPin.city, selectedPin.country].filter(Boolean).join(", ") || "Cluster"
+                  : `In Current View (${pinTiles.length})`}
               </div>
               <div className="text-xs text-text-secondary">
-                {selectedPin.lat.toFixed(4)}, {selectedPin.lon.toFixed(4)}
+                {selectedPin
+                  ? `${selectedPin.lat.toFixed(4)}, ${selectedPin.lon.toFixed(4)}`
+                  : "Pan or zoom map to filter photos live"}
               </div>
             </div>
             <button
               type="button"
-              onClick={() => setSelectedPin(null)}
+              onClick={() => {
+                if (selectedPin) setSelectedPin(null);
+                else setSettings((s) => ({ ...s, showTimelinePanel: false }));
+              }}
               aria-label="Close drawer"
               className="rounded-lg p-1.5 hover:bg-fill"
             >
@@ -249,16 +282,36 @@ export function PhotoMapView({
             </button>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-3">
+            <PhotoSelectionBar
+              server={server}
+              selectedIds={Array.from(selectedIds)}
+              tiles={pinTiles}
+              onClear={() => setSelectedIds(new Set())}
+            />
             <JustifiedPhotoGrid
               tiles={pinTiles}
               targetRowHeight={120}
-              selectable={false}
+              selectedIds={selectedIds}
+              onToggleSelect={(id) =>
+                setSelectedIds((prev) => {
+                  const next = new Set(prev);
+                  if (next.has(id)) next.delete(id);
+                  else next.add(id);
+                  return next;
+                })
+              }
               onOpen={(id) => onOpenAsset(id, pinTiles.map((t) => t.id))}
-              emptyLabel="No photos in this cluster"
+              emptyLabel="No geotagged photos in this area"
             />
           </div>
         </aside>
       )}
+      <MapSettingsModal
+        open={settingsOpen}
+        value={settings}
+        onClose={() => setSettingsOpen(false)}
+        onApply={setSettings}
+      />
     </div>
   );
 }

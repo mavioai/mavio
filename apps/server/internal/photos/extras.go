@@ -18,11 +18,15 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
+
+	"golang.org/x/sync/errgroup"
 
 	"github.com/mavioai/mavio/apps/server/internal/auth"
 	"github.com/mavioai/mavio/libs/core"
 	"github.com/mavioai/mavio/libs/imaging"
+	"github.com/mavioai/mavio/libs/library"
 	pluginv1 "github.com/mavioai/mavio/libs/proto/gen/go/mavio/plugin/v1"
 )
 
@@ -299,10 +303,72 @@ func normalizeWorkflowTrigger(trigger string) string {
 		return "asset.upload"
 	case "asset_scan", "asset.scan", "scan":
 		return "asset.scan"
+	case "asset_metadata", "asset.metadata", "asset_metadata_extraction":
+		return "asset.metadata"
+	case "asset_ocr", "asset.ocr", "asset_ocr_extraction":
+		return "asset.ocr"
+	case "asset_tag", "asset.tagged", "asset_tagged":
+		return "asset.tagged"
 	case "manual", "":
 		return "manual"
 	default:
 		return strings.ToLower(strings.TrimSpace(trigger))
+	}
+}
+
+// WorkflowTemplate describes a built-in curated workflow preset (G-12).
+type WorkflowTemplate struct {
+	Key         string
+	Name        string
+	Description string
+	Trigger     string
+	FiltersJSON string
+	ActionsJSON string
+}
+
+// WorkflowTemplates returns built-in curated workflow templates.
+func WorkflowTemplates() []WorkflowTemplate {
+	return []WorkflowTemplate{
+		{
+			Key:         "archive-screenshots",
+			Name:        "Archive Screenshots",
+			Description: "Automatically archive uploaded screenshots and tag them under Utilities/Screenshots",
+			Trigger:     "asset.upload",
+			FiltersJSON: `{"filenameContains":"Screenshot"}`,
+			ActionsJSON: `[{"type":"add_tag","value":"Utilities/Screenshots"},{"type":"archive"}]`,
+		},
+		{
+			Key:         "tag-receipts-ocr",
+			Name:        "Tag Receipts (OCR)",
+			Description: "Tag receipts or invoices automatically once OCR finishes extracting text",
+			Trigger:     "asset.ocr",
+			FiltersJSON: `{"filenameContains":""}`,
+			ActionsJSON: `[{"type":"add_tag","value":"Documents/OCR"}]`,
+		},
+		{
+			Key:         "favorite-five-star",
+			Name:        "Favorite 5-Star Photos",
+			Description: "Mark 5-star rated camera imports as favorites automatically after metadata extraction",
+			Trigger:     "asset.metadata",
+			FiltersJSON: `{"minRating":5}`,
+			ActionsJSON: `[{"type":"set_favorite","value":"true"}]`,
+		},
+		{
+			Key:         "tag-videos",
+			Name:        "Tag Home Videos",
+			Description: "Automatically tag newly uploaded or scanned videos under Media/Home Videos",
+			Trigger:     "asset.upload",
+			FiltersJSON: `{"mediaType":"video"}`,
+			ActionsJSON: `[{"type":"add_tag","value":"Media/Home Videos"}]`,
+		},
+		{
+			Key:         "tag-geotagged-trips",
+			Name:        "Tag Geotagged Photos",
+			Description: "Tag photos containing GPS coordinates under Places/Geotagged after metadata extraction",
+			Trigger:     "asset.metadata",
+			FiltersJSON: `{"hasLocation":true}`,
+			ActionsJSON: `[{"type":"add_tag","value":"Places/Geotagged"}]`,
+		},
 	}
 }
 
@@ -552,6 +618,7 @@ func (s *Service) MigrateStorageTemplate(ctx context.Context, libraryID *core.ID
 	if err != nil {
 		return 0, 0, 0, err
 	}
+	sysCfg, _ := s.store.PhotoExtras().GetSystemConfig(ctx)
 	for _, lib := range libs {
 		if !lib.ManagedUpload || (lib.Kind != core.LibraryPhotos && lib.Kind != core.LibraryHomeVideos) || len(lib.Paths) == 0 {
 			continue
@@ -603,7 +670,11 @@ func (s *Service) MigrateStorageTemplate(ctx context.Context, libraryID *core.ID
 			origLocal := filepath.FromSlash(it.Path)
 			ext := strings.TrimPrefix(filepath.Ext(entry.Asset.OriginalFileName), ".")
 			base := strings.TrimSuffix(entry.Asset.OriginalFileName, filepath.Ext(entry.Asset.OriginalFileName))
-			rel, rerr := core.RenderStorageTemplate(lib.StorageTemplate, core.StorageTemplateMeta{
+			tmpl := lib.StorageTemplate
+			if tmpl == "" {
+				tmpl = sysCfg.DefaultStorageTemplate
+			}
+			rel, rerr := core.RenderStorageTemplate(tmpl, core.StorageTemplateMeta{
 				TakenAt:            entry.Asset.TakenAt,
 				LocalOffsetMinutes: entry.Asset.LocalOffsetMinutes,
 				Filename:           base,
@@ -762,13 +833,32 @@ func (s *Service) RunIntegrityCheck(ctx context.Context, kind string, libraryID 
 		}
 
 		if (kind == "all" || kind == "untracked") && len(lib.Paths) > 0 {
+			exclRules := library.ParseExclusionPatterns(lib.EffectiveExclusionPatterns())
 			for _, rootSlash := range lib.Paths {
 				if strings.HasPrefix(rootSlash, core.RemoteScheme) {
 					continue
 				}
 				rootDir := filepath.FromSlash(rootSlash)
+				ignores := &library.IgnoreFiles{
+					FS:         os.DirFS(rootDir),
+					ExtraRules: exclRules,
+				}
 				_ = filepath.WalkDir(rootDir, func(p string, d fs.DirEntry, werr error) error {
-					if werr != nil || d.IsDir() {
+					if werr != nil {
+						return nil
+					}
+					if p != rootDir {
+						if rel, rerr := filepath.Rel(rootDir, p); rerr == nil {
+							relSlash := filepath.ToSlash(rel)
+							if ign, _ := ignores.Ignored(relSlash, d.IsDir()); ign {
+								if d.IsDir() {
+									return filepath.SkipDir
+								}
+								return nil
+							}
+						}
+					}
+					if d.IsDir() {
 						return nil
 					}
 					name := d.Name()
@@ -854,79 +944,133 @@ func (s *Service) ExportIntegrityCSV(ctx context.Context, kind string) ([]byte, 
 
 // RunAssetJobs re-runs a targeted pipeline stage on a set of assets.
 func (s *Service) RunAssetJobs(ctx context.Context, itemIDs []core.ID, jobKind string) (int, error) {
-	processed := 0
+	// Validate jobKind up front and map to canonical queue name for concurrency/metrics (P2-02).
+	queueName := jobKind
+	switch jobKind {
+	case "regenerate_thumbnail", "thumbnails":
+		queueName = "thumbnails"
+	case "refresh_metadata", "metadata":
+		queueName = "metadata"
+	case "refresh_faces", "faces":
+		queueName = "faces"
+	case "semantic", "ocr":
+		queueName = jobKind
+	case "write_sidecar", "sidecar_write":
+		queueName = "sidecar_write"
+	case "transcode_video":
+		queueName = "thumbnails"
+	default:
+		return 0, fmt.Errorf("%w: unknown job kind %q", core.ErrInvalid, jobKind)
+	}
+	conc := 2
+	if s.queues != nil {
+		conc = s.queues.concurrency(queueName)
+		s.queues.enqueue(queueName, len(itemIDs))
+	}
+	var doneCount atomic.Int64
+	g, gctx := errgroup.WithContext(ctx)
+	g.SetLimit(conc)
 	for _, id := range itemIDs {
-		entry, err := s.store.PhotoAssets().Get(ctx, id)
-		if err != nil {
-			continue
-		}
-		item, err := s.store.Items().Get(ctx, id)
-		if err != nil {
-			continue
-		}
-		switch jobKind {
-		case "regenerate_thumbnail", "thumbnails":
-			_ = os.RemoveAll(filepath.Join(s.cacheDir, "photos", id.String()))
-			if entry.Asset.IsEdited && len(entry.Edits) > 0 {
-				_ = s.RenderEditedTiers(ctx, id, entry.Edits)
-			} else if raw, rerr := s.readStorageFile(ctx, item.Path); rerr == nil && entry.Asset.MediaType == core.PhotoMediaImage {
-				if tiers, perr := imaging.ProcessPhoto(raw, imaging.PhotoOptions{
-					FallbackDecoder: s.ffmpegDecodeImage(ctx, item.Path),
-				}); perr == nil {
-					_ = s.writeCachedTiers(id, false, tiers)
-				}
+		g.Go(func() error {
+			if s.queues != nil {
+				s.queues.startOne(queueName)
 			}
-			processed++
-		case "refresh_metadata", "metadata":
-			if item.Path != "" {
-				localPath := ""
-				if !strings.HasPrefix(item.Path, core.RemoteScheme) {
-					localPath = filepath.FromSlash(item.Path)
+			var itemErr error
+			okRun := false
+			defer func() {
+				if s.queues != nil {
+					if okRun {
+						s.queues.finish(queueName, 1, id.String(), nil)
+					} else {
+						s.queues.finish(queueName, 0, id.String(), itemErr)
+					}
 				}
-				if _, err := s.IngestFile(ctx, IngestParams{
-					Item:     item,
-					OwnerID:  entry.Asset.OwnerID,
-					FilePath: localPath,
-				}); err == nil {
-					processed++
-				}
+			}()
+			entry, err := s.store.PhotoAssets().Get(gctx, id)
+			if err != nil {
+				itemErr = err
+				return nil
 			}
-		case "refresh_faces", "faces", "semantic", "ocr":
-			p := s.tierPath(id, false, "preview")
-			raw, rerr := os.ReadFile(p)
-			// P1-03: If preview cache is cold, render unedited preview on-demand first.
-			if (rerr != nil || len(raw) == 0) && entry.Asset.MediaType == core.PhotoMediaImage {
-				if src, serr := s.readStorageFile(ctx, item.Path); serr == nil {
-					if tiers, perr := imaging.ProcessPhoto(src, imaging.PhotoOptions{
-						FallbackDecoder: s.ffmpegDecodeImage(ctx, item.Path),
-					}); perr == nil {
+			item, err := s.store.Items().Get(gctx, id)
+			if err != nil {
+				itemErr = err
+				return nil
+			}
+			switch jobKind {
+			case "regenerate_thumbnail", "thumbnails":
+				_ = os.RemoveAll(filepath.Join(s.cacheDir, "photos", id.String()))
+				if entry.Asset.IsEdited && len(entry.Edits) > 0 {
+					itemErr = s.RenderEditedTiers(gctx, id, entry.Edits)
+				} else if raw, rerr := s.readStorageFile(gctx, item.Path); rerr == nil && entry.Asset.MediaType == core.PhotoMediaImage {
+					if tiers, perr := imaging.ProcessPhoto(raw, s.photoImagingOptions(gctx, false, item.Path)); perr == nil {
 						_ = s.writeCachedTiers(id, false, tiers)
-						raw = tiers.Preview
+					} else {
+						itemErr = perr
+					}
+				}
+				if itemErr == nil {
+					okRun = true
+					doneCount.Add(1)
+				}
+			case "refresh_metadata", "metadata":
+				if item.Path != "" {
+					localPath := ""
+					if !strings.HasPrefix(item.Path, core.RemoteScheme) {
+						localPath = filepath.FromSlash(item.Path)
+					}
+					if _, err := s.IngestFile(gctx, IngestParams{
+						Item:     item,
+						OwnerID:  entry.Asset.OwnerID,
+						FilePath: localPath,
+					}); err == nil {
+						okRun = true
+						doneCount.Add(1)
+					} else {
+						itemErr = err
+					}
+				}
+			case "refresh_faces", "faces", "semantic", "ocr":
+				p := s.tierPath(id, false, "preview")
+				raw, rerr := os.ReadFile(p)
+				// P1-03: If preview cache is cold, render unedited preview on-demand first.
+				if (rerr != nil || len(raw) == 0) && entry.Asset.MediaType == core.PhotoMediaImage {
+					if src, serr := s.readStorageFile(gctx, item.Path); serr == nil {
+						if tiers, perr := imaging.ProcessPhoto(src, s.photoImagingOptions(gctx, false, item.Path)); perr == nil {
+							_ = s.writeCachedTiers(id, false, tiers)
+							raw = tiers.Preview
+						}
+					}
+				}
+				if len(raw) > 0 {
+					runFaces := jobKind == "refresh_faces" || jobKind == "faces"
+					runSem := jobKind == "semantic"
+					runOCR := jobKind == "ocr"
+					s.analyzeWithVisionScoped(gctx, id, entry.Asset.OwnerID, raw, runFaces, runSem, runOCR)
+					okRun = true
+					doneCount.Add(1)
+				}
+			case "write_sidecar", "sidecar_write":
+				if err := s.WriteAssetSidecar(gctx, id); err == nil {
+					okRun = true
+					doneCount.Add(1)
+				} else {
+					itemErr = err
+				}
+			case "transcode_video":
+				if entry.Asset.MediaType == core.PhotoMediaVideo {
+					if _, _, err := s.GetOrTranscodeVideo(gctx, id); err == nil {
+						okRun = true
+						doneCount.Add(1)
+					} else {
+						itemErr = err
 					}
 				}
 			}
-			if len(raw) > 0 {
-				runFaces := jobKind == "refresh_faces" || jobKind == "faces"
-				runSem := jobKind == "semantic"
-				runOCR := jobKind == "ocr"
-				s.analyzeWithVisionScoped(ctx, id, entry.Asset.OwnerID, raw, runFaces, runSem, runOCR)
-				processed++
-			}
-		case "write_sidecar", "sidecar_write":
-			if err := s.WriteAssetSidecar(ctx, id); err == nil {
-				processed++
-			}
-		case "transcode_video":
-			if entry.Asset.MediaType == core.PhotoMediaVideo {
-				if _, _, err := s.GetOrTranscodeVideo(ctx, id); err == nil {
-					processed++
-				}
-			}
-		default:
-			return processed, fmt.Errorf("%w: unknown job kind %q", core.ErrInvalid, jobKind)
-		}
+			return nil
+		})
 	}
-	return processed, nil
+	_ = g.Wait()
+	return int(doneCount.Load()), nil
 }
 
 // PhotoJobStat summarizes total vs pending assets for an admin job queue.
@@ -943,8 +1087,9 @@ func (s *Service) GetPhotoJobStats(ctx context.Context) ([]PhotoJobStat, error) 
 		return nil, err
 	}
 	var totalAssets, totalImages, missingThumbs, missingGeo, unclusteredFaces, missingEmb int
+	activeModel := s.activeClipModel(ctx)
 	embSet := make(map[core.ID]bool)
-	if embs, err := s.store.PhotoAssets().ListEmbeddings(ctx, ""); err == nil {
+	if embs, err := s.store.PhotoAssets().ListEmbeddings(ctx, activeModel); err == nil {
 		for _, e := range embs {
 			embSet[e.ItemID] = true
 		}
@@ -990,21 +1135,48 @@ func (s *Service) GetPhotoJobStats(ctx context.Context) ([]PhotoJobStat, error) 
 		{Name: "memories", TotalAssets: totalAssets, MissingCount: 0},
 		{Name: "storage_migration", TotalAssets: totalAssets, MissingCount: 0},
 		{Name: "trash_purge", TotalAssets: totalAssets, MissingCount: 0},
+		{Name: "person_cleanup", TotalAssets: totalImages, MissingCount: 0},
+		{Name: "tag_cleanup", TotalAssets: totalAssets, MissingCount: 0},
+		{Name: "memory_cleanup", TotalAssets: totalAssets, MissingCount: 0},
 	}, nil
 }
 
 // RunPhotoJob executes a global maintenance job across all users.
 func (s *Service) RunPhotoJob(ctx context.Context, jobKind string, all bool) (int, error) {
+	if s.queues != nil && s.queues.isPaused(jobKind) {
+		return 0, fmt.Errorf("%w: queue %q is currently paused", core.ErrInvalid, jobKind)
+	}
+	if s.queues != nil {
+		s.queues.begin(jobKind, 1)
+	}
+	processed, err := s.runPhotoJobInner(ctx, jobKind, all)
+	if s.queues != nil {
+		s.queues.finish(jobKind, processed, "", err)
+	}
+	return processed, err
+}
+
+func (s *Service) runPhotoJobInner(ctx context.Context, jobKind string, all bool) (int, error) {
 	users, err := s.store.Users().List(ctx)
 	if err != nil {
 		return 0, err
 	}
 	switch jobKind {
+	case "person_cleanup":
+		return s.RunPersonCleanup(ctx)
+	case "tag_cleanup":
+		return s.RunTagCleanup(ctx)
+	case "memory_cleanup":
+		return s.RunMemoryCleanup(ctx)
 	case "storage_migration":
 		_, moved, _, err := s.MigrateStorageTemplate(ctx, nil, false)
 		return moved, err
 	case "trash_purge":
-		cutoff := time.Now().UTC().AddDate(0, 0, -30)
+		days := 30
+		if cfg, cerr := s.store.PhotoExtras().GetSystemConfig(ctx); cerr == nil && cfg.TrashRetentionDays > 0 {
+			days = cfg.TrashRetentionDays
+		}
+		cutoff := time.Now().UTC().AddDate(0, 0, -days)
 		expired, err := s.store.PhotoAssets().ListExpiredTrashed(ctx, cutoff)
 		if err != nil {
 			return 0, err
@@ -1040,6 +1212,15 @@ func (s *Service) RunPhotoJob(ctx context.Context, jobKind string, all bool) (in
 		}
 		return total, nil
 	case "thumbnails", "metadata", "faces", "semantic", "ocr", "sidecar_write":
+		var embSet map[core.ID]bool
+		if !all && jobKind == "semantic" {
+			embSet = make(map[core.ID]bool)
+			if embs, err := s.store.PhotoAssets().ListEmbeddings(ctx, s.activeClipModel(ctx)); err == nil {
+				for _, e := range embs {
+					embSet[e.ItemID] = true
+				}
+			}
+		}
 		var targetIDs []core.ID
 		for _, u := range users {
 			page, err := s.store.PhotoAssets().Search(ctx, core.PhotoSearchQuery{
@@ -1052,6 +1233,11 @@ func (s *Service) RunPhotoJob(ctx context.Context, jobKind string, all bool) (in
 			for _, e := range page.Items {
 				if !all && jobKind == "thumbnails" {
 					if _, serr := os.Stat(s.tierPath(e.Asset.ItemID, false, "thumb")); serr == nil {
+						continue
+					}
+				}
+				if !all && jobKind == "semantic" {
+					if e.Asset.MediaType != core.PhotoMediaImage || embSet[e.Asset.ItemID] {
 						continue
 					}
 				}
@@ -1389,3 +1575,87 @@ var (
 	_ = errors.Is
 	_ = pluginv1.FaceVectorInput_builder{}
 )
+
+// ListAssetFiles inspects all derived and companion files on disk for itemID (G-15).
+func (s *Service) ListAssetFiles(ctx context.Context, itemID core.ID) ([]core.PhotoAssetFile, error) {
+	if _, err := s.store.PhotoAssets().Get(ctx, itemID); err != nil {
+		return nil, err
+	}
+	var out []core.PhotoAssetFile
+	addIfExists := func(kind, p string) {
+		if p == "" {
+			return
+		}
+		if fi, err := os.Stat(p); err == nil && !fi.IsDir() {
+			out = append(out, core.PhotoAssetFile{
+				Kind:       kind,
+				Filename:   filepath.Base(p),
+				Path:       p,
+				SizeBytes:  fi.Size(),
+				ModifiedAt: fi.ModTime().UTC(),
+			})
+		}
+	}
+	addIfExists("thumb", s.tierPath(itemID, false, "thumb"))
+	addIfExists("preview", s.tierPath(itemID, false, "preview"))
+	addIfExists("fullsize", s.tierPath(itemID, false, "fullsize"))
+	addIfExists("edited_thumb", s.tierPath(itemID, true, "thumb"))
+	addIfExists("edited_preview", s.tierPath(itemID, true, "preview"))
+	addIfExists("edited_fullsize", s.tierPath(itemID, true, "fullsize"))
+	addIfExists("encoded_video", s.transcodedVideoPath(itemID))
+	if it, err := s.store.Items().Get(ctx, itemID); err == nil && it.Path != "" && !strings.HasPrefix(it.Path, core.RemoteScheme) {
+		addIfExists("sidecar", filepath.FromSlash(it.Path)+".xmp")
+	}
+	return out, nil
+}
+
+// DeleteAssetFile deletes one cached derived file (or XMP sidecar) for itemID (G-15).
+func (s *Service) DeleteAssetFile(ctx context.Context, itemID core.ID, kind string) error {
+	if _, err := s.store.PhotoAssets().Get(ctx, itemID); err != nil {
+		return err
+	}
+	switch kind {
+	case "thumb":
+		return removeIgnoreNotExist(s.tierPath(itemID, false, "thumb"))
+	case "preview":
+		return removeIgnoreNotExist(s.tierPath(itemID, false, "preview"))
+	case "fullsize":
+		return removeIgnoreNotExist(s.tierPath(itemID, false, "fullsize"))
+	case "edited_thumb":
+		return removeIgnoreNotExist(s.tierPath(itemID, true, "thumb"))
+	case "edited_preview":
+		return removeIgnoreNotExist(s.tierPath(itemID, true, "preview"))
+	case "edited_fullsize":
+		return removeIgnoreNotExist(s.tierPath(itemID, true, "fullsize"))
+	case "encoded_video":
+		_ = os.RemoveAll(filepath.Join(s.cacheDir, "photos", itemID.String(), "hls"))
+		return removeIgnoreNotExist(s.transcodedVideoPath(itemID))
+	case "sidecar":
+		it, err := s.store.Items().Get(ctx, itemID)
+		if err != nil || it.Path == "" || strings.HasPrefix(it.Path, core.RemoteScheme) {
+			return fmt.Errorf("%w: sidecar not available for remote asset", core.ErrInvalid)
+		}
+		return removeIgnoreNotExist(filepath.FromSlash(it.Path) + ".xmp")
+	default:
+		return fmt.Errorf("%w: unknown asset file kind %q", core.ErrInvalid, kind)
+	}
+}
+
+func removeIgnoreNotExist(p string) error {
+	if err := os.Remove(p); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	return nil
+}
+
+func newConfigureVisionReq(cfg core.PhotoSystemConfig) *pluginv1.ConfigureVisionRequest {
+	return pluginv1.ConfigureVisionRequest_builder{
+		ClipModel:        new(cfg.MLClipModel),
+		FaceModel:        new(cfg.MLFaceModel),
+		OcrModel:         new(cfg.MLOcrModel),
+		MinFaceScore:     new(cfg.MLMinFaceScore),
+		OcrMaxResolution: new(int32(cfg.MLOcrMaxResolution)),
+		ModelTtlSeconds:  new(int32(cfg.MLModelTTLSeconds)),
+		PreferHardwareEp: new(cfg.MLPreferHardwareEP),
+	}.Build()
+}

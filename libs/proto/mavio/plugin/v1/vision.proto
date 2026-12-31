@@ -27,6 +27,9 @@ service VisionProviderService {
   rpc UpsertVectors(UpsertVectorsRequest) returns (UpsertVectorsResponse);
   // ClusterFaces groups unclustered face embeddings using DBSCAN.
   rpc ClusterFaces(ClusterFacesRequest) returns (ClusterFacesResponse);
+  // ConfigureVision hot-reloads model selection, thresholds, execution provider
+  // preference and idle model TTL unloading inside the vision plugin (G-13).
+  rpc ConfigureVision(ConfigureVisionRequest) returns (ConfigureVisionResponse);
 }
 
 message GetVisionCapabilitiesRequest {}
@@ -150,4 +153,18 @@ message FaceCluster {
 
 message ClusterFacesResponse {
   repeated FaceCluster clusters = 1;
+}
+
+message ConfigureVisionRequest {
+  string clip_model = 1;
+  string face_model = 2;
+  string ocr_model = 3;
+  float min_face_score = 4;
+  int32 ocr_max_resolution = 5;
+  int32 model_ttl_seconds = 6;
+  bool prefer_hardware_ep = 7;
+}
+
+message ConfigureVisionResponse {
+  GetVisionCapabilitiesResponse capabilities = 1;
 }

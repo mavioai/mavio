@@ -39508,52 +39508,54 @@ func (m *JobMutation) ResetEdge(name string) error {
 // LibraryMutation represents an operation that mutates the Library nodes in the graph.
 type LibraryMutation struct {
 	config
-	op                      Op
-	typ                     string
-	id                      *core.ID
-	name                    *string
-	kind                    *string
-	paths                   *[]string
-	appendpaths             []string
-	storage_classes         *map[string]core.StorageClass
-	scan_interval           *time.Duration
-	addscan_interval        *time.Duration
-	preferred_language      *string
-	metadata_country        *string
-	save_local_metadata     *bool
-	auto_collections        *bool
-	extract_trickplay       *bool
-	extract_chapter_images  *bool
-	analyze_loudness        *bool
-	download_lyrics         *bool
-	provider_order          *core.ProviderOrder
-	virtual_episodes        *core.VirtualEpisodes
-	hubs                    *core.LibraryHubs
-	scan_generation         *int64
-	addscan_generation      *int64
-	managed_upload          *bool
-	owner_user_id           *core.ID
-	storage_template        *string
-	created_at              *time.Time
-	updated_at              *time.Time
-	clearedFields           map[string]struct{}
-	items                   map[core.ID]struct{}
-	removeditems            map[core.ID]struct{}
-	cleareditems            bool
-	folder_states           map[core.ID]struct{}
-	removedfolder_states    map[core.ID]struct{}
-	clearedfolder_states    bool
-	subtitle_profile        *core.ID
-	clearedsubtitle_profile bool
-	import_lists            map[core.ID]struct{}
-	removedimport_lists     map[core.ID]struct{}
-	clearedimport_lists     bool
-	library_rules           map[core.ID]struct{}
-	removedlibrary_rules    map[core.ID]struct{}
-	clearedlibrary_rules    bool
-	done                    bool
-	oldValue                func(context.Context) (*Library, error)
-	predicates              []predicate.Library
+	op                       Op
+	typ                      string
+	id                       *core.ID
+	name                     *string
+	kind                     *string
+	paths                    *[]string
+	appendpaths              []string
+	storage_classes          *map[string]core.StorageClass
+	scan_interval            *time.Duration
+	addscan_interval         *time.Duration
+	preferred_language       *string
+	metadata_country         *string
+	save_local_metadata      *bool
+	auto_collections         *bool
+	extract_trickplay        *bool
+	extract_chapter_images   *bool
+	analyze_loudness         *bool
+	download_lyrics          *bool
+	provider_order           *core.ProviderOrder
+	virtual_episodes         *core.VirtualEpisodes
+	hubs                     *core.LibraryHubs
+	scan_generation          *int64
+	addscan_generation       *int64
+	managed_upload           *bool
+	owner_user_id            *core.ID
+	storage_template         *string
+	exclusion_patterns       *[]string
+	appendexclusion_patterns []string
+	created_at               *time.Time
+	updated_at               *time.Time
+	clearedFields            map[string]struct{}
+	items                    map[core.ID]struct{}
+	removeditems             map[core.ID]struct{}
+	cleareditems             bool
+	folder_states            map[core.ID]struct{}
+	removedfolder_states     map[core.ID]struct{}
+	clearedfolder_states     bool
+	subtitle_profile         *core.ID
+	clearedsubtitle_profile  bool
+	import_lists             map[core.ID]struct{}
+	removedimport_lists      map[core.ID]struct{}
+	clearedimport_lists      bool
+	library_rules            map[core.ID]struct{}
+	removedlibrary_rules     map[core.ID]struct{}
+	clearedlibrary_rules     bool
+	done                     bool
+	oldValue                 func(context.Context) (*Library, error)
+	predicates               []predicate.Library
 }
 
 var _ ent.Mutation = (*LibraryMutation)(nil)
@@ -40500,6 +40502,71 @@ func (m *LibraryMutation) ResetStorageTemplate() {
 	m.storage_template = nil
 }
 
+// SetExclusionPatterns sets the "exclusion_patterns" field.
+func (m *LibraryMutation) SetExclusionPatterns(s []string) {
+	m.exclusion_patterns = &s
+	m.appendexclusion_patterns = nil
+}
+
+// ExclusionPatterns returns the value of the "exclusion_patterns" field in the mutation.
+func (m *LibraryMutation) ExclusionPatterns() (r []string, exists bool) {
+	v := m.exclusion_patterns
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExclusionPatterns returns the old "exclusion_patterns" field's value of the Library entity.
+// If the Library object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LibraryMutation) OldExclusionPatterns(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExclusionPatterns is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExclusionPatterns requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExclusionPatterns: %w", err)
+	}
+	return oldValue.ExclusionPatterns, nil
+}
+
+// AppendExclusionPatterns adds s to the "exclusion_patterns" field.
+func (m *LibraryMutation) AppendExclusionPatterns(s []string) {
+	m.appendexclusion_patterns = append(m.appendexclusion_patterns, s...)
+}
+
+// AppendedExclusionPatterns returns the list of values that were appended to the "exclusion_patterns" field in this mutation.
+func (m *LibraryMutation) AppendedExclusionPatterns() ([]string, bool) {
+	if len(m.appendexclusion_patterns) == 0 {
+		return nil, false
+	}
+	return m.appendexclusion_patterns, true
+}
+
+// ClearExclusionPatterns clears the value of the "exclusion_patterns" field.
+func (m *LibraryMutation) ClearExclusionPatterns() {
+	m.exclusion_patterns = nil
+	m.appendexclusion_patterns = nil
+	m.clearedFields[library.FieldExclusionPatterns] = struct{}{}
+}
+
+// ExclusionPatternsCleared returns if the "exclusion_patterns" field was cleared in this mutation.
+func (m *LibraryMutation) ExclusionPatternsCleared() bool {
+	_, ok := m.clearedFields[library.FieldExclusionPatterns]
+	return ok
+}
+
+// ResetExclusionPatterns resets all changes to the "exclusion_patterns" field.
+func (m *LibraryMutation) ResetExclusionPatterns() {
+	m.exclusion_patterns = nil
+	m.appendexclusion_patterns = nil
+	delete(m.clearedFields, library.FieldExclusionPatterns)
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *LibraryMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -40861,7 +40928,7 @@ func (m *LibraryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *LibraryMutation) Fields() []string {
-	fields := make([]string, 0, 22)
+	fields := make([]string, 0, 23)
 	if m.name != nil {
 		fields = append(fields, library.FieldName)
 	}
@@ -40922,6 +40989,9 @@ func (m *LibraryMutation) Fields() []string {
 	if m.storage_template != nil {
 		fields = append(fields, library.FieldStorageTemplate)
 	}
+	if m.exclusion_patterns != nil {
+		fields = append(fields, library.FieldExclusionPatterns)
+	}
 	if m.created_at != nil {
 		fields = append(fields, library.FieldCreatedAt)
 	}
@@ -40976,6 +41046,8 @@ func (m *LibraryMutation) Field(name string) (ent.Value, bool) {
 		return m.OwnerUserID()
 	case library.FieldStorageTemplate:
 		return m.StorageTemplate()
+	case library.FieldExclusionPatterns:
+		return m.ExclusionPatterns()
 	case library.FieldCreatedAt:
 		return m.CreatedAt()
 	case library.FieldUpdatedAt:
@@ -41029,6 +41101,8 @@ func (m *LibraryMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldOwnerUserID(ctx)
 	case library.FieldStorageTemplate:
 		return m.OldStorageTemplate(ctx)
+	case library.FieldExclusionPatterns:
+		return m.OldExclusionPatterns(ctx)
 	case library.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case library.FieldUpdatedAt:
@@ -41182,6 +41256,13 @@ func (m *LibraryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetStorageTemplate(v)
 		return nil
+	case library.FieldExclusionPatterns:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExclusionPatterns(v)
+		return nil
 	case library.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -41268,6 +41349,9 @@ func (m *LibraryMutation) ClearedFields() []string {
 	if m.FieldCleared(library.FieldOwnerUserID) {
 		fields = append(fields, library.FieldOwnerUserID)
 	}
+	if m.FieldCleared(library.FieldExclusionPatterns) {
+		fields = append(fields, library.FieldExclusionPatterns)
+	}
 	return fields
 }
 
@@ -41296,6 +41380,9 @@ func (m *LibraryMutation) ClearField(name string) error {
 		return nil
 	case library.FieldOwnerUserID:
 		m.ClearOwnerUserID()
+		return nil
+	case library.FieldExclusionPatterns:
+		m.ClearExclusionPatterns()
 		return nil
 	}
 	return fmt.Errorf("unknown Library nullable field %s", name)
@@ -41364,6 +41451,9 @@ func (m *LibraryMutation) ResetField(name string) error {
 		return nil
 	case library.FieldStorageTemplate:
 		m.ResetStorageTemplate()
+		return nil
+	case library.FieldExclusionPatterns:
+		m.ResetExclusionPatterns()
 		return nil
 	case library.FieldCreatedAt:
 		m.ResetCreatedAt()

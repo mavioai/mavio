@@ -530,16 +530,18 @@ type TimeBucketAssets struct {
 
 // MapClusterQuery queries clustered GPS markers within a viewport.
 type MapClusterQuery struct {
-	OwnerIDs   []ID
-	LibraryIDs []ID
-	West       float64
-	South      float64
-	East       float64
-	North      float64
-	Precision  int // geohash prefix length (1..8)
-	After      *time.Time
-	Before     *time.Time
-	Favorite   *bool
+	OwnerIDs        []ID
+	LibraryIDs      []ID
+	ExtraItemIDs    []ID // additional readable asset IDs (e.g. from shared albums)
+	IncludeArchived bool
+	West            float64
+	South           float64
+	East            float64
+	North           float64
+	Precision       int // geohash prefix length (1..8)
+	After           *time.Time
+	Before          *time.Time
+	Favorite        *bool
 }
 
 // MapCluster represents a clustered map marker.
@@ -591,6 +593,11 @@ type PhotoSearchQuery struct {
 	OrderAsc        bool
 	Limit           int
 	Offset          int
+	// Optional map viewport bounding box filter (G-04).
+	HasBBox                  bool
+	West, South, East, North float64
+	IncludeArchived          bool
+	ExtraItemIDs             []ID
 }
 
 // PhotoTag represents a first-class hierarchical tag (e.g. "Travel/Japan/Tokyo")
@@ -799,6 +806,95 @@ type PhotoDuplicateGroup struct {
 	GroupID       ID
 	Assets        []PhotoAssetWithExif
 	SuggestedKeep *ID
+}
+
+// PhotoSystemConfig holds server-wide administrator settings for Photos & Home
+// Videos (image processing, video transcoding/HLS, ML vision models/thresholds,
+// trash retention, and map tile styling).
+type PhotoSystemConfig struct {
+	// Image processing tiers.
+	ThumbnailSize   int  `json:"thumbnail_size"`
+	PreviewSize     int  `json:"preview_size"`
+	FullsizeSize    int  `json:"fullsize_size"`
+	ImageQuality    int  `json:"image_quality"`
+	ExtractRawEmbed bool `json:"extract_raw_embed"`
+	// Video transcoding & adaptive HLS.
+	VideoCodec         string `json:"video_codec"`          // "h264", "hevc"
+	VideoCRF           int    `json:"video_crf"`            // 16..32
+	VideoMaxResolution int    `json:"video_max_resolution"` // 480, 720, 1080, 2160
+	VideoHWAccel       bool   `json:"video_hwaccel"`
+	VideoToneMapping   string `json:"video_tone_mapping"` // "hable", "reinhard", "mobius", "none"
+	// Visual intelligence (plugins/photo-analysis).
+	MLClipModel        string  `json:"ml_clip_model"`
+	MLFaceModel        string  `json:"ml_face_model"`
+	MLOcrModel         string  `json:"ml_ocr_model"`
+	MLMinFaceScore     float32 `json:"ml_min_face_score"`
+	MLMaxFaceDistance  float32 `json:"ml_max_face_distance"`
+	MLDefaultMinFaces  int     `json:"ml_default_min_faces"`
+	MLClipMinScore     float32 `json:"ml_clip_min_score"`
+	MLOcrMaxResolution int     `json:"ml_ocr_max_resolution"`
+	MLModelTTLSeconds  int     `json:"ml_model_ttl_seconds"`
+	MLPreferHardwareEP bool    `json:"ml_prefer_hardware_ep"`
+	// Retention, storage & map.
+	TrashRetentionDays     int    `json:"trash_retention_days"`
+	DefaultStorageTemplate string `json:"default_storage_template"`
+	MapLightTileURL        string `json:"map_light_tile_url"`
+	MapDarkTileURL         string `json:"map_dark_tile_url"`
+}
+
+// DefaultPhotoSystemConfig returns production-safe defaults for PhotoSystemConfig.
+func DefaultPhotoSystemConfig() PhotoSystemConfig {
+	return PhotoSystemConfig{
+		ThumbnailSize:          250,
+		PreviewSize:            1440,
+		FullsizeSize:           2560,
+		ImageQuality:           82,
+		ExtractRawEmbed:        true,
+		VideoCodec:             "h264",
+		VideoCRF:               23,
+		VideoMaxResolution:     1080,
+		VideoHWAccel:           true,
+		VideoToneMapping:       "hable",
+		MLClipModel:            "siglip2-base",
+		MLFaceModel:            "buffalo_s",
+		MLOcrModel:             "pp-ocrv5-mobile",
+		MLMinFaceScore:         0.70,
+		MLMaxFaceDistance:      0.50,
+		MLDefaultMinFaces:      3,
+		MLClipMinScore:         0.18,
+		MLOcrMaxResolution:     736,
+		MLModelTTLSeconds:      300,
+		MLPreferHardwareEP:     true,
+		TrashRetentionDays:     30,
+		DefaultStorageTemplate: "{{y}}/{{MM}}/{{filename}}",
+	}
+}
+
+// NormalizePhotoClipModel maps CLIP/SigLIP config aliases (such as "siglip2-base")
+// to the canonical model name persisted in photo_embeddings and reported by
+// plugins/photo-analysis (e.g. "ViT-B-16-SigLIP2-256").
+func NormalizePhotoClipModel(name string) string {
+	switch strings.ToLower(strings.TrimSpace(name)) {
+	case "", "siglip2-base", "vit-b-16-siglip2-256":
+		return "ViT-B-16-SigLIP2-256"
+	case "siglip2-so400m", "vit-so400m-16-siglip2-384":
+		return "ViT-SO400M-16-SigLIP2-384"
+	case "xlm-roberta-large", "xlm-roberta-large-vit-b-16plus":
+		return "XLM-Roberta-Large-Vit-B-16Plus"
+	case "nllb-clip", "nllb-clip-base-siglip":
+		return "nllb-clip-base-siglip"
+	default:
+		return strings.TrimSpace(name)
+	}
+}
+
+// PhotoAssetFile describes one derived/companion file belonging to a photo asset.
+type PhotoAssetFile struct {
+	Kind       string // "thumb", "preview", "fullsize", "edited_thumb", "edited_preview", "edited_fullsize", "sidecar", "encoded_video"
+	Filename   string
+	Path       string
+	SizeBytes  int64
+	ModifiedAt time.Time
 }
 
 // PhotoDeltaEvent is one record emitted by PhotoSyncRepository.ListDelta.

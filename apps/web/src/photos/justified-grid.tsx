@@ -18,6 +18,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Icon } from "../icon.tsx";
+import { PhotoHlsVideo } from "./hls-video.tsx";
 import { LocationPickerDialog } from "./map-view.tsx";
 import { SharedLinkDialog, ShiftDateDialog } from "./modals.tsx";
 import { usePhotoSpace } from "./photo-context.tsx";
@@ -113,7 +114,7 @@ export function JustifiedPhotoGrid({
   selectable?: boolean;
   emptyLabel?: string;
 }) {
-  const { userSettings } = usePhotoSpace();
+  const { server, userSettings, lockedToken } = usePhotoSpace();
   const effectiveHoverPlay = hoverPlay ?? userSettings?.hoverPlayLive ?? true;
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(960);
@@ -276,9 +277,13 @@ export function JustifiedPhotoGrid({
                           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                         {hoverVideoSrc && (
-                          <video
+                          <PhotoHlsVideo
                             src={hoverVideoSrc}
+                            fallbackUrl={tile.asset?.originalUrl ? photoMediaUrl(server, tile.asset.originalUrl) : undefined}
+                            server={server}
+                            lockedToken={lockedToken}
                             autoPlay
+                            controls={false}
                             muted
                             loop
                             playsInline
@@ -371,14 +376,16 @@ export function PhotoSelectionBar({
   onClear,
   mode = "default",
   extraAction,
+  tiles,
 }: {
   server: ServerEntry | undefined;
   selectedIds: string[];
   onClear: () => void;
   mode?: "default" | "archive" | "trash" | "locked";
   extraAction?: React.ReactNode;
+  tiles?: GridTile[];
 }) {
-  const { userSettings } = usePhotoSpace();
+  const { userSettings, lockedToken } = usePhotoSpace();
   const actions = usePhotoActions(server);
   const albums = usePhotoAlbums(server, false, selectedIds.length > 0).data ?? [];
   const tags = usePhotoTags(server, selectedIds.length > 0).data ?? [];
@@ -435,7 +442,7 @@ export function PhotoSelectionBar({
               title="Favorite"
               onClick={() =>
                 actions.updateAssets.mutate(
-                  { itemIds: selectedIds, setFavorite: true, favorite: true },
+                  { itemIds: selectedIds, setFavorite: true, favorite: true, lockedToken },
                   { onSuccess: onClear },
                 )
               }
@@ -560,6 +567,46 @@ export function PhotoSelectionBar({
               </button>
             )}
 
+            {/* G-02: Manual Link / Unlink Live Photo when 1 photo + 1 video or 1 Live Photo is selected */}
+            {tiles &&
+              selectedIds.length === 2 &&
+              (() => {
+                const pair = selectedIds.map((id) => tiles.find((t) => t.id === id)).filter((x): x is GridTile => !!x);
+                const still = pair.find((t) => !t.isVideo);
+                const vid = pair.find((t) => t.isVideo);
+                if (!still || !vid) return null;
+                return (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      actions.updateAssets.mutate(
+                        { itemIds: [still.id], setLivePhotoVideoId: true, livePhotoVideoId: vid.id, lockedToken },
+                        { onSuccess: onClear },
+                      )
+                    }
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium hover:bg-fill"
+                  >
+                    Link Live Photo
+                  </button>
+                );
+              })()}
+            {tiles &&
+              selectedIds.length === 1 &&
+              tiles.find((t) => t.id === selectedIds[0])?.isLivePhoto && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    actions.updateAssets.mutate(
+                      { itemIds: [selectedIds[0]!], setLivePhotoVideoId: true, livePhotoVideoId: "", lockedToken },
+                      { onSuccess: onClear },
+                    )
+                  }
+                  className="rounded-lg px-2.5 py-1.5 text-xs font-medium hover:bg-fill"
+                >
+                  Unlink Live
+                </button>
+              )}
+
             <button
               type="button"
               onClick={() => setShowShiftDate(true)}
@@ -584,6 +631,7 @@ export function PhotoSelectionBar({
                     itemIds: selectedIds,
                     visibility:
                       mode === "archive" ? PhotoVisibility.TIMELINE : PhotoVisibility.ARCHIVE,
+                    lockedToken,
                   },
                   { onSuccess: onClear },
                 )
@@ -598,7 +646,7 @@ export function PhotoSelectionBar({
                 type="button"
                 onClick={() =>
                   actions.updateAssets.mutate(
-                    { itemIds: selectedIds, visibility: PhotoVisibility.LOCKED },
+                    { itemIds: selectedIds, visibility: PhotoVisibility.LOCKED, lockedToken },
                     { onSuccess: onClear },
                   )
                 }
@@ -611,7 +659,7 @@ export function PhotoSelectionBar({
                 type="button"
                 onClick={() =>
                   actions.updateAssets.mutate(
-                    { itemIds: selectedIds, visibility: PhotoVisibility.TIMELINE },
+                    { itemIds: selectedIds, visibility: PhotoVisibility.TIMELINE, lockedToken },
                     { onSuccess: onClear },
                   )
                 }
@@ -684,7 +732,7 @@ export function PhotoSelectionBar({
           onClose={() => setShowLocationPicker(false)}
           onConfirm={(lat, lon) => {
             actions.updateAssets.mutate(
-              { itemIds: selectedIds, setCoords: true, latitude: lat, longitude: lon },
+              { itemIds: selectedIds, setCoords: true, latitude: lat, longitude: lon, lockedToken },
               {
                 onSuccess: () => {
                   setShowLocationPicker(false);

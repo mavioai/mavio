@@ -3,11 +3,13 @@
 // IETF resumable upload queue with Screen WakeLock, global drag-and-drop
 // (with recursive folder traversal) and Ctrl/Cmd+V clipboard paste upload.
 import {
+  type PhotoSystemConfig,
   type PhotoUserSettings,
   type ServerEntry,
   uploadPhotoFile,
   useLibraries,
   usePhotoActions,
+  usePhotoSystemConfig,
   usePhotoUserSettings,
   useServers,
 } from "@mavio/client-ts";
@@ -16,7 +18,8 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 
 import { t } from "../i18n.ts";
 import { Icon } from "../icon.tsx";
-import { ShortcutsDialog } from "./modals.tsx";
+import { PhotoLightbox } from "./lightbox.tsx";
+import { QuickSearchModal, ShortcutsDialog } from "./modals.tsx";
 
 export interface UploadTask {
   id: string;
@@ -31,12 +34,14 @@ interface PhotoContextValue {
   server: ServerEntry | undefined;
   hasPhotoLibraries: boolean;
   userSettings: PhotoUserSettings | undefined;
+  systemConfig: PhotoSystemConfig | undefined;
   lockedToken: string | undefined;
   setLockedToken: (token: string | undefined, expiresAt?: Date) => void;
   uploads: UploadTask[];
   enqueueFiles: (files: FileList | File[], libraryId?: string) => void;
   clearCompletedUploads: () => void;
   openShortcuts: () => void;
+  openQuickSearch: () => void;
 }
 
 const PhotoContext = createContext<PhotoContextValue | null>(null);
@@ -88,7 +93,20 @@ export function PhotoProvider({ children }: { children: ReactNode }) {
   const [uploads, setUploads] = useState<UploadTask[]>([]);
   const [dragging, setDragging] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [quickSearchOpen, setQuickSearchOpen] = useState(false);
+  const [deepLinkAssetId, setDeepLinkAssetId] = useState<string | null>(null);
   const dragCounterRef = useRef(0);
+
+  // P1-07: Support ?asset=<itemId> cold-start deep links on ANY /photos/* sub-route
+  // (Timeline handles its own ?asset= with full bucket context; all other photo routes
+  // fall back to this top-level Lightbox).
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const p = window.location.pathname;
+    if (!p.startsWith("/photos") || p === "/photos" || p === "/photos/") return;
+    const id = new URLSearchParams(window.location.search).get("asset");
+    if (id) setDeepLinkAssetId(id);
+  }, []);
 
   const photoServerEntry = useMemo(() => {
     const withPhotoLib = libraries.find((s) =>
@@ -107,6 +125,7 @@ export function PhotoProvider({ children }: { children: ReactNode }) {
 
   const actions = usePhotoActions(photoServerEntry);
   const userSettings = usePhotoUserSettings(photoServerEntry, !!photoServerEntry).data;
+  const systemConfig = usePhotoSystemConfig(photoServerEntry, !!photoServerEntry).data;
 
   const lockedToken = useMemo(() => {
     if (!lockedState) return undefined;
@@ -241,6 +260,11 @@ export function PhotoProvider({ children }: { children: ReactNode }) {
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (!inPhotos()) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setQuickSearchOpen((v) => !v);
+        return;
+      }
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.key === "?") {
@@ -269,20 +293,23 @@ export function PhotoProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const openShortcuts = useCallback(() => setShortcutsOpen(true), []);
+  const openQuickSearch = useCallback(() => setQuickSearchOpen(true), []);
 
   const value = useMemo(
     () => ({
       server: photoServerEntry,
       hasPhotoLibraries,
       userSettings,
+      systemConfig,
       lockedToken,
       setLockedToken,
       uploads,
       enqueueFiles,
       clearCompletedUploads,
       openShortcuts,
+      openQuickSearch,
     }),
-    [clearCompletedUploads, enqueueFiles, hasPhotoLibraries, lockedToken, openShortcuts, photoServerEntry, setLockedToken, uploads],
+    [clearCompletedUploads, enqueueFiles, hasPhotoLibraries, lockedToken, openQuickSearch, openShortcuts, photoServerEntry, setLockedToken, systemConfig, uploads, userSettings],
   );
 
   return (
@@ -299,6 +326,15 @@ export function PhotoProvider({ children }: { children: ReactNode }) {
       )}
       <UploadProgressTray uploads={uploads} onClear={clearCompletedUploads} />
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <QuickSearchModal open={quickSearchOpen} server={photoServerEntry} onClose={() => setQuickSearchOpen(false)} />
+      {deepLinkAssetId && photoServerEntry && (
+        <PhotoLightbox
+          server={photoServerEntry}
+          itemIds={[deepLinkAssetId]}
+          initialIndex={0}
+          onClose={() => setDeepLinkAssetId(null)}
+        />
+      )}
     </PhotoContext.Provider>
   );
 }

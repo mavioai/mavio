@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"slices"
 	"strings"
@@ -20,6 +21,7 @@ import (
 	"github.com/mavioai/mavio/libs/store/internal/ent/photousersettings"
 	"github.com/mavioai/mavio/libs/store/internal/ent/photoworkflow"
 	"github.com/mavioai/mavio/libs/store/internal/ent/photoworkflowlog"
+	"github.com/mavioai/mavio/libs/store/internal/ent/setting"
 )
 
 // --- PhotoTags ---
@@ -612,6 +614,41 @@ func (r photoExtrasRepo) PutUserSettings(ctx context.Context, s *core.PhotoUserS
 			Save(ctx)
 		return mapErr(err, "update photo user settings")
 	})
+}
+
+const photoSystemConfigKey = "photos.system_config"
+
+func (r photoExtrasRepo) GetSystemConfig(ctx context.Context) (core.PhotoSystemConfig, error) {
+	out := core.DefaultPhotoSystemConfig()
+	row, err := r.s.read.Setting.Query().Where(setting.Key(photoSystemConfigKey)).Only(ctx)
+	if ent.IsNotFound(err) {
+		return out, nil
+	}
+	if err != nil {
+		return out, mapErr(err, "get photo system config")
+	}
+	if err := json.Unmarshal([]byte(row.Value), &out); err != nil {
+		return core.DefaultPhotoSystemConfig(), fmt.Errorf("unmarshal photo system config: %w", err)
+	}
+	return out, nil
+}
+
+func (r photoExtrasRepo) PutSystemConfig(ctx context.Context, cfg *core.PhotoSystemConfig) error {
+	if cfg == nil {
+		return fmt.Errorf("%w: nil photo system config", core.ErrInvalid)
+	}
+	data, err := json.Marshal(cfg)
+	if err != nil {
+		return fmt.Errorf("marshal photo system config: %w", err)
+	}
+	err = r.s.write.Setting.Create().
+		SetKey(photoSystemConfigKey).
+		SetValue(string(data)).
+		SetUpdatedAt(time.Now().UTC()).
+		OnConflictColumns(setting.FieldKey).
+		UpdateNewValues().
+		Exec(ctx)
+	return mapErr(err, "put photo system config")
 }
 
 func toPhotoUserSettings(row *ent.PhotoUserSettings) core.PhotoUserSettings {

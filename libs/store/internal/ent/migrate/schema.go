@@ -1377,6 +1377,7 @@ var (
 		{Name: "managed_upload", Type: field.TypeBool, Default: false},
 		{Name: "owner_user_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "storage_template", Type: field.TypeString, Default: ""},
+		{Name: "exclusion_patterns", Type: field.TypeJSON, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
 	}

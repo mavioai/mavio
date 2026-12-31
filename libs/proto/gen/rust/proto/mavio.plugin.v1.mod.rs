@@ -1625,3 +1625,11 @@ pub use self::__buffa::view::FaceClusterOwnedView;
 pub use self::__buffa::view::ClusterFacesResponseView;
 #[doc(inline)]
 pub use self::__buffa::view::ClusterFacesResponseOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ConfigureVisionRequestView;
+#[doc(inline)]
+pub use self::__buffa::view::ConfigureVisionRequestOwnedView;
+#[doc(inline)]
+pub use self::__buffa::view::ConfigureVisionResponseView;
+#[doc(inline)]
+pub use self::__buffa::view::ConfigureVisionResponseOwnedView;

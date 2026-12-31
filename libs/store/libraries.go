@@ -68,6 +68,7 @@ func (r libraries) Create(ctx context.Context, lib *core.Library) error {
 			SetManagedUpload(lib.ManagedUpload).
 			SetNillableOwnerUserID(lib.OwnerUserID).
 			SetStorageTemplate(lib.StorageTemplate).
+			SetExclusionPatterns(lib.ExclusionPatterns).
 			SetCreatedAt(now).
 			SetUpdatedAt(now).
 			Save(ctx)
@@ -106,6 +107,7 @@ func (r libraries) Update(ctx context.Context, lib *core.Library) error {
 			SetHubs(lib.Hubs).
 			SetManagedUpload(lib.ManagedUpload).
 			SetStorageTemplate(lib.StorageTemplate).
+			SetExclusionPatterns(lib.ExclusionPatterns).
 			SetUpdatedAt(time.Now())
 		if lib.OwnerUserID != nil && !lib.OwnerUserID.IsZero() {
 			up.SetOwnerUserID(*lib.OwnerUserID)
@@ -201,6 +203,7 @@ func toLibrary(l *ent.Library) core.Library {
 		ManagedUpload:        l.ManagedUpload,
 		OwnerUserID:          l.OwnerUserID,
 		StorageTemplate:      l.StorageTemplate,
+		ExclusionPatterns:    l.ExclusionPatterns,
 		CreatedAt:            l.CreatedAt.UTC(),
 		UpdatedAt:            l.UpdatedAt.UTC(),
 	}
