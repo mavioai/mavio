@@ -26,7 +26,7 @@ func TestListenBrainzAccountLinkAndFreshReleases(t *testing.T) {
 				http.Error(w, `{"code":400,"error":"bad sort"}`, http.StatusBadRequest)
 				return
 			}
-			_, _ = w.Write([]byte(`{"payload":{"releases":[{"release_mbid":"r3","release_name":"Radio Drama","artist_credit_name":"Odyssey","release_date":"2026-01-03","release_group_primary_type":"Album","release_group_secondary_type_list":["Audio drama"],"listen_count":999},{"release_mbid":"r2","release_name":"Quiet LP","artist_credit_name":"Indie","release_date":"2026-01-02","release_group_primary_type":"Album","listen_count":1},{"release_mbid":"r1","release_name":"Fresh LP","artist_credit_name":"Artist","release_date":"2026-01-01","release_group_primary_type":"Album","listen_count":42}]}}`))
+			_, _ = w.Write([]byte(`{"payload":{"releases":[{"release_mbid":"r4","release_name":"Volume 83","artist_credit_name":"Adventures in Odyssey","release_date":"2026-01-04","release_group_primary_type":"Album","release_group_secondary_type":"Audio drama","listen_count":500},{"release_mbid":"r3","release_name":"Radio Drama","artist_credit_name":"Odyssey","release_date":"2026-01-03","release_group_primary_type":"Album","release_group_secondary_type_list":["Audio drama"],"listen_count":999},{"release_mbid":"r2","release_name":"Quiet LP","artist_credit_name":"Indie","release_date":"2026-01-02","release_group_primary_type":"Album","listen_count":1},{"release_mbid":"r1","release_name":"Fresh LP","artist_credit_name":"Artist","release_date":"2026-01-01","release_group_primary_type":"Album","listen_count":42}]}}`))
 		default:
 			http.NotFound(w, r)
 		}

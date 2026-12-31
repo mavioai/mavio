@@ -59,6 +59,13 @@ type listenBrainzCredential struct {
 	Username string `json:"username,omitempty"`
 }
 
+const catalogCacheTTL = 10 * time.Minute
+
+type cachedCatalog struct {
+	resp *pluginv1.DiscoverResponse
+	at   time.Time
+}
+
 type plugin struct {
 	mu            sync.RWMutex
 	cfg           config
@@ -66,12 +73,15 @@ type plugin struct {
 	lbBase        string
 	scrobbleMu    sync.Mutex
 	scrobbledKeys map[string]struct{}
+	catalogMu     sync.Mutex
+	catalogCache  map[string]cachedCatalog
 }
 
 func newPlugin() *plugin {
 	return &plugin{
 		lbBase:        "https://api.listenbrainz.org",
 		scrobbledKeys: map[string]struct{}{},
+		catalogCache:  map[string]cachedCatalog{},
 	}
 }
 
@@ -147,19 +157,57 @@ func (p *plugin) ListCatalogs(_ context.Context, _ *pluginv1.ListCatalogsRequest
 	}.Build(), nil
 }
 
-func (p *plugin) Discover(ctx context.Context, req *pluginv1.DiscoverRequest) (*pluginv1.DiscoverResponse, error) {
-	switch req.GetCatalog() {
-	case "lb_top_tracks":
-		return p.topTracks(ctx)
-	case "lb_fresh_releases":
-		return p.freshReleases(ctx)
-	default:
-		return nil, connect.Errorf(connect.CodeNotFound, "unknown catalog %q", req.GetCatalog())
+func (p *plugin) getCachedCatalog(key string) (*pluginv1.DiscoverResponse, bool) {
+	p.catalogMu.Lock()
+	defer p.catalogMu.Unlock()
+	if p.catalogCache == nil {
+		return nil, false
 	}
+	e, ok := p.catalogCache[key]
+	if !ok || time.Since(e.at) >= catalogCacheTTL {
+		return nil, false
+	}
+	return e.resp, true
+}
+
+func (p *plugin) putCachedCatalog(key string, resp *pluginv1.DiscoverResponse) {
+	if resp == nil || len(resp.GetTitles()) == 0 {
+		return
+	}
+	p.catalogMu.Lock()
+	defer p.catalogMu.Unlock()
+	if p.catalogCache == nil {
+		p.catalogCache = map[string]cachedCatalog{}
+	}
+	p.catalogCache[key] = cachedCatalog{resp: resp, at: time.Now()}
+}
+
+func (p *plugin) Discover(ctx context.Context, req *pluginv1.DiscoverRequest) (*pluginv1.DiscoverResponse, error) {
+	cat := req.GetCatalog()
+	cacheKey := p.lbBase + "\x00" + cat
+	if cached, ok := p.getCachedCatalog(cacheKey); ok {
+		return cached, nil
+	}
+	var (
+		resp *pluginv1.DiscoverResponse
+		err  error
+	)
+	switch cat {
+	case "lb_top_tracks":
+		resp, err = p.topTracks(ctx)
+	case "lb_fresh_releases":
+		resp, err = p.freshReleases(ctx)
+	default:
+		return nil, connect.Errorf(connect.CodeNotFound, "unknown catalog %q", cat)
+	}
+	if err == nil {
+		p.putCachedCatalog(cacheKey, resp)
+	}
+	return resp, err
 }
 
 func (p *plugin) topTracks(ctx context.Context) (*pluginv1.DiscoverResponse, error) {
-	fctx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	fctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	u := p.lbBase + "/1/stats/sitewide/recordings?range=week&count=60"
 	req, err := http.NewRequestWithContext(fctx, http.MethodGet, u, nil)
@@ -261,7 +309,7 @@ func isMusicRelease(primary string, secondary []string) bool {
 }
 
 func (p *plugin) freshReleases(ctx context.Context) (*pluginv1.DiscoverResponse, error) {
-	fctx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	fctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	u := p.lbBase + "/1/explore/fresh-releases/?days=7&sort=release_date&future=false"
 	req, err := http.NewRequestWithContext(fctx, http.MethodGet, u, nil)
@@ -284,7 +332,9 @@ func (p *plugin) freshReleases(ctx context.Context) (*pluginv1.DiscoverResponse,
 		ReleaseDate      string   `json:"release_date"`
 		CAAReleaseMBID   string   `json:"caa_release_mbid"`
 		PrimaryType      string   `json:"release_group_primary_type"`
+		SecondaryType    string   `json:"release_group_secondary_type"`
 		SecondaryTypes   []string `json:"release_group_secondary_type_list"`
+		ReleaseTags      []string `json:"release_tags"`
 		ListenCount      int      `json:"listen_count"`
 		TotalListenCount int      `json:"total_listen_count"`
 	}
@@ -302,15 +352,28 @@ func (p *plugin) freshReleases(ctx context.Context) (*pluginv1.DiscoverResponse,
 		}
 		return r.TotalListenCount
 	}
+	secondaryOf := func(r lbRelease) []string {
+		if r.SecondaryType == "" {
+			return r.SecondaryTypes
+		}
+		if len(r.SecondaryTypes) == 0 {
+			return []string{r.SecondaryType}
+		}
+		out := make([]string, 0, len(r.SecondaryTypes)+1)
+		out = append(out, r.SecondaryType)
+		out = append(out, r.SecondaryTypes...)
+		return out
+	}
 	releases := make([]lbRelease, 0, len(payload.Payload.Releases))
 	for _, r := range payload.Payload.Releases {
 		if strings.TrimSpace(r.ReleaseName) == "" {
 			continue
 		}
-		if r.PrimaryType != "" && !isMusicRelease(r.PrimaryType, r.SecondaryTypes) {
+		sec := secondaryOf(r)
+		if r.PrimaryType != "" && !isMusicRelease(r.PrimaryType, sec) {
 			continue
 		}
-		if r.PrimaryType == "" && len(r.SecondaryTypes) > 0 && !isMusicRelease("Album", r.SecondaryTypes) {
+		if r.PrimaryType == "" && len(sec) > 0 && !isMusicRelease("Album", sec) {
 			continue
 		}
 		releases = append(releases, r)
@@ -323,6 +386,13 @@ func (p *plugin) freshReleases(ctx context.Context) (*pluginv1.DiscoverResponse,
 		ha, hb := a.CAAReleaseMBID != "", b.CAAReleaseMBID != ""
 		if ha != hb {
 			if hb {
+				return 1
+			}
+			return -1
+		}
+		ta, tb := len(a.ReleaseTags) > 0, len(b.ReleaseTags) > 0
+		if ta != tb {
+			if tb {
 				return 1
 			}
 			return -1
