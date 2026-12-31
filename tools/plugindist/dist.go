@@ -425,8 +425,9 @@ func build(ctx context.Context, s source, goos, arch, folder string, dev bool) e
 	switch {
 	case m.GetRuntime() == pluginv1.Runtime_RUNTIME_WASM:
 		exe = "plugin.wasm"
+		ldflags := "-s -w" + wasmBuildKeyLDFlags(m.GetId())
 		return run(ctx, s.dir, []string{"GOOS=wasip1", "GOARCH=wasm", "CGO_ENABLED=0"},
-			"go", "build", "-trimpath", "-ldflags=-s -w", "-buildmode=c-shared", "-o", filepath.Join(folder, exe), ".")
+			"go", "build", "-trimpath", "-ldflags="+ldflags, "-buildmode=c-shared", "-o", filepath.Join(folder, exe), ".")
 	case exists(filepath.Join(s.dir, "go.mod")):
 		return run(ctx, s.dir, []string{"GOOS=" + goos, "GOARCH=" + arch, "CGO_ENABLED=0"},
 			"go", "build", "-trimpath", "-ldflags=-s -w -X main.Version="+m.GetVersion(), "-o", filepath.Join(folder, exe), ".")
@@ -443,4 +444,26 @@ func build(ctx context.Context, s source, goos, arch, folder string, dev bool) e
 	default:
 		return errors.New("neither a WASM, Go, Bun nor Python plugin")
 	}
+}
+
+// wasmBuildKeyLDFlags injects optional release-build API/OAuth keys from the
+// build environment into first-party WASM plugins so keys never live in Git.
+func wasmBuildKeyLDFlags(pluginID string) string {
+	var b strings.Builder
+	add := func(sym, env string) {
+		if v := strings.TrimSpace(os.Getenv(env)); v != "" {
+			b.WriteString(" -X ")
+			b.WriteString(sym)
+			b.WriteByte('=')
+			b.WriteString(v)
+		}
+	}
+	switch pluginID {
+	case "dev.mavio.scraper-tmdb":
+		add("main.mavioKey", "MAVIO_TMDB_KEY")
+	case "dev.mavio.music-tidal":
+		add("main.defaultClientID", "MAVIO_TIDAL_CLIENT_ID")
+		add("main.defaultClientSecret", "MAVIO_TIDAL_CLIENT_SECRET")
+	}
+	return b.String()
 }

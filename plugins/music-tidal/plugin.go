@@ -46,6 +46,15 @@ const (
 	tidalHomeCacheTTL    = 5 * time.Minute
 )
 
+// defaultClientID and defaultClientSecret are optional build-time OAuth
+// credentials injected by release builds via
+// -ldflags "-X main.defaultClientID=... -X main.defaultClientSecret=...".
+// Plugin configuration always takes precedence over these defaults.
+var (
+	defaultClientID     string
+	defaultClientSecret string
+)
+
 func init() {
 	p := newPlugin()
 	pluginv1connect.RegisterPluginServiceHandler(guest.Server(), p)
@@ -88,12 +97,14 @@ type cachedHome struct {
 type plugin struct {
 	pluginv1connect.UnimplementedMusicPlatformServiceHandler
 
-	mu         sync.RWMutex
-	cfg        config
-	httpClient *http.Client
-	authBase   string
-	apiBase    string
-	testCred   *tidalCredential
+	mu                  sync.RWMutex
+	cfg                 config
+	httpClient          *http.Client
+	authBase            string
+	apiBase             string
+	testCred            *tidalCredential
+	defaultClientID     string
+	defaultClientSecret string
 
 	cacheMu   sync.Mutex
 	homeCache map[string]cachedHome
@@ -105,9 +116,11 @@ func newPlugin() *plugin {
 			CountryCode: "US",
 			MaxQuality:  "HI_RES_LOSSLESS",
 		},
-		authBase:  defaultTidalAuthBase,
-		apiBase:   defaultTidalAPIBase,
-		homeCache: map[string]cachedHome{},
+		authBase:            defaultTidalAuthBase,
+		apiBase:             defaultTidalAPIBase,
+		defaultClientID:     strings.TrimSpace(defaultClientID),
+		defaultClientSecret: strings.TrimSpace(defaultClientSecret),
+		homeCache:           map[string]cachedHome{},
 	}
 }
 
@@ -1210,7 +1223,15 @@ func (p *plugin) GetMediaSources(ctx context.Context, req *pluginv1.GetMediaSour
 
 func (p *plugin) oauthClient() (id, secret string) {
 	cfg := p.config()
-	return strings.TrimSpace(cfg.ClientID), strings.TrimSpace(cfg.ClientSecret)
+	id = strings.TrimSpace(cfg.ClientID)
+	secret = strings.TrimSpace(cfg.ClientSecret)
+	if id == "" {
+		id = p.defaultClientID
+		if secret == "" {
+			secret = p.defaultClientSecret
+		}
+	}
+	return id, secret
 }
 
 func (p *plugin) ListAccountProviders(context.Context, *pluginv1.ListAccountProvidersRequest) (*pluginv1.ListAccountProvidersResponse, error) {

@@ -86,3 +86,25 @@ func TestTidalDeviceAuthAndLosslessStream(t *testing.T) {
 		t.Fatalf("GetMusicStream = %v (err=%v)", stream, err)
 	}
 }
+
+func TestTidalBuildTimeDefaultOAuthFallback(t *testing.T) {
+	p := newPlugin()
+	p.defaultClientID = "build-cid"
+	p.defaultClientSecret = "build-csec"
+
+	// Empty plugin config falls back to build-time injected credentials.
+	if cid, csec := p.oauthClient(); cid != "build-cid" || csec != "build-csec" {
+		t.Fatalf("fallback oauthClient = (%q, %q), want (build-cid, build-csec)", cid, csec)
+	}
+
+	// Explicit plugin config overrides build-time defaults.
+	_, err := p.Configure(t.Context(), pluginv1.ConfigureRequest_builder{
+		ConfigJson: proto.String(`{"client_id":"cfg-cid","client_secret":"cfg-csec"}`),
+	}.Build())
+	if err != nil {
+		t.Fatalf("Configure: %v", err)
+	}
+	if cid, csec := p.oauthClient(); cid != "cfg-cid" || csec != "cfg-csec" {
+		t.Fatalf("override oauthClient = (%q, %q), want (cfg-cid, cfg-csec)", cid, csec)
+	}
+}

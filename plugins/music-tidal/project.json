@@ -3,9 +3,16 @@
   "targets": {
     "build": {
       "options": {
-        "command": "go build -buildmode=c-shared -o dist/plugin.wasm .",
+        "command": "go build -buildmode=c-shared -ldflags=\"-X main.defaultClientID=$MAVIO_TIDAL_CLIENT_ID -X main.defaultClientSecret=$MAVIO_TIDAL_CLIENT_SECRET\" -o dist/plugin.wasm .",
         "env": { "GOOS": "wasip1", "GOARCH": "wasm", "CGO_ENABLED": "0" }
       },
+      "inputs": [
+        "go",
+        "^go",
+        "{projectRoot}/manifest.json",
+        { "env": "MAVIO_TIDAL_CLIENT_ID" },
+        { "env": "MAVIO_TIDAL_CLIENT_SECRET" }
+      ],
       "outputs": ["{projectRoot}/dist"]
     }
   }
