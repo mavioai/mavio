@@ -311,7 +311,7 @@ func isMusicRelease(primary string, secondary []string) bool {
 func (p *plugin) freshReleases(ctx context.Context) (*pluginv1.DiscoverResponse, error) {
 	fctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	u := p.lbBase + "/1/explore/fresh-releases/?days=7&sort=release_date&future=false"
+	u := p.lbBase + "/1/explore/fresh-releases/?days=3&sort=release_date&future=false"
 	req, err := http.NewRequestWithContext(fctx, http.MethodGet, u, nil)
 	if err != nil {
 		return nil, err
