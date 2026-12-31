@@ -1,8 +1,8 @@
 {
   "id": "dev.mavio.music-tidal",
   "name": "TIDAL",
-  "version": "0.1.0",
-  "description": "TIDAL Hi-Res and Lossless FLAC streaming, device-code OAuth linking, personal playlists, favorites, and catalog search.",
+  "version": "0.2.0",
+  "description": "TIDAL official OpenAPI v2 (OAuth 2.1 PKCE) catalog, mixes, playlists, and library sync, plus optional legacy device-code Hi-Res/Lossless FLAC streaming.",
   "author": "Mavio",
   "homepage": "https://github.com/mavioai/mavio",
   "license": "GPL-3.0-only",
@@ -17,10 +17,11 @@
   "permissions": {
     "httpHosts": [
       "auth.tidal.com",
+      "openapi.tidal.com",
       "api.tidal.com",
       "resources.tidal.com"
     ]
   },
-  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"client_id\":{\"title\":\"OAuth Client ID\",\"type\":\"string\",\"description\":\"TIDAL OAuth device-code Client ID (required for device login)\"},\"client_secret\":{\"title\":\"OAuth Client Secret\",\"type\":\"string\",\"description\":\"TIDAL OAuth device-code Client Secret\"},\"country_code\":{\"title\":\"Country Code\",\"type\":\"string\",\"default\":\"US\",\"description\":\"Default ISO country code (overridden automatically by linked TIDAL account)\"},\"max_quality\":{\"title\":\"Maximum Audio Quality\",\"type\":\"string\",\"default\":\"HI_RES_LOSSLESS\",\"enum\":[\"HI_RES_LOSSLESS\",\"LOSSLESS\",\"HIGH\",\"LOW\"],\"description\":\"Maximum audio quality requested from TIDAL\"}},\"additionalProperties\":false}",
+  "configSchema": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"api_mode\":{\"title\":\"API Mode\",\"type\":\"string\",\"default\":\"auto\",\"enum\":[\"auto\",\"openapi\",\"legacy\"],\"description\":\"auto chooses OpenAPI v2 for PKCE/Client Credentials and legacy v1 for device-code sessions; openapi forces the official developer.tidal.com OpenAPI v2; legacy forces device-code v1\"},\"client_id\":{\"title\":\"OAuth Client ID\",\"type\":\"string\",\"description\":\"Client ID from your developer.tidal.com app (for OAuth 2.1 PKCE & Client Credentials) or legacy device-code client\"},\"client_secret\":{\"title\":\"OAuth Client Secret\",\"type\":\"string\",\"format\":\"password\",\"description\":\"Optional Client Secret (enables anonymous OpenAPI v2 catalog browsing via Client Credentials and token refresh)\"},\"redirect_uri\":{\"title\":\"OAuth Redirect URI\",\"type\":\"string\",\"default\":\"http://127.0.0.1:8686/tidal/callback\",\"description\":\"Redirect URI registered in your developer.tidal.com app for OAuth 2.1 PKCE login\"},\"oauth_scopes\":{\"title\":\"OAuth Scopes (OpenAPI v2)\",\"type\":\"string\",\"default\":\"user.read collection.read collection.write playlists.read playlists.write recommendations.read search.read\",\"description\":\"Space-separated scopes enabled on your developer.tidal.com app for PKCE login\"},\"country_code\":{\"title\":\"Country Code\",\"type\":\"string\",\"default\":\"US\",\"description\":\"Default ISO country code (overridden automatically by linked TIDAL account)\"},\"max_quality\":{\"title\":\"Maximum Audio Quality\",\"type\":\"string\",\"default\":\"HI_RES_LOSSLESS\",\"enum\":[\"HI_RES_LOSSLESS\",\"LOSSLESS\",\"HIGH\",\"LOW\"],\"description\":\"Maximum audio quality requested from TIDAL when direct streaming is available\"}},\"additionalProperties\":false}",
   "apiVersion": "1.0"
 }

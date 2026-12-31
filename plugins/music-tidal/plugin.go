@@ -65,15 +65,20 @@ func init() {
 }
 
 type config struct {
+	APIMode      string `json:"api_mode"`
 	ClientID     string `json:"client_id"`
 	ClientSecret string `json:"client_secret"`
+	RedirectURI  string `json:"redirect_uri"`
+	OAuthScopes  string `json:"oauth_scopes"`
 	CountryCode  string `json:"country_code"`
 	MaxQuality   string `json:"max_quality"`
 }
 
 type tidalCredential struct {
+	Mode         string `json:"mode,omitempty"` // "openapi" or "legacy" (empty defaults to legacy)
 	AccessToken  string `json:"access_token"`
 	RefreshToken string `json:"refresh_token,omitempty"`
+	Scope        string `json:"scope,omitempty"`
 	UserID       string `json:"user_id,omitempty"`
 	Username     string `json:"username,omitempty"`
 	CountryCode  string `json:"country_code,omitempty"`
@@ -100,27 +105,40 @@ type plugin struct {
 	mu                  sync.RWMutex
 	cfg                 config
 	httpClient          *http.Client
+	loginBase           string
 	authBase            string
 	apiBase             string
+	openAPIBase         string
 	testCred            *tidalCredential
 	defaultClientID     string
 	defaultClientSecret string
 
-	cacheMu   sync.Mutex
-	homeCache map[string]cachedHome
+	appTokMu  sync.Mutex
+	appToken  string
+	appExpiry time.Time
+
+	cacheMu    sync.Mutex
+	homeCache  map[string]cachedHome
+	likedCache map[string]cachedLikedSet
 }
 
 func newPlugin() *plugin {
 	return &plugin{
 		cfg: config{
+			APIMode:     "auto",
+			RedirectURI: defaultTidalRedirectURI,
+			OAuthScopes: defaultTidalOAuthScopes,
 			CountryCode: "US",
 			MaxQuality:  "HI_RES_LOSSLESS",
 		},
+		loginBase:           defaultTidalLoginBase,
 		authBase:            defaultTidalAuthBase,
 		apiBase:             defaultTidalAPIBase,
+		openAPIBase:         defaultTidalOpenAPIBase,
 		defaultClientID:     strings.TrimSpace(defaultClientID),
 		defaultClientSecret: strings.TrimSpace(defaultClientSecret),
 		homeCache:           map[string]cachedHome{},
+		likedCache:          map[string]cachedLikedSet{},
 	}
 }
 
@@ -129,11 +147,29 @@ func (p *plugin) Describe(context.Context, *pluginv1.DescribeRequest) (*pluginv1
 }
 
 func (p *plugin) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*pluginv1.ConfigureResponse, error) {
-	cfg := config{CountryCode: "US", MaxQuality: "HI_RES_LOSSLESS"}
+	cfg := config{
+		APIMode:     "auto",
+		RedirectURI: defaultTidalRedirectURI,
+		OAuthScopes: defaultTidalOAuthScopes,
+		CountryCode: "US",
+		MaxQuality:  "HI_RES_LOSSLESS",
+	}
 	if req.GetConfigJson() != "" {
 		if err := json.Unmarshal([]byte(req.GetConfigJson()), &cfg); err != nil {
 			return nil, connect.Errorf(connect.CodeInvalidArgument, "configuration: %v", err).WithCause(err)
 		}
+	}
+	cfg.APIMode = strings.ToLower(strings.TrimSpace(cfg.APIMode))
+	switch cfg.APIMode {
+	case "openapi", "legacy":
+	default:
+		cfg.APIMode = "auto"
+	}
+	if strings.TrimSpace(cfg.RedirectURI) == "" {
+		cfg.RedirectURI = defaultTidalRedirectURI
+	}
+	if strings.TrimSpace(cfg.OAuthScopes) == "" {
+		cfg.OAuthScopes = defaultTidalOAuthScopes
 	}
 	cfg.CountryCode = strings.ToUpper(strings.TrimSpace(cfg.CountryCode))
 	if cfg.CountryCode == "" {
@@ -145,8 +181,13 @@ func (p *plugin) Configure(_ context.Context, req *pluginv1.ConfigureRequest) (*
 	p.mu.Lock()
 	p.cfg = cfg
 	p.mu.Unlock()
+	p.appTokMu.Lock()
+	p.appToken = ""
+	p.appExpiry = time.Time{}
+	p.appTokMu.Unlock()
 	p.cacheMu.Lock()
 	clear(p.homeCache)
+	clear(p.likedCache)
 	p.cacheMu.Unlock()
 	return &pluginv1.ConfigureResponse{}, nil
 }
@@ -434,6 +475,63 @@ func (p *plugin) ListCatalogs(_ context.Context, _ *pluginv1.ListCatalogsRequest
 
 func (p *plugin) Discover(ctx context.Context, req *pluginv1.DiscoverRequest) (*pluginv1.DiscoverResponse, error) {
 	cred, ok := p.resolvedCred(ctx)
+	if p.useOpenAPI(cred, ok) {
+		if !ok {
+			return &pluginv1.DiscoverResponse{}, nil
+		}
+		lib, err := p.oaGetMusicUserLibrary(ctx)
+		if err != nil {
+			return &pluginv1.DiscoverResponse{}, nil
+		}
+		switch req.GetCatalog() {
+		case "tidal_top_tracks":
+			titles := make([]*pluginv1.DiscoveredTitle, 0, len(lib.GetLikedTracks()))
+			for i, tr := range lib.GetLikedTracks() {
+				name := tr.GetTitle()
+				if len(tr.GetArtists()) > 0 && tr.GetArtists()[0].GetName() != "" {
+					name = tr.GetArtists()[0].GetName() + " - " + name
+				}
+				titles = append(titles, pluginv1.DiscoveredTitle_builder{
+					MediaKind:   pluginv1.MediaKind_MEDIA_KIND_TRACK.Enum(),
+					Name:        proto.String(name),
+					ExternalIds: map[string]string{"tidal": tr.GetId()},
+					PosterUrl:   proto.String(tr.GetCoverUrl()),
+					Popularity:  proto.Float64(float64(100 - i)),
+				}.Build())
+			}
+			return pluginv1.DiscoverResponse_builder{
+				Titles:       titles,
+				Page:         proto.Int32(1),
+				TotalPages:   proto.Int32(1),
+				TotalResults: proto.Int32(int32(len(titles))),
+			}.Build(), nil
+		case "tidal_new_albums":
+			titles := make([]*pluginv1.DiscoveredTitle, 0, len(lib.GetSavedAlbums()))
+			for i, a := range lib.GetSavedAlbums() {
+				name := a.GetName()
+				if len(a.GetArtists()) > 0 && a.GetArtists()[0].GetName() != "" {
+					name = a.GetArtists()[0].GetName() + " - " + name
+				}
+				titles = append(titles, pluginv1.DiscoveredTitle_builder{
+					MediaKind:    pluginv1.MediaKind_MEDIA_KIND_MUSIC_ALBUM.Enum(),
+					Name:         proto.String(name),
+					PremiereDate: proto.String(a.GetReleased()),
+					Year:         proto.Int32(parseYear(a.GetReleased())),
+					ExternalIds:  map[string]string{"tidal": a.GetId()},
+					PosterUrl:    proto.String(a.GetImageUrl()),
+					Popularity:   proto.Float64(float64(100 - i)),
+				}.Build())
+			}
+			return pluginv1.DiscoverResponse_builder{
+				Titles:       titles,
+				Page:         proto.Int32(1),
+				TotalPages:   proto.Int32(1),
+				TotalResults: proto.Int32(int32(len(titles))),
+			}.Build(), nil
+		default:
+			return nil, connect.Errorf(connect.CodeNotFound, "unknown catalog %q", req.GetCatalog())
+		}
+	}
 	if !ok {
 		return &pluginv1.DiscoverResponse{}, nil
 	}
@@ -509,8 +607,11 @@ func (p *plugin) ListFilterValues(context.Context, *pluginv1.ListFilterValuesReq
 }
 
 func (p *plugin) SearchTitles(ctx context.Context, req *pluginv1.SearchTitlesRequest) (*pluginv1.SearchTitlesResponse, error) {
+	if strings.TrimSpace(req.GetQuery()) == "" {
+		return &pluginv1.SearchTitlesResponse{}, nil
+	}
 	cred, ok := p.resolvedCred(ctx)
-	if !ok || strings.TrimSpace(req.GetQuery()) == "" {
+	if !ok && !p.useOpenAPI(cred, ok) {
 		return &pluginv1.SearchTitlesResponse{}, nil
 	}
 	res, err := p.SearchMusicPlatform(ctx, pluginv1.SearchMusicPlatformRequest_builder{
@@ -551,25 +652,32 @@ func (p *plugin) GetCollection(context.Context, *pluginv1.GetCollectionRequest) 
 // ============================================================================
 
 func (p *plugin) GetMusicCapabilities(context.Context, *pluginv1.GetMusicCapabilitiesRequest) (*pluginv1.GetMusicCapabilitiesResponse, error) {
+	cfg := p.config()
+	canStream := cfg.APIMode != "openapi"
 	return pluginv1.GetMusicCapabilitiesResponse_builder{
 		Capabilities: pluginv1.MusicPlatformCapabilities_builder{
-			Browse:       proto.Bool(true),
-			SearchKinds:  []string{"tracks", "albums", "artists", "playlists"},
-			Album:        proto.Bool(true),
-			Artist:       proto.Bool(true),
-			Playlist:     proto.Bool(true),
-			UserLibrary:  proto.Bool(true),
-			Stations:     proto.Bool(true),
-			LikeTrack:    proto.Bool(true),
-			SaveAlbum:    proto.Bool(true),
-			SavePlaylist: proto.Bool(false),
-			Stream:       proto.Bool(true),
+			Browse:          proto.Bool(true),
+			SearchKinds:     []string{"tracks", "albums", "artists", "playlists"},
+			Album:           proto.Bool(true),
+			Artist:          proto.Bool(true),
+			Playlist:        proto.Bool(true),
+			UserLibrary:     proto.Bool(true),
+			Stations:        proto.Bool(true),
+			LikeTrack:       proto.Bool(true),
+			SaveAlbum:       proto.Bool(true),
+			FollowArtist:    proto.Bool(cfg.APIMode != "legacy"),
+			SavePlaylist:    proto.Bool(cfg.APIMode != "legacy"),
+			ManagePlaylists: proto.Bool(cfg.APIMode != "legacy"),
+			Stream:          proto.Bool(canStream),
 		}.Build(),
 	}.Build(), nil
 }
 
 func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeRequest) (*pluginv1.GetMusicHomeResponse, error) {
 	cred, ok := p.resolvedCred(ctx)
+	if p.useOpenAPI(cred, ok) {
+		return p.oaGetMusicHome(ctx, req)
+	}
 	if !ok {
 		return &pluginv1.GetMusicHomeResponse{}, nil
 	}
@@ -668,6 +776,9 @@ func (p *plugin) GetMusicHome(ctx context.Context, req *pluginv1.GetMusicHomeReq
 
 func (p *plugin) SearchMusicPlatform(ctx context.Context, req *pluginv1.SearchMusicPlatformRequest) (*pluginv1.SearchMusicPlatformResponse, error) {
 	cred, ok := p.resolvedCred(ctx)
+	if p.useOpenAPI(cred, ok) {
+		return p.oaSearchMusicPlatform(ctx, req)
+	}
 	if !ok {
 		return &pluginv1.SearchMusicPlatformResponse{}, nil
 	}
@@ -735,6 +846,9 @@ func (p *plugin) SearchMusicPlatform(ctx context.Context, req *pluginv1.SearchMu
 
 func (p *plugin) GetMusicAlbum(ctx context.Context, req *pluginv1.GetMusicAlbumRequest) (*pluginv1.GetMusicAlbumResponse, error) {
 	cred, ok := p.resolvedCred(ctx)
+	if p.useOpenAPI(cred, ok) {
+		return p.oaGetMusicAlbum(ctx, req)
+	}
 	if !ok {
 		return nil, connect.NewError(connect.CodeUnauthenticated, "TIDAL account is not linked")
 	}
@@ -778,6 +892,9 @@ func (p *plugin) GetMusicAlbum(ctx context.Context, req *pluginv1.GetMusicAlbumR
 
 func (p *plugin) GetMusicArtist(ctx context.Context, req *pluginv1.GetMusicArtistRequest) (*pluginv1.GetMusicArtistResponse, error) {
 	cred, ok := p.resolvedCred(ctx)
+	if p.useOpenAPI(cred, ok) {
+		return p.oaGetMusicArtist(ctx, req)
+	}
 	if !ok {
 		return nil, connect.NewError(connect.CodeUnauthenticated, "TIDAL account is not linked")
 	}
@@ -830,6 +947,9 @@ func (p *plugin) GetMusicArtist(ctx context.Context, req *pluginv1.GetMusicArtis
 
 func (p *plugin) GetMusicPlaylist(ctx context.Context, req *pluginv1.GetMusicPlaylistRequest) (*pluginv1.GetMusicPlaylistResponse, error) {
 	cred, ok := p.resolvedCred(ctx)
+	if p.useOpenAPI(cred, ok) {
+		return p.oaGetMusicPlaylist(ctx, req)
+	}
 	if !ok {
 		return nil, connect.NewError(connect.CodeUnauthenticated, "TIDAL account is not linked")
 	}
@@ -870,6 +990,9 @@ func (p *plugin) GetMusicPlaylist(ctx context.Context, req *pluginv1.GetMusicPla
 
 func (p *plugin) GetMusicUserLibrary(ctx context.Context, _ *pluginv1.GetMusicUserLibraryRequest) (*pluginv1.GetMusicUserLibraryResponse, error) {
 	cred, ok := p.resolvedCred(ctx)
+	if p.useOpenAPI(cred, ok) {
+		return p.oaGetMusicUserLibrary(ctx)
+	}
 	if !ok || cred.UserID == "" {
 		return pluginv1.GetMusicUserLibraryResponse_builder{SignedIn: proto.Bool(false)}.Build(), nil
 	}
@@ -955,6 +1078,9 @@ func (p *plugin) GetMusicUserLibrary(ctx context.Context, _ *pluginv1.GetMusicUs
 
 func (p *plugin) GetMusicStationTracks(ctx context.Context, req *pluginv1.GetMusicStationTracksRequest) (*pluginv1.GetMusicStationTracksResponse, error) {
 	cred, ok := p.resolvedCred(ctx)
+	if p.useOpenAPI(cred, ok) {
+		return p.oaGetMusicStationTracks(ctx, req)
+	}
 	if !ok {
 		return nil, connect.NewError(connect.CodeUnauthenticated, "TIDAL account is not linked")
 	}
@@ -988,6 +1114,9 @@ func (p *plugin) GetMusicStationTracks(ctx context.Context, req *pluginv1.GetMus
 
 func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFavoriteRequest) (*pluginv1.SetMusicFavoriteResponse, error) {
 	cred, ok := p.resolvedCred(ctx)
+	if p.useOpenAPI(cred, ok) {
+		return p.oaSetMusicFavorite(ctx, req)
+	}
 	if !ok || cred.UserID == "" {
 		return nil, connect.NewError(connect.CodeUnauthenticated, "TIDAL account is not linked")
 	}
@@ -1020,6 +1149,9 @@ func (p *plugin) SetMusicFavorite(ctx context.Context, req *pluginv1.SetMusicFav
 
 func (p *plugin) CheckMusicLiked(ctx context.Context, req *pluginv1.CheckMusicLikedRequest) (*pluginv1.CheckMusicLikedResponse, error) {
 	cred, ok := p.resolvedCred(ctx)
+	if p.useOpenAPI(cred, ok) {
+		return p.oaCheckMusicLiked(ctx, req)
+	}
 	if !ok || cred.UserID == "" || len(req.GetTrackIds()) == 0 {
 		return &pluginv1.CheckMusicLikedResponse{}, nil
 	}
@@ -1040,6 +1172,14 @@ func (p *plugin) CheckMusicLiked(ctx context.Context, req *pluginv1.CheckMusicLi
 		}
 	}
 	return pluginv1.CheckMusicLikedResponse_builder{Liked: liked}.Build(), nil
+}
+
+func (p *plugin) ManageMusicPlaylist(ctx context.Context, req *pluginv1.ManageMusicPlaylistRequest) (*pluginv1.ManageMusicPlaylistResponse, error) {
+	cred, ok := p.resolvedCred(ctx)
+	if p.useOpenAPI(cred, ok) {
+		return p.oaManageMusicPlaylist(ctx, req)
+	}
+	return nil, connect.NewError(connect.CodeUnimplemented, "playlist management requires TIDAL OpenAPI v2 mode")
 }
 
 // ============================================================================
@@ -1144,6 +1284,12 @@ func parseTidalManifest(info tidalPlaybackInfo) (streamURL, format string, ok bo
 
 func (p *plugin) GetMusicStream(ctx context.Context, req *pluginv1.GetMusicStreamRequest) (*pluginv1.GetMusicStreamResponse, error) {
 	cred, ok := p.resolvedCred(ctx)
+	if p.useOpenAPI(cred, ok) {
+		if !ok {
+			return nil, connect.NewError(connect.CodeFailedPrecondition, "TIDAL OpenAPI v2 catalog mode does not provide direct audio streams")
+		}
+		return p.oaGetMusicStream(ctx, req, cred)
+	}
 	if !ok {
 		return nil, connect.NewError(connect.CodeUnauthenticated, "TIDAL account is not linked")
 	}
@@ -1218,7 +1364,7 @@ func (p *plugin) GetMediaSources(ctx context.Context, req *pluginv1.GetMediaSour
 }
 
 // ============================================================================
-// AccountLinkService (Device-Code OAuth + Manual Token + Auto Refresh)
+// AccountLinkService (OAuth 2.1 PKCE + Legacy Device-Code + Manual Token)
 // ============================================================================
 
 func (p *plugin) oauthClient() (id, secret string) {
@@ -1235,29 +1381,42 @@ func (p *plugin) oauthClient() (id, secret string) {
 }
 
 func (p *plugin) ListAccountProviders(context.Context, *pluginv1.ListAccountProvidersRequest) (*pluginv1.ListAccountProvidersResponse, error) {
+	cfg := p.config()
+	var methods []*pluginv1.AccountLoginMethod
+	if cfg.APIMode != "legacy" {
+		methods = append(methods, pluginv1.AccountLoginMethod_builder{
+			Id:          proto.String("oauth_pkce"),
+			Name:        proto.String("TIDAL OAuth (PKCE · Official API)"),
+			Kind:        pluginv1.AccountLoginMethodKind_ACCOUNT_LOGIN_METHOD_KIND_OAUTH_URL.Enum(),
+			Description: proto.String("Sign in with your free developer.tidal.com app in your browser and paste the redirected URL or code"),
+		}.Build())
+	}
+	if cfg.APIMode != "openapi" {
+		methods = append(methods, pluginv1.AccountLoginMethod_builder{
+			Id:          proto.String("device_code"),
+			Name:        proto.String("Device Code (Legacy v1)"),
+			Kind:        pluginv1.AccountLoginMethodKind_ACCOUNT_LOGIN_METHOD_KIND_DEVICE_CODE.Enum(),
+			Description: proto.String("Sign in in your browser using a short device code (for legacy Hi-Res/FLAC clients)"),
+			Advanced:    proto.Bool(cfg.APIMode != "legacy"),
+		}.Build())
+	}
+	methods = append(methods, pluginv1.AccountLoginMethod_builder{
+		Id:          proto.String("token"),
+		Name:        proto.String("Access Token (Manual)"),
+		Kind:        pluginv1.AccountLoginMethodKind_ACCOUNT_LOGIN_METHOD_KIND_TOKEN.Enum(),
+		Description: proto.String("Paste an existing TIDAL OAuth access token"),
+		Advanced:    proto.Bool(true),
+	}.Build())
+
 	return pluginv1.ListAccountProvidersResponse_builder{
 		Providers: []*pluginv1.AccountProviderInfo{
 			pluginv1.AccountProviderInfo_builder{
 				Id:             proto.String("tidal"),
 				Name:           proto.String("TIDAL"),
-				Description:    proto.String("Link your TIDAL subscription for lossless/Hi-Res FLAC playback, personal playlists, and favorites."),
+				Description:    proto.String("Link your TIDAL account via official OAuth 2.1 PKCE (developer.tidal.com) for playlists, favorites, and mixes, or via device code for direct lossless FLAC playback."),
 				Category:       proto.String("music"),
 				SupportsShared: proto.Bool(true),
-				Methods: []*pluginv1.AccountLoginMethod{
-					pluginv1.AccountLoginMethod_builder{
-						Id:          proto.String("device_code"),
-						Name:        proto.String("Device Code (OAuth)"),
-						Kind:        pluginv1.AccountLoginMethodKind_ACCOUNT_LOGIN_METHOD_KIND_DEVICE_CODE.Enum(),
-						Description: proto.String("Sign in in your browser using a short device code (supports auto-refresh)"),
-					}.Build(),
-					pluginv1.AccountLoginMethod_builder{
-						Id:          proto.String("token"),
-						Name:        proto.String("Access Token (Manual)"),
-						Kind:        pluginv1.AccountLoginMethodKind_ACCOUNT_LOGIN_METHOD_KIND_TOKEN.Enum(),
-						Description: proto.String("Paste an existing TIDAL OAuth access token and optional user ID"),
-						Advanced:    proto.Bool(true),
-					}.Build(),
-				},
+				Methods:        methods,
 			}.Build(),
 		},
 	}.Build(), nil
@@ -1267,14 +1426,70 @@ func (p *plugin) StartAccountLogin(ctx context.Context, req *pluginv1.StartAccou
 	if req.GetProvider() != "tidal" {
 		return nil, connect.Errorf(connect.CodeNotFound, "unknown provider %q", req.GetProvider())
 	}
-	switch req.GetMethod() {
-	case "", "device_code":
+	method := strings.TrimSpace(req.GetMethod())
+	if method == "" {
+		if p.config().APIMode == "legacy" {
+			method = "device_code"
+		} else {
+			method = "oauth_pkce"
+		}
+	}
+	switch method {
+	case "oauth_pkce":
 		cid, csec := p.oauthClient()
 		if cid == "" {
 			return pluginv1.StartAccountLoginResponse_builder{
 				Step: pluginv1.AccountLoginStep_builder{
 					Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
-					Error:  proto.String("Configure TIDAL OAuth Client ID and Client Secret in plugin settings first, or use manual Access Token."),
+					Error:  proto.String("Configure your TIDAL OAuth Client ID from developer.tidal.com in plugin settings first."),
+				}.Build(),
+			}.Build(), nil
+		}
+		verifier, challenge, err := generatePKCE()
+		if err != nil {
+			return nil, connect.Errorf(connect.CodeInternal, "generate PKCE: %v", err).WithCause(err)
+		}
+		redirectURI := p.oaRedirectURI()
+		scopes := p.oaScopes()
+		stRaw, _ := json.Marshal(tidalPKCEState{
+			Verifier:     verifier,
+			RedirectURI:  redirectURI,
+			ClientID:     cid,
+			ClientSecret: csec,
+			Scopes:       scopes,
+		})
+		q := url.Values{}
+		q.Set("response_type", "code")
+		q.Set("client_id", cid)
+		q.Set("redirect_uri", redirectURI)
+		q.Set("scope", scopes)
+		q.Set("code_challenge", challenge)
+		q.Set("code_challenge_method", "S256")
+		// Encode spaces as %20 (RFC 3986) for strict OAuth 2.1 servers.
+		authURL := p.loginBase + "/authorize?" + strings.ReplaceAll(q.Encode(), "+", "%20")
+		return pluginv1.StartAccountLoginResponse_builder{
+			Step: pluginv1.AccountLoginStep_builder{
+				Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_PROMPT.Enum(),
+				State:  proto.String(string(stRaw)),
+				Url: pluginv1.AccountLoginURL_builder{
+					Url:          proto.String(authURL),
+					Instructions: proto.String("Open TIDAL in your browser, approve access, then copy the full redirected address bar URL (or the code parameter) and paste it below."),
+				}.Build(),
+				Prompt: pluginv1.AccountLoginPrompt_builder{
+					Id:          proto.String("code"),
+					Message:     proto.String("Redirect URL or Authorization Code"),
+					Placeholder: proto.String("Paste the redirected URL or code=..."),
+				}.Build(),
+			}.Build(),
+		}.Build(), nil
+
+	case "device_code":
+		cid, csec := p.oauthClient()
+		if cid == "" {
+			return pluginv1.StartAccountLoginResponse_builder{
+				Step: pluginv1.AccountLoginStep_builder{
+					Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
+					Error:  proto.String("Configure TIDAL OAuth Client ID and Client Secret in plugin settings first, or use OAuth PKCE / manual Access Token."),
 				}.Build(),
 			}.Build(), nil
 		}
@@ -1374,18 +1589,7 @@ func (p *plugin) PollAccountLogin(ctx context.Context, req *pluginv1.PollAccount
 	}
 	defer resp.Body.Close()
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
-	var payload struct {
-		Error            string `json:"error"`
-		ErrorDescription string `json:"error_description"`
-		AccessToken      string `json:"access_token"`
-		RefreshToken     string `json:"refresh_token"`
-		ExpiresIn        int64  `json:"expires_in"`
-		User             struct {
-			UserID      int64  `json:"userId"`
-			Username    string `json:"username"`
-			CountryCode string `json:"countryCode"`
-		} `json:"user"`
-	}
+	var payload tidalTokenResponse
 	_ = json.Unmarshal(raw, &payload)
 	if payload.Error == "authorization_pending" || payload.Error == "slow_down" {
 		return pluginv1.PollAccountLoginResponse_builder{
@@ -1398,7 +1602,7 @@ func (p *plugin) PollAccountLogin(ctx context.Context, req *pluginv1.PollAccount
 		}.Build(), nil
 	}
 	if payload.AccessToken == "" {
-		msg := payload.ErrorDescription
+		msg := payload.ErrorDesc
 		if msg == "" {
 			msg = payload.Error
 		}
@@ -1429,8 +1633,10 @@ func (p *plugin) PollAccountLogin(ctx context.Context, req *pluginv1.PollAccount
 		exp = time.Now().Unix() + payload.ExpiresIn
 	}
 	cred := tidalCredential{
+		Mode:         "legacy",
 		AccessToken:  payload.AccessToken,
 		RefreshToken: payload.RefreshToken,
+		Scope:        payload.Scope,
 		UserID:       uid,
 		Username:     name,
 		CountryCode:  cc,
@@ -1463,12 +1669,124 @@ func (p *plugin) PollAccountLogin(ctx context.Context, req *pluginv1.PollAccount
 	}.Build(), nil
 }
 
+func tidalOpenAPIProfile(cred tidalCredential) *pluginv1.AccountProfile {
+	name := strings.TrimSpace(cred.Username)
+	if name == "" {
+		name = "TIDAL User"
+	}
+	tier := strings.TrimSpace(cred.Tier)
+	if tier == "" {
+		tier = "OpenAPI v2"
+	}
+	cc := strings.ToUpper(strings.TrimSpace(cred.CountryCode))
+	sub := "TIDAL OpenAPI"
+	if cc != "" {
+		sub = "TIDAL OpenAPI · " + cc
+	}
+	return pluginv1.AccountProfile_builder{
+		AccountId:   proto.String(cred.UserID),
+		DisplayName: proto.String(name),
+		Tier:        proto.String(tier),
+		Subtitle:    proto.String(sub),
+	}.Build()
+}
+
 func (p *plugin) AnswerAccountLogin(ctx context.Context, req *pluginv1.AnswerAccountLoginRequest) (*pluginv1.AnswerAccountLoginResponse, error) {
 	if req.GetProvider() != "tidal" {
 		return nil, connect.Errorf(connect.CodeNotFound, "unknown provider %q", req.GetProvider())
 	}
-	tok := strings.TrimSpace(req.GetValue())
-	if tok == "" {
+
+	if req.GetMethod() == "oauth_pkce" {
+		var st tidalPKCEState
+		if err := json.Unmarshal([]byte(req.GetState()), &st); err != nil || st.Verifier == "" || st.ClientID == "" {
+			return nil, connect.NewError(connect.CodeInvalidArgument, "missing TIDAL PKCE state")
+		}
+		code := extractAuthCode(req.GetValue())
+		if code == "" {
+			return pluginv1.AnswerAccountLoginResponse_builder{
+				Step: pluginv1.AccountLoginStep_builder{
+					Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
+					Error:  proto.String("Authorization code cannot be empty"),
+				}.Build(),
+			}.Build(), nil
+		}
+		form := url.Values{}
+		form.Set("grant_type", "authorization_code")
+		form.Set("code", code)
+		form.Set("redirect_uri", st.RedirectURI)
+		form.Set("client_id", st.ClientID)
+		form.Set("code_verifier", st.Verifier)
+		if st.ClientSecret != "" {
+			form.Set("client_secret", st.ClientSecret)
+		}
+		tok, err := p.exchangeTokenForm(ctx, form, "", "")
+		if err != nil {
+			return pluginv1.AnswerAccountLoginResponse_builder{
+				Step: pluginv1.AccountLoginStep_builder{
+					Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
+					Error:  proto.String(err.Error()),
+				}.Build(),
+			}.Build(), nil
+		}
+		cred := tidalCredential{
+			Mode:         "openapi",
+			AccessToken:  tok.AccessToken,
+			RefreshToken: tok.RefreshToken,
+			Scope:        tok.Scope,
+			CountryCode:  p.config().CountryCode,
+			Tier:         "OpenAPI v2",
+			ClientID:     st.ClientID,
+			ClientSecret: st.ClientSecret,
+		}
+		if cred.Scope == "" {
+			cred.Scope = st.Scopes
+		}
+		if tok.ExpiresIn > 0 {
+			cred.ExpiresAt = time.Now().Unix() + tok.ExpiresIn
+		}
+		if uid, attr, _, uerr := p.oaFetchMe(ctx, cred.AccessToken); uerr == nil {
+			cred.UserID = uid
+			if n := attr.displayName(); n != "" {
+				cred.Username = n
+			}
+			if cc := strings.ToUpper(strings.TrimSpace(attr.Country)); cc != "" {
+				cred.CountryCode = cc
+			}
+			if attr.DeveloperAccessTier != "" {
+				cred.Tier = attr.DeveloperAccessTier
+			}
+		} else if tok.User.UserID > 0 {
+			cred.UserID = strconv.FormatInt(tok.User.UserID, 10)
+			if tok.User.Username != "" {
+				cred.Username = tok.User.Username
+			}
+			if tok.User.CountryCode != "" {
+				cred.CountryCode = strings.ToUpper(tok.User.CountryCode)
+			}
+		}
+		if cred.Username == "" {
+			cred.Username = "TIDAL User"
+		}
+		credRaw, _ := json.Marshal(cred)
+		resBuilder := pluginv1.AccountCredentialResult_builder{
+			CredentialJson: proto.String(string(credRaw)),
+			Renewable:      proto.Bool(cred.RefreshToken != ""),
+			Profile:        tidalOpenAPIProfile(cred),
+		}
+		if cred.ExpiresAt > 0 {
+			resBuilder.ExpiresAt = timestamppb.New(time.Unix(cred.ExpiresAt, 0))
+		}
+		return pluginv1.AnswerAccountLoginResponse_builder{
+			Step: pluginv1.AccountLoginStep_builder{
+				Status:  pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_SUCCEEDED.Enum(),
+				Message: proto.String("Connected to TIDAL as " + cred.Username),
+				Result:  resBuilder.Build(),
+			}.Build(),
+		}.Build(), nil
+	}
+
+	raw := strings.TrimSpace(req.GetValue())
+	if raw == "" {
 		return pluginv1.AnswerAccountLoginResponse_builder{
 			Step: pluginv1.AccountLoginStep_builder{
 				Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
@@ -1476,7 +1794,58 @@ func (p *plugin) AnswerAccountLogin(ctx context.Context, req *pluginv1.AnswerAcc
 			}.Build(),
 		}.Build(), nil
 	}
-	cred := tidalCredential{AccessToken: tok, CountryCode: p.config().CountryCode}
+	cred := tidalCredential{CountryCode: p.config().CountryCode}
+	if strings.HasPrefix(raw, "{") {
+		if err := json.Unmarshal([]byte(raw), &cred); err != nil || strings.TrimSpace(cred.AccessToken) == "" {
+			return pluginv1.AnswerAccountLoginResponse_builder{
+				Step: pluginv1.AccountLoginStep_builder{
+					Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
+					Error:  proto.String("Invalid JSON token payload"),
+				}.Build(),
+			}.Build(), nil
+		}
+	} else {
+		cred.AccessToken = strings.TrimSpace(strings.TrimPrefix(raw, "Bearer "))
+	}
+
+	apiMode := p.config().APIMode
+	if apiMode == "openapi" || (apiMode == "auto" && cred.Mode != "legacy") {
+		if uid, attr, _, err := p.oaFetchMe(ctx, cred.AccessToken); err == nil {
+			cred.Mode = "openapi"
+			cred.UserID = uid
+			cred.Username = attr.displayName()
+			if cred.Username == "" {
+				cred.Username = "TIDAL User"
+			}
+			if cc := strings.ToUpper(strings.TrimSpace(attr.Country)); cc != "" {
+				cred.CountryCode = cc
+			}
+			cred.Tier = "OpenAPI v2"
+			if attr.DeveloperAccessTier != "" {
+				cred.Tier = attr.DeveloperAccessTier
+			}
+			credRaw, _ := json.Marshal(cred)
+			return pluginv1.AnswerAccountLoginResponse_builder{
+				Step: pluginv1.AccountLoginStep_builder{
+					Status:  pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_SUCCEEDED.Enum(),
+					Message: proto.String("Connected to TIDAL as " + cred.Username),
+					Result: pluginv1.AccountCredentialResult_builder{
+						CredentialJson: proto.String(string(credRaw)),
+						Renewable:      proto.Bool(cred.RefreshToken != ""),
+						Profile:        tidalOpenAPIProfile(cred),
+					}.Build(),
+				}.Build(),
+			}.Build(), nil
+		} else if apiMode == "openapi" {
+			return pluginv1.AnswerAccountLoginResponse_builder{
+				Step: pluginv1.AccountLoginStep_builder{
+					Status: pluginv1.AccountLoginStepStatus_ACCOUNT_LOGIN_STEP_STATUS_FAILED.Enum(),
+					Error:  proto.String("TIDAL OpenAPI rejected this access token"),
+				}.Build(),
+			}.Build(), nil
+		}
+	}
+
 	var sess struct {
 		UserID      int64  `json:"userId"`
 		CountryCode string `json:"countryCode"`
@@ -1489,6 +1858,7 @@ func (p *plugin) AnswerAccountLogin(ctx context.Context, req *pluginv1.AnswerAcc
 			}.Build(),
 		}.Build(), nil
 	}
+	cred.Mode = "legacy"
 	if sess.UserID > 0 {
 		cred.UserID = strconv.FormatInt(sess.UserID, 10)
 	}
@@ -1526,6 +1896,60 @@ func (p *plugin) VerifyAccount(ctx context.Context, req *pluginv1.VerifyAccountR
 			Message: proto.String("Not linked"),
 		}.Build(), nil
 	}
+	if p.useOpenAPI(cred, true) {
+		var refreshedJSON string
+		if cred.ExpiresAt > 0 && time.Now().Unix() >= cred.ExpiresAt-60 && cred.RefreshToken != "" {
+			if next, err := p.oaRefreshCred(ctx, cred); err == nil {
+				cred = next
+				if b, err := json.Marshal(cred); err == nil {
+					refreshedJSON = string(b)
+				}
+			}
+		}
+		uid, attr, status, err := p.oaFetchMe(ctx, cred.AccessToken)
+		if err != nil && status == http.StatusUnauthorized && cred.RefreshToken != "" {
+			if next, rerr := p.oaRefreshCred(ctx, cred); rerr == nil {
+				cred = next
+				uid, attr, status, err = p.oaFetchMe(ctx, cred.AccessToken)
+				if err == nil {
+					if b, err := json.Marshal(cred); err == nil {
+						refreshedJSON = string(b)
+					}
+				}
+			}
+		}
+		if err != nil {
+			if status == http.StatusUnauthorized || status == http.StatusForbidden {
+				return pluginv1.VerifyAccountResponse_builder{
+					Status:  pluginv1.AccountStatus_ACCOUNT_STATUS_EXPIRED.Enum(),
+					Message: proto.String("TIDAL session expired — sign in again"),
+				}.Build(), nil
+			}
+			return nil, connect.Errorf(connect.CodeUnavailable, "verify TIDAL OpenAPI session: %v", err).WithCause(err)
+		}
+		if uid != "" {
+			cred.UserID = uid
+		}
+		if n := attr.displayName(); n != "" {
+			cred.Username = n
+		}
+		if cc := strings.ToUpper(strings.TrimSpace(attr.Country)); cc != "" {
+			cred.CountryCode = cc
+		}
+		b := pluginv1.VerifyAccountResponse_builder{
+			Status:  pluginv1.AccountStatus_ACCOUNT_STATUS_CONNECTED.Enum(),
+			Message: proto.String("Connected"),
+			Profile: tidalOpenAPIProfile(cred),
+		}
+		if refreshedJSON != "" {
+			b.RefreshedCredentialJson = proto.String(refreshedJSON)
+		}
+		if cred.ExpiresAt > 0 {
+			b.ExpiresAt = timestamppb.New(time.Unix(cred.ExpiresAt, 0))
+		}
+		return b.Build(), nil
+	}
+
 	var sess struct {
 		UserID      int64  `json:"userId"`
 		CountryCode string `json:"countryCode"`
@@ -1563,6 +1987,32 @@ func (p *plugin) RefreshAccount(ctx context.Context, req *pluginv1.RefreshAccoun
 	if err := json.Unmarshal([]byte(req.GetCredentialJson()), &cred); err != nil || cred.RefreshToken == "" {
 		return nil, connect.NewError(connect.CodeFailedPrecondition, "no TIDAL refresh token available")
 	}
+	if p.useOpenAPI(cred, true) {
+		next, err := p.oaRefreshCred(ctx, cred)
+		if err != nil {
+			return nil, connect.Errorf(connect.CodeUnauthenticated, "refresh TIDAL token: %v", err).WithCause(err)
+		}
+		if uid, attr, _, uerr := p.oaFetchMe(ctx, next.AccessToken); uerr == nil {
+			next.UserID = uid
+			if n := attr.displayName(); n != "" {
+				next.Username = n
+			}
+			if cc := strings.ToUpper(strings.TrimSpace(attr.Country)); cc != "" {
+				next.CountryCode = cc
+			}
+		}
+		raw, _ := json.Marshal(next)
+		var expTS *timestamppb.Timestamp
+		if next.ExpiresAt > 0 {
+			expTS = timestamppb.New(time.Unix(next.ExpiresAt, 0))
+		}
+		return pluginv1.RefreshAccountResponse_builder{
+			CredentialJson: proto.String(string(raw)),
+			ExpiresAt:      expTS,
+			Profile:        tidalOpenAPIProfile(next),
+		}.Build(), nil
+	}
+
 	cid, csec := cred.ClientID, cred.ClientSecret
 	if cid == "" {
 		cid, csec = p.oauthClient()
@@ -1586,11 +2036,7 @@ func (p *plugin) RefreshAccount(ctx context.Context, req *pluginv1.RefreshAccoun
 		return nil, connect.Errorf(connect.CodeUnavailable, "refresh TIDAL token: %v", err).WithCause(err)
 	}
 	defer resp.Body.Close()
-	var payload struct {
-		AccessToken  string `json:"access_token"`
-		RefreshToken string `json:"refresh_token"`
-		ExpiresIn    int64  `json:"expires_in"`
-	}
+	var payload tidalTokenResponse
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(&payload); err != nil || payload.AccessToken == "" {
 		return nil, connect.NewError(connect.CodeUnauthenticated, "TIDAL token refresh rejected")
 	}
